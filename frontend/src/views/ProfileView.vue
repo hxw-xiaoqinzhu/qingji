@@ -1182,7 +1182,7 @@
         <div class="flex items-center justify-between mb-3 shrink-0">
           <div>
             <h3 class="text-[17px] font-semibold text-ink">回收站</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">保留 30 天 · 左滑卡片可恢复、编辑或彻底删除</p>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">保留 30 天</p>
           </div>
           <div class="flex items-center gap-2">
             <button
