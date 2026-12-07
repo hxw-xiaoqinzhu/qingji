@@ -12,6 +12,9 @@
     <span class="silk-bubble b2" />
     <span class="silk-bubble b3" />
     <span class="silk-bubble b4" />
+
+    <!-- Seamless Top Feather Veil: melts #FDF5F8 status bar organically into the pastel aurora with zero seam -->
+    <div class="silk-top-veil" />
   </div>
 </template>
 
@@ -55,11 +58,27 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 45% at 15% 10%, rgba(244, 194, 212, 0.42) 0%, rgba(244, 194, 212, 0) 70%),
-    radial-gradient(ellipse 75% 42% at 88% 24%, rgba(250, 212, 188, 0.36) 0%, rgba(250, 212, 188, 0) 70%),
+    radial-gradient(ellipse 80% 45% at 15% 18%, rgba(244, 194, 212, 0.40) 0%, rgba(244, 194, 212, 0) 70%),
+    radial-gradient(ellipse 75% 42% at 88% 26%, rgba(250, 212, 188, 0.34) 0%, rgba(250, 212, 188, 0) 70%),
     radial-gradient(ellipse 70% 45% at 20% 72%, rgba(224, 206, 244, 0.28) 0%, rgba(224, 206, 244, 0) 70%),
     radial-gradient(ellipse 80% 46% at 82% 88%, rgba(245, 200, 216, 0.34) 0%, rgba(245, 200, 216, 0) 70%),
-    linear-gradient(165deg, #FDF5F8 0%, #FCF8FA 48%, #FDF7F3 100%);
+    linear-gradient(180deg, #FDF5F8 0%, #FCF8FA 48%, #FDF7F3 100%);
+}
+
+.silk-top-veil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 96px;
+  background: linear-gradient(
+    180deg,
+    #FDF5F8 0%,
+    rgba(253, 245, 248, 0.88) 26%,
+    rgba(253, 245, 248, 0.42) 62%,
+    rgba(253, 245, 248, 0) 100%
+  );
+  pointer-events: none;
 }
 
 /* Compact Pure-Translate3d Ambient Clouds (No rotate/scale -> stays 100% cached in GPU VRAM) */
@@ -73,7 +92,7 @@ onBeforeUnmount(() => {
 .cloud-rose {
   width: 300px;
   height: 220px;
-  top: -40px;
+  top: 24px;
   left: -60px;
   background: radial-gradient(
     ellipse at center,

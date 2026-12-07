@@ -31,9 +31,32 @@ export function useViewportLock() {
     );
   }
 
+  function getSafeAreaTop(): number {
+    if (typeof document === 'undefined' || !document.body) return 0;
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'position:fixed;top:0;left:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
+    document.body.appendChild(probe);
+    const h = probe.getBoundingClientRect().height;
+    probe.remove();
+    return h;
+  }
+
   function applyAppHeight(h: number) {
     if (isStandalone()) {
-      lockedHeight = Math.max(h, window.screen.height);
+      const safeTop = getSafeAreaTop();
+      const screenH = window.screen.height;
+      const vv = window.visualViewport;
+      const visibleH = !isTextInput(document.activeElement) && vv ? Math.min(h, vv.height) : h;
+      // When iOS places the standalone webview BELOW the status bar (safeTop === 0 and visibleH < screen.height),
+      // 100vh equals the full physical screen height and overflows the bottom by ~59px, clipping the TabBar in half.
+      // Lock to exact visibleH so the bottom TabBar stays 100% visible and flush.
+      if (safeTop < 1 && visibleH > 200 && visibleH < screenH - 10) {
+        lockedHeight = visibleH;
+        document.documentElement.style.setProperty('--app-height', `${Math.round(visibleH)}px`);
+        return;
+      }
+      lockedHeight = Math.max(visibleH, screenH);
       document.documentElement.style.setProperty('--app-height', '100vh');
       return;
     }
@@ -88,7 +111,7 @@ export function useViewportLock() {
       applyAppHeight(innerH);
     }
 
-    const baseCompare = isStandalone() ? window.screen.height : lockedHeight;
+    const baseCompare = lockedHeight || innerH;
     const rawKb = Math.max(0, Math.round(baseCompare - vvH - (vv ? vv.offsetTop : 0)));
     const kbOpen = inputFocused && rawKb > 100;
     const kbPx = kbOpen ? rawKb : 0;

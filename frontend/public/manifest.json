@@ -4,8 +4,8 @@
   "description": "晴记 · 档期与账本",
   "start_url": "/calendar",
   "display": "standalone",
-  "background_color": "#FCF8F9",
-  "theme_color": "#F7DFE7",
+  "background_color": "#FDF5F8",
+  "theme_color": "#FDF5F8",
   "orientation": "portrait",
   "icons": [
     {
