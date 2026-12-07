@@ -12,12 +12,12 @@ export function useScrollHeader(threshold = 48) {
     const progress = Math.min(1, scrollTop.value / threshold);
     if (progress <= 0.01) {
       return {
-        backgroundColor: 'rgba(251, 240, 243, 0)',
+        backgroundColor: 'rgba(253, 245, 248, 0)',
         borderBottom: '1px solid rgba(220, 153, 170, 0)',
       };
     }
     return {
-      backgroundColor: `rgba(251, 240, 243, ${progress.toFixed(3)})`,
+      backgroundColor: `rgba(253, 245, 248, ${progress.toFixed(3)})`,
       borderBottom: `1px solid rgba(220, 153, 170, ${(progress * 0.12).toFixed(3)})`,
     };
   });
