@@ -69,6 +69,7 @@ if (fs.existsSync(indexHtml)) {
       next();
       return;
     }
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.sendFile(indexHtml);
   });
 }

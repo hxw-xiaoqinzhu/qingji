@@ -47,10 +47,9 @@
 
   /*
    * iOS 26/27 Standalone PWA Liquid Glass Fix:
-   * WebKit automatically paints an aggressive top progressive blur/shadow overlay
-   * unless a fixed element (>10px tall, non-transparent background) sits at top: 0.
-   * Using background-clip: text makes the guard 100% invisible & click-through while
-   * satisfying WebKit's fixed-header layout check so top headers stay razor sharp.
+   * 1. Non-empty fixed sentinel at top:0 spanning safe-area-inset-top suppresses WebKit's forced
+   *    progressive blur overlay while remaining visually transparent via background-clip: text.
+   * 2. Slightly increased top header clearance ensures top UI elements stay crisp below the status bar.
    */
   .ios-top-blur-guard {
     display: block;
@@ -58,12 +57,19 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 12px;
+    height: max(12px, var(--safe-top));
     z-index: 2147483647;
     pointer-events: none;
+    color: transparent;
     background-color: #FCF5F7;
     -webkit-background-clip: text;
     background-clip: text;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .nav-adaptive {
+    padding-top: calc(var(--safe-top) + 16px);
   }
 }
 

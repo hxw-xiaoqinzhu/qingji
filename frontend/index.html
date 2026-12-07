@@ -7,10 +7,10 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content"
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="晴记" />
-    <meta name="theme-color" content="#F7DFE7" />
-    <link rel="manifest" href="/manifest.json?v=2" />
+    <meta name="theme-color" content="#FCF5F7" />
+    <link rel="manifest" href="/manifest.json?v=3" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
@@ -18,8 +18,8 @@
     <title>晴记</title>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-brand/20">
-    <!-- Suppresses iOS 26/27 Standalone PWA forced Liquid Glass top progressive blur overlay -->
-    <div class="ios-top-blur-guard" aria-hidden="true"></div>
+    <!-- Non-empty fixed sentinel suppresses iOS 26/27 Standalone PWA forced top progressive blur -->
+    <div class="ios-top-blur-guard" aria-hidden="true">&#8203;</div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
