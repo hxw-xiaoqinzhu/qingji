@@ -18,6 +18,8 @@
     <title>晴记</title>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-brand/20">
+    <!-- Suppresses iOS 26/27 Standalone PWA forced Liquid Glass top progressive blur overlay -->
+    <div class="ios-top-blur-guard" aria-hidden="true"></div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
