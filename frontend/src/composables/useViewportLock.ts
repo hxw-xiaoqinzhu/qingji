@@ -45,6 +45,7 @@ export function useViewportLock() {
   function applyAppHeight(h: number) {
     if (isStandalone()) {
       const safeTop = getSafeAreaTop();
+      document.documentElement.classList.toggle('is-dynamic-island', safeTop >= 54);
       const screenH = window.screen.height;
       const vv = window.visualViewport;
       const visibleH = !isTextInput(document.activeElement) && vv ? Math.min(h, vv.height) : h;

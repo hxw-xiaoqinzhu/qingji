@@ -3,7 +3,7 @@
     <!-- Minimalist Fixed Top Header: Search + Filter Tabs (No crowded top quote row) -->
     <header
       class="nav-adaptive px-4 pb-2.5 space-y-3"
-      :style="[{ paddingTop: 'calc(var(--safe-top) + 14px)' }, headerStyle]"
+      :style="headerStyle"
     >
       <!-- Refined Search Pill Input -->
       <div class="relative">

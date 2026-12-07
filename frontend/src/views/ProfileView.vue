@@ -3,7 +3,7 @@
     <!-- Scrollable Studio Workbench (Adaptive safe-area top spacing, no top header bar) -->
     <div
       class="scroll-pane no-scrollbar px-4 pb-8 space-y-4"
-      style="padding-top: calc(var(--safe-top) + 14px)"
+      style="padding-top: calc(var(--safe-top) + var(--nav-top-gap, 14px))"
     >
       <!-- In-Flow 1:1 Height-Reserved Skeleton while user profile loads -->
       <template v-if="!auth.user">

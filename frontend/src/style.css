@@ -7,6 +7,7 @@
   --spring-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-top-gap: 10px;
   --app-height: 100vh;
   --kb-height: 0px;
 
@@ -43,13 +44,20 @@
 @media all and (display-mode: standalone) {
   :root {
     --app-height: 100vh;
+    --nav-top-gap: 14px;
+  }
+
+  /* Dynamic Island iPhones (safe-area-inset-top >= 54px) need slightly more top clearance below the island */
+  html.is-dynamic-island {
+    --nav-top-gap: 20px;
   }
 
   /*
-   * iOS 26/27 Standalone PWA Liquid Glass Fix:
-   * 1. Non-empty fixed sentinel at top:0 spanning safe-area-inset-top suppresses WebKit's forced
-   *    progressive blur overlay while remaining visually transparent via background-clip: text.
-   * 2. Slightly increased top header clearance ensures top UI elements stay crisp below the status bar.
+   * iOS 26/27 Standalone PWA Liquid Glass / Dynamic Island Top Shadow Fix:
+   * A genuine opaque fixed bar spanning exact `env(safe-area-inset-top)` (0px in non-translucent mode,
+   * 47px on Notch, 59–62px on Dynamic Island) in exact `#FDF5F8` tells WebKit's ScrollEdgeEffect engine
+   * that the app renders its own status bar surface, suppressing the automatic top shadow/blur overlay
+   * while blending 100% seamlessly into `.silk-top-veil` (at rest) and `useScrollHeader` (when scrolled).
    */
   .ios-top-blur-guard {
     display: block;
@@ -57,19 +65,17 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 12px;
-    z-index: 2147483647;
+    height: var(--safe-top);
+    z-index: 40;
     pointer-events: none;
-    color: transparent;
     background-color: #FDF5F8;
-    -webkit-background-clip: text;
-    background-clip: text;
+    color: transparent;
     user-select: none;
     -webkit-user-select: none;
   }
 
   .nav-adaptive {
-    padding-top: calc(var(--safe-top) + 14px);
+    padding-top: calc(var(--safe-top) + var(--nav-top-gap));
   }
 }
 
@@ -185,7 +191,7 @@
 /* Top Navigation Bar: Transparent at rest -> Smoothly fades to full UI pink on scroll */
 .nav-adaptive {
   flex-shrink: 0;
-  padding-top: calc(var(--safe-top) + 10px);
+  padding-top: calc(var(--safe-top) + var(--nav-top-gap, 10px));
   z-index: 20;
   transition: box-shadow 180ms var(--ios-ease);
 }
