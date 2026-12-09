@@ -104,4 +104,20 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`✨ Makeup Studio API running at http://0.0.0.0:${PORT}`);
+
+  // Optional built-in keep-alive pinger (e.g. Sealos Hangzhou pings Render every 10 min so Render never sleeps)
+  const keepAliveUrl = process.env.KEEP_ALIVE_URL?.trim();
+  if (keepAliveUrl) {
+    const intervalMs = Math.max(60_000, Number(process.env.KEEP_ALIVE_INTERVAL_MS) || 10 * 60 * 1000);
+    const pingPeer = async () => {
+      try {
+        const res = await fetch(keepAliveUrl, { signal: AbortSignal.timeout(30_000) });
+        console.log(`💓 Keep-alive ping ${keepAliveUrl} -> ${res.status}`);
+      } catch (err: any) {
+        console.warn(`⚠️ Keep-alive ping failed (${keepAliveUrl}):`, err?.message || err);
+      }
+    };
+    setTimeout(pingPeer, 15_000);
+    setInterval(pingPeer, intervalMs);
+  }
 });
