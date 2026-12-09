@@ -1,24 +1,18 @@
 #!/usr/bin/env sh
 set -e
 
-mkdir -p /app/data/uploads
+mkdir -p "${UPLOADS_DIR:-/app/data/uploads}" || true
 cd /app/backend
 
-echo "📦 Syncing SQLite schema to ${DATABASE_URL}..."
-npx prisma db push --skip-generate
+if [ -z "${DATABASE_URL:-}" ]; then
+  echo "❌ ERROR: DATABASE_URL environment variable is required (PostgreSQL connection string)."
+  exit 1
+fi
 
-echo "🧹 Migrating legacy package descriptions..."
-node -e '
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
-(async () => {
-  await prisma.packageTemplate.updateMany({
-    where: { description: { contains: "开妆" } },
-    data: { description: "早上 6:00 每提前一小时加 100" },
-  });
-  await prisma.$disconnect();
-})();
-' || true
+if [ "${SKIP_DB_PUSH:-false}" != "true" ]; then
+  echo "📦 Syncing PostgreSQL schema..."
+  npx prisma db push --skip-generate
+fi
 
 echo "🌱 Checking initial seed..."
 node -e '
@@ -30,7 +24,10 @@ const prisma = new PrismaClient();
   if (count === 0) {
     process.exit(42);
   }
-})();
+})().catch((err) => {
+  console.error("Seed check error:", err.message);
+  process.exit(0);
+});
 ' || {
   if [ "$?" -eq 42 ]; then
     echo "✨ Empty database detected, seeding demo account luna / 123456..."

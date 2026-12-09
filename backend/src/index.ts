@@ -16,6 +16,7 @@ import clientRoutes from './routes/clients';
 import publicRoutes from './routes/public';
 import uploadRoutes from './routes/upload';
 import reminderRoutes from './routes/reminders';
+import { prisma } from './lib/prisma';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -35,11 +36,26 @@ app.use(
   })
 );
 
-// Static uploaded images (supports persistent volume via UPLOADS_DIR in Docker/ClawCloud)
+// Uploaded images: serve from shared PostgreSQL first (syncs across Sealos + Cloud Run), fallback to local disk
 const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, '../uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
+app.get('/uploads/:filename', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const filename = path.basename(String(req.params.filename));
+    const file = await prisma.uploadedFile.findUnique({ where: { filename } });
+    if (file) {
+      res.setHeader('Content-Type', file.mimeType || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.send(Buffer.from(file.data));
+      return;
+    }
+  } catch (err) {
+    console.error('Failed to read uploaded file from DB:', err);
+  }
+  next();
+});
 app.use('/uploads', express.static(uploadsDir));
 
 // Health check
@@ -82,6 +98,6 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`✨ Makeup Studio API running at http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✨ Makeup Studio API running at http://0.0.0.0:${PORT}`);
 });
