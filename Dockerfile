@@ -32,7 +32,7 @@ COPY --from=backend-builder /app/backend/prisma ./backend/prisma
 COPY --from=backend-builder /app/backend/package.json ./backend/package.json
 COPY --from=frontend-builder /app/frontend/dist ./public
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
-RUN chmod +x ./docker-entrypoint.sh && mkdir -p /app/data/uploads
+RUN chmod +x ./docker-entrypoint.sh && mkdir -p /app/data/uploads && chmod -R 777 /app/data
 
 VOLUME ["/app/data"]
 EXPOSE 3001

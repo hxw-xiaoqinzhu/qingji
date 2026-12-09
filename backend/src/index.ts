@@ -36,10 +36,14 @@ app.use(
   })
 );
 
-// Uploaded images: serve from shared PostgreSQL first (syncs across Sealos + Cloud Run), fallback to local disk
+// Uploaded images: serve from shared PostgreSQL first (syncs across Sealos + Cloud Run/HF), fallback to local disk
 const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, '../uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+try {
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch {
+  // Read-only / non-root container FS is fine because uploads are persisted in PostgreSQL
 }
 app.get('/uploads/:filename', async (req: Request, res: Response, next: NextFunction) => {
   try {
