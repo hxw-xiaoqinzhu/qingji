@@ -2,8 +2,10 @@ name: Keep Render Service Alive
 
 on:
   schedule:
-    # Run every 8 minutes (stays well under Render's 15-minute idle spin-down even with GitHub cron jitter)
+    # Ping Render every 8 minutes (stays well under Render's 15-minute idle spin-down)
     - cron: '*/8 * * * *'
+    # Auto-renew GitHub Actions schedule on the 1st of every month (prevents GitHub's 60-day inactivity auto-disable)
+    - cron: '0 3 1 * *'
   workflow_dispatch:
 
 jobs:
@@ -15,3 +17,22 @@ jobs:
         run: |
           curl -fsS --retry 2 --retry-delay 5 --max-time 60 https://qingji.onrender.com/api/v1/health
           echo ""
+
+  renew-schedule:
+    if: github.event.schedule == '0 3 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Push monthly heartbeat commit to prevent 60-day workflow disable
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keep GitHub Actions schedule active [skip ci]"
+          git push origin HEAD:main
