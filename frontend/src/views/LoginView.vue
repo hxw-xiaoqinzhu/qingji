@@ -11,6 +11,7 @@
       <span class="sky-bubble b6" />
       <span class="sky-bubble b7" />
       <span class="sky-bubble b8" />
+      <div class="login-top-veil" />
     </div>
 
     <!-- Main Column (Card shifted lower with airy upper sky) -->
@@ -233,20 +234,36 @@ async function handleSubmit() {
   background: transparent;
 }
 
-/* Full-Screen Pale Pastel Blush-Pink Gradient Canvas (Top-to-Bottom 100% Coverage) */
+/* Full-Screen Pale Pastel Blush-Pink Gradient Canvas (Seamless #FDF5F8 top matching iOS status bar) */
 .login-full-bg {
   position: fixed;
   inset: 0;
   background: linear-gradient(
-    162deg,
-    #EAC0CF 0%,
-    #F3D3DF 38%,
-    #FAE6EE 72%,
-    #FDF1F5 100%
+    180deg,
+    #FDF5F8 0%,
+    #F6DCE6 22%,
+    #EFC8D7 48%,
+    #F7E2EA 76%,
+    #FDF4F7 100%
   );
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+}
+
+.login-top-veil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 84px;
+  background: linear-gradient(
+    180deg,
+    #FDF5F8 0%,
+    rgba(253, 245, 248, 0.85) 28%,
+    rgba(253, 245, 248, 0) 100%
+  );
+  pointer-events: none;
 }
 
 .login-hero-beam {
