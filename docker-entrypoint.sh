@@ -11,6 +11,19 @@ fi
 
 if [ "${SKIP_DB_PUSH:-false}" != "true" ]; then
   echo "📦 Syncing PostgreSQL schema..."
+  node -e '
+  const { PrismaClient } = require("@prisma/client");
+  const prisma = new PrismaClient();
+  (async () => {
+    await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "calendarToken" TEXT`);
+    await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "User_calendarToken_key" ON "User"("calendarToken")`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "shortcutToken" TEXT`);
+    await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "User_shortcutToken_key" ON "User"("shortcutToken")`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "UploadedFile" ADD COLUMN IF NOT EXISTS "userId" TEXT`);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "UploadedFile_userId_idx" ON "UploadedFile"("userId")`);
+    await prisma.$disconnect();
+  })().catch(() => {});
+  ' || true
   npx prisma db push --skip-generate
 fi
 
