@@ -218,6 +218,19 @@
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
+
+        <button type="button" class="menu-row" @click="openShortcutSheet">
+          <div class="flex items-center gap-3">
+            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+              <Zap class="w-[18px] h-[18px]" />
+            </span>
+            <div class="text-left">
+              <div class="font-medium text-ink">iPhone 快捷指令记账</div>
+              <div class="text-[11px] text-ink-muted">微信/支付宝付完轻点背面自动记开支</div>
+            </div>
+          </div>
+          <ChevronRight class="w-4 h-4 text-ink-muted" />
+        </button>
       </section>
 
       <!-- Group 3: Account & Security (Unified Pale Blush Squircles matching above groups) -->
@@ -1335,6 +1348,76 @@
       </div>
     </van-popup>
 
+    <!-- Sheet: iPhone Shortcut Expense Reporting -->
+    <van-popup v-model:show="showShortcutSheet" position="bottom" teleport="body" round>
+      <div class="p-5 pb-safe-sheet space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar">
+        <div class="sheet-grabber" />
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-[17px] font-semibold text-ink">iPhone 快捷指令记账</h3>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">微信 / 支付宝付款后轻点手机背面自动识别入账</p>
+          </div>
+          <button type="button" class="icon-btn-white" @click="showShortcutSheet = false">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+
+        <!-- Endpoint URL -->
+        <div class="rounded-2xl bg-[#FCF7F9] border border-[#F2E2E8] p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] font-semibold text-ink">1. 上报接口地址（POST）</span>
+            <button
+              type="button"
+              class="text-[12px] font-medium text-brand-deep flex items-center gap-1"
+              @click="copyText(shortcutApiUrl, '已复制上报接口地址')"
+            >
+              <Copy class="w-3.5 h-3.5" /> 复制
+            </button>
+          </div>
+          <div class="text-[11.5px] text-ink-secondary font-mono break-all bg-white rounded-xl px-3 py-2 border border-[#F3E6EB]">
+            {{ shortcutApiUrl }}
+          </div>
+        </div>
+
+        <!-- Dedicated Shortcut Token -->
+        <div class="rounded-2xl bg-[#FCF7F9] border border-[#F2E2E8] p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] font-semibold text-ink">2. 专属密钥（请求头 X-Shortcut-Token）</span>
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                class="text-[12px] font-medium text-brand-deep flex items-center gap-1"
+                @click="copyShortcutToken"
+              >
+                <Copy class="w-3.5 h-3.5" /> 复制
+              </button>
+              <button
+                type="button"
+                class="text-[12px] text-ink-muted"
+                :disabled="resettingShortcutToken"
+                @click="resetShortcutToken"
+              >
+                {{ resettingShortcutToken ? '重置中...' : '重置' }}
+              </button>
+            </div>
+          </div>
+          <div class="text-[11.5px] text-ink-secondary font-mono break-all bg-white rounded-xl px-3 py-2 border border-[#F3E6EB]">
+            {{ maskedShortcutToken }}
+          </div>
+        </div>
+
+        <!-- 5-Step iOS Setup Guide -->
+        <div class="rounded-2xl bg-white border border-[#F2E2E8] p-3.5 space-y-2 text-[12px] text-ink-secondary leading-relaxed">
+          <div class="font-semibold text-ink text-[12.5px]">iPhone 快捷指令 5 步配置：</div>
+          <div>① 打开 iPhone「快捷指令」→ 点右上角 <b>+</b> 新建，命名「晴记记账」</div>
+          <div>② 添加动作：<b>截屏</b> → <b>从图像提取文本</b>（输入选「截屏」）</div>
+          <div>③ 添加动作：<b>获取 URL 内容</b>，URL 填上方接口地址，方法选 <b>POST</b></div>
+          <div>④ 展开「头部」添加键 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">X-Shortcut-Token</code>（值粘贴上方密钥）；「请求体」选 JSON，添加文本字段 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">rawText</code> = <b>图像中的文本</b>（也可加可选字段 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">category</code>）</div>
+          <div>⑤ 添加动作：<b>获取词典值</b>（键填 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">message</code>）→ <b>显示通知</b>；最后到 iPhone「设置 → 辅助功能 → 触控 → 轻点背面 → 轻点两下」绑定此快捷指令即可！</div>
+        </div>
+      </div>
+    </van-popup>
+
     <!-- Sheet: Change Login Password -->
     <van-popup v-model:show="showPasswordSheet" position="bottom" teleport="body" round>
       <div class="p-5 pb-safe-sheet space-y-4">
@@ -1401,6 +1484,7 @@ import {
   Sparkles,
   Trash2,
   X,
+  Zap,
 } from 'lucide-vue-next';
 import http, { API_BASE_URL } from '@/api/http';
 import { isFirebaseMode } from '@/lib/firebase';
@@ -1974,6 +2058,55 @@ async function copyIcsLink() {
   }
 
   await copyText(url, '已复制苹果日历订阅链接');
+}
+
+// iPhone Shortcuts Expense Reporting
+const showShortcutSheet = ref(false);
+const resettingShortcutToken = ref(false);
+
+const shortcutApiUrl = computed(() => {
+  const base = API_BASE_URL.startsWith('http') ? API_BASE_URL : `${window.location.origin}${API_BASE_URL}`;
+  return `${base}/expenses/shortcut`;
+});
+
+const maskedShortcutToken = computed(() => {
+  const t = auth.user?.shortcutToken;
+  if (!t) return '密钥加载中...';
+  return `${t.slice(0, 8)}••••••••••••••••••••${t.slice(-8)}`;
+});
+
+async function openShortcutSheet() {
+  showShortcutSheet.value = true;
+  if (!auth.user?.shortcutToken) {
+    await auth.fetchMe();
+  }
+}
+
+async function copyShortcutToken() {
+  if (!auth.user?.shortcutToken) {
+    showToast('密钥加载中，请稍后再试');
+    return;
+  }
+  await copyText(auth.user.shortcutToken, '已复制专属快捷指令密钥');
+}
+
+async function resetShortcutToken() {
+  try {
+    await showConfirmDialog({
+      title: '重置快捷指令密钥',
+      message: '重置后旧密钥立即失效，需要把新密钥重新粘贴到 iPhone 快捷指令中，确定重置吗？',
+    });
+    resettingShortcutToken.value = true;
+    const { data } = await http.post('/auth/reset-shortcut-token');
+    if (auth.user && data?.shortcutToken) {
+      auth.user = { ...auth.user, shortcutToken: data.shortcutToken };
+    }
+    showToast('已生成新的快捷指令密钥');
+  } catch {
+    // cancelled
+  } finally {
+    resettingShortcutToken.value = false;
+  }
 }
 
 async function openSessions() {

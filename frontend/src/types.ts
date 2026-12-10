@@ -10,6 +10,7 @@ export interface UserProfile {
   checklistTemplate: string[];
   shareToken: string;
   calendarToken?: string | null;
+  shortcutToken?: string | null;
   createdAt: string;
 }
 

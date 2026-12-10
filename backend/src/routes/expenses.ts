@@ -1,9 +1,211 @@
-import { Router, Response } from 'express';
+import { Router, Request, Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
 
 const router = Router();
+
+const VALID_CATEGORIES = ['耗材采购', '交通打车', '助理费用', '推广返点', '工作室杂费', '其他'] as const;
+
+const shortcutLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '快捷记账请求过于频繁，请稍后再试' },
+});
+
+const CATEGORY_KEYWORDS: Array<{ category: (typeof VALID_CATEGORIES)[number]; words: string[] }> = [
+  {
+    category: '交通打车',
+    words: ['滴滴', '高德', '打车', '出行', '出租车', '曹操', 't3', '享道', '花小猪', '地铁', '公交', '12306', '铁路', '停车', '加油', '高速', 'etc', '中石化', '中石油', '航空', '机票'],
+  },
+  {
+    category: '耗材采购',
+    words: ['化妆', '美妆', '丝芙兰', '屈臣氏', '淘宝', '天猫', '拼多多', '京东', '粉底', '睫毛', '发卡', '头饰', '假发', '刷具', '美瞳', '棉签', '湿巾', '彩妆', '护肤', '药妆', '抖音商城', '唯品会', '得物'],
+  },
+  {
+    category: '助理费用',
+    words: ['助理', '跟妆', '劳务', '兼职', '工资', '补贴'],
+  },
+  {
+    category: '推广返点',
+    words: ['推广', '小红书', '薯条', '巨量', '投流', '广告', '返点', '佣金', '婚庆', '摄影', '介绍费'],
+  },
+  {
+    category: '工作室杂费',
+    words: ['物业', '水电', '房租', '电费', '水费', '宽带', '咖啡', '奶茶', '星巴克', '瑞幸', '霸王茶姬', '喜茶', '美团', '饿了么', '外卖', '超市', '便利店', '快递', '顺丰', '圆通', '中通', '打印', '鲜花', '盒马'],
+  },
+];
+
+const BOILERPLATE_RE =
+  /^(支付成功|付款成功|已支付|交易成功|支付完成|完成|返回商家|关闭|微信支付|支付宝|账单详情|支付方式|付款方式|零钱|零钱通|花呗|余额宝|余额|亲情卡|摇一摇|有优惠|立减|查看账单|商家小程序|收款方|付款给|商品|全部|更多|5g|4g|wifi|\d{1,2}:\d{2}|\d{1,3}%|[¥￥\-\+\d,.\s元]+)$/i;
+
+function parseAmountFromText(rawText: string): number | null {
+  const text = rawText.replace(/，/g, ',').replace(/。/g, '.');
+  const patterns = [
+    /[¥￥]\s*-?\s*(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)/,
+    /RMB\s*-?\s*(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)/i,
+    /(?:^|\s)-\s*(\d{1,7}(?:,\d{3})*\.\d{1,2})(?:\s|$)/m,
+    /(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)\s*元/,
+    /^\s*(\d{1,7}(?:,\d{3})*\.\d{2})\s*$/m,
+  ];
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (m?.[1]) {
+      const val = Number(m[1].replace(/,/g, ''));
+      if (Number.isFinite(val) && val > 0 && val <= 10_000_000) {
+        return Number(val.toFixed(2));
+      }
+    }
+  }
+  return null;
+}
+
+function detectPayChannel(rawText: string): string {
+  const lower = rawText.toLowerCase();
+  if (lower.includes('支付宝') || lower.includes('花呗') || lower.includes('余额宝') || lower.includes('alipay')) {
+    return '支付宝';
+  }
+  if (lower.includes('微信') || lower.includes('零钱') || lower.includes('wechat')) {
+    return '微信支付';
+  }
+  return '';
+}
+
+function extractMerchant(rawText: string): string {
+  const explicit = rawText.match(/(?:付款给|收款方|商户名称|商品名称|向)[：:\s]*([^\n\r]{2,32})/);
+  if (explicit?.[1]) {
+    return explicit[1].trim().slice(0, 32);
+  }
+  const lines = rawText
+    .split(/[\r\n]+/)
+    .map((l) => l.trim())
+    .filter((l) => l.length >= 2 && l.length <= 40);
+
+  for (const line of lines) {
+    if (BOILERPLATE_RE.test(line)) continue;
+    if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(line)) continue;
+    if (/银行|信用卡|储蓄卡|积分|优惠券|立减金|客服|投诉/.test(line)) continue;
+    return line.slice(0, 32);
+  }
+  return '';
+}
+
+function inferCategory(text: string): (typeof VALID_CATEGORIES)[number] {
+  const lower = text.toLowerCase();
+  for (const rule of CATEGORY_KEYWORDS) {
+    if (rule.words.some((w) => lower.includes(w))) {
+      return rule.category;
+    }
+  }
+  return '其他';
+}
+
+/**
+ * iPhone Shortcuts (快捷指令) one-tap / back-tap expense reporting endpoint.
+ * Authenticates via dedicated `X-Shortcut-Token` header (never JWT or public shareToken).
+ * Supports both:
+ *  - Mode A (Auto OCR): { rawText: "<iOS Extract Text from Screenshot>", category?, note?, incurredAt? }
+ *  - Mode B (Direct):   { amount: 36.8, category: "交通打车", note: "滴滴出行", incurredAt? }
+ */
+router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) => {
+  try {
+    const token = String(req.headers['x-shortcut-token'] || '').trim();
+    if (!token || token.length < 20) {
+      res.status(401).json({ error: '缺少或无效的快捷指令密钥（X-Shortcut-Token）' });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { shortcutToken: token },
+      select: { id: true },
+    });
+    if (!user) {
+      res.status(401).json({ error: '快捷指令密钥无效，请在「晴记 → 工作室」重新复制' });
+      return;
+    }
+
+    const rawText = typeof req.body?.rawText === 'string' ? req.body.rawText.slice(0, 4000) : '';
+    const explicitAmount = req.body?.amount !== undefined && req.body?.amount !== '' ? Number(req.body.amount) : NaN;
+    const amount = Number.isFinite(explicitAmount) && explicitAmount > 0 ? Number(explicitAmount.toFixed(2)) : parseAmountFromText(rawText);
+
+    if (!amount || amount <= 0 || amount > 10_000_000) {
+      res.status(400).json({
+        error: '未识别到有效金额，请确保截图包含支付金额或手动输入金额',
+      });
+      return;
+    }
+
+    const channel = detectPayChannel(rawText);
+    const merchant = extractMerchant(rawText);
+    const explicitNote = typeof req.body?.note === 'string' ? req.body.note.trim() : '';
+
+    let note = explicitNote;
+    if (!note) {
+      if (merchant && channel) note = `${merchant}（${channel}）`;
+      else if (merchant) note = merchant;
+      else if (channel) note = `${channel}快捷记账`;
+      else note = '快捷指令记账';
+    }
+    note = note.slice(0, 200);
+
+    const rawCategory = typeof req.body?.category === 'string' ? req.body.category.trim() : '';
+    const category = (VALID_CATEGORIES as readonly string[]).includes(rawCategory)
+      ? rawCategory
+      : inferCategory(`${note} ${rawText}`);
+
+    const incurredAt = req.body?.incurredAt
+      ? /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.incurredAt))
+        ? dayjs(`${req.body.incurredAt}T12:00:00`).toDate()
+        : dayjs(req.body.incurredAt).toDate()
+      : new Date();
+
+    // 60-second deduplication guard (prevents accidental double back-tap duplicate entries)
+    const recentDup = await prisma.expense.findFirst({
+      where: {
+        userId: user.id,
+        amount,
+        note,
+        incurredAt: { gte: new Date(Date.now() - 60 * 1000) },
+      },
+      orderBy: { incurredAt: 'desc' },
+    });
+
+    if (recentDup) {
+      res.json({
+        ok: true,
+        deduplicated: true,
+        expense: recentDup,
+        message: `⚠️ 刚刚已记过这笔 ¥${amount.toFixed(2)}（${recentDup.category}），已自动防重`,
+      });
+      return;
+    }
+
+    const expense = await prisma.expense.create({
+      data: {
+        userId: user.id,
+        category,
+        amount,
+        incurredAt,
+        note,
+      },
+    });
+
+    res.status(201).json({
+      ok: true,
+      deduplicated: false,
+      expense,
+      message: `✅ 已记账：${category} ¥${amount.toFixed(2)}（${note}）`,
+    });
+  } catch (err) {
+    console.error('Shortcut expense error:', err);
+    res.status(500).json({ error: '快捷记账上报失败，请稍后重试' });
+  }
+});
+
+// All standard routes below require JWT authentication
 router.use(requireAuth);
 
 router.get('/', async (req: AuthRequest, res: Response) => {

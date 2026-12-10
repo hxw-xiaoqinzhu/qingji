@@ -75,12 +75,14 @@ function clearFailedLogin(key: string) {
   failedLogins.delete(key);
 }
 
-async function ensureCalendarToken(user: any) {
-  if (user.calendarToken) return user;
-  const calendarToken = generateStrongToken(24);
+async function ensurePrivateTokens(user: any) {
+  const patch: Record<string, string> = {};
+  if (!user.calendarToken) patch.calendarToken = generateStrongToken(24);
+  if (!user.shortcutToken) patch.shortcutToken = generateStrongToken(24);
+  if (Object.keys(patch).length === 0) return user;
   return prisma.user.update({
     where: { id: user.id },
-    data: { calendarToken },
+    data: patch,
   });
 }
 
@@ -115,6 +117,7 @@ function sanitizeUser(user: any) {
     })(),
     shareToken: user.shareToken,
     calendarToken: user.calendarToken || null,
+    shortcutToken: user.shortcutToken || null,
     createdAt: user.createdAt,
   };
 }
@@ -197,6 +200,7 @@ router.post('/register', registerLimiter, async (req: Request, res: Response) =>
         passwordHash,
         studioName: studioName || '晴记工作室',
         calendarToken: generateStrongToken(24),
+        shortcutToken: generateStrongToken(24),
       },
     });
 
@@ -250,7 +254,7 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
     }
 
     clearFailedLogin(lockKey);
-    const syncedUser = await ensureCalendarToken(user);
+    const syncedUser = await ensurePrivateTokens(user);
     const tokens = await createSessionTokens(syncedUser.id, req);
     res.json({
       user: sanitizeUser(syncedUser),
@@ -324,7 +328,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     res.status(404).json({ error: '用户不存在' });
     return;
   }
-  const syncedUser = await ensureCalendarToken(user);
+  const syncedUser = await ensurePrivateTokens(user);
   res.json({ user: sanitizeUser(syncedUser), currentSessionId: req.user!.sessionId });
 });
 
@@ -377,6 +381,19 @@ router.post('/reset-calendar-token', requireAuth, async (req: AuthRequest, res: 
     res.json({ calendarToken: user.calendarToken });
   } catch {
     res.status(500).json({ error: '重置日历订阅密钥失败' });
+  }
+});
+
+// Rotate private iPhone Shortcut expense reporting token
+router.post('/reset-shortcut-token', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await prisma.user.update({
+      where: { id: req.user!.userId },
+      data: { shortcutToken: generateStrongToken(24) },
+    });
+    res.json({ shortcutToken: user.shortcutToken });
+  } catch {
+    res.status(500).json({ error: '重置快捷指令密钥失败' });
   }
 });
 

@@ -20,6 +20,7 @@ model User {
   checklistTemplate String            @default("[\"粉底液/遮瑕/定妆散粉\",\"假睫毛/胶水/双眼皮贴\",\"卷发棒/玉米须夹板/定型喷雾\",\"新娘头饰/耳环/头纱\",\"补妆包/吸油纸/棉签/湿巾\",\"充电宝/小风扇/备用发卡\"]")
   shareToken        String            @unique @default(cuid())
   calendarToken     String?           @unique
+  shortcutToken     String?           @unique
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
