@@ -3,6 +3,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
 import path from 'path';
 import fs from 'fs';
 
@@ -20,6 +21,10 @@ import { prisma } from './lib/prisma';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
+const IS_PROD = process.env.NODE_ENV === 'production';
+
+// Trust reverse proxy (Render / Sealos / Nginx) so rate limits key on real client IP
+app.set('trust proxy', 1);
 
 app.use(
   helmet({
@@ -27,14 +32,34 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
-app.use(cors({ origin: process.env.CORS_ORIGIN || '*', credentials: true }));
-app.use(express.json({ limit: '10mb' }));
+
+// Restrictive CORS allowlist in production (never reflect arbitrary origins with credentials)
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 app.use(
-  morgan('dev', {
-    skip: (req) =>
-      req.originalUrl.includes('/auth/ping') || req.originalUrl.includes('/auth/session-stream'),
+  cors({
+    origin: (origin, callback) => {
+      // Allow same-origin / server-to-server / native mobile requests with no Origin header
+      if (!origin) return callback(null, true);
+      if (!IS_PROD && allowedOrigins.length === 0) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: true,
   })
 );
+
+app.use(express.json({ limit: '1mb' }));
+app.use(
+  morgan('dev', {
+    skip: (req) => req.originalUrl.includes('/auth/ping') || req.originalUrl.includes('/health'),
+  })
+);
+
+const SAFE_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
 // Uploaded images: serve from shared PostgreSQL first (syncs across Sealos + Cloud Run/HF), fallback to local disk
 const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, '../uploads');
@@ -50,7 +75,10 @@ app.get('/uploads/:filename', async (req: Request, res: Response, next: NextFunc
     const filename = path.basename(String(req.params.filename));
     const file = await prisma.uploadedFile.findUnique({ where: { filename } });
     if (file) {
-      res.setHeader('Content-Type', file.mimeType || 'image/jpeg');
+      const safeMime = SAFE_IMAGE_MIMES.has(file.mimeType) ? file.mimeType : 'application/octet-stream';
+      res.setHeader('Content-Type', safeMime);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       res.send(Buffer.from(file.data));
       return;
@@ -60,12 +88,32 @@ app.get('/uploads/:filename', async (req: Request, res: Response, next: NextFunc
   }
   next();
 });
-app.use('/uploads', express.static(uploadsDir));
+app.use(
+  '/uploads',
+  (_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    next();
+  },
+  express.static(uploadsDir)
+);
 
-// Health check
+// Health check (exempt from API rate limit for keep-alive monitors)
 app.get('/api/v1/health', (_req: Request, res: Response) => {
   res.json({ ok: true, timestamp: new Date().toISOString() });
 });
+
+// Global API rate limit (240 requests / min per IP)
+app.use(
+  '/api/v1',
+  rateLimit({
+    windowMs: 60 * 1000,
+    max: 240,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: '请求过于频繁，请稍后再试' },
+  })
+);
 
 // API v1 routes
 app.use('/api/v1/auth', authRoutes);
@@ -94,12 +142,19 @@ if (fs.existsSync(indexHtml)) {
   });
 }
 
-// Global error handler
+// Global error handler (never leak raw DB/internal error messages in production)
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Unhandled error:', err);
-  res.status(err.status || 500).json({
-    error: err.message || '服务器内部错误',
-  });
+  const status = err.status || (err.code === 'LIMIT_FILE_SIZE' ? 413 : 500);
+  const safeMessage =
+    err.code === 'LIMIT_FILE_SIZE'
+      ? '图片大小不能超过 5MB'
+      : status < 500 && err.message
+        ? err.message
+        : IS_PROD
+          ? '服务器内部错误'
+          : err.message || '服务器内部错误';
+  res.status(status).json({ error: safeMessage });
 });
 
 app.listen(PORT, '0.0.0.0', () => {

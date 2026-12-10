@@ -9,6 +9,7 @@ export interface UserProfile {
   noticeTemplate: string;
   checklistTemplate: string[];
   shareToken: string;
+  calendarToken?: string | null;
   createdAt: string;
 }
 

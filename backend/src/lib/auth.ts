@@ -4,8 +4,23 @@ import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from './prisma';
 
-const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'makeup-studio-access-secret-2026-dev';
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'makeup-studio-refresh-secret-2026-dev';
+const IS_PROD = process.env.NODE_ENV === 'production';
+
+function loadJwtSecret(envName: 'JWT_ACCESS_SECRET' | 'JWT_REFRESH_SECRET', devFallback: string): string {
+  const val = process.env[envName]?.trim();
+  if (val && val.length >= 16) return val;
+  if (IS_PROD) {
+    throw new Error(`❌ FATAL: ${envName} must be set (>= 16 chars) in production!`);
+  }
+  return devFallback;
+}
+
+const ACCESS_SECRET = loadJwtSecret('JWT_ACCESS_SECRET', 'makeup-studio-access-secret-2026-dev');
+const REFRESH_SECRET = loadJwtSecret('JWT_REFRESH_SECRET', 'makeup-studio-refresh-secret-2026-dev');
+
+export function generateStrongToken(bytes = 24): string {
+  return crypto.randomBytes(bytes).toString('hex');
+}
 
 export interface AuthPayload {
   userId: string;

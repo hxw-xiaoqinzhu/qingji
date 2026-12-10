@@ -1,11 +1,20 @@
 import { Router, Request, Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 
 const router = Router();
 
+const publicLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '请求过于频繁，请稍后再试' },
+});
+
 // Strictly anonymized read-only schedule for clients
-router.get('/schedule/:shareToken', async (req: Request, res: Response) => {
+router.get('/schedule/:shareToken', publicLimiter, async (req: Request, res: Response) => {
   try {
     const user = await prisma.user.findUnique({
       where: { shareToken: String(req.params.shareToken) },
@@ -17,8 +26,10 @@ router.get('/schedule/:shareToken', async (req: Request, res: Response) => {
       return;
     }
 
-    const year = Number(req.query.year) || dayjs().year();
-    const month = Number(req.query.month) || dayjs().month() + 1;
+    const rawYear = Number(req.query.year) || dayjs().year();
+    const rawMonth = Number(req.query.month) || dayjs().month() + 1;
+    const year = Math.min(2100, Math.max(2000, Math.trunc(rawYear)));
+    const month = Math.min(12, Math.max(1, Math.trunc(rawMonth)));
     const target = dayjs(`${year}-${String(month).padStart(2, '0')}-01`);
     const daysInMonth = target.daysInMonth();
     const startStr = target.format('YYYY-MM-DD');
@@ -84,12 +95,16 @@ router.get('/schedule/:shareToken', async (req: Request, res: Response) => {
   }
 });
 
-// Standard iCalendar (.ics) subscription feed for Apple Calendar
-router.get('/calendar/:tokenWithExt', async (req: Request, res: Response) => {
+// Standard iCalendar (.ics) subscription feed for Apple Calendar (strictly uses private calendarToken, NEVER public shareToken)
+router.get('/calendar/:tokenWithExt', publicLimiter, async (req: Request, res: Response) => {
   try {
-    const shareToken = String(req.params.tokenWithExt).replace(/\.ics$/i, '');
+    const calendarToken = String(req.params.tokenWithExt).replace(/\.ics$/i, '').trim();
+    if (!calendarToken || calendarToken.length < 20) {
+      res.status(404).send('Not Found');
+      return;
+    }
     const user = await prisma.user.findUnique({
-      where: { shareToken },
+      where: { calendarToken },
       select: { id: true, studioName: true },
     });
 

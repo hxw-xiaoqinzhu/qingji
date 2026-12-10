@@ -1953,8 +1953,13 @@ async function copyIcsLink() {
     }
     return;
   }
+  const token = auth.user?.calendarToken;
+  if (!token) {
+    showToast('日历订阅密钥加载中，请稍后再试');
+    return;
+  }
   const base = API_BASE_URL.startsWith('http') ? API_BASE_URL : `${window.location.origin}${API_BASE_URL}`;
-  const url = `${base}/public/calendar/${auth.user?.shareToken}.ics`;
+  const url = `${base}/public/calendar/${token}.ics`;
   const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   if (isIos) {

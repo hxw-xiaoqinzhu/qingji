@@ -1,24 +1,88 @@
-import { EventEmitter } from 'events';
 import { Router, Request, Response } from 'express';
+import crypto from 'crypto';
+import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import {
   AuthRequest,
   comparePassword,
+  generateStrongToken,
   hashPassword,
   hashToken,
   parseDeviceInfo,
   requireAuth,
   signAccessToken,
   signRefreshToken,
-  verifyAccessToken,
   verifyRefreshToken,
 } from '../lib/auth';
 
 const router = Router();
-const sessionBus = new EventEmitter();
-sessionBus.setMaxListeners(200);
+
+// Strict rate limiting on auth endpoints to block AI/automated credential stuffing & spam signups
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '登录尝试过于频繁，请 15 分钟后再试' },
+});
+
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '注册请求过于频繁，请稍后再试' },
+});
+
+const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '刷新请求过于频繁，请稍后再试' },
+});
+
+// Per-account brute-force lockout (6 consecutive wrong passwords -> 15 min lock)
+const failedLogins = new Map<string, { count: number; lockUntil: number }>();
+const MAX_FAILED_ATTEMPTS = 6;
+const LOCKOUT_MS = 15 * 60 * 1000;
+
+function checkAccountLock(key: string): number {
+  const entry = failedLogins.get(key);
+  if (!entry) return 0;
+  if (entry.lockUntil > Date.now()) {
+    return Math.ceil((entry.lockUntil - Date.now()) / 60000);
+  }
+  if (entry.lockUntil && entry.lockUntil <= Date.now()) {
+    failedLogins.delete(key);
+  }
+  return 0;
+}
+
+function recordFailedLogin(key: string) {
+  const cur = failedLogins.get(key) || { count: 0, lockUntil: 0 };
+  cur.count += 1;
+  if (cur.count >= MAX_FAILED_ATTEMPTS) {
+    cur.lockUntil = Date.now() + LOCKOUT_MS;
+    cur.count = 0;
+  }
+  failedLogins.set(key, cur);
+}
+
+function clearFailedLogin(key: string) {
+  failedLogins.delete(key);
+}
+
+async function ensureCalendarToken(user: any) {
+  if (user.calendarToken) return user;
+  const calendarToken = generateStrongToken(24);
+  return prisma.user.update({
+    where: { id: user.id },
+    data: { calendarToken },
+  });
+}
 
 const registerSchema = z.object({
   username: z.string().min(2, '用户名至少2位').max(32),
@@ -50,6 +114,7 @@ function sanitizeUser(user: any) {
       }
     })(),
     shareToken: user.shareToken,
+    calendarToken: user.calendarToken || null,
     createdAt: user.createdAt,
   };
 }
@@ -89,8 +154,24 @@ async function createSessionTokens(userId: string, req: Request) {
   return { accessToken, refreshToken, sessionId: session.id };
 }
 
-router.post('/register', async (req: Request, res: Response) => {
+router.post('/register', registerLimiter, async (req: Request, res: Response) => {
   try {
+    if (process.env.ALLOW_PUBLIC_REGISTER === 'false') {
+      res.status(403).json({ error: '当前已关闭公开注册，请联系管理员' });
+      return;
+    }
+
+    const expectedInvite = process.env.REGISTER_INVITE_CODE?.trim();
+    if (expectedInvite) {
+      const provided = String(req.body?.inviteCode || '').trim();
+      const a = Buffer.from(provided);
+      const b = Buffer.from(expectedInvite);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        res.status(403).json({ error: '邀请码无效，无法注册' });
+        return;
+      }
+    }
+
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.errors[0]?.message || '参数错误' });
@@ -115,6 +196,7 @@ router.post('/register', async (req: Request, res: Response) => {
         phone: phone || null,
         passwordHash,
         studioName: studioName || '晴记工作室',
+        calendarToken: generateStrongToken(24),
       },
     });
 
@@ -139,7 +221,7 @@ router.post('/register', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/login', async (req: Request, res: Response) => {
+router.post('/login', loginLimiter, async (req: Request, res: Response) => {
   try {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -148,6 +230,13 @@ router.post('/login', async (req: Request, res: Response) => {
     }
 
     const { username, password } = parsed.data;
+    const lockKey = username.trim().toLowerCase();
+    const remainMin = checkAccountLock(lockKey);
+    if (remainMin > 0) {
+      res.status(429).json({ error: `该账号密码错误次数过多，请 ${remainMin} 分钟后再试` });
+      return;
+    }
+
     const user = await prisma.user.findFirst({
       where: {
         OR: [{ username }, { phone: username }],
@@ -155,13 +244,16 @@ router.post('/login', async (req: Request, res: Response) => {
     });
 
     if (!user || !(await comparePassword(password, user.passwordHash))) {
+      recordFailedLogin(lockKey);
       res.status(401).json({ error: '账号或密码不正确' });
       return;
     }
 
-    const tokens = await createSessionTokens(user.id, req);
+    clearFailedLogin(lockKey);
+    const syncedUser = await ensureCalendarToken(user);
+    const tokens = await createSessionTokens(syncedUser.id, req);
     res.json({
-      user: sanitizeUser(user),
+      user: sanitizeUser(syncedUser),
       ...tokens,
     });
   } catch (err) {
@@ -170,7 +262,7 @@ router.post('/login', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/refresh', async (req: Request, res: Response) => {
+router.post('/refresh', refreshLimiter, async (req: Request, res: Response) => {
   try {
     const { refreshToken } = req.body;
     if (!refreshToken) {
@@ -232,19 +324,36 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     res.status(404).json({ error: '用户不存在' });
     return;
   }
-  res.json({ user: sanitizeUser(user), currentSessionId: req.user!.sessionId });
+  const syncedUser = await ensureCalendarToken(user);
+  res.json({ user: sanitizeUser(syncedUser), currentSessionId: req.user!.sessionId });
 });
 
 router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const { studioName, phone, monthlyTarget, noticeTemplate, checklistTemplate, avatarUrl, bio } = req.body;
     const data: any = {};
-    if (typeof studioName === 'string' && studioName.trim()) data.studioName = studioName.trim();
-    if (typeof phone === 'string' || phone === null) data.phone = phone || null;
-    if (typeof monthlyTarget === 'number' && !Number.isNaN(monthlyTarget)) data.monthlyTarget = monthlyTarget;
-    if (typeof noticeTemplate === 'string') data.noticeTemplate = noticeTemplate;
-    if (Array.isArray(checklistTemplate)) data.checklistTemplate = JSON.stringify(checklistTemplate);
-    if (typeof avatarUrl === 'string' || avatarUrl === null) data.avatarUrl = avatarUrl;
+    if (typeof studioName === 'string' && studioName.trim()) data.studioName = studioName.trim().slice(0, 50);
+    if (typeof phone === 'string' || phone === null) data.phone = phone ? phone.trim().slice(0, 20) : null;
+    if (typeof monthlyTarget === 'number' && Number.isFinite(monthlyTarget) && monthlyTarget >= 0 && monthlyTarget <= 100_000_000) {
+      data.monthlyTarget = monthlyTarget;
+    }
+    if (typeof noticeTemplate === 'string') data.noticeTemplate = noticeTemplate.slice(0, 2000);
+    if (Array.isArray(checklistTemplate)) {
+      const cleanList = checklistTemplate
+        .filter((x) => typeof x === 'string')
+        .map((x) => x.trim().slice(0, 100))
+        .filter(Boolean)
+        .slice(0, 50);
+      data.checklistTemplate = JSON.stringify(cleanList);
+    }
+    if (avatarUrl === null) {
+      data.avatarUrl = null;
+    } else if (typeof avatarUrl === 'string') {
+      const trimmed = avatarUrl.trim();
+      if (trimmed === '' || trimmed.startsWith('/uploads/') || trimmed.startsWith('https://') || trimmed.startsWith('data:image/')) {
+        data.avatarUrl = trimmed.slice(0, 500_000) || null;
+      }
+    }
     if (typeof bio === 'string') data.bio = bio.trim().slice(0, 80);
 
     const user = await prisma.user.update({
@@ -255,6 +364,19 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   } catch (err) {
     console.error('Update profile error:', err);
     res.status(500).json({ error: '更新资料失败' });
+  }
+});
+
+// Rotate private Apple Calendar (.ics) subscription token if ever leaked
+router.post('/reset-calendar-token', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await prisma.user.update({
+      where: { id: req.user!.userId },
+      data: { calendarToken: generateStrongToken(24) },
+    });
+    res.json({ calendarToken: user.calendarToken });
+  } catch {
+    res.status(500).json({ error: '重置日历订阅密钥失败' });
   }
 });
 
@@ -277,18 +399,9 @@ router.post('/change-password', requireAuth, async (req: AuthRequest, res: Respo
     });
 
     // Revoke all other logged-in device sessions on password change
-    const otherSessions = await prisma.userSession.findMany({
+    await prisma.userSession.deleteMany({
       where: { userId: user.id, id: { not: req.user!.sessionId } },
-      select: { id: true },
     });
-    if (otherSessions.length > 0) {
-      await prisma.userSession.deleteMany({
-        where: { userId: user.id, id: { not: req.user!.sessionId } },
-      });
-      for (const s of otherSessions) {
-        sessionBus.emit(`revoke:${s.id}`);
-      }
-    }
 
     res.json({ success: true });
   } catch {
@@ -296,59 +409,9 @@ router.post('/change-password', requireAuth, async (req: AuthRequest, res: Respo
   }
 });
 
-// Lightweight session liveness check (used on visibilitychange / background pulse)
+// Lightweight session liveness check (used on visibilitychange / background pulse via Authorization header)
 router.get('/ping', requireAuth, (req: AuthRequest, res: Response) => {
   res.json({ ok: true, sessionId: req.user!.sessionId });
-});
-
-// Real-time Server-Sent Events stream so kicked devices auto-logout instantaneously
-router.get('/session-stream', async (req: Request, res: Response) => {
-  const token = String(req.query.token || '');
-  if (!token) {
-    res.status(401).end();
-    return;
-  }
-
-  let sessionId = '';
-  let userId = '';
-  try {
-    const payload = verifyAccessToken(token);
-    sessionId = payload.sessionId;
-    userId = payload.userId;
-  } catch {
-    res.status(401).end();
-    return;
-  }
-
-  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('Connection', 'keep-alive');
-  res.setHeader('X-Accel-Buffering', 'no');
-  res.flushHeaders?.();
-
-  const existing = await prisma.userSession.findUnique({ where: { id: sessionId } });
-  if (!existing || existing.userId !== userId || existing.expiresAt < new Date()) {
-    res.write('event: revoked\ndata: {"reason":"kicked"}\n\n');
-    res.end();
-    return;
-  }
-
-  res.write('event: connected\ndata: {"ok":true}\n\n');
-
-  const onRevoke = () => {
-    res.write('event: revoked\ndata: {"reason":"kicked"}\n\n');
-    res.end();
-  };
-
-  sessionBus.once(`revoke:${sessionId}`, onRevoke);
-  const keepAlive = setInterval(() => {
-    res.write(': keepalive\n\n');
-  }, 25000);
-
-  req.on('close', () => {
-    clearInterval(keepAlive);
-    sessionBus.off(`revoke:${sessionId}`, onRevoke);
-  });
 });
 
 router.get('/sessions', requireAuth, async (req: AuthRequest, res: Response) => {
@@ -377,15 +440,12 @@ router.get('/sessions', requireAuth, async (req: AuthRequest, res: Response) => 
 
 router.delete('/sessions/:id', requireAuth, async (req: AuthRequest, res: Response) => {
   const targetId = String(req.params.id);
-  const deleted = await prisma.userSession.deleteMany({
+  await prisma.userSession.deleteMany({
     where: {
       id: targetId,
       userId: req.user!.userId,
     },
   });
-  if (deleted.count > 0) {
-    sessionBus.emit(`revoke:${targetId}`);
-  }
   res.json({ success: true });
 });
 

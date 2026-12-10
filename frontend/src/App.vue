@@ -20,7 +20,7 @@
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showToast } from 'vant';
-import http, { API_BASE_URL } from '@/api/http';
+import http from '@/api/http';
 import { isFirebaseMode } from '@/lib/firebase';
 import { waitForFirebaseUser, watchFirebaseSessionRevoked } from '@/api/firebaseBackend';
 import { useAuthStore } from '@/stores/auth';
@@ -36,7 +36,6 @@ useViewportLock();
 
 const showTabbar = computed(() => Boolean(route.meta.showTabbar));
 
-let sseSource: EventSource | null = null;
 let fbSessionUnsub: (() => void) | null = null;
 let pulseTimer: ReturnType<typeof setInterval> | null = null;
 let handlingRevoke = false;
@@ -76,29 +75,15 @@ function startSessionWatch(token: string | null) {
         handleForcedLogout();
       });
     });
-  } else if (!API_BASE_URL.startsWith('http')) {
-    // 1. Instant real-time SSE push when kicked from another device (Local Express mode)
-    try {
-      sseSource = new EventSource(`${API_BASE_URL}/auth/session-stream?token=${encodeURIComponent(token)}`);
-      sseSource.addEventListener('revoked', () => {
-        handleForcedLogout();
-      });
-    } catch {
-      // Fallback to pulse timer below
-    }
   }
 
-  // 2. Periodic liveness pulse (handles serverless SCF, mobile sleep, and multi-device kick)
+  // Periodic liveness pulse via Authorization header (never passes JWT in URL query params)
   pulseTimer = setInterval(() => {
     checkSessionAlive();
   }, 8000);
 }
 
 function stopSessionWatch() {
-  if (sseSource) {
-    sseSource.close();
-    sseSource = null;
-  }
   if (fbSessionUnsub) {
     fbSessionUnsub();
     fbSessionUnsub = null;
