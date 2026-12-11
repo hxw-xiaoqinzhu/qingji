@@ -8,11 +8,11 @@
       </div>
       <div class="flex items-center gap-2">
         <button class="shadcn-btn-outline" :disabled="loading" @click="loadActive">
-          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
         <button class="shadcn-btn-primary" @click="exportCsv">
-          <Download class="w-3.5 h-3.5" />
+          <Download class="w-4 h-4 shrink-0" />
           <span>导出当前 CSV</span>
         </button>
       </div>
@@ -38,12 +38,12 @@
       </div>
 
       <div class="relative flex-1">
-        <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           v-model="q"
           type="text"
           :placeholder="activeTab === 'orders' ? '搜索客户、标题、地点、账号...' : '搜索分类、备注、账号...'"
-          class="shadcn-input w-full pl-9"
+          class="shadcn-input shadcn-input-search w-full"
           @input="debouncedLoad"
         />
       </div>

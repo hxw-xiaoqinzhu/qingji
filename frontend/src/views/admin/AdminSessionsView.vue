@@ -8,7 +8,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button class="shadcn-btn-outline" :disabled="loading" @click="loadSessions">
-          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
         <button
@@ -16,7 +16,7 @@
           :disabled="sessions.length === 0"
           @click="revokeAllSessions"
         >
-          <ShieldAlert class="w-3.5 h-3.5" />
+          <ShieldAlert class="w-4 h-4 shrink-0" />
           <span>全站紧急下线 ({{ sessions.length }})</span>
         </button>
       </div>
@@ -25,12 +25,12 @@
     <!-- Filters -->
     <div class="shadcn-card p-4 flex flex-col sm:flex-row gap-3">
       <div class="relative flex-1">
-        <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           v-model="q"
           type="text"
           placeholder="搜索账号、设备型号或 IP 地址..."
-          class="shadcn-input w-full pl-9"
+          class="shadcn-input shadcn-input-search w-full"
           @input="debouncedLoad"
         />
       </div>
@@ -74,14 +74,14 @@
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center gap-1.5">
                   <button
-                    class="shadcn-btn-outline h-7 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
+                    class="shadcn-btn-outline h-8 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
                     @click="kickSession(s)"
                   >
-                    <LogOut class="w-3.5 h-3.5" />
+                    <LogOut class="w-4 h-4 shrink-0" />
                     <span>踢下线</span>
                   </button>
                   <button
-                    class="shadcn-btn-outline h-7 px-2.5 text-xs"
+                    class="shadcn-btn-outline h-8 px-2.5 text-xs"
                     title="踢出该用户的全部设备"
                     @click="kickUserAll(s.user)"
                   >
@@ -105,6 +105,7 @@ import { onMounted, ref } from 'vue';
 import dayjs from 'dayjs';
 import { LogOut, MonitorSmartphone, RefreshCw, Search, ShieldAlert } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
 const loading = ref(false);
 const sessions = ref<any[]>([]);
@@ -140,20 +141,41 @@ async function loadSessions() {
 }
 
 async function kickSession(s: any) {
-  if (!window.confirm(`确定强制下线 @${s.user.username} 的设备（${s.deviceInfo}）吗？`)) return;
+  const ok = await adminConfirm({
+    title: '强制下线设备',
+    description: `确定强制下线 @${s.user.username} 的设备（${s.deviceInfo} · ${s.ip}）吗？`,
+    confirmText: '踢下线',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/sessions/${s.id}`);
+  adminToast('已强制下线该设备');
   loadSessions();
 }
 
 async function kickUserAll(u: any) {
-  if (!window.confirm(`确定将 @${u.username} 的全部在线设备强制下线吗？`)) return;
+  const ok = await adminConfirm({
+    title: `踢出 @${u.username} 全部设备`,
+    description: `确定将 @${u.username} 的全部在线设备强制下线吗？`,
+    confirmText: '全部踢出',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${u.id}/sessions`);
+  adminToast(`已踢出 @${u.username} 全部设备`);
   loadSessions();
 }
 
 async function revokeAllSessions() {
-  if (!window.confirm('高危操作：确定执行【全站紧急下线】，强制退出所有用户的全部登录设备吗？')) return;
+  const ok = await adminConfirm({
+    title: '高危操作 · 全站紧急下线',
+    description: '确定强制退出全平台所有用户的全部登录设备吗？所有用户都需要重新登录。',
+    confirmText: '确认全站下线',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.post('/sessions/revoke-all');
+  adminToast('已执行全站紧急下线');
   loadSessions();
 }
 

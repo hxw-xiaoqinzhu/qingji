@@ -3,8 +3,8 @@
     <!-- Top Header & Actions -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div class="flex items-start gap-3 min-w-0">
-        <router-link to="/admin/users" class="shadcn-btn-outline h-9 w-9 p-0 shrink-0" title="返回账号列表">
-          <ArrowLeft class="w-4 h-4" />
+        <router-link to="/admin/users" class="shadcn-icon-btn" title="返回账号列表">
+          <ArrowLeft class="w-4 h-4 shrink-0" />
         </router-link>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -32,20 +32,20 @@
       </div>
 
       <div v-if="data?.user" class="flex items-center gap-2 flex-wrap">
-        <button class="shadcn-btn-outline h-8 px-2.5 text-xs" :disabled="loading" @click="loadData">
-          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+        <button class="shadcn-btn-outline h-9 px-3 text-xs" :disabled="loading" @click="loadData">
+          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
-        <button class="shadcn-btn-outline h-8 px-2.5 text-xs" @click="resetTokens">
-          <KeyRound class="w-3.5 h-3.5" />
+        <button class="shadcn-btn-outline h-9 px-3 text-xs" @click="resetTokens">
+          <KeyRound class="w-4 h-4 shrink-0" />
           <span>重置订阅/快捷密钥</span>
         </button>
         <button
           v-if="data.sessions?.length"
-          class="shadcn-btn-outline h-8 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
+          class="shadcn-btn-outline h-9 px-3 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
           @click="kickAllSessions"
         >
-          <LogOut class="w-3.5 h-3.5" />
+          <LogOut class="w-4 h-4 shrink-0" />
           <span>踢出全部设备 ({{ data.sessions.length }})</span>
         </button>
       </div>
@@ -106,14 +106,17 @@
       <!-- ==================== TAB 1: ORDERS ==================== -->
       <div v-if="activeTab === 'orders'" class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <input
-            v-model="orderSearch"
-            type="text"
-            placeholder="搜索客户姓名、标题、地点..."
-            class="shadcn-input sm:w-72"
-          />
+          <div class="relative sm:w-72">
+            <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              v-model="orderSearch"
+              type="text"
+              placeholder="搜索客户姓名、标题、地点..."
+              class="shadcn-input shadcn-input-search w-full"
+            />
+          </div>
           <button class="shadcn-btn-primary" @click="openOrderModal()">
-            <Plus class="w-3.5 h-3.5" />
+            <Plus class="w-4 h-4 shrink-0" />
             <span>新建订单</span>
           </button>
         </div>
@@ -186,7 +189,7 @@
       <div v-else-if="activeTab === 'payments'" class="space-y-3">
         <div class="flex justify-end">
           <button class="shadcn-btn-primary" :disabled="activeOrders.length === 0" @click="openPaymentModal()">
-            <Plus class="w-3.5 h-3.5" />
+            <Plus class="w-4 h-4 shrink-0" />
             <span>新增收款流水</span>
           </button>
         </div>
@@ -230,7 +233,7 @@
       <div v-else-if="activeTab === 'expenses'" class="space-y-3">
         <div class="flex justify-end">
           <button class="shadcn-btn-primary" @click="openExpenseModal()">
-            <Plus class="w-3.5 h-3.5" />
+            <Plus class="w-4 h-4 shrink-0" />
             <span>新增开支</span>
           </button>
         </div>
@@ -272,7 +275,7 @@
       <div v-else-if="activeTab === 'clients'" class="space-y-3">
         <div class="flex justify-end">
           <button class="shadcn-btn-primary" @click="openClientModal()">
-            <Plus class="w-3.5 h-3.5" />
+            <Plus class="w-4 h-4 shrink-0" />
             <span>新增客户</span>
           </button>
         </div>
@@ -314,7 +317,7 @@
       <div v-else-if="activeTab === 'packages'" class="space-y-3">
         <div class="flex justify-end">
           <button class="shadcn-btn-primary" @click="openPackageModal()">
-            <Plus class="w-3.5 h-3.5" />
+            <Plus class="w-4 h-4 shrink-0" />
             <span>新增套餐</span>
           </button>
         </div>
@@ -343,7 +346,7 @@
       <div v-else-if="activeTab === 'reminders'" class="space-y-3">
         <div class="flex justify-end">
           <button class="shadcn-btn-primary" @click="openReminderModal()">
-            <Plus class="w-3.5 h-3.5" />
+            <Plus class="w-4 h-4 shrink-0" />
             <span>新增提醒</span>
           </button>
         </div>
@@ -735,8 +738,9 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import dayjs from 'dayjs';
-import { ArrowLeft, KeyRound, Loader2, LogOut, Plus, RefreshCw } from 'lucide-vue-next';
+import { ArrowLeft, KeyRound, Loader2, LogOut, Plus, RefreshCw, Search } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
 const route = useRoute();
 const userId = computed(() => String(route.params.id));
@@ -932,14 +936,23 @@ async function saveOrder() {
 }
 
 async function deleteOrder(o: any, hard: boolean) {
-  const msg = hard ? `确定彻底永久删除订单「${o.clientName} · ${o.title}」吗？` : `确定将订单「${o.clientName} · ${o.title}」移入回收站吗？`;
-  if (!window.confirm(msg)) return;
+  const ok = await adminConfirm({
+    title: hard ? '彻底删除订单' : '移入回收站',
+    description: hard
+      ? `确定彻底永久删除订单「${o.clientName} · ${o.title}」吗？此操作无法恢复。`
+      : `确定将订单「${o.clientName} · ${o.title}」移入回收站吗？`,
+    confirmText: hard ? '彻底删除' : '移入回收站',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${userId.value}/orders/${o.id}`, { params: { hard: hard ? 'true' : undefined } });
+  adminToast(hard ? '订单已彻底删除' : '订单已移入回收站');
   await loadData();
 }
 
 async function restoreOrder(o: any) {
   await adminHttp.post(`/users/${userId.value}/orders/${o.id}/restore`);
+  adminToast('订单已恢复');
   await loadData();
 }
 
@@ -977,8 +990,15 @@ async function savePayment() {
 }
 
 async function deletePayment(p: any) {
-  if (!window.confirm(`确定删除该笔 ¥${p.amount} 的收款流水？（订单实收与尾款将自动重算）`)) return;
+  const ok = await adminConfirm({
+    title: '删除收款流水',
+    description: `确定删除该笔 ¥${p.amount} 的收款记录吗？删除后关联订单的已实收与尾款将自动重算。`,
+    confirmText: '确认删除',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${userId.value}/payments/${p.id}`);
+  adminToast('收款流水已删除');
   await loadData();
 }
 
@@ -1014,8 +1034,15 @@ async function saveExpense() {
 }
 
 async function deleteExpense(e: any) {
-  if (!window.confirm(`确定删除该笔 ¥${e.amount} 的开支记录？`)) return;
+  const ok = await adminConfirm({
+    title: '删除开支记录',
+    description: `确定删除该笔 ¥${e.amount}（${e.category}）的开支记录吗？`,
+    confirmText: '确认删除',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${userId.value}/expenses/${e.id}`);
+  adminToast('开支记录已删除');
   await loadData();
 }
 
@@ -1053,8 +1080,15 @@ async function saveClient() {
 }
 
 async function deleteClient(c: any) {
-  if (!window.confirm(`确定删除客户「${c.name}」吗？`)) return;
+  const ok = await adminConfirm({
+    title: '删除客户档案',
+    description: `确定删除客户「${c.name}」吗？`,
+    confirmText: '确认删除',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${userId.value}/clients/${c.id}`);
+  adminToast('客户已删除');
   await loadData();
 }
 
@@ -1092,8 +1126,15 @@ async function savePackage() {
 }
 
 async function deletePackage(p: any) {
-  if (!window.confirm(`确定删除套餐「${p.name}」吗？`)) return;
+  const ok = await adminConfirm({
+    title: '删除套餐模板',
+    description: `确定删除套餐「${p.name}」吗？`,
+    confirmText: '确认删除',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${userId.value}/packages/${p.id}`);
+  adminToast('套餐已删除');
   await loadData();
 }
 
@@ -1129,33 +1170,68 @@ async function saveReminder() {
 }
 
 async function deleteReminder(r: any) {
-  if (!window.confirm(`确定删除提醒「${r.title}」吗？`)) return;
+  const ok = await adminConfirm({
+    title: '删除日程提醒',
+    description: `确定删除提醒「${r.title}」吗？`,
+    confirmText: '确认删除',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${userId.value}/reminders/${r.id}`);
+  adminToast('提醒已删除');
   await loadData();
 }
 
 // Sessions / Tokens / Uploads
 async function kickSession(sessionId: string) {
-  if (!window.confirm('确定强制下线该设备吗？')) return;
+  const ok = await adminConfirm({
+    title: '强制下线设备',
+    description: '确定强制下线该设备吗？下线后该 IP 下的会话将立即失效。',
+    confirmText: '踢下线',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/sessions/${sessionId}`);
+  adminToast('设备已强制下线');
   await loadData();
 }
 
 async function kickAllSessions() {
-  if (!window.confirm('确定踢出该账号全部在线设备吗？')) return;
+  const ok = await adminConfirm({
+    title: '踢出全部在线设备',
+    description: '确定踢出该账号下的全部在线设备吗？对方需要重新输入密码登录。',
+    confirmText: '全部踢出',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/users/${userId.value}/sessions`);
+  adminToast('已踢出该账号全部设备');
   await loadData();
 }
 
 async function resetTokens() {
-  if (!window.confirm('确定重置该账号的日历订阅与快捷指令密钥？')) return;
+  const ok = await adminConfirm({
+    title: '重置订阅与快捷指令密钥',
+    description: '重置后该账号原有的日历订阅链接与 iPhone 快捷指令密钥将立即失效，需重新配置。',
+    confirmText: '确认重置',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.post(`/users/${userId.value}/reset-tokens`, { types: ['calendarToken', 'shortcutToken'] });
+  adminToast('密钥已重置');
   await loadData();
 }
 
 async function deleteUpload(uploadId: string) {
-  if (!window.confirm('确定永久删除该图片？')) return;
+  const ok = await adminConfirm({
+    title: '永久删除图片',
+    description: '确定永久删除该图片文件吗？此操作无法撤销。',
+    confirmText: '永久删除',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/uploads/${uploadId}`);
+  adminToast('图片已删除');
   await loadData();
 }
 

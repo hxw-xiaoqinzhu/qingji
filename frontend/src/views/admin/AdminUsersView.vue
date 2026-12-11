@@ -8,11 +8,11 @@
       </div>
       <div class="flex items-center gap-2">
         <button class="shadcn-btn-outline" :disabled="loading" @click="loadUsers">
-          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
         <button class="shadcn-btn-primary" @click="createModalOpen = true">
-          <UserPlus class="w-3.5 h-3.5" />
+          <UserPlus class="w-4 h-4 shrink-0" />
           <span>创建账号</span>
         </button>
       </div>
@@ -21,12 +21,12 @@
     <!-- Filters -->
     <div class="shadcn-card p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
       <div class="relative flex-1">
-        <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           v-model="searchQuery"
           type="text"
           placeholder="搜索用户名、工作室名称或手机号..."
-          class="shadcn-input w-full pl-9"
+          class="shadcn-input shadcn-input-search w-full"
           @input="debouncedLoad"
         />
       </div>
@@ -110,32 +110,32 @@
               </td>
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center justify-end gap-1.5">
-                  <router-link :to="`/admin/users/${u.id}`" class="shadcn-btn-primary h-7 px-2.5 text-xs">
-                    <Eye class="w-3.5 h-3.5" />
+                  <router-link :to="`/admin/users/${u.id}`" class="shadcn-btn-primary h-8 px-3 text-xs">
+                    <Eye class="w-4 h-4 shrink-0" />
                     <span>查看数据</span>
                   </router-link>
                   <button
-                    class="shadcn-btn-outline h-7 px-2 text-xs"
+                    class="shadcn-icon-btn w-8 h-8"
                     title="重置密码"
                     @click="openResetPwd(u)"
                   >
-                    <KeyRound class="w-3.5 h-3.5" />
+                    <KeyRound class="w-4 h-4 shrink-0" />
                   </button>
                   <button
-                    class="shadcn-btn-outline h-7 px-2 text-xs"
+                    class="shadcn-icon-btn w-8 h-8"
                     :class="u.disabled ? 'text-emerald-700 border-emerald-200 hover:bg-emerald-50' : 'text-amber-700 border-amber-200 hover:bg-amber-50'"
                     :title="u.disabled ? '启用账号' : '禁用并踢下线'"
                     @click="toggleStatus(u)"
                   >
-                    <Ban v-if="!u.disabled" class="w-3.5 h-3.5" />
-                    <CheckCircle2 v-else class="w-3.5 h-3.5" />
+                    <Ban v-if="!u.disabled" class="w-4 h-4 shrink-0" />
+                    <CheckCircle2 v-else class="w-4 h-4 shrink-0" />
                   </button>
                   <button
-                    class="shadcn-btn-outline h-7 px-2 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
+                    class="shadcn-icon-btn w-8 h-8 text-red-600 hover:bg-red-50 hover:border-red-200"
                     title="删除账号"
                     @click="openDeleteUser(u)"
                   >
-                    <Trash2 class="w-3.5 h-3.5" />
+                    <Trash2 class="w-4 h-4 shrink-0" />
                   </button>
                 </div>
               </td>
@@ -251,6 +251,7 @@ import {
   UserPlus,
 } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
 const loading = ref(false);
 const users = ref<any[]>([]);
@@ -299,11 +300,17 @@ async function loadUsers() {
 
 async function toggleStatus(u: any) {
   const nextDisabled = !u.disabled;
-  const msg = nextDisabled
-    ? `确定禁用账号 @${u.username} 吗？禁用后将立即踢出其全部在线设备且无法再登录。`
-    : `确定重新启用账号 @${u.username} 吗？`;
-  if (!window.confirm(msg)) return;
+  const ok = await adminConfirm({
+    title: nextDisabled ? `禁用账号 @${u.username}` : `重新启用账号 @${u.username}`,
+    description: nextDisabled
+      ? `禁用后将立即强制下线 @${u.username} 的全部在线设备，且该账号将无法继续登录。`
+      : `启用后 @${u.username} 将恢复正常登录与使用权限。`,
+    confirmText: nextDisabled ? '确认禁用' : '确认启用',
+    destructive: nextDisabled,
+  });
+  if (!ok) return;
   await adminHttp.patch(`/users/${u.id}/status`, { disabled: nextDisabled });
+  adminToast(nextDisabled ? `已禁用账号 @${u.username}` : `已启用账号 @${u.username}`);
   loadUsers();
 }
 

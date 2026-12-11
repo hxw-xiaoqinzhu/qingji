@@ -8,11 +8,11 @@
       </div>
       <div class="flex items-center gap-2">
         <button class="shadcn-btn-outline" :disabled="loading" @click="loadData">
-          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新数据</span>
         </button>
         <router-link to="/admin/users" class="shadcn-btn-primary">
-          <Users class="w-3.5 h-3.5" />
+          <Users class="w-4 h-4 shrink-0" />
           <span>查看全部账号数据</span>
         </router-link>
       </div>

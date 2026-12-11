@@ -103,7 +103,7 @@
           <p class="text-xs text-zinc-500 mt-0.5">最近 100 条高权限操作留痕</p>
         </div>
         <button class="shadcn-btn-outline h-8 px-2.5 text-xs" @click="loadLogs">
-          <RefreshCw class="w-3.5 h-3.5" />
+          <RefreshCw class="w-4 h-4 shrink-0" />
           <span>刷新日志</span>
         </button>
       </div>

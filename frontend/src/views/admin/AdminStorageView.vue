@@ -8,7 +8,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button class="shadcn-btn-outline" :disabled="loading" @click="loadFiles">
-          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
         <button
@@ -16,7 +16,7 @@
           :disabled="summary.orphanCount === 0 || cleaning"
           @click="cleanOrphans"
         >
-          <Trash2 class="w-3.5 h-3.5" />
+          <Trash2 class="w-4 h-4 shrink-0" />
           <span>清理孤儿图片 ({{ summary.orphanCount }})</span>
         </button>
       </div>
@@ -93,6 +93,7 @@ import { onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { RefreshCw, Trash2 } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
 const loading = ref(false);
 const cleaning = ref(false);
@@ -130,17 +131,32 @@ async function loadFiles() {
 }
 
 async function deleteFile(f: any) {
-  const warn = f.inUse ? '注意：该图片当前正在被订单或头像引用，确定仍要删除吗？' : '确定永久删除该图片？';
-  if (!window.confirm(warn)) return;
+  const ok = await adminConfirm({
+    title: '永久删除图片',
+    description: f.inUse
+      ? '注意：该图片当前正在被订单或用户头像引用，删除后对应页面将无法显示该图，确定仍要删除吗？'
+      : '确定永久删除该图片文件吗？此操作无法撤销。',
+    confirmText: '永久删除',
+    destructive: true,
+  });
+  if (!ok) return;
   await adminHttp.delete(`/uploads/${f.id}`);
+  adminToast('图片已删除');
   loadFiles();
 }
 
 async function cleanOrphans() {
-  if (!window.confirm(`确定一键清理全部 ${summary.orphanCount} 张未被引用的孤儿图片吗？`)) return;
+  const ok = await adminConfirm({
+    title: '一键清理孤儿图片',
+    description: `确定清理全部 ${summary.orphanCount} 张未被任何订单或头像引用的孤儿图片吗？将释放 ${fmtBytes(summary.orphanBytes)} 数据库空间。`,
+    confirmText: '立即清理',
+    destructive: true,
+  });
+  if (!ok) return;
   cleaning.value = true;
   try {
     await adminHttp.post('/uploads/clean-orphans');
+    adminToast('孤儿图片清理完成');
     await loadFiles();
   } finally {
     cleaning.value = false;

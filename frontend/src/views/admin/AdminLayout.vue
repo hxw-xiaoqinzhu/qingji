@@ -69,14 +69,14 @@
             class="shadcn-btn-outline flex-1 h-8 text-xs px-2"
             title="前往用户端"
           >
-            <ExternalLink class="w-3.5 h-3.5" />
+            <ExternalLink class="w-4 h-4 shrink-0" />
             <span>用户端</span>
           </router-link>
           <button
             class="shadcn-btn-outline flex-1 h-8 text-xs px-2 text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200"
             @click="handleLogout"
           >
-            <LogOut class="w-3.5 h-3.5" />
+            <LogOut class="w-4 h-4 shrink-0" />
             <span>退出</span>
           </button>
         </div>
@@ -116,6 +116,8 @@
         </div>
       </main>
     </div>
+
+    <AdminDialogHost />
   </div>
 </template>
 
@@ -137,6 +139,7 @@ import {
   X,
 } from 'lucide-vue-next';
 import { useAdminAuthStore } from '@/stores/adminAuth';
+import AdminDialogHost from '@/components/admin/AdminDialogHost.vue';
 
 const route = useRoute();
 const router = useRouter();
