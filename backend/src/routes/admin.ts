@@ -315,6 +315,12 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
         },
       }),
       prisma.paymentRecord.findMany({
+        where: {
+          order: {
+            deletedAt: null,
+            status: { not: 'CANCELLED' },
+          },
+        },
         select: {
           id: true,
           userId: true,
@@ -323,6 +329,9 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
         },
       }),
       prisma.expense.findMany({
+        where: {
+          OR: [{ orderId: null }, { order: { deletedAt: null } }],
+        },
         select: {
           id: true,
           userId: true,
@@ -524,7 +533,11 @@ router.get('/users', async (req: AdminRequest, res: Response) => {
       prisma.order.findMany({
         select: { userId: true, status: true, totalAmount: true, depositPaid: true, balanceDue: true, deletedAt: true },
       }),
-      prisma.expense.groupBy({ by: ['userId'], _sum: { amount: true } }),
+      prisma.expense.groupBy({
+        by: ['userId'],
+        where: { OR: [{ orderId: null }, { order: { deletedAt: null } }] },
+        _sum: { amount: true },
+      }),
       prisma.userSession.findMany({
         where: { expiresAt: { gt: now } },
         orderBy: { lastActiveAt: 'desc' },
@@ -742,14 +755,14 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
         },
       }),
       prisma.paymentRecord.findMany({
-        where: { userId },
+        where: { userId, order: { deletedAt: null } },
         orderBy: { paidAt: 'desc' },
         include: {
           order: { select: { id: true, title: true, clientName: true, serviceDate: true } },
         },
       }),
       prisma.expense.findMany({
-        where: { userId },
+        where: { userId, OR: [{ orderId: null }, { order: { deletedAt: null } }] },
         orderBy: { incurredAt: 'desc' },
         include: {
           order: { select: { id: true, title: true, clientName: true } },

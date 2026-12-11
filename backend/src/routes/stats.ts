@@ -51,6 +51,7 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
         where: {
           userId: req.user!.userId,
           incurredAt: { gte: rangeStartDate, lte: rangeEndDate },
+          OR: [{ orderId: null }, { order: { deletedAt: null } }],
         },
         orderBy: { incurredAt: 'desc' },
       }),
@@ -236,6 +237,7 @@ router.get('/export', async (req: AuthRequest, res: Response) => {
         where: {
           userId: req.user!.userId,
           incurredAt: { gte: startDate, lte: endDate },
+          OR: [{ orderId: null }, { order: { deletedAt: null } }],
         },
         orderBy: { incurredAt: 'asc' },
       }),
