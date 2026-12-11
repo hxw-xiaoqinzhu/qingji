@@ -199,7 +199,7 @@
               </td>
               <td class="py-3 px-4 text-right">
                 <router-link
-                  :to="{ path: '/admin/users', query: { inspect: u.id } }"
+                  :to="`/admin/users/${u.id}`"
                   class="shadcn-btn-outline h-7 px-2.5 text-xs"
                 >
                   查看数据

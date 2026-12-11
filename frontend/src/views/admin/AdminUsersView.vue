@@ -4,7 +4,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h1 class="text-xl font-semibold tracking-tight text-zinc-950">用户与全账号数据</h1>
-        <p class="text-sm text-zinc-500 mt-0.5">查看并管理所有注册账号，支持一键穿透查看每个账号下的全部业务数据</p>
+        <p class="text-sm text-zinc-500 mt-0.5">查看并管理所有注册账号，点击「查看数据」进入独立页面进行完整增删改查</p>
       </div>
       <div class="flex items-center gap-2">
         <button class="shadcn-btn-outline" :disabled="loading" @click="loadUsers">
@@ -54,7 +54,7 @@
               <th class="py-3 px-4 text-right">订单 / 客户</th>
               <th class="py-3 px-4 text-right">营收 / 实收</th>
               <th class="py-3 px-4 text-right">开支</th>
-              <th class="py-3 px-4 text-right">在线设备</th>
+              <th class="py-3 px-4 text-right">在线设备 (按 IP)</th>
               <th class="py-3 px-4">注册时间</th>
               <th class="py-3 px-4 text-right">操作</th>
             </tr>
@@ -94,15 +94,15 @@
                 ¥{{ fmtMoney(u.stats.expenses) }}
               </td>
               <td class="py-3.5 px-4 text-right tabular-nums">
-                <button
+                <router-link
                   v-if="u.stats.activeSessionsCount > 0"
+                  :to="{ path: `/admin/users/${u.id}`, query: { tab: 'sessions' } }"
                   class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-700"
-                  title="点击查看并管理该账号在线设备"
-                  @click="openInspector(u.id, 'sessions')"
+                  title="点击进入在线设备管理"
                 >
                   <MonitorSmartphone class="w-3 h-3" />
                   {{ u.stats.activeSessionsCount }} 台
-                </button>
+                </router-link>
                 <span v-else class="text-xs text-zinc-400">离线</span>
               </td>
               <td class="py-3.5 px-4 text-xs text-zinc-500 tabular-nums">
@@ -110,10 +110,10 @@
               </td>
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center justify-end gap-1.5">
-                  <button class="shadcn-btn-primary h-7 px-2.5 text-xs" @click="openInspector(u.id, 'overview')">
+                  <router-link :to="`/admin/users/${u.id}`" class="shadcn-btn-primary h-7 px-2.5 text-xs">
                     <Eye class="w-3.5 h-3.5" />
                     <span>查看数据</span>
-                  </button>
+                  </router-link>
                   <button
                     class="shadcn-btn-outline h-7 px-2 text-xs"
                     title="重置密码"
@@ -145,329 +145,6 @@
             </tr>
           </tbody>
         </table>
-      </div>
-    </div>
-
-    <!-- ============================================================ -->
-    <!-- Full Account Data Inspector Drawer                           -->
-    <!-- ============================================================ -->
-    <div v-if="inspectorOpen" class="fixed inset-0 z-50 flex justify-end">
-      <div class="fixed inset-0 bg-black/40" @click="inspectorOpen = false" />
-      <div class="relative z-10 w-full max-w-5xl bg-white h-full shadow-2xl flex flex-col border-l border-zinc-200">
-        <!-- Drawer Header -->
-        <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between shrink-0 bg-zinc-50/70">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-semibold text-zinc-950 truncate">
-                {{ inspectData?.user?.studioName || '加载中...' }}
-              </h2>
-              <span v-if="inspectData?.user" class="text-xs font-mono text-zinc-500">
-                @{{ inspectData.user.username }}
-              </span>
-              <span
-                v-if="inspectData?.user?.disabled"
-                class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700 border border-red-200"
-              >
-                已禁用
-              </span>
-            </div>
-            <p class="text-xs text-zinc-500 mt-0.5">
-              全账号数据穿透视图 · 可查看该账号下全部业务明细并管控登录设备
-            </p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button
-              v-if="inspectData?.user"
-              class="shadcn-btn-outline h-8 px-2.5 text-xs"
-              @click="resetUserTokens(inspectData.user.id)"
-            >
-              <RefreshCw class="w-3.5 h-3.5" />
-              <span>重置订阅/快捷密钥</span>
-            </button>
-            <button
-              v-if="inspectData?.sessions?.length"
-              class="shadcn-btn-outline h-8 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
-              @click="kickAllForInspectedUser"
-            >
-              <LogOut class="w-3.5 h-3.5" />
-              <span>踢出全部设备 ({{ inspectData.sessions.length }})</span>
-            </button>
-            <button class="p-1.5 rounded-lg hover:bg-zinc-200/70 text-zinc-500" @click="inspectorOpen = false">
-              <X class="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        <!-- Tabs -->
-        <div class="px-6 border-b border-zinc-200 flex items-center gap-1 overflow-x-auto shrink-0 bg-white">
-          <button
-            v-for="tab in inspectorTabs"
-            :key="tab.key"
-            class="px-3 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors"
-            :class="
-              inspectorTab === tab.key
-                ? 'border-zinc-950 text-zinc-950'
-                : 'border-transparent text-zinc-500 hover:text-zinc-900'
-            "
-            @click="inspectorTab = tab.key"
-          >
-            {{ tab.label }}
-            <span v-if="tab.count !== undefined" class="ml-1 text-[11px] text-zinc-400">({{ tab.count }})</span>
-          </button>
-        </div>
-
-        <!-- Drawer Body -->
-        <div class="flex-1 overflow-y-auto p-6 bg-[#FAFAFA]">
-          <div v-if="inspectLoading" class="py-16 flex flex-col items-center justify-center text-zinc-400 gap-2">
-            <Loader2 class="w-6 h-6 animate-spin" />
-            <span class="text-xs">正在加载该账号全部数据...</span>
-          </div>
-
-          <template v-else-if="inspectData">
-            <!-- Tab 1: Overview -->
-            <div v-if="inspectorTab === 'overview'" class="space-y-4">
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="shadcn-card p-4">
-                  <div class="text-xs text-zinc-500">总营收</div>
-                  <div class="text-lg font-bold mt-1 tabular-nums">¥{{ fmtMoney(inspectData.summary.revenue) }}</div>
-                </div>
-                <div class="shadcn-card p-4">
-                  <div class="text-xs text-zinc-500">已实收</div>
-                  <div class="text-lg font-bold mt-1 tabular-nums text-emerald-700">¥{{ fmtMoney(inspectData.summary.received) }}</div>
-                </div>
-                <div class="shadcn-card p-4">
-                  <div class="text-xs text-zinc-500">待收尾款</div>
-                  <div class="text-lg font-bold mt-1 tabular-nums text-amber-700">¥{{ fmtMoney(inspectData.summary.balanceDue) }}</div>
-                </div>
-                <div class="shadcn-card p-4">
-                  <div class="text-xs text-zinc-500">累计开支 / 净收益</div>
-                  <div class="text-lg font-bold mt-1 tabular-nums">¥{{ fmtMoney(inspectData.summary.netProfit) }}</div>
-                  <div class="text-[11px] text-zinc-400 tabular-nums">开支 ¥{{ fmtMoney(inspectData.summary.expenses) }}</div>
-                </div>
-              </div>
-
-              <div class="shadcn-card p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <div class="text-xs text-zinc-400">用户 ID</div>
-                  <div class="font-mono text-xs mt-0.5">{{ inspectData.user.id }}</div>
-                </div>
-                <div>
-                  <div class="text-xs text-zinc-400">手机号</div>
-                  <div class="mt-0.5">{{ inspectData.user.phone || '未绑定' }}</div>
-                </div>
-                <div>
-                  <div class="text-xs text-zinc-400">月度目标</div>
-                  <div class="mt-0.5 tabular-nums">¥{{ fmtMoney(inspectData.user.monthlyTarget) }}</div>
-                </div>
-                <div>
-                  <div class="text-xs text-zinc-400">注册时间</div>
-                  <div class="mt-0.5 tabular-nums">{{ fmtDateTime(inspectData.user.createdAt) }}</div>
-                </div>
-                <div>
-                  <div class="text-xs text-zinc-400">日历订阅密钥 (脱敏)</div>
-                  <div class="font-mono text-xs mt-0.5">{{ inspectData.user.calendarTokenMasked || '未生成' }}</div>
-                </div>
-                <div>
-                  <div class="text-xs text-zinc-400">快捷指令密钥 (脱敏)</div>
-                  <div class="font-mono text-xs mt-0.5">{{ inspectData.user.shortcutTokenMasked || '未生成' }}</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tab 2: Orders -->
-            <div v-else-if="inspectorTab === 'orders'" class="shadcn-card overflow-hidden">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr class="border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase text-zinc-500">
-                      <th class="py-2.5 px-3">档期日期</th>
-                      <th class="py-2.5 px-3">客户 / 标题</th>
-                      <th class="py-2.5 px-3">状态</th>
-                      <th class="py-2.5 px-3 text-right">总价</th>
-                      <th class="py-2.5 px-3 text-right">已付</th>
-                      <th class="py-2.5 px-3 text-right">尾款</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-zinc-100">
-                    <tr v-for="o in inspectData.orders" :key="o.id" :class="{ 'opacity-50 bg-zinc-50': o.deletedAt }">
-                      <td class="py-2.5 px-3 tabular-nums whitespace-nowrap">
-                        <div>{{ o.serviceDate }}</div>
-                        <div class="text-[11px] text-zinc-400">{{ o.startTime }}-{{ o.endTime }}</div>
-                      </td>
-                      <td class="py-2.5 px-3">
-                        <div class="font-medium text-zinc-900">
-                          {{ o.clientName }} · {{ o.title }}
-                          <span v-if="o.deletedAt" class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-600">回收站</span>
-                        </div>
-                        <div class="text-xs text-zinc-500">{{ o.location || '未填地点' }}</div>
-                      </td>
-                      <td class="py-2.5 px-3 text-xs">{{ statusLabel(o.status) }}</td>
-                      <td class="py-2.5 px-3 text-right tabular-nums">¥{{ fmtMoney(o.totalAmount) }}</td>
-                      <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">¥{{ fmtMoney(o.depositPaid) }}</td>
-                      <td class="py-2.5 px-3 text-right tabular-nums text-amber-700">¥{{ fmtMoney(o.balanceDue) }}</td>
-                    </tr>
-                    <tr v-if="inspectData.orders.length === 0">
-                      <td colspan="6" class="py-10 text-center text-zinc-400">暂无订单数据</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Tab 3: Payments -->
-            <div v-else-if="inspectorTab === 'payments'" class="shadcn-card overflow-hidden">
-              <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr class="border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase text-zinc-500">
-                    <th class="py-2.5 px-3">收款时间</th>
-                    <th class="py-2.5 px-3">关联订单</th>
-                    <th class="py-2.5 px-3">类型 / 渠道</th>
-                    <th class="py-2.5 px-3 text-right">金额</th>
-                    <th class="py-2.5 px-3">备注</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-100">
-                  <tr v-for="p in inspectData.payments" :key="p.id">
-                    <td class="py-2.5 px-3 text-xs tabular-nums">{{ fmtDateTime(p.paidAt) }}</td>
-                    <td class="py-2.5 px-3">{{ p.order?.clientName }} · {{ p.order?.title }}</td>
-                    <td class="py-2.5 px-3 text-xs">{{ p.type }} / {{ p.channel }}</td>
-                    <td class="py-2.5 px-3 text-right tabular-nums font-medium text-emerald-700">+¥{{ fmtMoney(p.amount) }}</td>
-                    <td class="py-2.5 px-3 text-xs text-zinc-500">{{ p.note || '-' }}</td>
-                  </tr>
-                  <tr v-if="inspectData.payments.length === 0">
-                    <td colspan="5" class="py-10 text-center text-zinc-400">暂无收款流水</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Tab 4: Expenses -->
-            <div v-else-if="inspectorTab === 'expenses'" class="shadcn-card overflow-hidden">
-              <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr class="border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase text-zinc-500">
-                    <th class="py-2.5 px-3">日期</th>
-                    <th class="py-2.5 px-3">分类</th>
-                    <th class="py-2.5 px-3 text-right">金额</th>
-                    <th class="py-2.5 px-3">备注</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-100">
-                  <tr v-for="e in inspectData.expenses" :key="e.id">
-                    <td class="py-2.5 px-3 text-xs tabular-nums">{{ fmtDateTime(e.incurredAt) }}</td>
-                    <td class="py-2.5 px-3">
-                      <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 text-xs">{{ e.category }}</span>
-                    </td>
-                    <td class="py-2.5 px-3 text-right tabular-nums font-medium text-red-600">-¥{{ fmtMoney(e.amount) }}</td>
-                    <td class="py-2.5 px-3 text-xs text-zinc-600">{{ e.note || '-' }}</td>
-                  </tr>
-                  <tr v-if="inspectData.expenses.length === 0">
-                    <td colspan="4" class="py-10 text-center text-zinc-400">暂无开支记录</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Tab 5: Clients & Packages & Reminders -->
-            <div v-else-if="inspectorTab === 'assets'" class="space-y-4">
-              <div class="shadcn-card p-4">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">
-                  客户档案 ({{ inspectData.clients.length }})
-                </h3>
-                <div class="divide-y divide-zinc-100 text-sm">
-                  <div v-for="c in inspectData.clients" :key="c.id" class="py-2 flex items-center justify-between">
-                    <div>
-                      <span class="font-medium">{{ c.name }}</span>
-                      <span v-if="c.phone" class="ml-2 text-xs text-zinc-500">{{ c.phone }}</span>
-                      <span v-if="c.wechat" class="ml-2 text-xs text-zinc-400">微信: {{ c.wechat }}</span>
-                    </div>
-                    <span class="text-xs text-zinc-500">{{ c._count?.orders || 0 }} 单</span>
-                  </div>
-                  <div v-if="inspectData.clients.length === 0" class="py-4 text-center text-xs text-zinc-400">暂无客户</div>
-                </div>
-              </div>
-
-              <div class="shadcn-card p-4">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">
-                  套餐模板 ({{ inspectData.packages.length }})
-                </h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div v-for="pkg in inspectData.packages" :key="pkg.id" class="p-3 rounded-lg border border-zinc-200 bg-zinc-50/50">
-                    <div class="flex items-center justify-between">
-                      <span class="font-medium text-sm">{{ pkg.name }}</span>
-                      <span class="font-semibold text-sm tabular-nums">¥{{ fmtMoney(pkg.price) }}</span>
-                    </div>
-                    <div class="text-xs text-zinc-500 mt-1">{{ pkg.description || '无描述' }}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="shadcn-card p-4">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">
-                  日程提醒 ({{ inspectData.reminders.length }})
-                </h3>
-                <div class="divide-y divide-zinc-100 text-sm">
-                  <div v-for="r in inspectData.reminders" :key="r.id" class="py-2 flex items-center justify-between">
-                    <div>
-                      <span class="font-medium">{{ r.title }}</span>
-                      <span class="ml-2 text-xs text-zinc-500">{{ r.solarDate }} ({{ r.calendarType }})</span>
-                    </div>
-                    <span class="text-xs text-zinc-400">{{ r.repeatType }}</span>
-                  </div>
-                  <div v-if="inspectData.reminders.length === 0" class="py-4 text-center text-xs text-zinc-400">暂无提醒</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tab 6: Sessions -->
-            <div v-else-if="inspectorTab === 'sessions'" class="shadcn-card overflow-hidden">
-              <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr class="border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase text-zinc-500">
-                    <th class="py-2.5 px-3">设备信息</th>
-                    <th class="py-2.5 px-3">IP 地址</th>
-                    <th class="py-2.5 px-3">最近活跃</th>
-                    <th class="py-2.5 px-3 text-right">操作</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-100">
-                  <tr v-for="s in inspectData.sessions" :key="s.id">
-                    <td class="py-2.5 px-3 font-medium">{{ s.deviceInfo }}</td>
-                    <td class="py-2.5 px-3 font-mono text-xs text-zinc-600">{{ s.ip }}</td>
-                    <td class="py-2.5 px-3 text-xs tabular-nums text-zinc-500">{{ fmtDateTime(s.lastActiveAt) }}</td>
-                    <td class="py-2.5 px-3 text-right">
-                      <button
-                        class="shadcn-btn-outline h-7 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
-                        @click="kickSingleSession(s.id)"
-                      >
-                        踢下线
-                      </button>
-                    </td>
-                  </tr>
-                  <tr v-if="inspectData.sessions.length === 0">
-                    <td colspan="4" class="py-10 text-center text-zinc-400">该账号当前无在线设备</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Tab 7: Uploads -->
-            <div v-else-if="inspectorTab === 'uploads'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              <div v-for="f in inspectData.uploads" :key="f.id" class="shadcn-card overflow-hidden flex flex-col">
-                <a :href="f.url" target="_blank" class="aspect-square bg-zinc-100 overflow-hidden block">
-                  <img :src="f.url" class="w-full h-full object-cover" loading="lazy" />
-                </a>
-                <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
-                  <span class="text-zinc-500 tabular-nums">{{ (f.size / 1024).toFixed(1) }} KB</span>
-                  <button class="text-red-600 hover:underline" @click="deleteInspectedUpload(f.id)">删除</button>
-                </div>
-              </div>
-              <div v-if="inspectData.uploads.length === 0" class="col-span-full py-12 text-center text-sm text-zinc-400">
-                该账号暂无上传图片
-              </div>
-            </div>
-          </template>
-        </div>
       </div>
     </div>
 
@@ -560,26 +237,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import {
   Ban,
   CheckCircle2,
   Eye,
   KeyRound,
-  Loader2,
-  LogOut,
   MonitorSmartphone,
   RefreshCw,
   Search,
   Trash2,
   UserPlus,
-  X,
 } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 
-const route = useRoute();
 const loading = ref(false);
 const users = ref<any[]>([]);
 const searchQuery = ref('');
@@ -591,24 +263,6 @@ const statusOptions: Array<{ value: 'all' | 'active' | 'disabled'; label: string
   { value: 'disabled', label: '已禁用' },
 ];
 
-// Inspector state
-const inspectorOpen = ref(false);
-const inspectLoading = ref(false);
-const inspectUserId = ref('');
-const inspectData = ref<any>(null);
-const inspectorTab = ref('overview');
-
-const inspectorTabs = computed(() => [
-  { key: 'overview', label: '概览' },
-  { key: 'orders', label: '订单档期', count: inspectData.value?.orders?.length },
-  { key: 'payments', label: '收款流水', count: inspectData.value?.payments?.length },
-  { key: 'expenses', label: '日常开支', count: inspectData.value?.expenses?.length },
-  { key: 'assets', label: '客户/套餐/提醒', count: inspectData.value?.clients?.length },
-  { key: 'sessions', label: '在线设备', count: inspectData.value?.sessions?.length },
-  { key: 'uploads', label: '上传图片', count: inspectData.value?.uploads?.length },
-]);
-
-// Modals
 const createModalOpen = ref(false);
 const createForm = reactive({ username: '', password: '', studioName: '', phone: '' });
 const resetPwdTarget = ref<any>(null);
@@ -630,19 +284,6 @@ function fmtMoney(v?: number) {
 function fmtDate(t: string) {
   return dayjs(t).format('YYYY-MM-DD');
 }
-function fmtDateTime(t: string) {
-  return dayjs(t).format('YYYY-MM-DD HH:mm');
-}
-function statusLabel(s: string) {
-  const map: Record<string, string> = {
-    RESERVED: '已预约',
-    LOCKED: '已锁档',
-    COMPLETED: '已完成',
-    SETTLED: '已结清',
-    CANCELLED: '已取消',
-  };
-  return map[s] || s;
-}
 
 async function loadUsers() {
   loading.value = true;
@@ -654,47 +295,6 @@ async function loadUsers() {
   } finally {
     loading.value = false;
   }
-}
-
-async function openInspector(userId: string, initialTab = 'overview') {
-  inspectUserId.value = userId;
-  inspectorTab.value = initialTab;
-  inspectorOpen.value = true;
-  inspectLoading.value = true;
-  inspectData.value = null;
-  try {
-    const { data } = await adminHttp.get(`/users/${userId}/data`);
-    inspectData.value = data;
-  } finally {
-    inspectLoading.value = false;
-  }
-}
-
-async function kickSingleSession(sessionId: string) {
-  if (!window.confirm('确定要强制下线该设备吗？')) return;
-  await adminHttp.delete(`/sessions/${sessionId}`);
-  await openInspector(inspectUserId.value, 'sessions');
-  loadUsers();
-}
-
-async function kickAllForInspectedUser() {
-  if (!window.confirm('确定要将该账号所有在线设备全部强制下线吗？')) return;
-  await adminHttp.delete(`/users/${inspectUserId.value}/sessions`);
-  await openInspector(inspectUserId.value, 'sessions');
-  loadUsers();
-}
-
-async function resetUserTokens(userId: string) {
-  if (!window.confirm('确定重置该账号的日历订阅密钥与快捷指令密钥？旧链接将立即失效。')) return;
-  await adminHttp.post(`/users/${userId}/reset-tokens`, { types: ['calendarToken', 'shortcutToken'] });
-  await openInspector(userId, inspectorTab.value);
-}
-
-async function deleteInspectedUpload(uploadId: string) {
-  if (!window.confirm('确定永久删除该图片？')) return;
-  await adminHttp.delete(`/uploads/${uploadId}`);
-  await openInspector(inspectUserId.value, 'uploads');
-  loadUsers();
 }
 
 async function toggleStatus(u: any) {
@@ -774,11 +374,7 @@ async function submitDeleteUser() {
   }
 }
 
-onMounted(async () => {
-  await loadUsers();
-  const inspectId = typeof route.query.inspect === 'string' ? route.query.inspect : '';
-  if (inspectId) {
-    openInspector(inspectId, 'overview');
-  }
+onMounted(() => {
+  loadUsers();
 });
 </script>

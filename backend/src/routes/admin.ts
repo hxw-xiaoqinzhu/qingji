@@ -64,6 +64,33 @@ function csvCell(v: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+function dedupeSessionsByUserIp<T extends { userId: string; ip: string; lastActiveAt: Date }>(list: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const s of list) {
+    const key = `${s.userId}::${s.ip}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(s);
+  }
+  return out;
+}
+
+async function recalcOrderPayments(orderId: string) {
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) return;
+  const agg = await prisma.paymentRecord.aggregate({
+    where: { orderId },
+    _sum: { amount: true },
+  });
+  const depositPaid = Number((agg._sum.amount || 0).toFixed(2));
+  const balanceDue = Number(Math.max(0, order.totalAmount - depositPaid).toFixed(2));
+  await prisma.order.update({
+    where: { id: orderId },
+    data: { depositPaid, balanceDue },
+  });
+}
+
 // ============================================================
 // 1. Admin Auth (Login / First-login Force Password Change / Me)
 // ============================================================
@@ -240,7 +267,7 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
 
     const [
       users,
-      activeSessionsCount,
+      activeSessionsRaw,
       orders,
       payments,
       expenses,
@@ -268,7 +295,11 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
         },
         orderBy: { createdAt: 'asc' },
       }),
-      prisma.userSession.count({ where: { expiresAt: { gt: now } } }),
+      prisma.userSession.findMany({
+        where: { expiresAt: { gt: now } },
+        orderBy: { lastActiveAt: 'desc' },
+        select: { userId: true, ip: true, lastActiveAt: true },
+      }),
       prisma.order.findMany({
         select: {
           id: true,
@@ -304,12 +335,12 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       prisma.adminAuditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
     ]);
 
-    const activeSessionsByUser = await prisma.userSession.groupBy({
-      by: ['userId'],
-      where: { expiresAt: { gt: now } },
-      _count: { id: true },
-    });
-    const sessionCountMap = new Map(activeSessionsByUser.map((s) => [s.userId, s._count.id]));
+    const dedupedSessions = dedupeSessionsByUserIp(activeSessionsRaw);
+    const activeSessionsCount = dedupedSessions.length;
+    const sessionCountMap = new Map<string, number>();
+    for (const s of dedupedSessions) {
+      sessionCountMap.set(s.userId, (sessionCountMap.get(s.userId) || 0) + 1);
+    }
 
     const uploadsByUser = await prisma.uploadedFile.groupBy({
       by: ['userId'],
@@ -487,16 +518,15 @@ router.get('/users', async (req: AdminRequest, res: Response) => {
       },
     });
 
-    const [orders, expenses, activeSessions, uploads] = await Promise.all([
+    const [orders, expenses, activeSessionsRaw, uploads] = await Promise.all([
       prisma.order.findMany({
         select: { userId: true, status: true, totalAmount: true, depositPaid: true, balanceDue: true, deletedAt: true },
       }),
       prisma.expense.groupBy({ by: ['userId'], _sum: { amount: true } }),
-      prisma.userSession.groupBy({
-        by: ['userId'],
+      prisma.userSession.findMany({
         where: { expiresAt: { gt: now } },
-        _count: { id: true },
-        _max: { lastActiveAt: true },
+        orderBy: { lastActiveAt: 'desc' },
+        select: { userId: true, ip: true, lastActiveAt: true },
       }),
       prisma.uploadedFile.groupBy({
         by: ['userId'],
@@ -528,9 +558,15 @@ router.get('/users', async (req: AdminRequest, res: Response) => {
     }
 
     const expenseMap = new Map(expenses.map((e) => [e.userId, e._sum.amount || 0]));
-    const sessionMap = new Map(
-      activeSessions.map((s) => [s.userId, { count: s._count.id, lastActiveAt: s._max.lastActiveAt }])
-    );
+    const sessionMap = new Map<string, { count: number; lastActiveAt: Date | null }>();
+    for (const s of dedupeSessionsByUserIp(activeSessionsRaw)) {
+      const cur = sessionMap.get(s.userId) || { count: 0, lastActiveAt: null };
+      cur.count += 1;
+      if (!cur.lastActiveAt || s.lastActiveAt > cur.lastActiveAt) {
+        cur.lastActiveAt = s.lastActiveAt;
+      }
+      sessionMap.set(s.userId, cur);
+    }
     const uploadMap = new Map(
       uploads.map((u) => [u.userId || '', { count: u._count.id, bytes: u._sum.size || 0 }])
     );
@@ -733,7 +769,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
       prisma.userSession.findMany({
         where: { userId, expiresAt: { gt: now } },
         orderBy: { lastActiveAt: 'desc' },
-        select: { id: true, deviceInfo: true, ip: true, lastActiveAt: true, createdAt: true, expiresAt: true },
+        select: { id: true, userId: true, deviceInfo: true, ip: true, lastActiveAt: true, createdAt: true, expiresAt: true },
       }),
       prisma.uploadedFile.findMany({
         where: { userId },
@@ -742,6 +778,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
       }),
     ]);
 
+    const dedupedUserSessions = dedupeSessionsByUserIp(sessions);
     const activeOrders = orders.filter((o) => !o.deletedAt);
     const validOrders = activeOrders.filter((o) => o.status !== 'CANCELLED');
     const revenue = validOrders.reduce((s, o) => s + o.totalAmount, 0);
@@ -769,7 +806,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
         clientsCount: clients.length,
         packagesCount: packages.length,
         remindersCount: reminders.filter((r) => !r.deletedAt).length,
-        activeSessionsCount: sessions.length,
+        activeSessionsCount: dedupedUserSessions.length,
         uploadsCount: uploads.length,
         uploadsBytes,
       },
@@ -779,7 +816,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
       clients,
       packages,
       reminders,
-      sessions,
+      sessions: dedupedUserSessions,
       uploads: uploads.map((f) => ({ ...f, url: `/uploads/${f.filename}` })),
     });
   } catch (err) {
@@ -964,12 +1001,13 @@ router.get('/sessions', async (req: AdminRequest, res: Response) => {
       },
     });
 
+    const deduped = dedupeSessionsByUserIp(sessions);
     const filtered = q
-      ? sessions.filter((s) => {
+      ? deduped.filter((s) => {
           const hay = `${s.user.username} ${s.user.studioName} ${s.deviceInfo} ${s.ip}`.toLowerCase();
           return hay.includes(q);
         })
-      : sessions;
+      : deduped;
 
     res.json({ sessions: filtered });
   } catch (err) {
@@ -990,7 +1028,9 @@ router.delete('/sessions/:id', async (req: AdminRequest, res: Response) => {
       return;
     }
 
-    await prisma.userSession.delete({ where: { id: sessionId } });
+    await prisma.userSession.deleteMany({
+      where: { userId: existing.userId, ip: existing.ip },
+    });
     await logAdminAudit(
       req.admin!.adminId,
       'SESSION_KICK',
@@ -1371,6 +1411,577 @@ router.get('/audit-logs', async (req: AdminRequest, res: Response) => {
   } catch (err) {
     console.error('Admin audit logs error:', err);
     res.status(500).json({ error: '获取审计日志失败' });
+  }
+});
+
+// ============================================================
+// 8. Full Per-Account Data CRUD (Profile / Orders / Payments / Expenses / Clients / Packages / Reminders)
+// ============================================================
+
+router.put('/users/:userId/profile', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const { studioName, phone, monthlyTarget, bio } = req.body || {};
+    const data: any = {};
+    if (typeof studioName === 'string' && studioName.trim()) data.studioName = studioName.trim().slice(0, 50);
+    if (typeof phone === 'string' || phone === null) data.phone = phone ? String(phone).trim().slice(0, 20) : null;
+    if (typeof monthlyTarget === 'number' && Number.isFinite(monthlyTarget) && monthlyTarget >= 0) {
+      data.monthlyTarget = monthlyTarget;
+    }
+    if (typeof bio === 'string') data.bio = bio.trim().slice(0, 120);
+
+    const updated = await prisma.user.update({ where: { id: userId }, data });
+    await logAdminAudit(req.admin!.adminId, 'USER_PROFILE_UPDATE', 'User', userId, `修改用户 ${updated.username} 的基础资料`, req);
+    res.json({ user: updated });
+  } catch (err: any) {
+    console.error('Admin update user profile error:', err);
+    res.status(err?.code === 'P2002' ? 409 : 500).json({ error: err?.code === 'P2002' ? '手机号已被其他账号占用' : '更新资料失败' });
+  }
+});
+
+// --- Orders CRUD ---
+router.post('/users/:userId/orders', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const b = req.body || {};
+    const clientName = String(b.clientName || '').trim();
+    const title = String(b.title || '').trim();
+    const serviceDate = String(b.serviceDate || '').trim();
+    if (!clientName || !title || !serviceDate) {
+      res.status(400).json({ error: '请填写客户姓名、服务标题和档期日期' });
+      return;
+    }
+
+    const totalAmount = Math.max(0, Number(b.totalAmount) || 0);
+    const depositPaid = Math.max(0, Number(b.depositPaid) || 0);
+    const balanceDue = Number(Math.max(0, totalAmount - depositPaid).toFixed(2));
+
+    const order = await prisma.order.create({
+      data: {
+        userId,
+        clientName,
+        clientPhone: b.clientPhone ? String(b.clientPhone).trim() : null,
+        title,
+        serviceType: String(b.serviceType || '新娘全天跟妆').trim(),
+        serviceDate,
+        endDate: b.endDate ? String(b.endDate).trim() : null,
+        startTime: String(b.startTime || '06:00').trim(),
+        endTime: String(b.endTime || '14:00').trim(),
+        location: String(b.location || '').trim(),
+        status: String(b.status || 'RESERVED'),
+        basePrice: totalAmount,
+        totalAmount,
+        depositPaid,
+        balanceDue,
+        notes: String(b.notes || '').trim(),
+      },
+    });
+
+    if (depositPaid > 0) {
+      await prisma.paymentRecord.create({
+        data: {
+          userId,
+          orderId: order.id,
+          type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
+          amount: depositPaid,
+          channel: 'WECHAT',
+          note: '超管后台建单记录',
+        },
+      });
+    }
+
+    await logAdminAudit(req.admin!.adminId, 'ORDER_CREATE', 'Order', order.id, `为用户新建订单：${clientName} · ${title} (¥${totalAmount})`, req);
+    res.status(201).json({ order });
+  } catch (err) {
+    console.error('Admin create order error:', err);
+    res.status(500).json({ error: '新建订单失败' });
+  }
+});
+
+router.put('/users/:userId/orders/:orderId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const orderId = String(req.params.orderId);
+    const existing = await prisma.order.findFirst({ where: { id: orderId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '订单不存在' });
+      return;
+    }
+
+    const b = req.body || {};
+    const totalAmount = b.totalAmount !== undefined ? Math.max(0, Number(b.totalAmount) || 0) : existing.totalAmount;
+    const depositPaid = b.depositPaid !== undefined ? Math.max(0, Number(b.depositPaid) || 0) : existing.depositPaid;
+    const balanceDue = Number(Math.max(0, totalAmount - depositPaid).toFixed(2));
+
+    const updated = await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        ...(b.clientName !== undefined ? { clientName: String(b.clientName).trim() } : {}),
+        ...(b.clientPhone !== undefined ? { clientPhone: b.clientPhone ? String(b.clientPhone).trim() : null } : {}),
+        ...(b.title !== undefined ? { title: String(b.title).trim() } : {}),
+        ...(b.serviceType !== undefined ? { serviceType: String(b.serviceType).trim() } : {}),
+        ...(b.serviceDate !== undefined ? { serviceDate: String(b.serviceDate).trim() } : {}),
+        ...(b.startTime !== undefined ? { startTime: String(b.startTime).trim() } : {}),
+        ...(b.endTime !== undefined ? { endTime: String(b.endTime).trim() } : {}),
+        ...(b.location !== undefined ? { location: String(b.location).trim() } : {}),
+        ...(b.status !== undefined ? { status: String(b.status) } : {}),
+        ...(b.notes !== undefined ? { notes: String(b.notes).trim() } : {}),
+        basePrice: totalAmount,
+        totalAmount,
+        depositPaid,
+        balanceDue,
+      },
+    });
+
+    await logAdminAudit(req.admin!.adminId, 'ORDER_UPDATE', 'Order', orderId, `修改订单：${updated.clientName} · ${updated.title}`, req);
+    res.json({ order: updated });
+  } catch (err) {
+    console.error('Admin update order error:', err);
+    res.status(500).json({ error: '更新订单失败' });
+  }
+});
+
+router.delete('/users/:userId/orders/:orderId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const orderId = String(req.params.orderId);
+    const hard = req.query.hard === 'true';
+    const existing = await prisma.order.findFirst({ where: { id: orderId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '订单不存在' });
+      return;
+    }
+
+    if (hard) {
+      await prisma.order.delete({ where: { id: orderId } });
+      await logAdminAudit(req.admin!.adminId, 'ORDER_DELETE_HARD', 'Order', orderId, `永久删除订单：${existing.clientName} · ${existing.title}`, req);
+    } else {
+      await prisma.order.update({ where: { id: orderId }, data: { deletedAt: new Date() } });
+      await logAdminAudit(req.admin!.adminId, 'ORDER_DELETE_SOFT', 'Order', orderId, `移入回收站订单：${existing.clientName} · ${existing.title}`, req);
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin delete order error:', err);
+    res.status(500).json({ error: '删除订单失败' });
+  }
+});
+
+router.post('/users/:userId/orders/:orderId/restore', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const orderId = String(req.params.orderId);
+    const existing = await prisma.order.findFirst({ where: { id: orderId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '订单不存在' });
+      return;
+    }
+    await prisma.order.update({ where: { id: orderId }, data: { deletedAt: null } });
+    await logAdminAudit(req.admin!.adminId, 'ORDER_RESTORE', 'Order', orderId, `从回收站恢复订单：${existing.clientName} · ${existing.title}`, req);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin restore order error:', err);
+    res.status(500).json({ error: '恢复订单失败' });
+  }
+});
+
+// --- Payments CRUD ---
+router.post('/users/:userId/payments', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const b = req.body || {};
+    const orderId = String(b.orderId || '').trim();
+    const amount = Number(b.amount);
+    if (!orderId || !Number.isFinite(amount) || amount <= 0) {
+      res.status(400).json({ error: '请选择关联订单并填写有效收款金额' });
+      return;
+    }
+    const order = await prisma.order.findFirst({ where: { id: orderId, userId } });
+    if (!order) {
+      res.status(404).json({ error: '关联订单不存在' });
+      return;
+    }
+
+    const payment = await prisma.paymentRecord.create({
+      data: {
+        userId,
+        orderId,
+        type: String(b.type || 'DEPOSIT'),
+        amount,
+        channel: String(b.channel || 'WECHAT'),
+        paidAt: b.paidAt ? new Date(b.paidAt) : new Date(),
+        note: String(b.note || '').trim(),
+      },
+    });
+    await recalcOrderPayments(orderId);
+    await logAdminAudit(req.admin!.adminId, 'PAYMENT_CREATE', 'PaymentRecord', payment.id, `新增收款 ¥${amount}（${order.clientName}）`, req);
+    res.status(201).json({ payment });
+  } catch (err) {
+    console.error('Admin create payment error:', err);
+    res.status(500).json({ error: '新增收款记录失败' });
+  }
+});
+
+router.put('/users/:userId/payments/:paymentId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const paymentId = String(req.params.paymentId);
+    const existing = await prisma.paymentRecord.findFirst({ where: { id: paymentId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '收款记录不存在' });
+      return;
+    }
+
+    const b = req.body || {};
+    const amount = b.amount !== undefined ? Number(b.amount) : existing.amount;
+    if (!Number.isFinite(amount) || amount <= 0) {
+      res.status(400).json({ error: '收款金额必须大于 0' });
+      return;
+    }
+
+    const updated = await prisma.paymentRecord.update({
+      where: { id: paymentId },
+      data: {
+        amount,
+        ...(b.type !== undefined ? { type: String(b.type) } : {}),
+        ...(b.channel !== undefined ? { channel: String(b.channel) } : {}),
+        ...(b.paidAt ? { paidAt: new Date(b.paidAt) } : {}),
+        ...(b.note !== undefined ? { note: String(b.note).trim() } : {}),
+      },
+    });
+    await recalcOrderPayments(existing.orderId);
+    await logAdminAudit(req.admin!.adminId, 'PAYMENT_UPDATE', 'PaymentRecord', paymentId, `修改收款记录金额为 ¥${amount}`, req);
+    res.json({ payment: updated });
+  } catch (err) {
+    console.error('Admin update payment error:', err);
+    res.status(500).json({ error: '修改收款记录失败' });
+  }
+});
+
+router.delete('/users/:userId/payments/:paymentId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const paymentId = String(req.params.paymentId);
+    const existing = await prisma.paymentRecord.findFirst({ where: { id: paymentId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '收款记录不存在' });
+      return;
+    }
+    await prisma.paymentRecord.delete({ where: { id: paymentId } });
+    await recalcOrderPayments(existing.orderId);
+    await logAdminAudit(req.admin!.adminId, 'PAYMENT_DELETE', 'PaymentRecord', paymentId, `删除收款记录 ¥${existing.amount}`, req);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin delete payment error:', err);
+    res.status(500).json({ error: '删除收款记录失败' });
+  }
+});
+
+// --- Expenses CRUD ---
+router.post('/users/:userId/expenses', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const b = req.body || {};
+    const amount = Number(b.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      res.status(400).json({ error: '请填写有效的开支金额' });
+      return;
+    }
+    const expense = await prisma.expense.create({
+      data: {
+        userId,
+        category: String(b.category || '其他').trim(),
+        amount,
+        incurredAt: b.incurredAt ? new Date(b.incurredAt) : new Date(),
+        note: String(b.note || '').trim(),
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'EXPENSE_CREATE', 'Expense', expense.id, `新增开支 ${expense.category} ¥${amount}`, req);
+    res.status(201).json({ expense });
+  } catch (err) {
+    console.error('Admin create expense error:', err);
+    res.status(500).json({ error: '新增开支失败' });
+  }
+});
+
+router.put('/users/:userId/expenses/:expenseId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const expenseId = String(req.params.expenseId);
+    const existing = await prisma.expense.findFirst({ where: { id: expenseId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '开支记录不存在' });
+      return;
+    }
+    const b = req.body || {};
+    const amount = b.amount !== undefined ? Number(b.amount) : existing.amount;
+    if (!Number.isFinite(amount) || amount <= 0) {
+      res.status(400).json({ error: '开支金额必须大于 0' });
+      return;
+    }
+    const updated = await prisma.expense.update({
+      where: { id: expenseId },
+      data: {
+        amount,
+        ...(b.category !== undefined ? { category: String(b.category).trim() } : {}),
+        ...(b.incurredAt ? { incurredAt: new Date(b.incurredAt) } : {}),
+        ...(b.note !== undefined ? { note: String(b.note).trim() } : {}),
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'EXPENSE_UPDATE', 'Expense', expenseId, `修改开支为 ${updated.category} ¥${amount}`, req);
+    res.json({ expense: updated });
+  } catch (err) {
+    console.error('Admin update expense error:', err);
+    res.status(500).json({ error: '修改开支失败' });
+  }
+});
+
+router.delete('/users/:userId/expenses/:expenseId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const expenseId = String(req.params.expenseId);
+    const existing = await prisma.expense.findFirst({ where: { id: expenseId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '开支记录不存在' });
+      return;
+    }
+    await prisma.expense.delete({ where: { id: expenseId } });
+    await logAdminAudit(req.admin!.adminId, 'EXPENSE_DELETE', 'Expense', expenseId, `删除开支 ${existing.category} ¥${existing.amount}`, req);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin delete expense error:', err);
+    res.status(500).json({ error: '删除开支失败' });
+  }
+});
+
+// --- Clients CRUD ---
+router.post('/users/:userId/clients', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const b = req.body || {};
+    const name = String(b.name || '').trim();
+    if (!name) {
+      res.status(400).json({ error: '请填写客户姓名' });
+      return;
+    }
+    const client = await prisma.client.create({
+      data: {
+        userId,
+        name,
+        phone: b.phone ? String(b.phone).trim() : null,
+        wechat: b.wechat ? String(b.wechat).trim() : null,
+        source: b.source ? String(b.source).trim() : null,
+        skinType: b.skinType ? String(b.skinType).trim() : null,
+        allergyNote: b.allergyNote ? String(b.allergyNote).trim() : null,
+        hairNote: b.hairNote ? String(b.hairNote).trim() : null,
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'CLIENT_CREATE', 'Client', client.id, `新增客户：${name}`, req);
+    res.status(201).json({ client });
+  } catch (err) {
+    console.error('Admin create client error:', err);
+    res.status(500).json({ error: '新增客户失败' });
+  }
+});
+
+router.put('/users/:userId/clients/:clientId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const clientId = String(req.params.clientId);
+    const existing = await prisma.client.findFirst({ where: { id: clientId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '客户不存在' });
+      return;
+    }
+    const b = req.body || {};
+    const updated = await prisma.client.update({
+      where: { id: clientId },
+      data: {
+        ...(b.name !== undefined ? { name: String(b.name).trim() } : {}),
+        ...(b.phone !== undefined ? { phone: b.phone ? String(b.phone).trim() : null } : {}),
+        ...(b.wechat !== undefined ? { wechat: b.wechat ? String(b.wechat).trim() : null } : {}),
+        ...(b.source !== undefined ? { source: b.source ? String(b.source).trim() : null } : {}),
+        ...(b.skinType !== undefined ? { skinType: b.skinType ? String(b.skinType).trim() : null } : {}),
+        ...(b.allergyNote !== undefined ? { allergyNote: b.allergyNote ? String(b.allergyNote).trim() : null } : {}),
+        ...(b.hairNote !== undefined ? { hairNote: b.hairNote ? String(b.hairNote).trim() : null } : {}),
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'CLIENT_UPDATE', 'Client', clientId, `修改客户：${updated.name}`, req);
+    res.json({ client: updated });
+  } catch (err) {
+    console.error('Admin update client error:', err);
+    res.status(500).json({ error: '修改客户失败' });
+  }
+});
+
+router.delete('/users/:userId/clients/:clientId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const clientId = String(req.params.clientId);
+    const existing = await prisma.client.findFirst({ where: { id: clientId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '客户不存在' });
+      return;
+    }
+    await prisma.client.delete({ where: { id: clientId } });
+    await logAdminAudit(req.admin!.adminId, 'CLIENT_DELETE', 'Client', clientId, `删除客户：${existing.name}`, req);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin delete client error:', err);
+    res.status(500).json({ error: '删除客户失败' });
+  }
+});
+
+// --- Packages CRUD ---
+router.post('/users/:userId/packages', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const b = req.body || {};
+    const name = String(b.name || '').trim();
+    const price = Number(b.price);
+    if (!name || !Number.isFinite(price) || price < 0) {
+      res.status(400).json({ error: '请填写套餐名称与有效价格' });
+      return;
+    }
+    const pkg = await prisma.packageTemplate.create({
+      data: {
+        userId,
+        name,
+        category: String(b.category || 'MAIN'),
+        price,
+        defaultDurationMin: Math.max(0, Number(b.defaultDurationMin) || 360),
+        description: String(b.description || '').trim(),
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'PACKAGE_CREATE', 'PackageTemplate', pkg.id, `新增套餐：${name} (¥${price})`, req);
+    res.status(201).json({ package: pkg });
+  } catch (err) {
+    console.error('Admin create package error:', err);
+    res.status(500).json({ error: '新增套餐失败' });
+  }
+});
+
+router.put('/users/:userId/packages/:packageId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const packageId = String(req.params.packageId);
+    const existing = await prisma.packageTemplate.findFirst({ where: { id: packageId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '套餐不存在' });
+      return;
+    }
+    const b = req.body || {};
+    const updated = await prisma.packageTemplate.update({
+      where: { id: packageId },
+      data: {
+        ...(b.name !== undefined ? { name: String(b.name).trim() } : {}),
+        ...(b.category !== undefined ? { category: String(b.category) } : {}),
+        ...(b.price !== undefined ? { price: Math.max(0, Number(b.price) || 0) } : {}),
+        ...(b.defaultDurationMin !== undefined ? { defaultDurationMin: Math.max(0, Number(b.defaultDurationMin) || 0) } : {}),
+        ...(b.description !== undefined ? { description: String(b.description).trim() } : {}),
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'PACKAGE_UPDATE', 'PackageTemplate', packageId, `修改套餐：${updated.name}`, req);
+    res.json({ package: updated });
+  } catch (err) {
+    console.error('Admin update package error:', err);
+    res.status(500).json({ error: '修改套餐失败' });
+  }
+});
+
+router.delete('/users/:userId/packages/:packageId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const packageId = String(req.params.packageId);
+    const existing = await prisma.packageTemplate.findFirst({ where: { id: packageId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '套餐不存在' });
+      return;
+    }
+    await prisma.packageTemplate.delete({ where: { id: packageId } });
+    await logAdminAudit(req.admin!.adminId, 'PACKAGE_DELETE', 'PackageTemplate', packageId, `删除套餐：${existing.name}`, req);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin delete package error:', err);
+    res.status(500).json({ error: '删除套餐失败' });
+  }
+});
+
+// --- Reminders CRUD ---
+router.post('/users/:userId/reminders', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const b = req.body || {};
+    const title = String(b.title || '').trim();
+    const solarDate = String(b.solarDate || '').trim();
+    if (!title || !solarDate) {
+      res.status(400).json({ error: '请填写提醒标题和日期' });
+      return;
+    }
+    const reminder = await prisma.calendarReminder.create({
+      data: {
+        userId,
+        type: String(b.type || 'TASK'),
+        title,
+        calendarType: String(b.calendarType || 'SOLAR'),
+        solarDate,
+        repeatType: String(b.repeatType || 'NONE'),
+        remindTime: b.remindTime ? String(b.remindTime).trim() : null,
+        note: String(b.note || '').trim(),
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'REMINDER_CREATE', 'CalendarReminder', reminder.id, `新增提醒：${title}`, req);
+    res.status(201).json({ reminder });
+  } catch (err) {
+    console.error('Admin create reminder error:', err);
+    res.status(500).json({ error: '新增提醒失败' });
+  }
+});
+
+router.put('/users/:userId/reminders/:reminderId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const reminderId = String(req.params.reminderId);
+    const existing = await prisma.calendarReminder.findFirst({ where: { id: reminderId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '提醒不存在' });
+      return;
+    }
+    const b = req.body || {};
+    const updated = await prisma.calendarReminder.update({
+      where: { id: reminderId },
+      data: {
+        ...(b.title !== undefined ? { title: String(b.title).trim() } : {}),
+        ...(b.type !== undefined ? { type: String(b.type) } : {}),
+        ...(b.calendarType !== undefined ? { calendarType: String(b.calendarType) } : {}),
+        ...(b.solarDate !== undefined ? { solarDate: String(b.solarDate).trim() } : {}),
+        ...(b.repeatType !== undefined ? { repeatType: String(b.repeatType) } : {}),
+        ...(b.remindTime !== undefined ? { remindTime: b.remindTime ? String(b.remindTime).trim() : null } : {}),
+        ...(b.note !== undefined ? { note: String(b.note).trim() } : {}),
+      },
+    });
+    await logAdminAudit(req.admin!.adminId, 'REMINDER_UPDATE', 'CalendarReminder', reminderId, `修改提醒：${updated.title}`, req);
+    res.json({ reminder: updated });
+  } catch (err) {
+    console.error('Admin update reminder error:', err);
+    res.status(500).json({ error: '修改提醒失败' });
+  }
+});
+
+router.delete('/users/:userId/reminders/:reminderId', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.params.userId);
+    const reminderId = String(req.params.reminderId);
+    const existing = await prisma.calendarReminder.findFirst({ where: { id: reminderId, userId } });
+    if (!existing) {
+      res.status(404).json({ error: '提醒不存在' });
+      return;
+    }
+    await prisma.calendarReminder.delete({ where: { id: reminderId } });
+    await logAdminAudit(req.admin!.adminId, 'REMINDER_DELETE', 'CalendarReminder', reminderId, `删除提醒：${existing.title}`, req);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin delete reminder error:', err);
+    res.status(500).json({ error: '删除提醒失败' });
   }
 });
 

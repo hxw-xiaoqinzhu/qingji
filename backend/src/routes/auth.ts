@@ -128,11 +128,11 @@ async function createSessionTokens(userId: string, req: Request) {
   const deviceInfo = (req.headers['x-device-name'] as string) || parseDeviceInfo(req.headers['user-agent']);
   const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
 
-  // Only clean up expired sessions so the same account can stay logged in on multiple devices simultaneously (even same Wi-Fi/iPhone)
+  // Clean up expired sessions AND any prior session from the same IP for this user (same IP counts as 1 device)
   await prisma.userSession.deleteMany({
     where: {
       userId,
-      expiresAt: { lte: new Date() },
+      OR: [{ expiresAt: { lte: new Date() } }, { ip }],
     },
   });
 
@@ -456,22 +456,33 @@ router.get('/sessions', requireAuth, async (req: AuthRequest, res: Response) => 
     },
   });
 
-  // Sort current session first; keep all active multi-device sessions visible (never collapse two devices on the same Wi-Fi)
-  const sorted = sessions
-    .map((s) => ({ ...s, isCurrent: s.id === req.user!.sessionId }))
-    .sort((a, b) => (a.isCurrent === b.isCurrent ? 0 : a.isCurrent ? -1 : 1));
+  // Collapse same-IP sessions into 1 device (prefer current session, otherwise most recently active)
+  const byIp = new Map<string, typeof sessions[number] & { isCurrent: boolean }>();
+  for (const s of sessions) {
+    const isCurrent = s.id === req.user!.sessionId;
+    const prev = byIp.get(s.ip);
+    if (!prev || isCurrent) {
+      byIp.set(s.ip, { ...s, isCurrent });
+    }
+  }
+
+  const sorted = Array.from(byIp.values()).sort((a, b) =>
+    a.isCurrent === b.isCurrent ? 0 : a.isCurrent ? -1 : 1
+  );
 
   res.json({ sessions: sorted });
 });
 
 router.delete('/sessions/:id', requireAuth, async (req: AuthRequest, res: Response) => {
   const targetId = String(req.params.id);
-  await prisma.userSession.deleteMany({
-    where: {
-      id: targetId,
-      userId: req.user!.userId,
-    },
+  const target = await prisma.userSession.findFirst({
+    where: { id: targetId, userId: req.user!.userId },
   });
+  if (target) {
+    await prisma.userSession.deleteMany({
+      where: { userId: req.user!.userId, ip: target.ip },
+    });
+  }
   res.json({ success: true });
 });
 

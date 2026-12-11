@@ -41,7 +41,7 @@
           :to="item.to"
           class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13.5px] font-medium transition-colors"
           :class="
-            route.path === item.to
+            route.path === item.to || route.path.startsWith(item.to + '/')
               ? 'bg-zinc-900 text-white shadow-xs'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
           "

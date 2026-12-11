@@ -89,6 +89,12 @@ const router = createRouter({
           meta: { public: true, admin: true, title: '用户与全账号数据' },
         },
         {
+          path: 'users/:id',
+          name: 'AdminUserDetail',
+          component: () => import('@/views/admin/AdminUserDetailView.vue'),
+          meta: { public: true, admin: true, title: '账号数据详情' },
+        },
+        {
           path: 'sessions',
           name: 'AdminSessions',
           component: () => import('@/views/admin/AdminSessionsView.vue'),
