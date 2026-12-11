@@ -141,8 +141,8 @@
       </div>
 
       <div class="mt-5 text-center">
-        <a href="/calendar" class="text-xs text-zinc-400 hover:text-zinc-700 transition-colors">
-          ← 返回晴记用户端
+        <a href="/calendar" target="_blank" rel="noopener noreferrer" class="text-xs text-zinc-400 hover:text-zinc-700 transition-colors">
+          ← 在新标签页打开晴记用户端
         </a>
       </div>
     </div>

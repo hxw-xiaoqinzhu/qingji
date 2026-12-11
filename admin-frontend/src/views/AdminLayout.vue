@@ -66,8 +66,10 @@
         <div class="flex gap-1.5">
           <a
             href="/calendar"
+            target="_blank"
+            rel="noopener noreferrer"
             class="shadcn-btn-outline flex-1 h-8 text-xs px-2"
-            title="前往用户端"
+            title="在新标签页打开用户端"
           >
             <ExternalLink class="w-4 h-4 shrink-0" />
             <span>用户端</span>
