@@ -75,7 +75,7 @@
                 <td class="py-3.5 px-4"><div class="shadcn-skeleton h-8 w-40 ml-auto rounded-lg" /></td>
               </tr>
             </template>
-            <tr v-for="u in users" v-else :key="u.id" class="hover:bg-zinc-50/70 transition-colors">
+            <tr v-for="u in users" v-else :key="u.id" class="hover:bg-zinc-50/70 transition-colors admin-fade-in">
               <td class="py-3.5 px-4">
                 <div class="font-medium text-zinc-950">{{ u.studioName }}</div>
                 <div class="text-xs text-zinc-500 flex items-center gap-2 mt-0.5">
@@ -268,7 +268,7 @@ import {
 import adminHttp from '@/api/adminHttp';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
-const loading = ref(false);
+const loading = ref(true);
 const users = ref<any[]>([]);
 const searchQuery = ref('');
 const statusFilter = ref<'all' | 'active' | 'disabled'>('all');

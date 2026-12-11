@@ -11,7 +11,31 @@
         <h2 class="text-sm font-semibold text-zinc-950">平台动态配置</h2>
         <p class="text-xs text-zinc-500 mt-0.5">保存后 5 秒内在全站生效</p>
 
-        <form class="space-y-4 mt-5" @submit.prevent="saveConfig">
+        <div v-if="loadingConfig" class="space-y-4 mt-5">
+          <div class="flex items-center justify-between py-2 border-b border-zinc-100">
+            <div class="space-y-1.5">
+              <div class="shadcn-skeleton h-4 w-24" />
+              <div class="shadcn-skeleton h-3 w-48" />
+            </div>
+            <div class="shadcn-skeleton h-6 w-11 rounded-full" />
+          </div>
+          <div class="space-y-1.5">
+            <div class="shadcn-skeleton h-3 w-36" />
+            <div class="shadcn-skeleton h-9 w-full rounded-lg" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <div class="shadcn-skeleton h-3 w-28" />
+              <div class="shadcn-skeleton h-9 w-full rounded-lg" />
+            </div>
+            <div class="space-y-1.5">
+              <div class="shadcn-skeleton h-3 w-28" />
+              <div class="shadcn-skeleton h-9 w-full rounded-lg" />
+            </div>
+          </div>
+        </div>
+
+        <form v-else class="space-y-4 mt-5 admin-fade-in" @submit.prevent="saveConfig">
           <div class="flex items-center justify-between py-2 border-b border-zinc-100">
             <div>
               <div class="text-sm font-medium text-zinc-900">开放公开注册</div>
@@ -126,7 +150,7 @@
                 <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-24" /></td>
               </tr>
             </template>
-            <tr v-for="log in logs" v-else :key="log.id" class="hover:bg-zinc-50/70">
+            <tr v-for="log in logs" v-else :key="log.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-2.5 px-4 text-xs text-zinc-500 tabular-nums whitespace-nowrap">{{ fmtTime(log.createdAt) }}</td>
               <td class="py-2.5 px-4">
                 <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono text-[11px]">{{ log.action }}</span>
@@ -159,6 +183,7 @@ const config = reactive({
   maxUploadMbPerUser: 50,
   maxUploadFilesPerUser: 100,
 });
+const loadingConfig = ref(true);
 const savingConfig = ref(false);
 const configSavedMsg = ref('');
 
@@ -168,15 +193,20 @@ const pwdMsg = ref('');
 const pwdIsErr = ref(false);
 
 const logs = ref<any[]>([]);
-const loadingLogs = ref(false);
+const loadingLogs = ref(true);
 
 function fmtTime(t: string) {
   return dayjs(t).format('YYYY-MM-DD HH:mm:ss');
 }
 
 async function loadConfig() {
-  const { data } = await adminHttp.get('/config');
-  if (data.config) Object.assign(config, data.config);
+  loadingConfig.value = true;
+  try {
+    const { data } = await adminHttp.get('/config');
+    if (data.config) Object.assign(config, data.config);
+  } finally {
+    loadingConfig.value = false;
+  }
 }
 
 async function saveConfig() {

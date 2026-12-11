@@ -24,20 +24,28 @@
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">图片总数</div>
-        <div class="text-xl font-bold mt-1 tabular-nums">{{ summary.totalCount }} 张</div>
-      </div>
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">数据库图片总占用</div>
-        <div class="text-xl font-bold mt-1 tabular-nums">{{ fmtBytes(summary.totalBytes) }}</div>
-      </div>
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">可清理孤儿文件</div>
-        <div class="text-xl font-bold mt-1 tabular-nums text-amber-700">
-          {{ summary.orphanCount }} 张 · {{ fmtBytes(summary.orphanBytes) }}
+      <template v-if="loading && !initialized">
+        <div v-for="i in 3" :key="i" class="shadcn-card p-4 space-y-2">
+          <div class="shadcn-skeleton h-3 w-20" />
+          <div class="shadcn-skeleton h-7 w-28" />
         </div>
-      </div>
+      </template>
+      <template v-else>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">图片总数</div>
+          <div class="text-xl font-bold mt-1 tabular-nums">{{ summary.totalCount }} 张</div>
+        </div>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">数据库图片总占用</div>
+          <div class="text-xl font-bold mt-1 tabular-nums">{{ fmtBytes(summary.totalBytes) }}</div>
+        </div>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">可清理孤儿文件</div>
+          <div class="text-xl font-bold mt-1 tabular-nums text-amber-700">
+            {{ summary.orphanCount }} 张 · {{ fmtBytes(summary.orphanBytes) }}
+          </div>
+        </div>
+      </template>
     </div>
 
     <!-- Filter -->
@@ -64,7 +72,7 @@
           </div>
         </div>
       </template>
-      <div v-for="f in files" v-else :key="f.id" class="shadcn-card overflow-hidden flex flex-col">
+      <div v-for="f in files" v-else :key="f.id" class="shadcn-card overflow-hidden flex flex-col admin-fade-in">
         <a :href="f.url" target="_blank" class="aspect-[4/3] bg-zinc-100 overflow-hidden relative block">
           <img :src="f.url" class="w-full h-full object-cover" loading="lazy" />
           <span
@@ -107,7 +115,8 @@ import { RefreshCw, Trash2 } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
-const loading = ref(false);
+const loading = ref(true);
+const initialized = ref(false);
 const cleaning = ref(false);
 const files = ref<any[]>([]);
 const users = ref<any[]>([]);
@@ -138,6 +147,7 @@ async function loadFiles() {
     files.value = data.files || [];
     Object.assign(summary, data.summary || { totalCount: 0, totalBytes: 0, orphanCount: 0, orphanBytes: 0 });
   } finally {
+    initialized.value = true;
     loading.value = false;
   }
 }

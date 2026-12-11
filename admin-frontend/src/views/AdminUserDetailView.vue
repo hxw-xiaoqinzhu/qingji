@@ -7,27 +7,33 @@
           <ArrowLeft class="w-4 h-4 shrink-0" />
         </router-link>
         <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-xl font-semibold tracking-tight text-zinc-950 truncate">
-              {{ data?.user?.studioName || '加载中...' }}
-            </h1>
-            <span v-if="data?.user" class="text-sm font-mono text-zinc-500">@{{ data.user.username }}</span>
-            <span
-              v-if="data?.user && !data.user.disabled"
-              class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"
-            >
-              正常
-            </span>
-            <span
-              v-else-if="data?.user?.disabled"
-              class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200"
-            >
-              已禁用
-            </span>
+          <div v-if="loading && !data" class="space-y-1.5 py-0.5">
+            <div class="shadcn-skeleton h-6 w-44" />
+            <div class="shadcn-skeleton h-3.5 w-64" />
           </div>
-          <p class="text-xs text-zinc-500 mt-0.5">
-            单账号全量数据管理页 · 支持对该账号下所有业务数据进行增、删、改、查
-          </p>
+          <template v-else>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl font-semibold tracking-tight text-zinc-950 truncate">
+                {{ data?.user?.studioName || '账号详情' }}
+              </h1>
+              <span v-if="data?.user" class="text-sm font-mono text-zinc-500">@{{ data.user.username }}</span>
+              <span
+                v-if="data?.user && !data.user.disabled"
+                class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"
+              >
+                正常
+              </span>
+              <span
+                v-else-if="data?.user?.disabled"
+                class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200"
+              >
+                已禁用
+              </span>
+            </div>
+            <p class="text-xs text-zinc-500 mt-0.5">
+              单账号全量数据管理页 · 支持对该账号下所有业务数据进行增、删、改、查
+            </p>
+          </template>
         </div>
       </div>
 
@@ -79,8 +85,8 @@
       </div>
     </div>
 
-    <!-- Tabs Bar -->
-    <div class="shadcn-card px-3 pt-1 flex items-center gap-1 overflow-x-auto">
+    <!-- Tabs Bar (only shown once loaded; skeleton includes its own tab bar) -->
+    <div v-if="data" class="shadcn-card px-3 pt-1 flex items-center gap-1 overflow-x-auto admin-fade-in">
       <button
         v-for="tab in tabs"
         :key="tab.key"
@@ -767,7 +773,7 @@ import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 const route = useRoute();
 const userId = computed(() => String(route.params.id));
 
-const loading = ref(false);
+const loading = ref(true);
 const saving = ref(false);
 const data = ref<any>(null);
 const activeTab = ref(String(route.query.tab || 'orders'));

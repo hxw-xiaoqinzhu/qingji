@@ -109,8 +109,8 @@
         </div>
       </header>
 
-      <!-- Scrollable Route Content -->
-      <main class="flex-1 overflow-y-auto p-4 lg:p-6">
+      <!-- Scrollable Route Content (scrollbar-gutter: stable prevents horizontal jump when data loads) -->
+      <main class="flex-1 overflow-y-auto p-4 lg:p-6" style="scrollbar-gutter: stable;">
         <div class="max-w-[1440px] mx-auto">
           <router-view />
         </div>

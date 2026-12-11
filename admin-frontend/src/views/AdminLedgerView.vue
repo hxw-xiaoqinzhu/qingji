@@ -67,33 +67,49 @@
 
     <!-- Summary Strip -->
     <div v-if="activeTab === 'orders'" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">筛选订单数</div>
-        <div class="text-lg font-bold mt-1 tabular-nums">{{ orderSummary.count }}</div>
-      </div>
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">总金额</div>
-        <div class="text-lg font-bold mt-1 tabular-nums">¥{{ fmtMoney(orderSummary.totalAmount) }}</div>
-      </div>
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">已实收</div>
-        <div class="text-lg font-bold mt-1 tabular-nums text-emerald-700">¥{{ fmtMoney(orderSummary.depositPaid) }}</div>
-      </div>
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">待收尾款</div>
-        <div class="text-lg font-bold mt-1 tabular-nums text-amber-700">¥{{ fmtMoney(orderSummary.balanceDue) }}</div>
-      </div>
+      <template v-if="loading && !initialized">
+        <div v-for="i in 4" :key="i" class="shadcn-card p-4 space-y-2">
+          <div class="shadcn-skeleton h-3 w-16" />
+          <div class="shadcn-skeleton h-6 w-24" />
+        </div>
+      </template>
+      <template v-else>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">筛选订单数</div>
+          <div class="text-lg font-bold mt-1 tabular-nums">{{ orderSummary.count }}</div>
+        </div>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">总金额</div>
+          <div class="text-lg font-bold mt-1 tabular-nums">¥{{ fmtMoney(orderSummary.totalAmount) }}</div>
+        </div>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">已实收</div>
+          <div class="text-lg font-bold mt-1 tabular-nums text-emerald-700">¥{{ fmtMoney(orderSummary.depositPaid) }}</div>
+        </div>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">待收尾款</div>
+          <div class="text-lg font-bold mt-1 tabular-nums text-amber-700">¥{{ fmtMoney(orderSummary.balanceDue) }}</div>
+        </div>
+      </template>
     </div>
 
     <div v-else class="grid grid-cols-2 gap-3">
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">筛选开支笔数</div>
-        <div class="text-lg font-bold mt-1 tabular-nums">{{ expenseSummary.count }}</div>
-      </div>
-      <div class="shadcn-card p-4">
-        <div class="text-xs text-zinc-500">开支总额</div>
-        <div class="text-lg font-bold mt-1 tabular-nums text-red-600">¥{{ fmtMoney(expenseSummary.totalAmount) }}</div>
-      </div>
+      <template v-if="loading && !initialized">
+        <div v-for="i in 2" :key="i" class="shadcn-card p-4 space-y-2">
+          <div class="shadcn-skeleton h-3 w-20" />
+          <div class="shadcn-skeleton h-6 w-24" />
+        </div>
+      </template>
+      <template v-else>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">筛选开支笔数</div>
+          <div class="text-lg font-bold mt-1 tabular-nums">{{ expenseSummary.count }}</div>
+        </div>
+        <div class="shadcn-card p-4 admin-fade-in">
+          <div class="text-xs text-zinc-500">开支总额</div>
+          <div class="text-lg font-bold mt-1 tabular-nums text-red-600">¥{{ fmtMoney(expenseSummary.totalAmount) }}</div>
+        </div>
+      </template>
     </div>
 
     <!-- Orders Table -->
@@ -123,7 +139,7 @@
                 <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-16 ml-auto" /></td>
               </tr>
             </template>
-            <tr v-for="o in orders" v-else :key="o.id" class="hover:bg-zinc-50/70">
+            <tr v-for="o in orders" v-else :key="o.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3 px-4">
                 <div class="font-medium text-zinc-900">{{ o.user.studioName }}</div>
                 <div class="text-xs font-mono text-zinc-500">@{{ o.user.username }}</div>
@@ -176,7 +192,7 @@
                 <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-40" /></td>
               </tr>
             </template>
-            <tr v-for="e in expenses" v-else :key="e.id" class="hover:bg-zinc-50/70">
+            <tr v-for="e in expenses" v-else :key="e.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3 px-4">
                 <div class="font-medium text-zinc-900">{{ e.user.studioName }}</div>
                 <div class="text-xs font-mono text-zinc-500">@{{ e.user.username }}</div>
@@ -204,7 +220,8 @@ import dayjs from 'dayjs';
 import { Download, RefreshCw, Search } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 
-const loading = ref(false);
+const loading = ref(true);
+const initialized = ref(false);
 const activeTab = ref<'orders' | 'expenses'>('orders');
 const users = ref<any[]>([]);
 const selectedUserId = ref('');
@@ -292,7 +309,12 @@ async function exportCsv() {
 }
 
 onMounted(async () => {
-  await loadUsers();
-  await Promise.all([loadOrders(), loadExpenses()]);
+  loading.value = true;
+  try {
+    await Promise.all([loadUsers(), loadOrders(), loadExpenses()]);
+  } finally {
+    initialized.value = true;
+    loading.value = false;
+  }
 });
 </script>

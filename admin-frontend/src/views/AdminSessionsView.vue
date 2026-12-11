@@ -76,7 +76,7 @@
                 <td class="py-3.5 px-4"><div class="shadcn-skeleton h-8 w-36 ml-auto rounded-lg" /></td>
               </tr>
             </template>
-            <tr v-for="s in sessions" v-else :key="s.id" class="hover:bg-zinc-50/70">
+            <tr v-for="s in sessions" v-else :key="s.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3.5 px-4">
                 <div class="font-medium text-zinc-950">{{ s.user.studioName }}</div>
                 <div class="text-xs font-mono text-zinc-500">@{{ s.user.username }}</div>
@@ -132,7 +132,7 @@ import { LogOut, MonitorSmartphone, RefreshCw, Search, ShieldAlert } from 'lucid
 import adminHttp from '@/api/adminHttp';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
-const loading = ref(false);
+const loading = ref(true);
 const sessions = ref<any[]>([]);
 const users = ref<any[]>([]);
 const selectedUserId = ref('');

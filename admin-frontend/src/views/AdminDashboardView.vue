@@ -56,7 +56,7 @@
       </div>
     </template>
 
-    <template v-else>
+    <div v-else class="space-y-6 admin-fade-in">
 
     <!-- Top KPI Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -286,7 +286,7 @@
         </div>
       </div>
     </div>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -297,7 +297,7 @@ import dayjs from 'dayjs';
 import { Activity, Database, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 
-const loading = ref(false);
+const loading = ref(true);
 const data = ref<any>(null);
 const chartEl = ref<HTMLElement | null>(null);
 let chartInstance: echarts.ECharts | null = null;
