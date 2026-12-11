@@ -45,11 +45,14 @@ const BOILERPLATE_RE =
 function parseAmountFromText(rawText: string): number | null {
   const text = rawText.replace(/，/g, ',').replace(/。/g, '.');
   const patterns = [
-    /[¥￥]\s*-?\s*(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)/,
-    /RMB\s*-?\s*(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)/i,
-    /(?:^|\s)-\s*(\d{1,7}(?:,\d{3})*\.\d{1,2})(?:\s|$)/m,
+    /[¥￥]\s*[-−–—]?\s*(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)/,
+    /RMB\s*[-−–—]?\s*(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)/i,
+    // iOS OCR occasionally misreads WeChat Pay's bold "¥" as "Y" before digits
+    /(?:^|\s)[Y¥￥]\s*(\d{1,7}(?:,\d{3})*\.\d{1,2})(?:\s|$)/m,
+    /(?:^|\s)[-−–—]\s*(\d{1,7}(?:,\d{3})*\.\d{1,2})(?:\s|$)/m,
     /(\d{1,7}(?:,\d{3})*(?:\.\d{1,2})?)\s*元/,
-    /^\s*(\d{1,7}(?:,\d{3})*\.\d{2})\s*$/m,
+    /^\s*(\d{1,7}(?:,\d{3})*\.\d{1,2})\s*$/m,
+    /(?:支付成功|付款成功|已支付|实付|合计|金额)[\s\S]{0,40}?(?:^|\s)(\d{1,6}(?:\.\d{1,2})?)(?:\s|$)/m,
   ];
   for (const re of patterns) {
     const m = text.match(re);
@@ -112,9 +115,10 @@ function inferCategory(text: string): (typeof VALID_CATEGORIES)[number] {
  */
 router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) => {
   try {
-    const token = String(req.headers['x-shortcut-token'] || '').trim();
+    const token = String(req.headers['x-shortcut-token'] || req.body?.token || '').trim();
     if (!token || token.length < 20) {
-      res.status(401).json({ error: '缺少或无效的快捷指令密钥（X-Shortcut-Token）' });
+      const msg = '❌ 缺少快捷指令密钥，请检查请求头 X-Shortcut-Token';
+      res.status(401).json({ ok: false, error: msg, message: msg });
       return;
     }
 
@@ -123,7 +127,8 @@ router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) =>
       select: { id: true },
     });
     if (!user) {
-      res.status(401).json({ error: '快捷指令密钥无效，请在「晴记 → 工作室」重新复制' });
+      const msg = '❌ 快捷指令密钥无效，请在「晴记 → 工作室」重新复制';
+      res.status(401).json({ ok: false, error: msg, message: msg });
       return;
     }
 
@@ -132,9 +137,11 @@ router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) =>
     const amount = Number.isFinite(explicitAmount) && explicitAmount > 0 ? Number(explicitAmount.toFixed(2)) : parseAmountFromText(rawText);
 
     if (!amount || amount <= 0 || amount > 10_000_000) {
-      res.status(400).json({
-        error: '未识别到有效金额，请确保截图包含支付金额或手动输入金额',
-      });
+      console.warn(`Shortcut OCR miss: rawTextLen=${rawText.length}, keys=${Object.keys(req.body || {}).join(',')}`);
+      const msg = !rawText.trim()
+        ? '❌ 未收到截屏文字，请检查请求体 JSON 字段 rawText 是否绑定「图像中的文本」'
+        : '❌ 未识别到有效金额，请确保截图包含微信/支付宝支付金额';
+      res.status(400).json({ ok: false, error: msg, message: msg });
       return;
     }
 
@@ -201,7 +208,8 @@ router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) =>
     });
   } catch (err) {
     console.error('Shortcut expense error:', err);
-    res.status(500).json({ error: '快捷记账上报失败，请稍后重试' });
+    const msg = '❌ 快捷记账上报失败，请稍后重试';
+    res.status(500).json({ ok: false, error: msg, message: msg });
   }
 });
 
