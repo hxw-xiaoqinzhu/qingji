@@ -64,11 +64,13 @@ function csvCell(v: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-function dedupeSessionsByUserIp<T extends { userId: string; ip: string; lastActiveAt: Date }>(list: T[]): T[] {
+function dedupeSessionsByDevice<T extends { userId: string; deviceId?: string | null; ip: string; lastActiveAt: Date }>(
+  list: T[]
+): T[] {
   const seen = new Set<string>();
   const out: T[] = [];
   for (const s of list) {
-    const key = `${s.userId}::${s.ip}`;
+    const key = s.deviceId ? `${s.userId}::dev:${s.deviceId}` : `${s.userId}::ip:${s.ip}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(s);
@@ -298,7 +300,7 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       prisma.userSession.findMany({
         where: { expiresAt: { gt: now } },
         orderBy: { lastActiveAt: 'desc' },
-        select: { userId: true, ip: true, lastActiveAt: true },
+        select: { userId: true, deviceId: true, ip: true, lastActiveAt: true },
       }),
       prisma.order.findMany({
         select: {
@@ -335,7 +337,7 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       prisma.adminAuditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
     ]);
 
-    const dedupedSessions = dedupeSessionsByUserIp(activeSessionsRaw);
+    const dedupedSessions = dedupeSessionsByDevice(activeSessionsRaw);
     const activeSessionsCount = dedupedSessions.length;
     const sessionCountMap = new Map<string, number>();
     for (const s of dedupedSessions) {
@@ -526,7 +528,7 @@ router.get('/users', async (req: AdminRequest, res: Response) => {
       prisma.userSession.findMany({
         where: { expiresAt: { gt: now } },
         orderBy: { lastActiveAt: 'desc' },
-        select: { userId: true, ip: true, lastActiveAt: true },
+        select: { userId: true, deviceId: true, ip: true, lastActiveAt: true },
       }),
       prisma.uploadedFile.groupBy({
         by: ['userId'],
@@ -559,7 +561,7 @@ router.get('/users', async (req: AdminRequest, res: Response) => {
 
     const expenseMap = new Map(expenses.map((e) => [e.userId, e._sum.amount || 0]));
     const sessionMap = new Map<string, { count: number; lastActiveAt: Date | null }>();
-    for (const s of dedupeSessionsByUserIp(activeSessionsRaw)) {
+    for (const s of dedupeSessionsByDevice(activeSessionsRaw)) {
       const cur = sessionMap.get(s.userId) || { count: 0, lastActiveAt: null };
       cur.count += 1;
       if (!cur.lastActiveAt || s.lastActiveAt > cur.lastActiveAt) {
@@ -769,7 +771,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
       prisma.userSession.findMany({
         where: { userId, expiresAt: { gt: now } },
         orderBy: { lastActiveAt: 'desc' },
-        select: { id: true, userId: true, deviceInfo: true, ip: true, lastActiveAt: true, createdAt: true, expiresAt: true },
+        select: { id: true, userId: true, deviceId: true, deviceInfo: true, ip: true, ipLocation: true, lastActiveAt: true, createdAt: true, expiresAt: true },
       }),
       prisma.uploadedFile.findMany({
         where: { userId },
@@ -778,7 +780,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
       }),
     ]);
 
-    const dedupedUserSessions = dedupeSessionsByUserIp(sessions);
+    const dedupedUserSessions = dedupeSessionsByDevice(sessions);
     const activeOrders = orders.filter((o) => !o.deletedAt);
     const validOrders = activeOrders.filter((o) => o.status !== 'CANCELLED');
     const revenue = validOrders.reduce((s, o) => s + o.totalAmount, 0);
@@ -990,8 +992,10 @@ router.get('/sessions', async (req: AdminRequest, res: Response) => {
       select: {
         id: true,
         userId: true,
+        deviceId: true,
         deviceInfo: true,
         ip: true,
+        ipLocation: true,
         lastActiveAt: true,
         createdAt: true,
         expiresAt: true,
@@ -1001,10 +1005,10 @@ router.get('/sessions', async (req: AdminRequest, res: Response) => {
       },
     });
 
-    const deduped = dedupeSessionsByUserIp(sessions);
+    const deduped = dedupeSessionsByDevice(sessions);
     const filtered = q
       ? deduped.filter((s) => {
-          const hay = `${s.user.username} ${s.user.studioName} ${s.deviceInfo} ${s.ip}`.toLowerCase();
+          const hay = `${s.user.username} ${s.user.studioName} ${s.deviceInfo} ${s.ip} ${s.ipLocation} ${s.deviceId || ''}`.toLowerCase();
           return hay.includes(q);
         })
       : deduped;
@@ -1029,7 +1033,9 @@ router.delete('/sessions/:id', async (req: AdminRequest, res: Response) => {
     }
 
     await prisma.userSession.deleteMany({
-      where: { userId: existing.userId, ip: existing.ip },
+      where: existing.deviceId
+        ? { userId: existing.userId, deviceId: existing.deviceId }
+        : { userId: existing.userId, ip: existing.ip },
     });
     await logAdminAudit(
       req.admin!.adminId,

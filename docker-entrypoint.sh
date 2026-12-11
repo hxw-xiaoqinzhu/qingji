@@ -20,6 +20,9 @@ if [ "${SKIP_DB_PUSH:-false}" != "true" ]; then
     await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "shortcutToken" TEXT`);
     await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "User_shortcutToken_key" ON "User"("shortcutToken")`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "disabled" BOOLEAN NOT NULL DEFAULT false`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "UserSession" ADD COLUMN IF NOT EXISTS "deviceId" TEXT`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "UserSession" ADD COLUMN IF NOT EXISTS "ipLocation" TEXT NOT NULL DEFAULT ''`);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "UserSession_userId_deviceId_idx" ON "UserSession"("userId", "deviceId")`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "UploadedFile" ADD COLUMN IF NOT EXISTS "userId" TEXT`);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "UploadedFile_userId_idx" ON "UploadedFile"("userId")`);
     await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "AdminAccount" (

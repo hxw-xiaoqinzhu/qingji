@@ -40,13 +40,16 @@ model UserSession {
   userId           String
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   refreshTokenHash String
+  deviceId         String?
   deviceInfo       String   @default("Unknown Device")
   ip               String   @default("127.0.0.1")
+  ipLocation       String   @default("")
   lastActiveAt     DateTime @default(now())
   expiresAt        DateTime
   createdAt        DateTime @default(now())
 
   @@index([userId])
+  @@index([userId, deviceId])
 }
 
 model Client {

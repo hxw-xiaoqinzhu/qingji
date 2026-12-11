@@ -54,7 +54,7 @@
               <th class="py-3 px-4 text-right">订单 / 客户</th>
               <th class="py-3 px-4 text-right">营收 / 实收</th>
               <th class="py-3 px-4 text-right">开支</th>
-              <th class="py-3 px-4 text-right">在线设备 (按 IP)</th>
+              <th class="py-3 px-4 text-right">在线设备</th>
               <th class="py-3 px-4">注册时间</th>
               <th class="py-3 px-4 text-right">操作</th>
             </tr>

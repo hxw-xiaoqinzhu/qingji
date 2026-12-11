@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { getSystemConfig } from '../lib/systemConfig';
+import { resolveIpLocation } from '../lib/ipGeo';
 import {
   AuthRequest,
   comparePassword,
@@ -123,16 +124,40 @@ function sanitizeUser(user: any) {
   };
 }
 
+function readDeviceId(req: Request): string | null {
+  const raw = String(req.headers['x-device-id'] || '').trim();
+  if (!raw) return null;
+  const clean = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  return clean.length >= 6 ? clean : null;
+}
+
+function readDeviceName(req: Request): string {
+  const raw = req.headers['x-device-name'];
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      return decodeURIComponent(raw).trim().slice(0, 80);
+    } catch {
+      return raw.trim().slice(0, 80);
+    }
+  }
+  return parseDeviceInfo(req.headers['user-agent']);
+}
+
 async function createSessionTokens(userId: string, req: Request) {
   const expiresAt = dayjs().add(30, 'day').toDate();
-  const deviceInfo = (req.headers['x-device-name'] as string) || parseDeviceInfo(req.headers['user-agent']);
+  const deviceId = readDeviceId(req);
+  const deviceInfo = readDeviceName(req);
   const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
+  const ipLocation = await resolveIpLocation(ip);
 
-  // Clean up expired sessions AND any prior session from the same IP for this user (same IP counts as 1 device)
+  // Clean up expired sessions AND any prior session for the same Device ID (fallback to same IP for legacy clients without Device ID)
   await prisma.userSession.deleteMany({
     where: {
       userId,
-      OR: [{ expiresAt: { lte: new Date() } }, { ip }],
+      OR: [
+        { expiresAt: { lte: new Date() } },
+        deviceId ? { deviceId } : { ip },
+      ],
     },
   });
 
@@ -140,8 +165,10 @@ async function createSessionTokens(userId: string, req: Request) {
     data: {
       userId,
       refreshTokenHash: 'pending',
+      deviceId,
       deviceInfo,
       ip,
+      ipLocation,
       expiresAt,
     },
   });
@@ -300,11 +327,25 @@ router.post('/refresh', refreshLimiter, async (req: Request, res: Response) => {
 
     const newAccessToken = signAccessToken({ userId: payload.userId, sessionId: session.id });
     const newRefreshToken = signRefreshToken({ userId: payload.userId, sessionId: session.id });
+    const currentIp =
+      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+      req.socket.remoteAddress ||
+      session.ip;
+    const nextLocation =
+      currentIp !== session.ip || !session.ipLocation
+        ? await resolveIpLocation(currentIp)
+        : session.ipLocation;
+    const nextDeviceId = readDeviceId(req) || session.deviceId;
+    const nextDeviceInfo = req.headers['x-device-name'] ? readDeviceName(req) : session.deviceInfo;
 
     await prisma.userSession.update({
       where: { id: session.id },
       data: {
         refreshTokenHash: hashToken(newRefreshToken),
+        deviceId: nextDeviceId,
+        deviceInfo: nextDeviceInfo,
+        ip: currentIp,
+        ipLocation: nextLocation,
         lastActiveAt: new Date(),
         expiresAt: dayjs().add(30, 'day').toDate(),
       },
@@ -449,24 +490,27 @@ router.get('/sessions', requireAuth, async (req: AuthRequest, res: Response) => 
     orderBy: { lastActiveAt: 'desc' },
     select: {
       id: true,
+      deviceId: true,
       deviceInfo: true,
       ip: true,
+      ipLocation: true,
       lastActiveAt: true,
       createdAt: true,
     },
   });
 
-  // Collapse same-IP sessions into 1 device (prefer current session, otherwise most recently active)
-  const byIp = new Map<string, typeof sessions[number] & { isCurrent: boolean }>();
+  // Deduplicate by persistent deviceId (fallback to IP for legacy sessions without deviceId)
+  const byKey = new Map<string, typeof sessions[number] & { isCurrent: boolean }>();
   for (const s of sessions) {
+    const key = s.deviceId ? `dev:${s.deviceId}` : `ip:${s.ip}`;
     const isCurrent = s.id === req.user!.sessionId;
-    const prev = byIp.get(s.ip);
+    const prev = byKey.get(key);
     if (!prev || isCurrent) {
-      byIp.set(s.ip, { ...s, isCurrent });
+      byKey.set(key, { ...s, isCurrent });
     }
   }
 
-  const sorted = Array.from(byIp.values()).sort((a, b) =>
+  const sorted = Array.from(byKey.values()).sort((a, b) =>
     a.isCurrent === b.isCurrent ? 0 : a.isCurrent ? -1 : 1
   );
 
@@ -480,7 +524,9 @@ router.delete('/sessions/:id', requireAuth, async (req: AuthRequest, res: Respon
   });
   if (target) {
     await prisma.userSession.deleteMany({
-      where: { userId: req.user!.userId, ip: target.ip },
+      where: target.deviceId
+        ? { userId: req.user!.userId, deviceId: target.deviceId }
+        : { userId: req.user!.userId, ip: target.ip },
     });
   }
   res.json({ success: true });

@@ -385,21 +385,27 @@
       <!-- ==================== TAB 7: SESSIONS ==================== -->
       <div v-else-if="activeTab === 'sessions'" class="shadcn-card overflow-hidden">
         <div class="px-4 py-3 border-b border-zinc-200 bg-zinc-50/50 text-xs text-zinc-500">
-          同 IP 登录已自动合并为 1 台设备；踢下线将强制退出该 IP 下的登录会话。
+          已启用持久化 Device ID 识别：同一台设备切换 Wi-Fi / 5G 仍合并为 1 台设备；同一 Wi-Fi 下不同手机可独立识别。
         </div>
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-zinc-200 bg-zinc-50/80 text-[11px] uppercase text-zinc-500">
-              <th class="py-3 px-4">设备信息</th>
-              <th class="py-3 px-4">IP 地址</th>
+              <th class="py-3 px-4">设备信息 / 设备 ID</th>
+              <th class="py-3 px-4">IP / 归属地</th>
               <th class="py-3 px-4">最近活跃</th>
               <th class="py-3 px-4 text-right">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100">
             <tr v-for="s in data.sessions" :key="s.id" class="hover:bg-zinc-50/70">
-              <td class="py-3 px-4 font-medium">{{ s.deviceInfo }}</td>
-              <td class="py-3 px-4 font-mono text-xs text-zinc-600">{{ s.ip }}</td>
+              <td class="py-3 px-4">
+                <div class="font-medium text-zinc-900">{{ s.deviceInfo }}</div>
+                <div v-if="s.deviceId" class="text-[11px] font-mono text-zinc-400 mt-0.5">ID: {{ s.deviceId.slice(0, 10) }}</div>
+              </td>
+              <td class="py-3 px-4">
+                <div class="font-mono text-xs text-zinc-700">{{ s.ip }}</div>
+                <div v-if="s.ipLocation" class="text-[11px] text-zinc-500 mt-0.5">{{ s.ipLocation }}</div>
+              </td>
               <td class="py-3 px-4 text-xs tabular-nums text-zinc-500">{{ fmtDateTime(s.lastActiveAt) }}</td>
               <td class="py-3 px-4 text-right">
                 <button class="shadcn-btn-outline h-7 px-2.5 text-xs text-red-600 hover:bg-red-50" @click="kickSession(s.id)">

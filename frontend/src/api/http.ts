@@ -1,6 +1,7 @@
 import axios, { type AxiosRequestConfig } from 'axios';
 import { isFirebaseMode } from '@/lib/firebase';
 import { firebaseRequest } from '@/api/firebaseBackend';
+import { getFriendlyDeviceName, getPersistentDeviceId } from '@/lib/device';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
@@ -24,6 +25,8 @@ axiosClient.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  config.headers['X-Device-Id'] = getPersistentDeviceId();
+  config.headers['X-Device-Name'] = encodeURIComponent(getFriendlyDeviceName());
   return config;
 });
 
@@ -55,7 +58,16 @@ axiosClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken });
+        const { data } = await axios.post(
+          `${API_BASE_URL}/auth/refresh`,
+          { refreshToken },
+          {
+            headers: {
+              'X-Device-Id': getPersistentDeviceId(),
+              'X-Device-Name': encodeURIComponent(getFriendlyDeviceName()),
+            },
+          }
+        );
         localStorage.setItem('ms_access_token', data.accessToken);
         localStorage.setItem('ms_refresh_token', data.refreshToken);
         window.dispatchEvent(

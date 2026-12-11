@@ -49,8 +49,8 @@
           <thead>
             <tr class="border-b border-zinc-200 bg-zinc-50/80 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
               <th class="py-3 px-4">所属账号</th>
-              <th class="py-3 px-4">设备信息</th>
-              <th class="py-3 px-4">IP 地址</th>
+              <th class="py-3 px-4">设备信息 / 设备 ID</th>
+              <th class="py-3 px-4">IP / 归属地</th>
               <th class="py-3 px-4">登录时间</th>
               <th class="py-3 px-4">最近活跃</th>
               <th class="py-3 px-4 text-right">操作</th>
@@ -63,12 +63,18 @@
                 <div class="text-xs font-mono text-zinc-500">@{{ s.user.username }}</div>
               </td>
               <td class="py-3.5 px-4">
-                <div class="inline-flex items-center gap-2 text-zinc-900">
+                <div class="inline-flex items-center gap-2 text-zinc-900 font-medium">
                   <MonitorSmartphone class="w-4 h-4 text-zinc-400 shrink-0" />
                   <span>{{ s.deviceInfo }}</span>
                 </div>
+                <div v-if="s.deviceId" class="text-[11px] font-mono text-zinc-400 mt-0.5 pl-6">
+                  ID: {{ s.deviceId.slice(0, 10) }}
+                </div>
               </td>
-              <td class="py-3.5 px-4 font-mono text-xs text-zinc-600">{{ s.ip }}</td>
+              <td class="py-3.5 px-4">
+                <div class="font-mono text-xs text-zinc-700">{{ s.ip }}</div>
+                <div v-if="s.ipLocation" class="text-[11px] text-zinc-500 mt-0.5">{{ s.ipLocation }}</div>
+              </td>
               <td class="py-3.5 px-4 text-xs text-zinc-500 tabular-nums">{{ fmtTime(s.createdAt) }}</td>
               <td class="py-3.5 px-4 text-xs text-zinc-700 tabular-nums">{{ fmtTime(s.lastActiveAt) }}</td>
               <td class="py-3.5 px-4 text-right">
