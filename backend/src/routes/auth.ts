@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { getSystemConfig } from '../lib/systemConfig';
 import {
   AuthRequest,
   comparePassword,
@@ -159,12 +160,13 @@ async function createSessionTokens(userId: string, req: Request) {
 
 router.post('/register', registerLimiter, async (req: Request, res: Response) => {
   try {
-    if (process.env.ALLOW_PUBLIC_REGISTER === 'false') {
+    const sysConfig = await getSystemConfig();
+    if (!sysConfig.allowPublicRegister) {
       res.status(403).json({ error: '当前已关闭公开注册，请联系管理员' });
       return;
     }
 
-    const expectedInvite = process.env.REGISTER_INVITE_CODE?.trim();
+    const expectedInvite = sysConfig.registerInviteCode;
     if (expectedInvite) {
       const provided = String(req.body?.inviteCode || '').trim();
       const a = Buffer.from(provided);
@@ -253,6 +255,11 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
       return;
     }
 
+    if (user.disabled) {
+      res.status(403).json({ error: '该账号已被管理员禁用，请联系管理员' });
+      return;
+    }
+
     clearFailedLogin(lockKey);
     const syncedUser = await ensurePrivateTokens(user);
     const tokens = await createSessionTokens(syncedUser.id, req);
@@ -277,10 +284,12 @@ router.post('/refresh', refreshLimiter, async (req: Request, res: Response) => {
     const payload = verifyRefreshToken(refreshToken);
     const session = await prisma.userSession.findUnique({
       where: { id: payload.sessionId },
+      include: { user: { select: { disabled: true } } },
     });
 
     if (
       !session ||
+      session.user?.disabled ||
       session.userId !== payload.userId ||
       session.refreshTokenHash !== hashToken(refreshToken) ||
       session.expiresAt < new Date()

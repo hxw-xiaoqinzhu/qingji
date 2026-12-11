@@ -4,10 +4,9 @@ import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
 import { AuthRequest, requireAuth } from '../lib/auth';
 import { prisma } from '../lib/prisma';
+import { getSystemConfig } from '../lib/systemConfig';
 
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
-const MAX_FILES_PER_USER = 100;
-const MAX_BYTES_PER_USER = 50 * 1024 * 1024; // 50 MB per user
 
 function detectImageType(buf: Buffer): { mime: string; ext: string } | null {
   if (buf.length < 12) return null;
@@ -86,14 +85,18 @@ router.post('/', uploadLimiter, upload.single('file'), async (req: AuthRequest, 
     }
 
     const userId = req.user!.userId;
+    const sysConfig = await getSystemConfig();
+    const maxFiles = sysConfig.maxUploadFilesPerUser;
+    const maxBytes = sysConfig.maxUploadMbPerUser * 1024 * 1024;
+
     const usage = await prisma.uploadedFile.aggregate({
       where: { userId },
       _count: { id: true },
       _sum: { size: true },
     });
 
-    if ((usage._count.id || 0) >= MAX_FILES_PER_USER || (usage._sum.size || 0) + req.file.size > MAX_BYTES_PER_USER) {
-      res.status(413).json({ error: '图片存储配额已满（单账号上限 50MB / 100张）' });
+    if ((usage._count.id || 0) >= maxFiles || (usage._sum.size || 0) + req.file.size > maxBytes) {
+      res.status(413).json({ error: `图片存储配额已满（单账号上限 ${sysConfig.maxUploadMbPerUser}MB / ${maxFiles}张）` });
       return;
     }
 

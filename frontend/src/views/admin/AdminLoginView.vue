@@ -1,0 +1,237 @@
+<template>
+  <div class="min-h-screen w-full bg-[#FAFAFA] flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-[400px]">
+      <!-- Brand Header -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-11 h-11 rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-sm mb-3">
+          <ShieldCheck class="w-5 h-5" />
+        </div>
+        <h1 class="text-xl font-semibold tracking-tight text-zinc-950">
+          {{ isForceChangeMode ? '首次登录 · 修改默认密码' : '晴记 · 超管控制台' }}
+        </h1>
+        <p class="text-sm text-zinc-500 mt-1">
+          {{
+            isForceChangeMode
+              ? '为保障全局数据安全，请先将默认密码修改为强密码'
+              : '全局数据监控、账号管控与多设备会话管理'
+          }}
+        </p>
+      </div>
+
+      <!-- Mode 1: Admin Login Form -->
+      <div v-if="!isForceChangeMode" class="shadcn-card p-6">
+        <form class="space-y-4" @submit.prevent="handleLogin">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-700">管理员账号</label>
+            <input
+              v-model="form.username"
+              type="text"
+              autocomplete="username"
+              placeholder="请输入管理员账号"
+              class="shadcn-input w-full"
+              required
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-700">密码</label>
+            <input
+              v-model="form.password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="请输入管理员密码"
+              class="shadcn-input w-full"
+              required
+            />
+          </div>
+
+          <div
+            v-if="errorMsg"
+            class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 flex items-center gap-2"
+          >
+            <AlertCircle class="w-4 h-4 shrink-0" />
+            <span>{{ errorMsg }}</span>
+          </div>
+
+          <button type="submit" :disabled="submitting" class="shadcn-btn-primary w-full h-10">
+            <Loader2 v-if="submitting" class="w-4 h-4 animate-spin" />
+            <span>{{ submitting ? '正在验证...' : '登录超管后台' }}</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Mode 2: Mandatory First-Login Password Change -->
+      <div v-else class="shadcn-card p-6">
+        <div class="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 mb-4 flex items-start gap-2">
+          <KeyRound class="w-4 h-4 shrink-0 mt-0.5" />
+          <span>检测到您正在使用初始默认密码。完成改密后将自动进入超管工作台。</span>
+        </div>
+
+        <form class="space-y-4" @submit.prevent="handleForceChange">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-700">当前密码</label>
+            <input
+              v-model="pwdForm.oldPassword"
+              type="password"
+              autocomplete="current-password"
+              placeholder="输入当前默认密码"
+              class="shadcn-input w-full"
+              required
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-700">新密码</label>
+            <input
+              v-model="pwdForm.newPassword"
+              type="password"
+              autocomplete="new-password"
+              placeholder="至少 8 位，需同时包含字母和数字"
+              class="shadcn-input w-full"
+              required
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium text-zinc-700">确认新密码</label>
+            <input
+              v-model="pwdForm.confirmPassword"
+              type="password"
+              autocomplete="new-password"
+              placeholder="再次输入新密码"
+              class="shadcn-input w-full"
+              required
+            />
+          </div>
+
+          <!-- Password rule checklist -->
+          <div class="grid grid-cols-2 gap-1.5 text-[11.5px] pt-1">
+            <div :class="pwdForm.newPassword.length >= 8 ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+              <CheckCircle2 class="w-3.5 h-3.5" /> 长度 ≥ 8 位
+            </div>
+            <div :class="/[a-zA-Z]/.test(pwdForm.newPassword) && /[0-9]/.test(pwdForm.newPassword) ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+              <CheckCircle2 class="w-3.5 h-3.5" /> 包含字母与数字
+            </div>
+            <div :class="pwdForm.newPassword && pwdForm.newPassword.toLowerCase() !== 'admin' ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+              <CheckCircle2 class="w-3.5 h-3.5" /> 非默认弱口令
+            </div>
+            <div :class="pwdForm.newPassword && pwdForm.newPassword === pwdForm.confirmPassword ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+              <CheckCircle2 class="w-3.5 h-3.5" /> 两次输入一致
+            </div>
+          </div>
+
+          <div
+            v-if="errorMsg"
+            class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 flex items-center gap-2"
+          >
+            <AlertCircle class="w-4 h-4 shrink-0" />
+            <span>{{ errorMsg }}</span>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" class="shadcn-btn-outline flex-1 h-10" @click="cancelForceChange">
+              返回登录
+            </button>
+            <button type="submit" :disabled="submitting" class="shadcn-btn-primary flex-[2] h-10">
+              <Loader2 v-if="submitting" class="w-4 h-4 animate-spin" />
+              <span>{{ submitting ? '正在保存...' : '确认修改并进入' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="mt-5 text-center">
+        <router-link to="/calendar" class="text-xs text-zinc-400 hover:text-zinc-700 transition-colors">
+          ← 返回晴记用户端
+        </router-link>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { AlertCircle, CheckCircle2, KeyRound, Loader2, ShieldCheck } from 'lucide-vue-next';
+import { useAdminAuthStore } from '@/stores/adminAuth';
+
+const route = useRoute();
+const router = useRouter();
+const adminAuth = useAdminAuthStore();
+
+const isForceChangeMode = ref(false);
+const submitting = ref(false);
+const errorMsg = ref('');
+
+const form = reactive({
+  username: 'admin',
+  password: '',
+});
+
+const pwdForm = reactive({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+});
+
+onMounted(async () => {
+  if (adminAuth.token) {
+    const me = await adminAuth.fetchMe();
+    if (me) {
+      if (me.mustChangePassword || route.query.forceChange === '1') {
+        isForceChangeMode.value = true;
+      } else {
+        router.replace('/admin/dashboard');
+      }
+    }
+  }
+});
+
+async function handleLogin() {
+  errorMsg.value = '';
+  submitting.value = true;
+  try {
+    const res = await adminAuth.login(form.username.trim(), form.password);
+    if (res.admin?.mustChangePassword) {
+      pwdForm.oldPassword = form.password;
+      isForceChangeMode.value = true;
+      return;
+    }
+    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/admin')
+      ? route.query.redirect
+      : '/admin/dashboard';
+    router.replace(redirect);
+  } catch (err: any) {
+    errorMsg.value = err?.response?.data?.error || '登录失败，请检查账号密码';
+  } finally {
+    submitting.value = false;
+  }
+}
+
+async function handleForceChange() {
+  errorMsg.value = '';
+  if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+    errorMsg.value = '两次输入的新密码不一致';
+    return;
+  }
+  submitting.value = true;
+  try {
+    await adminAuth.changePassword(pwdForm.oldPassword, pwdForm.newPassword);
+    router.replace('/admin/dashboard');
+  } catch (err: any) {
+    errorMsg.value = err?.response?.data?.error || '修改密码失败，请重试';
+  } finally {
+    submitting.value = false;
+  }
+}
+
+function cancelForceChange() {
+  adminAuth.clearSession();
+  isForceChangeMode.value = false;
+  errorMsg.value = '';
+  form.password = '';
+  pwdForm.oldPassword = '';
+  pwdForm.newPassword = '';
+  pwdForm.confirmPassword = '';
+}
+</script>

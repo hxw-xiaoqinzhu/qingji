@@ -19,8 +19,40 @@ if [ "${SKIP_DB_PUSH:-false}" != "true" ]; then
     await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "User_calendarToken_key" ON "User"("calendarToken")`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "shortcutToken" TEXT`);
     await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "User_shortcutToken_key" ON "User"("shortcutToken")`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "disabled" BOOLEAN NOT NULL DEFAULT false`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "UploadedFile" ADD COLUMN IF NOT EXISTS "userId" TEXT`);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "UploadedFile_userId_idx" ON "UploadedFile"("userId")`);
+    await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "AdminAccount" (
+      "id" TEXT NOT NULL,
+      "username" TEXT NOT NULL,
+      "passwordHash" TEXT NOT NULL,
+      "mustChangePassword" BOOLEAN NOT NULL DEFAULT true,
+      "lastLoginAt" TIMESTAMP(3),
+      "lastLoginIp" TEXT,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "AdminAccount_pkey" PRIMARY KEY ("id")
+    )`);
+    await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "AdminAccount_username_key" ON "AdminAccount"("username")`);
+    await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "AdminAuditLog" (
+      "id" TEXT NOT NULL,
+      "adminId" TEXT NOT NULL,
+      "action" TEXT NOT NULL,
+      "targetType" TEXT NOT NULL DEFAULT '',
+      "targetId" TEXT NOT NULL DEFAULT '',
+      "summary" TEXT NOT NULL DEFAULT '',
+      "ip" TEXT NOT NULL DEFAULT '127.0.0.1',
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "AdminAuditLog_pkey" PRIMARY KEY ("id")
+    )`);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "AdminAuditLog_createdAt_idx" ON "AdminAuditLog"("createdAt")`);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "AdminAuditLog_adminId_idx" ON "AdminAuditLog"("adminId")`);
+    await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "SystemConfig" (
+      "key" TEXT NOT NULL,
+      "value" TEXT NOT NULL,
+      "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "SystemConfig_pkey" PRIMARY KEY ("key")
+    )`);
     await prisma.$disconnect();
   })().catch(() => {});
   ' || true

@@ -86,7 +86,11 @@ export function notifySessionRevoked() {
   localStorage.removeItem('ms_refresh_token');
   if (hadToken) {
     window.dispatchEvent(new CustomEvent('qingji:session-revoked'));
-  } else if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/s/')) {
+  } else if (
+    !window.location.pathname.startsWith('/login') &&
+    !window.location.pathname.startsWith('/s/') &&
+    !window.location.pathname.startsWith('/admin')
+  ) {
     window.location.href = '/login';
   }
 }

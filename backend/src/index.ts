@@ -17,6 +17,8 @@ import clientRoutes from './routes/clients';
 import publicRoutes from './routes/public';
 import uploadRoutes from './routes/upload';
 import reminderRoutes from './routes/reminders';
+import adminRoutes from './routes/admin';
+import { ensureInitialAdmin } from './lib/adminAuth';
 import { prisma } from './lib/prisma';
 
 const app = express();
@@ -126,6 +128,7 @@ app.use('/api/v1/clients', clientRoutes);
 app.use('/api/v1/public', publicRoutes);
 app.use('/api/v1/upload', uploadRoutes);
 app.use('/api/v1/reminders', reminderRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // Unified Production Static SPA Hosting (serves compiled Vue frontend on same origin)
 const staticDir = process.env.STATIC_DIR || path.join(__dirname, '../../frontend/dist');
@@ -159,6 +162,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`✨ Makeup Studio API running at http://0.0.0.0:${PORT}`);
+  ensureInitialAdmin().catch(() => {});
 
   // Optional built-in keep-alive pinger (e.g. Sealos Hangzhou pings Render every 10 min so Render never sleeps)
   const keepAliveUrl = process.env.KEEP_ALIVE_URL?.trim();

@@ -1,0 +1,164 @@
+<template>
+  <div class="space-y-5">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-zinc-950">设备与会话管控</h1>
+        <p class="text-sm text-zinc-500 mt-0.5">实时监控全平台所有账号的在线设备，支持单设备踢出与全站紧急下线</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="shadcn-btn-outline" :disabled="loading" @click="loadSessions">
+          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+          <span>刷新</span>
+        </button>
+        <button
+          class="shadcn-btn-destructive"
+          :disabled="sessions.length === 0"
+          @click="revokeAllSessions"
+        >
+          <ShieldAlert class="w-3.5 h-3.5" />
+          <span>全站紧急下线 ({{ sessions.length }})</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="shadcn-card p-4 flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <input
+          v-model="q"
+          type="text"
+          placeholder="搜索账号、设备型号或 IP 地址..."
+          class="shadcn-input w-full pl-9"
+          @input="debouncedLoad"
+        />
+      </div>
+      <select v-model="selectedUserId" class="shadcn-input sm:w-56" @change="loadSessions">
+        <option value="">全部账号</option>
+        <option v-for="u in users" :key="u.id" :value="u.id">
+          {{ u.studioName }} (@{{ u.username }})
+        </option>
+      </select>
+    </div>
+
+    <!-- Sessions Table -->
+    <div class="shadcn-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-200 bg-zinc-50/80 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+              <th class="py-3 px-4">所属账号</th>
+              <th class="py-3 px-4">设备信息</th>
+              <th class="py-3 px-4">IP 地址</th>
+              <th class="py-3 px-4">登录时间</th>
+              <th class="py-3 px-4">最近活跃</th>
+              <th class="py-3 px-4 text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100 text-sm">
+            <tr v-for="s in sessions" :key="s.id" class="hover:bg-zinc-50/70">
+              <td class="py-3.5 px-4">
+                <div class="font-medium text-zinc-950">{{ s.user.studioName }}</div>
+                <div class="text-xs font-mono text-zinc-500">@{{ s.user.username }}</div>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="inline-flex items-center gap-2 text-zinc-900">
+                  <MonitorSmartphone class="w-4 h-4 text-zinc-400 shrink-0" />
+                  <span>{{ s.deviceInfo }}</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 font-mono text-xs text-zinc-600">{{ s.ip }}</td>
+              <td class="py-3.5 px-4 text-xs text-zinc-500 tabular-nums">{{ fmtTime(s.createdAt) }}</td>
+              <td class="py-3.5 px-4 text-xs text-zinc-700 tabular-nums">{{ fmtTime(s.lastActiveAt) }}</td>
+              <td class="py-3.5 px-4 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    class="shadcn-btn-outline h-7 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
+                    @click="kickSession(s)"
+                  >
+                    <LogOut class="w-3.5 h-3.5" />
+                    <span>踢下线</span>
+                  </button>
+                  <button
+                    class="shadcn-btn-outline h-7 px-2.5 text-xs"
+                    title="踢出该用户的全部设备"
+                    @click="kickUserAll(s.user)"
+                  >
+                    踢该账号全部
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!loading && sessions.length === 0">
+              <td colspan="6" class="py-12 text-center text-sm text-zinc-400">当前没有活跃的在线设备</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import dayjs from 'dayjs';
+import { LogOut, MonitorSmartphone, RefreshCw, Search, ShieldAlert } from 'lucide-vue-next';
+import adminHttp from '@/api/adminHttp';
+
+const loading = ref(false);
+const sessions = ref<any[]>([]);
+const users = ref<any[]>([]);
+const selectedUserId = ref('');
+const q = ref('');
+
+let timer: ReturnType<typeof setTimeout> | null = null;
+function debouncedLoad() {
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => loadSessions(), 250);
+}
+
+function fmtTime(t: string) {
+  return dayjs(t).format('YYYY-MM-DD HH:mm:ss');
+}
+
+async function loadUsers() {
+  const { data } = await adminHttp.get('/users');
+  users.value = data.users || [];
+}
+
+async function loadSessions() {
+  loading.value = true;
+  try {
+    const { data } = await adminHttp.get('/sessions', {
+      params: { userId: selectedUserId.value || undefined, q: q.value.trim() || undefined },
+    });
+    sessions.value = data.sessions || [];
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function kickSession(s: any) {
+  if (!window.confirm(`确定强制下线 @${s.user.username} 的设备（${s.deviceInfo}）吗？`)) return;
+  await adminHttp.delete(`/sessions/${s.id}`);
+  loadSessions();
+}
+
+async function kickUserAll(u: any) {
+  if (!window.confirm(`确定将 @${u.username} 的全部在线设备强制下线吗？`)) return;
+  await adminHttp.delete(`/users/${u.id}/sessions`);
+  loadSessions();
+}
+
+async function revokeAllSessions() {
+  if (!window.confirm('高危操作：确定执行【全站紧急下线】，强制退出所有用户的全部登录设备吗？')) return;
+  await adminHttp.post('/sessions/revoke-all');
+  loadSessions();
+}
+
+onMounted(() => {
+  loadUsers();
+  loadSessions();
+});
+</script>

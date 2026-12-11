@@ -89,13 +89,19 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
     const token = header.slice(7);
     const payload = verifyAccessToken(token);
 
-    // Ensure session still exists (supports kicking out other devices)
+    // Ensure session still exists and user is not disabled (supports kicking out devices / disabling accounts)
     const session = await prisma.userSession.findUnique({
       where: { id: payload.sessionId },
+      include: { user: { select: { disabled: true } } },
     });
 
     if (!session || session.userId !== payload.userId || session.expiresAt < new Date()) {
       res.status(401).json({ error: '当前设备登录已失效，请重新登录' });
+      return;
+    }
+
+    if (session.user?.disabled) {
+      res.status(401).json({ error: '该账号已被管理员禁用，请联系管理员' });
       return;
     }
 

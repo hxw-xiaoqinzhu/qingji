@@ -1,5 +1,8 @@
 <template>
-  <div class="h-full w-full flex flex-col text-ink overflow-hidden relative">
+  <div v-if="isAdminRoute" class="h-full w-full overflow-hidden bg-[#FAFAFA] text-zinc-950">
+    <router-view />
+  </div>
+  <div v-else class="h-full w-full flex flex-col text-ink overflow-hidden relative">
     <!-- Global Living Pale-Pastel Aurora Mesh Background across ALL routes -->
     <AmbientSilkBackground />
 
@@ -34,7 +37,16 @@ const auth = useAuthStore();
 
 useViewportLock();
 
-const showTabbar = computed(() => Boolean(route.meta.showTabbar));
+const isAdminRoute = computed(() => route.path.startsWith('/admin'));
+const showTabbar = computed(() => !isAdminRoute.value && Boolean(route.meta.showTabbar));
+
+watch(
+  isAdminRoute,
+  (val) => {
+    document.documentElement.classList.toggle('admin-mode', val);
+  },
+  { immediate: true }
+);
 
 let fbSessionUnsub: (() => void) | null = null;
 let pulseTimer: ReturnType<typeof setInterval> | null = null;
@@ -45,7 +57,7 @@ function handleForcedLogout() {
   handlingRevoke = true;
   stopSessionWatch();
   auth.clearAuth();
-  if (!route.path.startsWith('/login') && !route.path.startsWith('/s/')) {
+  if (!route.path.startsWith('/login') && !route.path.startsWith('/s/') && !route.path.startsWith('/admin')) {
     showToast('当前设备已被移除，请重新登录');
     router.replace('/login');
   }
@@ -115,6 +127,7 @@ function onStorageSync(e: StorageEvent) {
 
 // Block iOS Safari / Standalone PWA left-edge swipe-back gesture on top-level Tab pages & Login
 function onEdgeSwipeGuard(e: TouchEvent) {
+  if (isAdminRoute.value) return;
   if (!showTabbar.value && route.path !== '/login') return;
   if (e.touches.length !== 1) return;
   const x = e.touches[0].pageX;
