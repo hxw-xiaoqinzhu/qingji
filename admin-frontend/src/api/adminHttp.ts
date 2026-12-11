@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { API_BASE_URL } from './http';
 
 export const ADMIN_TOKEN_KEY = 'qj_admin_token';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
 const adminHttp = axios.create({
   baseURL: `${API_BASE_URL}/admin`,

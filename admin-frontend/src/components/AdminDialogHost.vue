@@ -1,5 +1,4 @@
 <template>
-  <!-- shadcn/ui AlertDialog -->
   <transition name="fade-dialog">
     <div
       v-if="adminDialogState.open"
@@ -43,7 +42,6 @@
     </div>
   </transition>
 
-  <!-- shadcn/ui Sonner-style Toasts -->
   <div class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none max-w-sm">
     <transition-group name="toast-slide">
       <div

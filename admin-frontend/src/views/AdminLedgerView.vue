@@ -112,7 +112,18 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100">
-            <tr v-for="o in orders" :key="o.id" class="hover:bg-zinc-50/70">
+            <template v-if="loading && orders.length === 0">
+              <tr v-for="i in 6" :key="i">
+                <td class="py-3 px-4 space-y-1.5"><div class="shadcn-skeleton h-4 w-24" /><div class="shadcn-skeleton h-3 w-16" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-20" /></td>
+                <td class="py-3 px-4 space-y-1.5"><div class="shadcn-skeleton h-4 w-36" /><div class="shadcn-skeleton h-3 w-24" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-5 w-14 rounded-full" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-16 ml-auto" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-16 ml-auto" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-16 ml-auto" /></td>
+              </tr>
+            </template>
+            <tr v-for="o in orders" v-else :key="o.id" class="hover:bg-zinc-50/70">
               <td class="py-3 px-4">
                 <div class="font-medium text-zinc-900">{{ o.user.studioName }}</div>
                 <div class="text-xs font-mono text-zinc-500">@{{ o.user.username }}</div>
@@ -156,7 +167,16 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100">
-            <tr v-for="e in expenses" :key="e.id" class="hover:bg-zinc-50/70">
+            <template v-if="loading && expenses.length === 0">
+              <tr v-for="i in 6" :key="i">
+                <td class="py-3 px-4 space-y-1.5"><div class="shadcn-skeleton h-4 w-24" /><div class="shadcn-skeleton h-3 w-16" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-28" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-5 w-16" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-16 ml-auto" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-40" /></td>
+              </tr>
+            </template>
+            <tr v-for="e in expenses" v-else :key="e.id" class="hover:bg-zinc-50/70">
               <td class="py-3 px-4">
                 <div class="font-medium text-zinc-900">{{ e.user.studioName }}</div>
                 <div class="text-xs font-mono text-zinc-500">@{{ e.user.username }}</div>

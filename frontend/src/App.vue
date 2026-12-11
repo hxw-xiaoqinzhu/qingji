@@ -1,8 +1,5 @@
 <template>
-  <div v-if="isAdminRoute" class="h-full w-full overflow-hidden bg-[#FAFAFA] text-zinc-950">
-    <router-view />
-  </div>
-  <div v-else class="h-full w-full flex flex-col text-ink overflow-hidden relative">
+  <div class="h-full w-full flex flex-col text-ink overflow-hidden relative">
     <!-- Global Living Pale-Pastel Aurora Mesh Background across ALL routes -->
     <AmbientSilkBackground />
 
@@ -37,16 +34,7 @@ const auth = useAuthStore();
 
 useViewportLock();
 
-const isAdminRoute = computed(() => route.path.startsWith('/admin'));
-const showTabbar = computed(() => !isAdminRoute.value && Boolean(route.meta.showTabbar));
-
-watch(
-  isAdminRoute,
-  (val) => {
-    document.documentElement.classList.toggle('admin-mode', val);
-  },
-  { immediate: true }
-);
+const showTabbar = computed(() => Boolean(route.meta.showTabbar));
 
 let fbSessionUnsub: (() => void) | null = null;
 let pulseTimer: ReturnType<typeof setInterval> | null = null;
@@ -127,7 +115,6 @@ function onStorageSync(e: StorageEvent) {
 
 // Block iOS Safari / Standalone PWA left-edge swipe-back gesture on top-level Tab pages & Login
 function onEdgeSwipeGuard(e: TouchEvent) {
-  if (isAdminRoute.value) return;
   if (!showTabbar.value && route.path !== '/login') return;
   if (e.touches.length !== 1) return;
   const x = e.touches[0].pageX;

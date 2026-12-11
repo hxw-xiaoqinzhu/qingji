@@ -57,7 +57,26 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100 text-sm">
-            <tr v-for="s in sessions" :key="s.id" class="hover:bg-zinc-50/70">
+            <template v-if="loading && sessions.length === 0">
+              <tr v-for="i in 5" :key="i">
+                <td class="py-3.5 px-4 space-y-1.5">
+                  <div class="shadcn-skeleton h-4 w-28" />
+                  <div class="shadcn-skeleton h-3 w-20" />
+                </td>
+                <td class="py-3.5 px-4 space-y-1.5">
+                  <div class="shadcn-skeleton h-4 w-36" />
+                  <div class="shadcn-skeleton h-3 w-24" />
+                </td>
+                <td class="py-3.5 px-4 space-y-1.5">
+                  <div class="shadcn-skeleton h-3.5 w-24" />
+                  <div class="shadcn-skeleton h-3 w-28" />
+                </td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-3.5 w-28" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-3.5 w-28" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-8 w-36 ml-auto rounded-lg" /></td>
+              </tr>
+            </template>
+            <tr v-for="s in sessions" v-else :key="s.id" class="hover:bg-zinc-50/70">
               <td class="py-3.5 px-4">
                 <div class="font-medium text-zinc-950">{{ s.user.studioName }}</div>
                 <div class="text-xs font-mono text-zinc-500">@{{ s.user.username }}</div>

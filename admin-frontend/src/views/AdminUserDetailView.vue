@@ -3,7 +3,7 @@
     <!-- Top Header & Actions -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div class="flex items-start gap-3 min-w-0">
-        <router-link to="/admin/users" class="shadcn-icon-btn" title="返回账号列表">
+        <router-link to="/users" class="shadcn-icon-btn" title="返回账号列表">
           <ArrowLeft class="w-4 h-4 shrink-0" />
         </router-link>
         <div class="min-w-0">
@@ -97,10 +97,26 @@
       </button>
     </div>
 
-    <div v-if="loading && !data" class="shadcn-card py-20 flex flex-col items-center justify-center text-zinc-400 gap-2">
-      <Loader2 class="w-6 h-6 animate-spin" />
-      <span class="text-xs">正在加载账号数据...</span>
-    </div>
+    <!-- Skeleton Screen while initial loading -->
+    <template v-if="loading && !data">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div v-for="i in 6" :key="i" class="shadcn-card p-3.5 space-y-2">
+          <div class="shadcn-skeleton h-3 w-14" />
+          <div class="shadcn-skeleton h-6 w-20" />
+        </div>
+      </div>
+      <div class="shadcn-card p-4 space-y-3">
+        <div class="flex gap-3 border-b border-zinc-100 pb-3">
+          <div v-for="i in 6" :key="i" class="shadcn-skeleton h-5 w-16" />
+        </div>
+        <div v-for="i in 5" :key="i" class="flex items-center justify-between py-2.5 border-b border-zinc-100">
+          <div class="shadcn-skeleton h-4 w-36" />
+          <div class="shadcn-skeleton h-4 w-24" />
+          <div class="shadcn-skeleton h-4 w-20" />
+          <div class="shadcn-skeleton h-7 w-24 rounded-md" />
+        </div>
+      </div>
+    </template>
 
     <template v-else-if="data">
       <!-- ==================== TAB 1: ORDERS ==================== -->

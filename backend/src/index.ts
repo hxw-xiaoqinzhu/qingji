@@ -130,13 +130,24 @@ app.use('/api/v1/upload', uploadRoutes);
 app.use('/api/v1/reminders', reminderRoutes);
 app.use('/api/v1/admin', adminRoutes);
 
-// Unified Production Static SPA Hosting (serves compiled Vue frontend on same origin)
+// Standalone Super Admin Console SPA Hosting (/admin/* -> admin-frontend/dist)
+const adminStaticDir = process.env.ADMIN_STATIC_DIR || path.join(__dirname, '../../admin-frontend/dist');
+const adminIndexHtml = path.join(adminStaticDir, 'index.html');
+if (fs.existsSync(adminIndexHtml)) {
+  app.use('/admin', express.static(adminStaticDir, { maxAge: '7d', index: false }));
+  app.get(['/admin', '/admin/*'], (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(adminIndexHtml);
+  });
+}
+
+// Unified Production Static SPA Hosting (serves compiled Mobile Vue frontend on same origin)
 const staticDir = process.env.STATIC_DIR || path.join(__dirname, '../../frontend/dist');
 const indexHtml = path.join(staticDir, 'index.html');
 if (fs.existsSync(indexHtml)) {
   app.use(express.static(staticDir, { maxAge: '7d', index: false }));
   app.get('*', (req: Request, res: Response, next: NextFunction) => {
-    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/admin')) {
       next();
       return;
     }

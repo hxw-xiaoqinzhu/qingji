@@ -118,7 +118,15 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100">
-            <tr v-for="log in logs" :key="log.id" class="hover:bg-zinc-50/70">
+            <template v-if="loadingLogs && logs.length === 0">
+              <tr v-for="i in 6" :key="i">
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-32" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-5 w-24" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-64" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-24" /></td>
+              </tr>
+            </template>
+            <tr v-for="log in logs" v-else :key="log.id" class="hover:bg-zinc-50/70">
               <td class="py-2.5 px-4 text-xs text-zinc-500 tabular-nums whitespace-nowrap">{{ fmtTime(log.createdAt) }}</td>
               <td class="py-2.5 px-4">
                 <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono text-[11px]">{{ log.action }}</span>
@@ -160,6 +168,7 @@ const pwdMsg = ref('');
 const pwdIsErr = ref(false);
 
 const logs = ref<any[]>([]);
+const loadingLogs = ref(false);
 
 function fmtTime(t: string) {
   return dayjs(t).format('YYYY-MM-DD HH:mm:ss');
@@ -208,8 +217,13 @@ async function submitAdminPwd() {
 }
 
 async function loadLogs() {
-  const { data } = await adminHttp.get('/audit-logs', { params: { limit: 100 } });
-  logs.value = data.logs || [];
+  loadingLogs.value = true;
+  try {
+    const { data } = await adminHttp.get('/audit-logs', { params: { limit: 100 } });
+    logs.value = data.logs || [];
+  } finally {
+    loadingLogs.value = false;
+  }
 }
 
 onMounted(() => {

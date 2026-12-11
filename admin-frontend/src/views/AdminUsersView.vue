@@ -60,7 +60,22 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100 text-sm">
-            <tr v-for="u in users" :key="u.id" class="hover:bg-zinc-50/70 transition-colors">
+            <template v-if="loading && users.length === 0">
+              <tr v-for="i in 5" :key="i">
+                <td class="py-3.5 px-4 space-y-1.5">
+                  <div class="shadcn-skeleton h-4 w-28" />
+                  <div class="shadcn-skeleton h-3 w-20" />
+                </td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-5 w-12 rounded-full" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-4 w-16 ml-auto" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-4 w-20 ml-auto" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-4 w-16 ml-auto" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-5 w-12 ml-auto" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-3.5 w-20" /></td>
+                <td class="py-3.5 px-4"><div class="shadcn-skeleton h-8 w-40 ml-auto rounded-lg" /></td>
+              </tr>
+            </template>
+            <tr v-for="u in users" v-else :key="u.id" class="hover:bg-zinc-50/70 transition-colors">
               <td class="py-3.5 px-4">
                 <div class="font-medium text-zinc-950">{{ u.studioName }}</div>
                 <div class="text-xs text-zinc-500 flex items-center gap-2 mt-0.5">
@@ -96,7 +111,7 @@
               <td class="py-3.5 px-4 text-right tabular-nums">
                 <router-link
                   v-if="u.stats.activeSessionsCount > 0"
-                  :to="{ path: `/admin/users/${u.id}`, query: { tab: 'sessions' } }"
+                  :to="{ path: `/users/${u.id}`, query: { tab: 'sessions' } }"
                   class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-700"
                   title="点击进入在线设备管理"
                 >
@@ -110,7 +125,7 @@
               </td>
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center justify-end gap-1.5">
-                  <router-link :to="`/admin/users/${u.id}`" class="shadcn-btn-primary h-8 px-3 text-xs">
+                  <router-link :to="`/users/${u.id}`" class="shadcn-btn-primary h-8 px-3 text-xs">
                     <Eye class="w-4 h-4 shrink-0" />
                     <span>查看数据</span>
                   </router-link>

@@ -64,14 +64,14 @@
           </div>
         </div>
         <div class="flex gap-1.5">
-          <router-link
-            to="/calendar"
+          <a
+            href="/calendar"
             class="shadcn-btn-outline flex-1 h-8 text-xs px-2"
             title="前往用户端"
           >
             <ExternalLink class="w-4 h-4 shrink-0" />
             <span>用户端</span>
-          </router-link>
+          </a>
           <button
             class="shadcn-btn-outline flex-1 h-8 text-xs px-2 text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-200"
             @click="handleLogout"
@@ -139,7 +139,7 @@ import {
   X,
 } from 'lucide-vue-next';
 import { useAdminAuthStore } from '@/stores/adminAuth';
-import AdminDialogHost from '@/components/admin/AdminDialogHost.vue';
+import AdminDialogHost from '@/components/AdminDialogHost.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -147,12 +147,12 @@ const adminAuth = useAdminAuthStore();
 const mobileMenuOpen = ref(false);
 
 const navItems = [
-  { to: '/admin/dashboard', label: '工作台总览', icon: LayoutDashboard },
-  { to: '/admin/users', label: '用户与全账号数据', icon: Users },
-  { to: '/admin/sessions', label: '设备与会话管控', icon: MonitorSmartphone },
-  { to: '/admin/ledger', label: '全局账务与订单', icon: ReceiptText },
-  { to: '/admin/storage', label: '图片与存储空间', icon: HardDrive },
-  { to: '/admin/settings', label: '系统配置与审计', icon: Settings },
+  { to: '/dashboard', label: '工作台总览', icon: LayoutDashboard },
+  { to: '/users', label: '用户与全账号数据', icon: Users },
+  { to: '/sessions', label: '设备与会话管控', icon: MonitorSmartphone },
+  { to: '/ledger', label: '全局账务与订单', icon: ReceiptText },
+  { to: '/storage', label: '图片与存储空间', icon: HardDrive },
+  { to: '/settings', label: '系统配置与审计', icon: Settings },
 ];
 
 const pageTitle = computed(() => String(route.meta.title || '超管后台'));
@@ -160,14 +160,14 @@ const pageTitle = computed(() => String(route.meta.title || '超管后台'));
 onMounted(async () => {
   const me = await adminAuth.fetchMe();
   if (!me) {
-    router.replace('/admin/login');
+    router.replace('/login');
   } else if (me.mustChangePassword) {
-    router.replace('/admin/login?forceChange=1');
+    router.replace('/login?forceChange=1');
   }
 });
 
 async function handleLogout() {
   await adminAuth.logout();
-  router.replace('/admin/login');
+  router.replace('/login');
 }
 </script>

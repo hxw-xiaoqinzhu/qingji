@@ -11,12 +11,52 @@
           <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新数据</span>
         </button>
-        <router-link to="/admin/users" class="shadcn-btn-primary">
+        <router-link to="/users" class="shadcn-btn-primary">
           <Users class="w-4 h-4 shrink-0" />
           <span>查看全部账号数据</span>
         </router-link>
       </div>
     </div>
+
+    <!-- Skeleton Screen while initial loading -->
+    <template v-if="loading && !data">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div v-for="i in 4" :key="i" class="shadcn-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="shadcn-skeleton h-3.5 w-24" />
+            <div class="shadcn-skeleton h-4 w-4 rounded-full" />
+          </div>
+          <div class="shadcn-skeleton h-8 w-28" />
+          <div class="shadcn-skeleton h-3 w-40" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="shadcn-card p-5 lg:col-span-2 space-y-4">
+          <div class="shadcn-skeleton h-4 w-36" />
+          <div class="shadcn-skeleton h-60 w-full rounded-lg" />
+        </div>
+        <div class="shadcn-card p-5 space-y-3.5">
+          <div class="shadcn-skeleton h-4 w-28" />
+          <div v-for="i in 5" :key="i" class="flex justify-between py-2 border-b border-zinc-100">
+            <div class="shadcn-skeleton h-3.5 w-24" />
+            <div class="shadcn-skeleton h-3.5 w-16" />
+          </div>
+        </div>
+      </div>
+
+      <div class="shadcn-card p-5 space-y-3">
+        <div class="shadcn-skeleton h-4 w-32" />
+        <div v-for="i in 4" :key="i" class="flex items-center justify-between py-2.5 border-b border-zinc-100">
+          <div class="shadcn-skeleton h-4 w-36" />
+          <div class="shadcn-skeleton h-4 w-20" />
+          <div class="shadcn-skeleton h-4 w-24" />
+          <div class="shadcn-skeleton h-7 w-16 rounded-md" />
+        </div>
+      </div>
+    </template>
+
+    <template v-else>
 
     <!-- Top KPI Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -137,7 +177,7 @@
           <h2 class="text-sm font-semibold text-zinc-950">各账号数据总览</h2>
           <p class="text-xs text-zinc-500 mt-0.5">点击任意账号可直接穿透查看该账号下的全部订单、收支、客户与设备数据</p>
         </div>
-        <router-link to="/admin/users" class="text-xs font-medium text-zinc-700 hover:text-zinc-950">
+        <router-link to="/users" class="text-xs font-medium text-zinc-700 hover:text-zinc-950">
           账号管理 →
         </router-link>
       </div>
@@ -199,7 +239,7 @@
               </td>
               <td class="py-3 px-4 text-right">
                 <router-link
-                  :to="`/admin/users/${u.id}`"
+                  :to="`/users/${u.id}`"
                   class="shadcn-btn-outline h-7 px-2.5 text-xs"
                 >
                   查看数据
@@ -221,7 +261,7 @@
           <h2 class="text-sm font-semibold text-zinc-950">最近超管审计日志</h2>
           <p class="text-xs text-zinc-500 mt-0.5">所有敏感管理操作均已自动记录</p>
         </div>
-        <router-link to="/admin/settings" class="text-xs font-medium text-zinc-700 hover:text-zinc-950">
+        <router-link to="/settings" class="text-xs font-medium text-zinc-700 hover:text-zinc-950">
           查看全部 →
         </router-link>
       </div>
@@ -246,6 +286,7 @@
         </div>
       </div>
     </div>
+    </template>
   </div>
 </template>
 

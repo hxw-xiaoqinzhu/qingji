@@ -52,7 +52,19 @@
 
     <!-- Image Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-      <div v-for="f in files" :key="f.id" class="shadcn-card overflow-hidden flex flex-col">
+      <template v-if="loading && files.length === 0">
+        <div v-for="i in 8" :key="i" class="shadcn-card overflow-hidden flex flex-col">
+          <div class="aspect-[4/3] shadcn-skeleton rounded-none" />
+          <div class="p-3 space-y-2">
+            <div class="shadcn-skeleton h-3.5 w-3/4" />
+            <div class="flex justify-between">
+              <div class="shadcn-skeleton h-3 w-20" />
+              <div class="shadcn-skeleton h-3 w-12" />
+            </div>
+          </div>
+        </div>
+      </template>
+      <div v-for="f in files" v-else :key="f.id" class="shadcn-card overflow-hidden flex flex-col">
         <a :href="f.url" target="_blank" class="aspect-[4/3] bg-zinc-100 overflow-hidden relative block">
           <img :src="f.url" class="w-full h-full object-cover" loading="lazy" />
           <span

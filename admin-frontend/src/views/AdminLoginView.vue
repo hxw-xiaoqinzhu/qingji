@@ -141,9 +141,9 @@
       </div>
 
       <div class="mt-5 text-center">
-        <router-link to="/calendar" class="text-xs text-zinc-400 hover:text-zinc-700 transition-colors">
+        <a href="/calendar" class="text-xs text-zinc-400 hover:text-zinc-700 transition-colors">
           ← 返回晴记用户端
-        </router-link>
+        </a>
       </div>
     </div>
   </div>
@@ -181,7 +181,7 @@ onMounted(async () => {
       if (me.mustChangePassword || route.query.forceChange === '1') {
         isForceChangeMode.value = true;
       } else {
-        router.replace('/admin/dashboard');
+        router.replace('/dashboard');
       }
     }
   }
@@ -197,9 +197,9 @@ async function handleLogin() {
       isForceChangeMode.value = true;
       return;
     }
-    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/admin')
+    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
       ? route.query.redirect
-      : '/admin/dashboard';
+      : '/dashboard';
     router.replace(redirect);
   } catch (err: any) {
     errorMsg.value = err?.response?.data?.error || '登录失败，请检查账号密码';
@@ -217,7 +217,7 @@ async function handleForceChange() {
   submitting.value = true;
   try {
     await adminAuth.changePassword(pwdForm.oldPassword, pwdForm.newPassword);
-    router.replace('/admin/dashboard');
+    router.replace('/dashboard');
   } catch (err: any) {
     errorMsg.value = err?.response?.data?.error || '修改密码失败，请重试';
   } finally {
