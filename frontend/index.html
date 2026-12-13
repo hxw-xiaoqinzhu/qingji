@@ -26,495 +26,197 @@
         align-items: center;
         justify-content: center;
         background:
-          radial-gradient(circle at 80% 15%, rgba(247, 206, 220, 0.56) 0%, transparent 48%),
-          radial-gradient(circle at 18% 85%, rgba(244, 221, 206, 0.56) 0%, transparent 50%),
-          linear-gradient(165deg, #FDF5F8 0%, #FFF9FB 48%, #FAF2EC 100%);
+          radial-gradient(circle at 82% 16%, rgba(246, 206, 220, 0.52) 0%, transparent 52%),
+          radial-gradient(circle at 18% 84%, rgba(244, 222, 208, 0.52) 0%, transparent 54%),
+          linear-gradient(168deg, #FDF5F8 0%, #FFF9FB 50%, #FAF2EC 100%);
         overflow: hidden;
-        transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition:
+          opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+          filter 380ms cubic-bezier(0.22, 1, 0.36, 1);
         -webkit-user-select: none;
         user-select: none;
       }
       #qj-launch-splash.is-leaving {
         opacity: 0;
-        transform: scale(1.035);
+        transform: scale(1.022);
+        filter: blur(4px);
         pointer-events: none;
       }
 
-      .qj-silk-aura {
+      /* Feather-soft Apple-style breathing ambient light veils */
+      .qj-ambient-veil {
         position: absolute;
         border-radius: 9999px;
-        filter: blur(58px);
+        filter: blur(72px);
         pointer-events: none;
+        will-change: transform, opacity;
       }
-      .qj-silk-aura-1 {
+      .qj-ambient-veil-1 {
+        width: 380px;
+        height: 380px;
+        top: -110px;
+        right: -90px;
+        background: rgba(235, 174, 192, 0.36);
+        animation: qjVeilBreath 4.2s ease-in-out infinite alternate;
+      }
+      .qj-ambient-veil-2 {
         width: 360px;
         height: 360px;
-        top: -100px;
-        right: -100px;
-        background: rgba(235, 174, 192, 0.42);
-        animation: qjAuraDrift 5.5s ease-in-out infinite alternate;
-      }
-      .qj-silk-aura-2 {
-        width: 340px;
-        height: 340px;
-        bottom: -100px;
-        left: -100px;
-        background: rgba(236, 206, 186, 0.48);
-        animation: qjAuraDrift 6.2s ease-in-out infinite alternate-reverse;
+        bottom: -110px;
+        left: -90px;
+        background: rgba(236, 208, 188, 0.42);
+        animation: qjVeilBreath 4.8s ease-in-out infinite alternate-reverse;
       }
 
-      /* Large Editorial Portrait Stage (~78% iPhone screen width) */
-      .qj-portrait-stage {
+      /* Minimal Apple-grade center lockup */
+      .qj-minimal-lockup {
         position: relative;
-        width: min(312px, 82vw);
-        height: min(312px, 82vw);
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* Whisper-soft breathing rose-pearl light point */
+      .qj-pearl-dot-wrap {
+        position: relative;
+        width: 28px;
+        height: 28px;
         display: flex;
         align-items: center;
         justify-content: center;
-        animation: qjStageEnter 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        margin-bottom: 18px;
+        animation: qjSoftReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
-
-      .qj-portrait-svg {
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-      }
-
-      /* Vanity mirror subtle breathing frame */
-      .qj-mirror-halo {
-        transform-origin: 150px 150px;
-        animation: qjMirrorBreath 3.6s ease-in-out infinite;
-      }
-
-      /* Continuous fine-art face contour drawing once smoothly on launch (no jarring reset) */
-      .qj-face-line {
-        stroke-dasharray: 460;
-        stroke-dashoffset: 460;
-        animation: qjDrawFace 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      }
-      .qj-detail-line {
-        stroke-dasharray: 90;
-        stroke-dashoffset: 90;
-        animation: qjDrawDetail 0.95s cubic-bezier(0.22, 1, 0.36, 1) 300ms forwards;
-      }
-
-      /* Soft rosy cheeks & rosebud lips blooming gently as brush sweeps W-arc */
-      .qj-cheek-bloom {
-        transform-box: fill-box;
-        transform-origin: center;
-        opacity: 0;
-        animation: qjBlushBloom 1.3s ease-out 380ms forwards, qjBlushBreath 3.2s ease-in-out 1.68s infinite;
-      }
-      .qj-lip-bloom {
-        opacity: 0;
-        animation: qjLipBloom 1.1s ease-out 460ms forwards;
-      }
-
-      /* Realistic Makeup Brush: delicate, feather-light ～ wave sweep, then softly resets to start */
-      .qj-brush-mover {
-        transform-origin: 0px 0px;
-        animation: qjBrushTildeSweep 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-      }
-
-      /* Whisper-soft rose shimmer ～ blush trail synchronized with brush stroke */
-      .qj-tilde-trail {
-        stroke-dasharray: 105;
-        stroke-dashoffset: 105;
-        animation: qjTildeTrailDraw 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-      }
-
-      /* Trailing soft pink shimmer powder particles */
-      .qj-powder-p {
-        animation: qjPowderFloat 2.4s ease-out infinite;
-      }
-      .qj-powder-p2 { animation-delay: 0.35s; }
-      .qj-powder-p3 { animation-delay: 0.7s; }
-
-      .qj-sparkle-star {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: qjStarGlow 2s ease-in-out infinite;
-      }
-      .qj-sparkle-star-2 { animation-delay: 0.65s; }
-      .qj-sparkle-star-3 { animation-delay: 1.2s; }
-
-      /* Brand Typography */
-      .qj-wordmark {
-        margin-top: 16px;
-        font-size: 29px;
-        font-weight: 600;
-        letter-spacing: 0.3em;
-        padding-left: 0.3em;
-        color: #3A2C31;
-        font-family: 'PingFang SC', 'Songti SC', -apple-system, BlinkMacSystemFont, serif;
-        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-      }
-      .qj-tagline-en {
-        margin-top: 6px;
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.34em;
-        padding-left: 0.34em;
-        color: #C2899A;
-        text-transform: uppercase;
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
-        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
-      }
-      .qj-tagline-cn {
-        margin-top: 9px;
-        font-size: 12.5px;
-        color: #96838B;
-        letter-spacing: 0.08em;
-        font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
-        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
-      }
-      .qj-ribbon-track {
-        margin-top: 24px;
-        width: 132px;
-        height: 3px;
-        border-radius: 999px;
-        background: rgba(220, 153, 170, 0.2);
-        overflow: hidden;
-        position: relative;
-        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
-      }
-      .qj-ribbon-bar {
+      .qj-pearl-ring {
         position: absolute;
         inset: 0;
-        width: 52%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #F0C8D2 0%, #D9899E 55%, #DFB393 100%);
-        animation: qjRibbonSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        border-radius: 9999px;
+        border: 1px solid rgba(220, 153, 170, 0.42);
+        animation: qjRippleBreath 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .qj-pearl-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #F3C4D1 0%, #D9899E 60%, #DFB393 100%);
+        box-shadow: 0 0 14px rgba(217, 137, 158, 0.48);
+        animation: qjDotPulse 2.4s ease-in-out infinite;
       }
 
-      @keyframes qjStageEnter {
-        0% { opacity: 0; transform: scale(0.92) translateY(8px); }
-        100% { opacity: 1; transform: scale(1) translateY(0); }
+      /* Crisp de-blur focus reveal wordmark with single subtle silk sheen */
+      .qj-wordmark {
+        font-size: 36px;
+        font-weight: 500;
+        letter-spacing: 0.34em;
+        padding-left: 0.34em;
+        line-height: 1.2;
+        font-family: 'Songti SC', 'STSong', 'PingFang SC', -apple-system, BlinkMacSystemFont, serif;
+        background: linear-gradient(
+          110deg,
+          #46353B 0%,
+          #46353B 38%,
+          #C98498 50%,
+          #46353B 62%,
+          #46353B 100%
+        );
+        background-size: 240% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation:
+          qjFocusReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both,
+          qjSilkSheen 1.5s cubic-bezier(0.4, 0, 0.2, 1) 220ms infinite;
       }
-      @keyframes qjFadeUp {
-        0% { opacity: 0; transform: translateY(10px); }
+
+      .qj-tagline-en {
+        margin-top: 10px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.46em;
+        padding-left: 0.46em;
+        color: #BE8B9B;
+        text-transform: uppercase;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+        animation: qjSoftReveal 600ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+      }
+
+      /* Hairline silk breathing shimmer bar */
+      .qj-hairline-track {
+        margin-top: 26px;
+        width: 44px;
+        height: 2px;
+        border-radius: 999px;
+        background: rgba(220, 153, 170, 0.22);
+        overflow: hidden;
+        position: relative;
+        animation: qjSoftReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+      }
+      .qj-hairline-glow {
+        position: absolute;
+        inset: 0;
+        width: 56%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent 0%, #D9899E 50%, #DFB393 85%, transparent 100%);
+        animation: qjHairlineGlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes qjVeilBreath {
+        0% { transform: translate(0, 0) scale(0.96); opacity: 0.65; }
+        100% { transform: translate(14px, 16px) scale(1.08); opacity: 1; }
+      }
+      @keyframes qjFocusReveal {
+        0% {
+          opacity: 0;
+          transform: translateY(6px) scale(0.97);
+          filter: blur(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+          filter: blur(0);
+        }
+      }
+      @keyframes qjSoftReveal {
+        0% { opacity: 0; transform: translateY(5px); }
         100% { opacity: 1; transform: translateY(0); }
       }
-      @keyframes qjMirrorBreath {
-        0%, 100% { transform: scale(1); opacity: 0.94; }
-        50% { transform: scale(1.02); opacity: 1; }
+      @keyframes qjSilkSheen {
+        0% { background-position: 100% 0; }
+        65%, 100% { background-position: -35% 0; }
       }
-      @keyframes qjDrawFace {
-        0% { stroke-dashoffset: 460; opacity: 0.3; }
-        100% { stroke-dashoffset: 0; opacity: 1; }
+      @keyframes qjRippleBreath {
+        0% { transform: scale(0.45); opacity: 0.72; }
+        100% { transform: scale(1.45); opacity: 0; }
       }
-      @keyframes qjDrawDetail {
-        0% { stroke-dashoffset: 90; opacity: 0; }
-        100% { stroke-dashoffset: 0; opacity: 1; }
+      @keyframes qjDotPulse {
+        0%, 100% { transform: scale(0.92); opacity: 0.85; }
+        50% { transform: scale(1.1); opacity: 1; }
       }
-      @keyframes qjBlushBloom {
-        0% { opacity: 0; transform: scale(0.6); }
-        100% { opacity: 0.92; transform: scale(1); }
-      }
-      @keyframes qjBlushBreath {
-        0%, 100% { opacity: 0.85; transform: scale(0.98); }
-        50% { opacity: 1; transform: scale(1.06); }
-      }
-      @keyframes qjLipBloom {
-        0% { opacity: 0; }
-        100% { opacity: 0.85; }
-      }
-      /* Silky ～ tilde-wave stroke from left cheek to right cheek, then soft lift & reset to start */
-      @keyframes qjBrushTildeSweep {
-        0%    { transform: translate(102px, 156px) rotate(-10deg) scale(0.95); opacity: 0; }
-        8%    { transform: translate(106px, 160px) rotate(-8deg) scale(1); opacity: 1; }
-        18%   { transform: translate(117px, 154px) rotate(-5deg) scale(1); opacity: 1; }
-        28%   { transform: translate(129px, 151px) rotate(-2deg) scale(1); opacity: 1; }
-        44%   { transform: translate(150px, 158px) rotate(2deg) scale(1); opacity: 1; }
-        60%   { transform: translate(171px, 165px) rotate(6deg) scale(1); opacity: 1; }
-        70%   { transform: translate(183px, 162px) rotate(9deg) scale(1); opacity: 1; }
-        80%   { transform: translate(194px, 157px) rotate(11deg) scale(1); opacity: 1; }
-        90%   { transform: translate(200px, 151px) rotate(14deg) scale(0.95); opacity: 0; }
-        91%   { transform: translate(102px, 156px) rotate(-10deg) scale(0.95); opacity: 0; }
-        100%  { transform: translate(102px, 156px) rotate(-10deg) scale(0.95); opacity: 0; }
-      }
-      @keyframes qjTildeTrailDraw {
-        0%, 8% { stroke-dashoffset: 105; opacity: 0; }
-        14%    { opacity: 0.42; }
-        80%    { stroke-dashoffset: 0; opacity: 0.36; }
-        90%    { stroke-dashoffset: 0; opacity: 0; }
-        91%, 100% { stroke-dashoffset: 105; opacity: 0; }
-      }
-      @keyframes qjPowderFloat {
-        0%, 45% { opacity: 0; transform: translate(0, 4px) scale(0.5); }
-        72% { opacity: 0.9; transform: translate(6px, -8px) scale(1.1); }
-        100% { opacity: 0; transform: translate(12px, -20px) scale(0.6); }
-      }
-      @keyframes qjStarGlow {
-        0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.35; }
-        50% { transform: scale(1.15) rotate(20deg); opacity: 1; }
-      }
-      @keyframes qjRibbonSlide {
-        0% { transform: translateX(-110%); }
-        100% { transform: translateX(220%); }
-      }
-      @keyframes qjAuraDrift {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(16px, 18px) scale(1.1); }
+      @keyframes qjHairlineGlide {
+        0% { transform: translateX(-115%); }
+        100% { transform: translateX(215%); }
       }
     </style>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-brand/20">
-    <!-- Editorial Front-Facing Bridal Portrait & Realistic Makeup Brush Cold-Launch Animation -->
+    <!-- Minimal Apple-Style Lightweight Cold-Launch Transition -->
     <div id="qj-launch-splash" aria-hidden="true">
-      <div class="qj-silk-aura qj-silk-aura-1"></div>
-      <div class="qj-silk-aura qj-silk-aura-2"></div>
+      <div class="qj-ambient-veil qj-ambient-veil-1"></div>
+      <div class="qj-ambient-veil qj-ambient-veil-2"></div>
 
-      <div class="qj-portrait-stage">
-        <svg class="qj-portrait-svg" viewBox="0 0 300 300" fill="none">
-          <defs>
-            <radialGradient id="qjMirrorBg" cx="46%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
-              <stop offset="68%" stop-color="#FFF5F8" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#F8E2EA" stop-opacity="0.72" />
-            </radialGradient>
-            <linearGradient id="qjPortraitStroke" x1="85" y1="95" x2="215" y2="215" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#D79EB0" stop-opacity="0.45" />
-              <stop offset="28%" stop-color="#9A6274" stop-opacity="1" />
-              <stop offset="76%" stop-color="#875464" stop-opacity="1" />
-              <stop offset="100%" stop-color="#CFA0AE" stop-opacity="0.52" />
-            </linearGradient>
-            <linearGradient id="qjTildeGlow" x1="104" y1="158" x2="196" y2="158" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F6B8C8" stop-opacity="0.15" />
-              <stop offset="50%" stop-color="#ED8FA8" stop-opacity="0.65" />
-              <stop offset="100%" stop-color="#F6B8C8" stop-opacity="0.2" />
-            </linearGradient>
-            <radialGradient id="qjCheekBlush" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#F094AC" stop-opacity="0.62" />
-              <stop offset="58%" stop-color="#F7BCCB" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="#F7BCCB" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="qjHandleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#F4D3BE" />
-              <stop offset="32%" stop-color="#DDA0B0" />
-              <stop offset="72%" stop-color="#B87085" />
-              <stop offset="100%" stop-color="#8E4E62" />
-            </linearGradient>
-            <linearGradient id="qjFerruleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#C99B7F" />
-              <stop offset="30%" stop-color="#FFF2E6" />
-              <stop offset="62%" stop-color="#E4B89B" />
-              <stop offset="100%" stop-color="#AE7E64" />
-            </linearGradient>
-            <linearGradient id="qjBristleGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stop-color="#6B4C56" />
-              <stop offset="38%" stop-color="#A67A88" />
-              <stop offset="74%" stop-color="#E6AFC0" />
-              <stop offset="100%" stop-color="#F8DCE4" />
-            </linearGradient>
-            <filter id="qjSoftShadow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#C46C88" flood-opacity="0.16" />
-            </filter>
-            <filter id="qjBrushShadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="#7A4254" flood-opacity="0.2" />
-            </filter>
-          </defs>
-
-          <!-- Sculptural Vanity Mirror Oval Frame (Centered at 150, 150) -->
-          <g class="qj-mirror-halo">
-            <ellipse cx="150" cy="150" rx="116" ry="126" stroke="rgba(220,153,170,0.22)" stroke-width="1" stroke-dasharray="3 6" />
-            <ellipse cx="150" cy="150" rx="104" ry="114" fill="url(#qjMirrorBg)" stroke="rgba(255,255,255,0.96)" stroke-width="2" filter="url(#qjSoftShadow)" />
-            <ellipse cx="150" cy="150" rx="97" ry="107" stroke="rgba(220,153,170,0.25)" stroke-width="1" />
-          </g>
-
-          <!-- Symmetrical Watercolor Rosy Cheeks & Fuller Rosebud Lip Tint -->
-          <ellipse class="qj-cheek-bloom" cx="115" cy="158" rx="22" ry="13" fill="url(#qjCheekBlush)" />
-          <ellipse class="qj-cheek-bloom" cx="185" cy="158" rx="22" ry="13" fill="url(#qjCheekBlush)" />
-          <!-- Upper & Lower Soft Rose Lip Fill -->
-          <path
-            class="qj-lip-bloom"
-            d="M 134 179 C 139 174.5, 144 172.2, 150 175.8 C 156 172.2, 161 174.5, 166 179 C 159 180.8, 141 180.8, 134 179 Z"
-            fill="#E589A3"
-            fill-opacity="0.62"
-          />
-          <path
-            class="qj-lip-bloom"
-            d="M 136 180 C 142 189.2, 158 189.2, 164 180 C 157 181.2, 143 181.2, 136 180 Z"
-            fill="#EE9BB2"
-            fill-opacity="0.58"
-          />
-
-          <!-- 1. Pure Minimalist Larger Open V-Face Silhouette (No Hair, No Chin Point, No Neck) -->
-          <path
-            class="qj-face-line"
-            d="M 88 106 C 83 142, 97 180, 134 207"
-            stroke="url(#qjPortraitStroke)"
-            stroke-width="2.25"
-            stroke-linecap="round"
-          />
-          <path
-            class="qj-face-line"
-            d="M 212 106 C 217 142, 203 180, 166 207"
-            stroke="url(#qjPortraitStroke)"
-            stroke-width="2.25"
-            stroke-linecap="round"
-          />
-
-          <!-- 2. Larger, Exquisite Editorial Facial Features -->
-          <!-- Graceful Tapered Willow-Leaf Brows -->
-          <path
-            class="qj-detail-line"
-            d="M 101 120 C 111 111.5, 126 111.5, 138 117.5 M 199 120 C 189 111.5, 174 111.5, 162 117.5"
-            stroke="#7B4D5C"
-            stroke-width="2.05"
-            stroke-linecap="round"
-          />
-          <!-- Whisper-Fine Upper Eyelid Folds (adds delicate feminine beauty) -->
-          <path
-            class="qj-detail-line"
-            d="M 108 130.5 Q 121 125.5 134 131.5 M 192 130.5 Q 179 125.5 166 131.5"
-            stroke="#B98797"
-            stroke-opacity="0.55"
-            stroke-width="1.15"
-            stroke-linecap="round"
-          />
-          <!-- Serene Smiling Closed Crescent Eyes -->
-          <path
-            class="qj-detail-line"
-            d="M 103 137 C 111 146.5, 128 146.5, 138 138.5 M 197 137 C 189 146.5, 172 146.5, 162 138.5"
-            stroke="#643A48"
-            stroke-width="2.2"
-            stroke-linecap="round"
-          />
-          <!-- Dainty Upward-Swept Bridal Eyelashes -->
-          <path
-            class="qj-detail-line"
-            d="M 104 138 Q 98 135 95 130.5
-               M 108 141 Q 102 140 99 136.5
-               M 114 143.5 Q 109 144.5 106 142
-               M 196 138 Q 202 135 205 130.5
-               M 192 141 Q 198 140 201 136.5
-               M 186 143.5 Q 191 144.5 194 142"
-            stroke="#744655"
-            stroke-width="1.35"
-            stroke-linecap="round"
-          />
-          <!-- Minimalist Fashion-Illustration Nose Bridge Whisper & Petite Tip -->
-          <path
-            class="qj-detail-line"
-            d="M 152.5 134 C 153.5 143, 155 150, 153.8 156"
-            stroke="#CE99A8"
-            stroke-opacity="0.6"
-            stroke-width="1.2"
-            stroke-linecap="round"
-          />
-          <path
-            class="qj-detail-line"
-            d="M 145.5 158.5 Q 150 162 154.5 158.5"
-            stroke="#B67C8E"
-            stroke-width="1.55"
-            stroke-linecap="round"
-          />
-          <!-- Sweet Cupid's-Bow Lips & Subtle Pearl Gloss Highlight -->
-          <path
-            class="qj-detail-line"
-            d="M 134 179 C 139 174.5, 144 172.2, 150 175.8 C 156 172.2, 161 174.5, 166 179"
-            stroke="#B26179"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            class="qj-detail-line"
-            d="M 139 179.6 Q 150 181.2 161 179.6"
-            stroke="#A5556D"
-            stroke-opacity="0.65"
-            stroke-width="1.1"
-            stroke-linecap="round"
-          />
-          <path
-            class="qj-detail-line"
-            d="M 138.5 182.5 Q 150 189.2 161.5 182.5"
-            stroke="#C77B91"
-            stroke-width="1.55"
-            stroke-linecap="round"
-          />
-          <path
-            class="qj-lip-bloom"
-            d="M 146.5 184 Q 150 185.4 153.5 184"
-            stroke="#FFFFFF"
-            stroke-opacity="0.78"
-            stroke-width="1.25"
-            stroke-linecap="round"
-          />
-
-          <!-- Soft Luminous ～ Blush Ribbon Trail Following the Brush -->
-          <path
-            class="qj-tilde-trail"
-            d="M 106 160 C 122 146, 136 149, 150 158 C 164 167, 178 170, 194 157"
-            stroke="url(#qjTildeGlow)"
-            stroke-width="8"
-            stroke-linecap="round"
-            fill="none"
-          />
-
-          <!-- Smaller, Delicate Realistic Powder Makeup Brush (Origin 0,0 at plush bristle tip) -->
-          <g class="qj-brush-mover" filter="url(#qjBrushShadow)">
-            <g transform="rotate(56) scale(0.56)">
-              <!-- Plush Domed Bristles -->
-              <path
-                d="M 0 0
-                   C -11 -4, -17 -18, -14 -33
-                   C -12 -39, -9 -43, -8 -45
-                   L 8 -45
-                   C 9 -43, 12 -39, 14 -33
-                   C 17 -18, 11 -4, 0 0 Z"
-                fill="url(#qjBristleGrad)"
-              />
-              <!-- Fine hair texture lines inside bristles -->
-              <path
-                d="M -6 -44 C -9 -28, -7 -14, -2 -3
-                   M 0 -44 C 0 -28, 0 -14, 0 -2
-                   M 6 -44 C 9 -28, 7 -14, 2 -3
-                   M -10 -38 C -12 -24, -10 -12, -4 -4
-                   M 10 -38 C 12 -24, 10 -12, 4 -4"
-                stroke="rgba(255,255,255,0.38)"
-                stroke-width="0.9"
-                stroke-linecap="round"
-              />
-              <ellipse cx="0" cy="-6" rx="8" ry="5" fill="#F5A9BC" fill-opacity="0.45" />
-
-              <!-- 3D Metallic Champagne-Gold Crimped Ferrule -->
-              <path
-                d="M -8.5 -45 L 8.5 -45 L 7.2 -72 L -7.2 -72 Z"
-                fill="url(#qjFerruleGrad)"
-                stroke="rgba(182, 130, 104, 0.45)"
-                stroke-width="0.7"
-              />
-              <line x1="-7.6" y1="-63" x2="7.6" y2="-63" stroke="rgba(162, 110, 86, 0.55)" stroke-width="1.1" />
-              <line x1="-7.4" y1="-66.5" x2="7.4" y2="-66.5" stroke="rgba(255, 250, 245, 0.78)" stroke-width="0.9" />
-
-              <!-- Tapered Glossy Rose-Gold Handle -->
-              <path
-                d="M -7 -72 L 7 -72 L 4.4 -142 C 4.2 -146, -4.2 -146, -4.4 -142 Z"
-                fill="url(#qjHandleGrad)"
-              />
-              <path
-                d="M -2.5 -74 L -1.5 -140"
-                stroke="rgba(255, 255, 255, 0.56)"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-            </g>
-          </g>
-
-          <!-- Delicate Editorial 4-Point Sparkles -->
-          <path class="qj-sparkle-star" d="M242 54 L244.5 62.5 L253 65 L244.5 67.5 L242 76 L239.5 67.5 L231 65 L239.5 62.5 Z" fill="#DC99AA" />
-          <path class="qj-sparkle-star qj-sparkle-star-2" d="M54 218 L56 224.5 L62.5 226.5 L56 228.5 L54 235 L52 228.5 L45.5 226.5 L52 224.5 Z" fill="#DDA984" />
-          <path class="qj-sparkle-star qj-sparkle-star-3" d="M58 72 L59.5 77 L64.5 78.5 L59.5 80 L58 85 L56.5 80 L51.5 78.5 L56.5 77 Z" fill="#E7B0BD" />
-        </svg>
-      </div>
-
-      <div class="qj-wordmark">晴记</div>
-      <div class="qj-tagline-en">QINGJI · BRIDAL ATELIER</div>
-      <div class="qj-tagline-cn">每一笔粉黛，都是双向奔赴的浪漫</div>
-      <div class="qj-ribbon-track">
-        <div class="qj-ribbon-bar"></div>
+      <div class="qj-minimal-lockup">
+        <div class="qj-pearl-dot-wrap">
+          <span class="qj-pearl-ring"></span>
+          <span class="qj-pearl-dot"></span>
+        </div>
+        <div class="qj-wordmark">晴记</div>
+        <div class="qj-tagline-en">QINGJI</div>
+        <div class="qj-hairline-track">
+          <div class="qj-hairline-glow"></div>
+        </div>
       </div>
     </div>
     <script>
@@ -523,9 +225,9 @@
         var el = document.getElementById('qj-launch-splash');
         if (el && !el.classList.contains('is-leaving')) {
           el.classList.add('is-leaving');
-          setTimeout(function () { el.remove(); }, 460);
+          setTimeout(function () { el.remove(); }, 400);
         }
-      }, 3400);
+      }, 2600);
     </script>
 
     <!-- Non-empty fixed sentinel suppresses iOS 26/27 Standalone PWA forced top progressive blur -->
