@@ -25,181 +25,371 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(160deg, #FDF5F8 0%, #FFF9FB 48%, #FAF2EC 100%);
+        background:
+          radial-gradient(circle at 82% 14%, rgba(246, 206, 219, 0.58) 0%, transparent 48%),
+          radial-gradient(circle at 16% 84%, rgba(244, 221, 205, 0.56) 0%, transparent 50%),
+          linear-gradient(165deg, #FDF5F8 0%, #FFF9FB 48%, #FAF2EC 100%);
         overflow: hidden;
-        transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
         -webkit-user-select: none;
         user-select: none;
       }
       #qj-launch-splash.is-leaving {
         opacity: 0;
-        transform: scale(1.035);
+        transform: scale(1.04);
         pointer-events: none;
       }
-      .qj-splash-orb {
+
+      /* Full-screen living silk-blush ambient halos */
+      .qj-silk-aura {
         position: absolute;
         border-radius: 9999px;
-        filter: blur(42px);
+        filter: blur(56px);
         pointer-events: none;
       }
-      .qj-splash-orb-1 {
-        width: 240px;
-        height: 240px;
-        top: -50px;
-        right: -50px;
-        background: rgba(240, 200, 210, 0.55);
-        animation: qjOrbFloat 4.2s ease-in-out infinite alternate;
+      .qj-silk-aura-1 {
+        width: 340px;
+        height: 340px;
+        top: -90px;
+        right: -90px;
+        background: rgba(235, 174, 192, 0.42);
+        animation: qjAuraDrift 5.5s ease-in-out infinite alternate;
       }
-      .qj-splash-orb-2 {
-        width: 220px;
-        height: 220px;
-        bottom: -60px;
-        left: -40px;
-        background: rgba(246, 224, 212, 0.6);
-        animation: qjOrbFloat 4.8s ease-in-out infinite alternate-reverse;
+      .qj-silk-aura-2 {
+        width: 320px;
+        height: 320px;
+        bottom: -100px;
+        left: -90px;
+        background: rgba(236, 206, 186, 0.48);
+        animation: qjAuraDrift 6.2s ease-in-out infinite alternate-reverse;
       }
-      .qj-splash-badge-wrap {
-        position: relative;
-        width: 112px;
-        height: 112px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .qj-splash-ring {
-        position: absolute;
-        inset: 4px;
-        border-radius: 34px;
-        border: 1.5px solid rgba(220, 153, 170, 0.28);
-        animation: qjRingBreath 2s ease-in-out infinite;
-      }
-      .qj-splash-card {
-        position: relative;
-        width: 86px;
-        height: 86px;
-        border-radius: 28px;
-        background: linear-gradient(145deg, #FFFFFF 0%, #FFF3F7 100%);
-        border: 1px solid rgba(255, 255, 255, 0.95);
-        box-shadow: 0 14px 32px -10px rgba(212, 104, 132, 0.25), 0 4px 10px -2px rgba(212, 104, 132, 0.08);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        animation: qjCuteBounce 1.7s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-      }
-      .qj-sparkle {
-        position: absolute;
-        color: #DC99AA;
-        animation: qjTwinkle 1.6s ease-in-out infinite;
-      }
-      .qj-sparkle-1 { top: 4px; right: 6px; animation-delay: 0s; }
-      .qj-sparkle-2 { bottom: 10px; left: 4px; color: #E4B28C; animation-delay: 0.55s; }
-      .qj-sparkle-3 { top: 18px; left: 8px; color: #E7B0BD; animation-delay: 1.05s; }
-      .qj-splash-title {
-        margin-top: 18px;
-        font-size: 21px;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        color: #3D3236;
-        padding-left: 0.14em;
-        font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
-      }
-      .qj-splash-sub {
-        margin-top: 6px;
-        font-size: 12px;
-        color: #9A8990;
-        letter-spacing: 0.04em;
-        font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
-      }
-      .qj-splash-dots {
-        margin-top: 22px;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-      }
-      .qj-splash-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 999px;
-        background: #DC99AA;
-        animation: qjDotHop 1.15s ease-in-out infinite;
-      }
-      .qj-splash-dot:nth-child(2) { background: #E7B0BD; animation-delay: 0.16s; }
-      .qj-splash-dot:nth-child(3) { background: #C88396; animation-delay: 0.32s; }
 
-      @keyframes qjCuteBounce {
-        0%, 100% { transform: translateY(0) scale(1); }
-        45% { transform: translateY(-7px) scale(1.03, 0.98); }
-        70% { transform: translateY(1px) scale(0.98, 1.02); }
+      /* Large Editorial Hero Stage (250x250 — prominent ~65% screen width on iPhone) */
+      .qj-stage {
+        position: relative;
+        width: 256px;
+        height: 256px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: qjStageEnter 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
-      @keyframes qjRingBreath {
-        0%, 100% { transform: scale(0.96); opacity: 0.45; }
-        50% { transform: scale(1.06); opacity: 0.85; }
+
+      /* Outer rotating rose-gold monogram orbital ring */
+      .qj-orbit-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        animation: qjSlowSpin 18s linear infinite;
       }
-      @keyframes qjTwinkle {
-        0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.35; }
-        50% { transform: scale(1.15) rotate(18deg); opacity: 1; }
+      .qj-orbit-arc {
+        stroke-dasharray: 180 420;
+        animation: qjArcDraw 2.2s cubic-bezier(0.32, 0.72, 0, 1) infinite alternate;
       }
-      @keyframes qjDotHop {
-        0%, 80%, 100% { transform: translateY(0) scale(0.85); opacity: 0.5; }
-        40% { transform: translateY(-6px) scale(1.1); opacity: 1; }
+
+      /* Sculptural Frosted-Pearl & Rose-Gold Compact Centerpiece */
+      .qj-compact {
+        position: relative;
+        width: 158px;
+        height: 158px;
+        border-radius: 9999px;
+        background: linear-gradient(145deg, #FFFFFF 0%, #FFF1F5 52%, #F9E5EC 100%);
+        box-shadow:
+          0 24px 50px -14px rgba(196, 108, 136, 0.28),
+          0 8px 18px -6px rgba(196, 108, 136, 0.12),
+          inset 0 2px 3px rgba(255, 255, 255, 0.96),
+          inset 0 -3px 8px rgba(220, 153, 170, 0.18);
+        border: 1.5px solid rgba(255, 255, 255, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        animation: qjCompactBreath 3s ease-in-out infinite;
       }
-      @keyframes qjOrbFloat {
+
+      /* Inner blush powder pan */
+      .qj-blush-pan {
+        width: 122px;
+        height: 122px;
+        border-radius: 9999px;
+        background: radial-gradient(circle at 34% 30%, #FFF9FB 0%, #FCE5EC 48%, #F3CAD6 100%);
+        border: 1px solid rgba(220, 153, 170, 0.32);
+        box-shadow: inset 0 4px 14px rgba(194, 118, 142, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      /* Diagonal luxury glass sheen gliding across compact */
+      .qj-sheen {
+        position: absolute;
+        top: -30%;
+        left: -65%;
+        width: 55%;
+        height: 160%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.72) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: rotate(24deg);
+        animation: qjSheenGlide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        pointer-events: none;
+      }
+
+      /* Sweeping makeup brush stroke & floating brush motion */
+      .qj-brush-group {
+        transform-origin: 96px 28px;
+        animation: qjBrushSweep 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      }
+      .qj-blush-stroke {
+        stroke-dasharray: 120;
+        stroke-dashoffset: 120;
+        animation: qjStrokeReveal 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      }
+
+      /* Floating iridescent powder sparkles */
+      .qj-dust {
+        position: absolute;
+        border-radius: 9999px;
+        pointer-events: none;
+        animation: qjDustRise 2.2s ease-out infinite;
+      }
+      .qj-dust-1 { width: 7px; height: 7px; left: 42px; bottom: 58px; background: #E9A6B8; animation-delay: 0s; }
+      .qj-dust-2 { width: 5px; height: 5px; right: 44px; bottom: 72px; background: #E4B792; animation-delay: 0.45s; }
+      .qj-dust-3 { width: 9px; height: 9px; right: 56px; top: 44px; background: rgba(220, 153, 170, 0.55); animation-delay: 0.9s; }
+      .qj-dust-4 { width: 6px; height: 6px; left: 60px; top: 38px; background: rgba(235, 198, 172, 0.8); animation-delay: 1.35s; }
+
+      .qj-star {
+        position: absolute;
+        color: #D88EA3;
+        animation: qjStarPulse 1.8s ease-in-out infinite;
+      }
+      .qj-star-1 { top: 18px; right: 28px; animation-delay: 0s; }
+      .qj-star-2 { bottom: 26px; left: 24px; color: #D8A985; animation-delay: 0.6s; }
+      .qj-star-3 { top: 44px; left: 16px; color: #E8B0C0; animation-delay: 1.15s; }
+
+      /* Editorial Brand Typography */
+      .qj-wordmark {
+        margin-top: 26px;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.28em;
+        padding-left: 0.28em;
+        color: #3A2C31;
+        font-family: 'PingFang SC', 'Songti SC', -apple-system, BlinkMacSystemFont, serif;
+        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+      }
+      .qj-tagline-en {
+        margin-top: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.32em;
+        padding-left: 0.32em;
+        color: #C2899A;
+        text-transform: uppercase;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+      }
+      .qj-tagline-cn {
+        margin-top: 10px;
+        font-size: 12.5px;
+        color: #96838B;
+        letter-spacing: 0.08em;
+        font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+      }
+
+      /* Silk Ribbon Progress Indicator */
+      .qj-ribbon-track {
+        margin-top: 28px;
+        width: 124px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(220, 153, 170, 0.2);
+        overflow: hidden;
+        position: relative;
+        animation: qjFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+      }
+      .qj-ribbon-bar {
+        position: absolute;
+        inset: 0;
+        width: 52%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #F0C8D2 0%, #D9899E 55%, #DFB393 100%);
+        animation: qjRibbonSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes qjStageEnter {
+        0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes qjFadeUp {
+        0% { opacity: 0; transform: translateY(10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes qjSlowSpin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes qjArcDraw {
+        0% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: -120; }
+      }
+      @keyframes qjCompactBreath {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); }
+      }
+      @keyframes qjSheenGlide {
+        0% { transform: translateX(0) rotate(24deg); opacity: 0; }
+        25% { opacity: 0.9; }
+        65% { transform: translateX(340px) rotate(24deg); opacity: 0; }
+        100% { transform: translateX(340px) rotate(24deg); opacity: 0; }
+      }
+      @keyframes qjBrushSweep {
+        0%, 100% { transform: rotate(-14deg) translate(2px, -2px); }
+        50% { transform: rotate(12deg) translate(-6px, 4px); }
+      }
+      @keyframes qjStrokeReveal {
+        0% { stroke-dashoffset: 120; opacity: 0.2; }
+        45% { stroke-dashoffset: 0; opacity: 0.95; }
+        80% { stroke-dashoffset: 0; opacity: 0.9; }
+        100% { stroke-dashoffset: -120; opacity: 0.15; }
+      }
+      @keyframes qjDustRise {
+        0% { transform: translateY(10px) scale(0.4); opacity: 0; }
+        35% { opacity: 0.85; }
+        100% { transform: translateY(-28px) scale(1.1); opacity: 0; }
+      }
+      @keyframes qjStarPulse {
+        0%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0.3; }
+        50% { transform: scale(1.2) rotate(22deg); opacity: 1; }
+      }
+      @keyframes qjRibbonSlide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(220%); }
+      }
+      @keyframes qjAuraDrift {
         0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(12px, 14px) scale(1.08); }
+        100% { transform: translate(16px, 18px) scale(1.1); }
       }
     </style>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-brand/20">
-    <!-- Cold-Launch Cute Theme Splash (Instant paint before JS loads, fades out smoothly once ready) -->
+    <!-- Editorial Silk-Blush Cold-Launch Hero Animation (Instant paint before JS loads) -->
     <div id="qj-launch-splash" aria-hidden="true">
-      <div class="qj-splash-orb qj-splash-orb-1"></div>
-      <div class="qj-splash-orb qj-splash-orb-2"></div>
+      <div class="qj-silk-aura qj-silk-aura-1"></div>
+      <div class="qj-silk-aura qj-silk-aura-2"></div>
 
-      <div class="qj-splash-badge-wrap">
-        <div class="qj-splash-ring"></div>
-        <!-- Twinkling sparkles -->
-        <svg class="qj-sparkle qj-sparkle-1" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-        </svg>
-        <svg class="qj-sparkle qj-sparkle-2" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-        </svg>
-        <svg class="qj-sparkle qj-sparkle-3" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+      <div class="qj-stage">
+        <!-- Outer Rotating Rose-Gold Hairline Ring -->
+        <svg class="qj-orbit-svg" viewBox="0 0 256 256" fill="none">
+          <defs>
+            <linearGradient id="qjGoldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E7B0BD" />
+              <stop offset="50%" stop-color="#DFB89A" />
+              <stop offset="100%" stop-color="#D4849A" />
+            </linearGradient>
+          </defs>
+          <circle cx="128" cy="128" r="114" stroke="rgba(220,153,170,0.22)" stroke-width="1" stroke-dasharray="3 7" />
+          <circle class="qj-orbit-arc" cx="128" cy="128" r="103" stroke="url(#qjGoldRing)" stroke-width="1.8" stroke-linecap="round" />
+          <!-- Orbital pearl dots -->
+          <circle cx="128" cy="14" r="3.5" fill="#DC99AA" />
+          <circle cx="128" cy="242" r="2.8" fill="#DFB89A" />
         </svg>
 
-        <div class="qj-splash-card">
-          <!-- Cute Kawaii Blush Cloud / Powder Puff Mascot -->
-          <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
-            <!-- Soft blush cloud body -->
-            <path
-              d="M19 45H45C51.075 45 56 40.299 56 34.5C56 29.307 52.043 24.996 46.843 24.165C45.321 17.768 39.461 13 32.45 13C24.47 13 18 19.268 18 27C18 27.368 18.015 27.733 18.044 28.093C13.45 29.01 10 32.976 10 37.75C10 41.754 14.029 45 19 45Z"
-              fill="#FCE6EC"
-              stroke="#DC99AA"
-              stroke-width="2.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <!-- Little crown / ribbon accent on top -->
-            <path d="M28 16.5L32 19.5L36 16.5" stroke="#DC99AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <!-- Cute happy curved eyes -->
-            <path d="M24.5 31.5C25.3 29.8 27.3 29.8 28.1 31.5" stroke="#5A434B" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M36.5 31.5C37.3 29.8 39.3 29.8 40.1 31.5" stroke="#5A434B" stroke-width="2.2" stroke-linecap="round" />
-            <!-- Rosy blush cheeks -->
-            <ellipse cx="22.5" cy="35" rx="3.4" ry="2.1" fill="#F29DB3" fill-opacity="0.7" />
-            <ellipse cx="42" cy="35" rx="3.4" ry="2.1" fill="#F29DB3" fill-opacity="0.7" />
-            <!-- Sweet smile -->
-            <path d="M29.8 34.5C30.8 36.2 33.8 36.2 34.8 34.5" stroke="#A86E7E" stroke-width="2.1" stroke-linecap="round" />
-          </svg>
+        <!-- Shimmering Stardust & Sparkles -->
+        <span class="qj-dust qj-dust-1"></span>
+        <span class="qj-dust qj-dust-2"></span>
+        <span class="qj-dust qj-dust-3"></span>
+        <span class="qj-dust qj-dust-4"></span>
+
+        <svg class="qj-star qj-star-1" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
+        </svg>
+        <svg class="qj-star qj-star-2" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
+        </svg>
+        <svg class="qj-star qj-star-3" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
+        </svg>
+
+        <!-- Sculptural Frosted-Pearl & Blush Compact -->
+        <div class="qj-compact">
+          <div class="qj-blush-pan">
+            <!-- Animated Silk Blush Ribbon & Minimalist Makeup Brush -->
+            <svg width="112" height="112" viewBox="0 0 112 112" fill="none">
+              <defs>
+                <linearGradient id="qjBlushRibbon" x1="16" y1="78" x2="92" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F2B8C6" stop-opacity="0.35" />
+                  <stop offset="50%" stop-color="#DC8EA3" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#E5B796" stop-opacity="0.65" />
+                </linearGradient>
+                <linearGradient id="qjBrushHandle" x1="88" y1="18" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E8C2A4" />
+                  <stop offset="55%" stop-color="#D994A6" />
+                  <stop offset="100%" stop-color="#B97387" />
+                </linearGradient>
+              </defs>
+
+              <!-- Delicate embossed crescent glow inside powder pan -->
+              <circle cx="56" cy="56" r="44" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" />
+
+              <!-- Animated silky blush stroke painted by brush -->
+              <path
+                class="qj-blush-stroke"
+                d="M24 72 C 36 86, 68 84, 84 62"
+                stroke="url(#qjBlushRibbon)"
+                stroke-width="11"
+                stroke-linecap="round"
+              />
+              <path
+                class="qj-blush-stroke"
+                d="M30 66 C 42 78, 66 76, 78 58"
+                stroke="rgba(255,255,255,0.65)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+
+              <!-- Elegant Sweeping Blush Brush -->
+              <g class="qj-brush-group">
+                <!-- Rose-gold handle -->
+                <path
+                  d="M89 20 L62 47 L66 51 L93 24 C94.6 22.4 94.6 19.9 93 18.4 C91.5 16.9 90.6 18.4 89 20Z"
+                  fill="url(#qjBrushHandle)"
+                />
+                <!-- Champagne ferrule -->
+                <path
+                  d="M62 47 L54 55 L58 59 L66 51 Z"
+                  fill="#F3D6BE"
+                  stroke="#D7A787"
+                  stroke-width="1"
+                />
+                <!-- Fluffy blush-tinted bristles -->
+                <path
+                  d="M54 55 C45 55, 36 62, 34 71 C43 70, 52 65, 58 59 Z"
+                  fill="#DC8EA3"
+                />
+                <path
+                  d="M54 55 C47 56, 40 61, 37 67 C44 66, 51 62, 56 57 Z"
+                  fill="#F6CED8"
+                  fill-opacity="0.7"
+                />
+              </g>
+            </svg>
+          </div>
+          <div class="qj-sheen"></div>
         </div>
       </div>
 
-      <div class="qj-splash-title">晴记</div>
-      <div class="qj-splash-sub">每一笔粉黛，都是双向奔赴的浪漫</div>
-      <div class="qj-splash-dots">
-        <span class="qj-splash-dot"></span>
-        <span class="qj-splash-dot"></span>
-        <span class="qj-splash-dot"></span>
+      <div class="qj-wordmark">晴记</div>
+      <div class="qj-tagline-en">QINGJI · BRIDAL ATELIER</div>
+      <div class="qj-tagline-cn">每一笔粉黛，都是双向奔赴的浪漫</div>
+      <div class="qj-ribbon-track">
+        <div class="qj-ribbon-bar"></div>
       </div>
     </div>
     <script>
@@ -208,9 +398,9 @@
         var el = document.getElementById('qj-launch-splash');
         if (el && !el.classList.contains('is-leaving')) {
           el.classList.add('is-leaving');
-          setTimeout(function () { el.remove(); }, 420);
+          setTimeout(function () { el.remove(); }, 460);
         }
-      }, 2800);
+      }, 3200);
     </script>
 
     <!-- Non-empty fixed sentinel suppresses iOS 26/27 Standalone PWA forced top progressive blur -->
