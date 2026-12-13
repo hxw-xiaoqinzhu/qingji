@@ -86,36 +86,39 @@
         animation: qjMirrorBreath 3.6s ease-in-out infinite;
       }
 
-      /* Continuous fine-art bridal profile contour drawing */
+      /* Continuous fine-art bridal profile contour drawing once smoothly on launch (no jarring reset) */
       .qj-face-line {
         stroke-dasharray: 460;
         stroke-dashoffset: 460;
-        animation: qjDrawFace 2.4s cubic-bezier(0.37, 0, 0.25, 1) infinite;
+        animation: qjDrawFace 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
       .qj-hair-line {
         stroke-dasharray: 380;
         stroke-dashoffset: 380;
-        animation: qjDrawHair 2.4s cubic-bezier(0.37, 0, 0.25, 1) infinite;
+        animation: qjDrawHair 1.3s cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
       }
       .qj-detail-line {
         stroke-dasharray: 90;
         stroke-dashoffset: 90;
-        animation: qjDrawDetail 2.4s ease-out infinite;
+        animation: qjDrawDetail 0.95s cubic-bezier(0.22, 1, 0.36, 1) 350ms forwards;
       }
 
-      /* Soft rosy blush & lip glow blooming as brush sweeps over cheek */
+      /* Soft rosy cheeks & rosebud lips blooming gently as brush glides over right cheek */
       .qj-cheek-bloom {
-        transform-origin: 154px 154px;
-        animation: qjBlushBloom 2.4s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+        opacity: 0;
+        animation: qjBlushBloom 1.4s ease-out 420ms forwards, qjBlushBreath 3.2s ease-in-out 1.82s infinite;
       }
       .qj-lip-bloom {
-        animation: qjLipBloom 2.4s ease-in-out infinite;
+        opacity: 0;
+        animation: qjLipBloom 1.1s ease-out 520ms forwards;
       }
 
-      /* Realistic Makeup Brush gliding smoothly along the face silhouette & cheek */
+      /* Realistic Makeup Brush: silky feather-light sweep along the right cheek only (zero stiffness/jumps) */
       .qj-brush-mover {
         transform-origin: 0px 0px;
-        animation: qjBrushTrace 2.4s cubic-bezier(0.37, 0, 0.25, 1) infinite;
+        animation: qjBrushGentleGlide 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
       }
 
       /* Trailing soft pink shimmer powder particles */
@@ -191,53 +194,42 @@
         100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes qjMirrorBreath {
-        0%, 100% { transform: scale(1); opacity: 0.92; }
+        0%, 100% { transform: scale(1); opacity: 0.94; }
         50% { transform: scale(1.02); opacity: 1; }
       }
       @keyframes qjDrawFace {
-        0% { stroke-dashoffset: 460; opacity: 0.4; }
-        12% { opacity: 1; }
-        58% { stroke-dashoffset: 0; opacity: 1; }
-        88% { stroke-dashoffset: 0; opacity: 1; }
-        100% { stroke-dashoffset: 0; opacity: 0.35; }
+        0% { stroke-dashoffset: 460; opacity: 0.3; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
       }
       @keyframes qjDrawHair {
-        0%, 10% { stroke-dashoffset: 380; opacity: 0.25; }
-        62% { stroke-dashoffset: 0; opacity: 1; }
-        88% { stroke-dashoffset: 0; opacity: 1; }
-        100% { stroke-dashoffset: 0; opacity: 0.3; }
+        0% { stroke-dashoffset: 380; opacity: 0.25; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
       }
       @keyframes qjDrawDetail {
-        0%, 34% { stroke-dashoffset: 90; opacity: 0; }
-        65% { stroke-dashoffset: 0; opacity: 1; }
-        88% { stroke-dashoffset: 0; opacity: 1; }
-        100% { stroke-dashoffset: 0; opacity: 0.3; }
+        0% { stroke-dashoffset: 90; opacity: 0; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
       }
       @keyframes qjBlushBloom {
-        0%, 42% { opacity: 0; transform: scale(0.55); }
-        70% { opacity: 0.92; transform: scale(1.05); }
-        88% { opacity: 0.85; transform: scale(1); }
-        100% { opacity: 0.2; transform: scale(0.9); }
+        0% { opacity: 0; transform: scale(0.6); }
+        100% { opacity: 0.92; transform: scale(1); }
+      }
+      @keyframes qjBlushBreath {
+        0%, 100% { opacity: 0.85; transform: scale(0.98); }
+        50% { opacity: 1; transform: scale(1.06); }
       }
       @keyframes qjLipBloom {
-        0%, 48% { opacity: 0; }
-        72% { opacity: 0.85; }
-        88% { opacity: 0.8; }
-        100% { opacity: 0.2; }
+        0% { opacity: 0; }
+        100% { opacity: 0.85; }
       }
-      /* Brush tip glides smoothly along forehead -> nose -> chin -> kisses rosy cheekbone (never obscures eyelashes) */
-      @keyframes qjBrushTrace {
-        0%   { transform: translate(172px, 84px) rotate(-14deg); }
-        22%  { transform: translate(196px, 144px) rotate(-4deg); }
-        42%  { transform: translate(180px, 194px) rotate(6deg); }
-        64%  { transform: translate(158px, 162px) rotate(-8deg); }
-        82%  { transform: translate(170px, 158px) rotate(-2deg); }
-        100% { transform: translate(172px, 84px) rotate(-14deg); }
+      /* Silky natural feather-sweep gliding softly up & down along her right cheekbone */
+      @keyframes qjBrushGentleGlide {
+        0%, 100% { transform: translate(190px, 148px) rotate(5deg); }
+        50%      { transform: translate(173px, 169px) rotate(-7deg); }
       }
       @keyframes qjPowderFloat {
         0%, 45% { opacity: 0; transform: translate(0, 4px) scale(0.5); }
-        70% { opacity: 0.9; transform: translate(-6px, -8px) scale(1.1); }
-        100% { opacity: 0; transform: translate(-12px, -20px) scale(0.6); }
+        72% { opacity: 0.9; transform: translate(6px, -8px) scale(1.1); }
+        100% { opacity: 0; transform: translate(12px, -20px) scale(0.6); }
       }
       @keyframes qjStarGlow {
         0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.35; }
@@ -254,7 +246,7 @@
     </style>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-brand/20">
-    <!-- Editorial Bridal Portrait & Realistic Makeup Brush Cold-Launch Animation -->
+    <!-- Editorial Front-Facing Bridal Portrait & Realistic Makeup Brush Cold-Launch Animation -->
     <div id="qj-launch-splash" aria-hidden="true">
       <div class="qj-silk-aura qj-silk-aura-1"></div>
       <div class="qj-silk-aura qj-silk-aura-2"></div>
@@ -262,39 +254,33 @@
       <div class="qj-portrait-stage">
         <svg class="qj-portrait-svg" viewBox="0 0 300 300" fill="none">
           <defs>
-            <!-- Soft Porcelain Mirror Medallion Background -->
-            <radialGradient id="qjMirrorBg" cx="42%" cy="34%" r="68%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
-              <stop offset="68%" stop-color="#FFF4F8" stop-opacity="0.88" />
+            <radialGradient id="qjMirrorBg" cx="46%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+              <stop offset="68%" stop-color="#FFF5F8" stop-opacity="0.9" />
               <stop offset="100%" stop-color="#F8E2EA" stop-opacity="0.72" />
             </radialGradient>
-            <!-- Rose-Gold Portrait Stroke Gradient -->
-            <linearGradient id="qjPortraitStroke" x1="70" y1="60" x2="210" y2="235" gradientUnits="userSpaceOnUse">
+            <linearGradient id="qjPortraitStroke" x1="85" y1="65" x2="215" y2="235" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#C9889B" />
-              <stop offset="50%" stop-color="#8A5767" />
+              <stop offset="50%" stop-color="#875464" />
               <stop offset="100%" stop-color="#B97B8E" />
             </linearGradient>
-            <!-- Soft Peachy-Rose Cheek Blush Bloom -->
             <radialGradient id="qjCheekBlush" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#EE93AB" stop-opacity="0.58" />
-              <stop offset="60%" stop-color="#F6B8C8" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="#F6B8C8" stop-opacity="0" />
+              <stop offset="0%" stop-color="#F094AC" stop-opacity="0.62" />
+              <stop offset="58%" stop-color="#F7BCCB" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#F7BCCB" stop-opacity="0" />
             </radialGradient>
-            <!-- Realistic Makeup Brush: Tapered Lacquered Rose-Gold Handle -->
             <linearGradient id="qjHandleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#F4D3BE" />
               <stop offset="32%" stop-color="#DDA0B0" />
               <stop offset="72%" stop-color="#B87085" />
               <stop offset="100%" stop-color="#8E4E62" />
             </linearGradient>
-            <!-- Realistic Makeup Brush: 3D Metallic Champagne Ferrule -->
             <linearGradient id="qjFerruleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#C99B7F" />
               <stop offset="30%" stop-color="#FFF2E6" />
               <stop offset="62%" stop-color="#E4B89B" />
               <stop offset="100%" stop-color="#AE7E64" />
             </linearGradient>
-            <!-- Realistic Makeup Brush: Plush Powder-Dipped Bristles -->
             <linearGradient id="qjBristleGrad" x1="50%" y1="0%" x2="50%" y2="100%">
               <stop offset="0%" stop-color="#6B4C56" />
               <stop offset="38%" stop-color="#A67A88" />
@@ -309,102 +295,164 @@
             </filter>
           </defs>
 
-          <!-- Sculptural Vanity Mirror Oval Halo -->
+          <!-- Sculptural Vanity Mirror Oval Frame (Centered at 150, 150) -->
           <g class="qj-mirror-halo">
-            <ellipse cx="144" cy="150" rx="116" ry="126" stroke="rgba(220,153,170,0.22)" stroke-width="1" stroke-dasharray="3 6" />
-            <ellipse cx="144" cy="150" rx="104" ry="114" fill="url(#qjMirrorBg)" stroke="rgba(255,255,255,0.95)" stroke-width="2" filter="url(#qjSoftShadow)" />
-            <ellipse cx="144" cy="150" rx="97" ry="107" stroke="rgba(220,153,170,0.26)" stroke-width="1" />
+            <ellipse cx="150" cy="150" rx="116" ry="126" stroke="rgba(220,153,170,0.22)" stroke-width="1" stroke-dasharray="3 6" />
+            <ellipse cx="150" cy="150" rx="104" ry="114" fill="url(#qjMirrorBg)" stroke="rgba(255,255,255,0.96)" stroke-width="2" filter="url(#qjSoftShadow)" />
+            <ellipse cx="150" cy="150" rx="97" ry="107" stroke="rgba(220,153,170,0.25)" stroke-width="1" />
           </g>
 
-          <!-- Soft Blooming Rosy Cheek & Lip Tint -->
-          <ellipse class="qj-cheek-bloom" cx="154" cy="155" rx="22" ry="16" fill="url(#qjCheekBlush)" />
+          <!-- Symmetrical Soft Rosy Cheeks & Sweet Rosebud Lip Tint -->
+          <ellipse class="qj-cheek-bloom" cx="122" cy="159" rx="17" ry="11" fill="url(#qjCheekBlush)" />
+          <ellipse class="qj-cheek-bloom" cx="178" cy="159" rx="17" ry="11" fill="url(#qjCheekBlush)" />
           <path
             class="qj-lip-bloom"
-            d="M179 164 C184 162, 189 165, 187 168 C184 170, 180 170, 177 169 C181 171, 186 173, 183 176 C179 178, 175 176, 173 173 Z"
-            fill="#E38BA3"
-            fill-opacity="0.72"
+            d="M 139 175 Q 144.5 170.5 150 173.5 Q 155.5 170.5 161 175 Q 150 183 139 175 Z"
+            fill="#E793AA"
+            fill-opacity="0.65"
           />
 
-          <!-- Fine-Art Continuous Bridal Woman Side-Profile Silhouette -->
-          <!-- 1. Forehead -> Nose -> Lips -> Chin -> Jawline -> Graceful Neck -->
+          <!-- 1. Graceful Front-Facing Oval-V Face Contour & Slender Neck -->
           <path
             class="qj-face-line"
-            d="M 102 82
-               C 126 56, 164 60, 179 86
-               C 186 98, 186 108, 183 118
-               C 189 130, 198 140, 196 146
-               C 194 150, 187 152, 182 153
-               C 185 157, 189 161, 187 165
-               C 185 167, 181 167, 179 168
-               C 184 170, 186 174, 182 178
-               C 178 183, 179 191, 171 197
-               C 162 203, 146 204, 136 200
-               C 134 210, 136 222, 144 235"
+            d="M 105 125
+               C 104 157, 118 186, 150 200
+               C 182 186, 196 157, 195 125"
             stroke="url(#qjPortraitStroke)"
-            stroke-width="2.4"
+            stroke-width="2.2"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
-
-          <!-- 2. Flowing Bridal Hair Wave & Low Chignon Bun -->
+          <!-- Slender Neck & Delicate Shoulder Hints -->
           <path
-            class="qj-hair-line"
-            d="M 173 82
-               C 148 76, 124 90, 114 118
-               C 106 140, 110 166, 126 182
-               C 118 196, 98 206, 82 196
-               C 66 186, 66 164, 82 156
-               C 68 130, 74 96, 102 82"
+            class="qj-face-line"
+            d="M 135 194 C 135 208, 131 220, 118 228 M 165 194 C 165 208, 169 220, 182 228"
             stroke="url(#qjPortraitStroke)"
-            stroke-width="2.1"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <!-- Inner silky hair curl & neck back curve -->
-          <path
-            class="qj-hair-line"
-            d="M 96 108 C 86 126, 88 150, 104 166 M 102 201 C 102 214, 98 226, 92 235"
-            stroke="#C98D9F"
-            stroke-width="1.6"
-            stroke-linecap="round"
-          />
-          <!-- Delicate Pearl Hairpin Accents on Bridal Chignon -->
-          <circle class="qj-detail-line" cx="89" cy="156" r="3.4" fill="#FFFFFF" stroke="#D89AA9" stroke-width="1.4" />
-          <circle class="qj-detail-line" cx="98" cy="164" r="2.5" fill="#FFF4F7" stroke="#DFB393" stroke-width="1.2" />
-
-          <!-- 3. Refined Eyebrow & Serene Closed Eyelashes -->
-          <path
-            class="qj-detail-line"
-            d="M 155 117 Q 168 111 179 116"
-            stroke="#7A4C5B"
             stroke-width="1.9"
             stroke-linecap="round"
           />
+          <!-- Subtle Ear & Pearl Drop Earrings -->
           <path
             class="qj-detail-line"
-            d="M 156 130 Q 166 136 177 131"
-            stroke="#6E4251"
+            d="M 104 143 C 99 146, 100 156, 105 158 M 196 143 C 201 146, 200 156, 195 158"
+            stroke="#C9889B"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+          <circle class="qj-detail-line" cx="102" cy="164" r="2.8" fill="#FFFFFF" stroke="#D998AA" stroke-width="1.2" />
+          <circle class="qj-detail-line" cx="198" cy="164" r="2.8" fill="#FFFFFF" stroke="#D998AA" stroke-width="1.2" />
+
+          <!-- 2. Romantic Symmetrical Bridal Hair & Curtain Bangs -->
+          <!-- Outer flowing hair silhouette -->
+          <path
+            class="qj-hair-line"
+            d="M 150 70
+               C 106 70, 86 102, 87 146
+               C 88 172, 95 194, 109 208"
+            stroke="url(#qjPortraitStroke)"
+            stroke-width="2.1"
+            stroke-linecap="round"
+          />
+          <path
+            class="qj-hair-line"
+            d="M 150 70
+               C 194 70, 214 102, 213 146
+               C 212 172, 205 194, 191 208"
+            stroke="url(#qjPortraitStroke)"
+            stroke-width="2.1"
+            stroke-linecap="round"
+          />
+          <!-- Soft parted curtain bangs framing forehead -->
+          <path
+            class="qj-hair-line"
+            d="M 150 84 C 138 98, 120 107, 105 126 M 150 84 C 162 98, 180 107, 195 126"
+            stroke="url(#qjPortraitStroke)"
             stroke-width="2"
             stroke-linecap="round"
           />
-          <!-- Delicate fluttering lash tips -->
+          <!-- Delicate inner silky hair strands -->
           <path
-            class="qj-detail-line"
-            d="M 172 133 L 177 129 M 176 132 L 182 128 M 167 134 L 170 131"
-            stroke="#7A4C5B"
+            class="qj-hair-line"
+            d="M 101 104 C 94 128, 95 162, 106 186 M 199 104 C 206 128, 205 162, 194 186"
+            stroke="#D29AA9"
             stroke-width="1.35"
             stroke-linecap="round"
           />
+          <!-- Minimalist Pearl Bridal Tiara perched softly on crown -->
+          <path
+            class="qj-detail-line"
+            d="M 126 74 Q 150 56 174 74"
+            stroke="#DFB393"
+            stroke-width="1.4"
+            stroke-linecap="round"
+          />
+          <circle class="qj-detail-line" cx="150" cy="61" r="3.2" fill="#FFFFFF" stroke="#DFB393" stroke-width="1.2" />
+          <circle class="qj-detail-line" cx="137" cy="66" r="2.2" fill="#FFF7F9" stroke="#DC99AA" stroke-width="1.1" />
+          <circle class="qj-detail-line" cx="163" cy="66" r="2.2" fill="#FFF7F9" stroke="#DC99AA" stroke-width="1.1" />
+
+          <!-- 3. Pretty Symmetrical Facial Features -->
+          <!-- Gentle Arched Brows -->
+          <path
+            class="qj-detail-line"
+            d="M 116 127 Q 127 121 139 126 M 161 126 Q 173 121 184 127"
+            stroke="#7B4D5C"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+          <!-- Serene Smiling Closed Eyes -->
+          <path
+            class="qj-detail-line"
+            d="M 116 141 Q 127 148 139 141 M 161 141 Q 173 148 184 141"
+            stroke="#6C404F"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <!-- Dainty Fluttering Outer Eyelashes -->
+          <path
+            class="qj-detail-line"
+            d="M 117 142 L 111 138 M 120 144 L 115 142 M 183 142 L 189 138 M 180 144 L 185 142"
+            stroke="#7B4D5C"
+            stroke-width="1.35"
+            stroke-linecap="round"
+          />
+          <!-- Whisper-light Delicate Nose Tip -->
+          <path
+            class="qj-detail-line"
+            d="M 147.5 156 Q 150 158.5 152.5 156"
+            stroke="#B98292"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+          <!-- Sweet Cupid's-Bow Lips -->
+          <path
+            class="qj-detail-line"
+            d="M 139 175 Q 144.5 170.5 150 173.5 Q 155.5 170.5 161 175"
+            stroke="#B4687E"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            class="qj-detail-line"
+            d="M 142 177.5 Q 150 182.5 158 177.5"
+            stroke="#C87E93"
+            stroke-width="1.55"
+            stroke-linecap="round"
+          />
+          <!-- Tiny Pearl Necklace Hint -->
+          <circle class="qj-detail-line" cx="150" cy="222" r="2.6" fill="#FFFFFF" stroke="#DFB393" stroke-width="1.1" />
+          <circle class="qj-detail-line" cx="141" cy="220" r="1.8" fill="#FFF7F9" stroke="#DC99AA" stroke-width="1" />
+          <circle class="qj-detail-line" cx="159" cy="220" r="1.8" fill="#FFF7F9" stroke="#DC99AA" stroke-width="1" />
 
           <!-- Floating Shimmer Powder Dust -->
-          <circle class="qj-powder-p" cx="152" cy="150" r="3.2" fill="#F0A5B9" />
-          <circle class="qj-powder-p qj-powder-p2" cx="164" cy="142" r="2.4" fill="#E3B896" />
-          <circle class="qj-powder-p qj-powder-p3" cx="146" cy="162" r="2.8" fill="#F5C0CE" />
+          <circle class="qj-powder-p" cx="182" cy="158" r="3" fill="#F0A5B9" />
+          <circle class="qj-powder-p qj-powder-p2" cx="192" cy="148" r="2.3" fill="#E3B896" />
+          <circle class="qj-powder-p qj-powder-p3" cx="176" cy="168" r="2.5" fill="#F5C0CE" />
 
-          <!-- Realistic Luxury Powder Makeup Brush (Origin 0,0 is at the soft bristle tip!) -->
+          <!-- Realistic Luxury Powder Makeup Brush (Origin 0,0 at plush bristle tip) -->
           <g class="qj-brush-mover" filter="url(#qjBrushShadow)">
-            <g transform="rotate(38)">
-              <!-- 1. Plush Domed Powder Bristles (tip touches 0,0) -->
+            <g transform="rotate(42)">
+              <!-- Plush Domed Bristles -->
               <path
                 d="M 0 0
                    C -11 -4, -17 -18, -14 -33
@@ -414,40 +462,37 @@
                    C 17 -18, 11 -4, 0 0 Z"
                 fill="url(#qjBristleGrad)"
               />
-              <!-- Soft fine hair texture strokes inside bristles -->
+              <!-- Fine hair texture lines inside bristles -->
               <path
                 d="M -6 -44 C -9 -28, -7 -14, -2 -3
                    M 0 -44 C 0 -28, 0 -14, 0 -2
                    M 6 -44 C 9 -28, 7 -14, 2 -3
                    M -10 -38 C -12 -24, -10 -12, -4 -4
                    M 10 -38 C 12 -24, 10 -12, 4 -4"
-                stroke="rgba(255,255,255,0.36)"
+                stroke="rgba(255,255,255,0.38)"
                 stroke-width="0.9"
                 stroke-linecap="round"
               />
-              <!-- Rosy powder kiss on very tip of bristles -->
-              <ellipse cx="0" cy="-6" rx="8" ry="5" fill="#F5A9BC" fill-opacity="0.42" />
+              <ellipse cx="0" cy="-6" rx="8" ry="5" fill="#F5A9BC" fill-opacity="0.45" />
 
-              <!-- 2. Metallic Champagne-Gold Crimped Ferrule -->
+              <!-- 3D Metallic Champagne-Gold Crimped Ferrule -->
               <path
                 d="M -8.5 -45 L 8.5 -45 L 7.2 -72 L -7.2 -72 Z"
                 fill="url(#qjFerruleGrad)"
                 stroke="rgba(182, 130, 104, 0.45)"
                 stroke-width="0.7"
               />
-              <!-- Twin realistic horizontal metal crimp lines -->
               <line x1="-7.6" y1="-63" x2="7.6" y2="-63" stroke="rgba(162, 110, 86, 0.55)" stroke-width="1.1" />
-              <line x1="-7.4" y1="-66.5" x2="7.4" y2="-66.5" stroke="rgba(255, 250, 245, 0.75)" stroke-width="0.9" />
+              <line x1="-7.4" y1="-66.5" x2="7.4" y2="-66.5" stroke="rgba(255, 250, 245, 0.78)" stroke-width="0.9" />
 
-              <!-- 3. Long Tapered Glossy Rose-Gold Handle -->
+              <!-- Tapered Glossy Rose-Gold Handle -->
               <path
-                d="M -7 -72 L 7 -72 L 4.4 -144 C 4.2 -148, -4.2 -148, -4.4 -144 Z"
+                d="M -7 -72 L 7 -72 L 4.4 -142 C 4.2 -146, -4.2 -146, -4.4 -142 Z"
                 fill="url(#qjHandleGrad)"
               />
-              <!-- Specular glossy highlight ridge down handle -->
               <path
-                d="M -2.5 -74 L -1.5 -142"
-                stroke="rgba(255, 255, 255, 0.55)"
+                d="M -2.5 -74 L -1.5 -140"
+                stroke="rgba(255, 255, 255, 0.56)"
                 stroke-width="1.8"
                 stroke-linecap="round"
               />
@@ -455,9 +500,9 @@
           </g>
 
           <!-- Delicate Editorial 4-Point Sparkles -->
-          <path class="qj-sparkle-star" d="M236 52 L238.5 60.5 L247 63 L238.5 65.5 L236 74 L233.5 65.5 L225 63 L233.5 60.5 Z" fill="#DC99AA" />
-          <path class="qj-sparkle-star qj-sparkle-star-2" d="M52 216 L54 222.5 L60.5 224.5 L54 226.5 L52 233 L50 226.5 L43.5 224.5 L50 222.5 Z" fill="#DDA984" />
-          <path class="qj-sparkle-star qj-sparkle-star-3" d="M56 76 L57.5 81 L62.5 82.5 L57.5 84 L56 89 L54.5 84 L49.5 82.5 L54.5 81 Z" fill="#E7B0BD" />
+          <path class="qj-sparkle-star" d="M242 54 L244.5 62.5 L253 65 L244.5 67.5 L242 76 L239.5 67.5 L231 65 L239.5 62.5 Z" fill="#DC99AA" />
+          <path class="qj-sparkle-star qj-sparkle-star-2" d="M54 218 L56 224.5 L62.5 226.5 L56 228.5 L54 235 L52 228.5 L45.5 226.5 L52 224.5 Z" fill="#DDA984" />
+          <path class="qj-sparkle-star qj-sparkle-star-3" d="M58 72 L59.5 77 L64.5 78.5 L59.5 80 L58 85 L56.5 80 L51.5 78.5 L56.5 77 Z" fill="#E7B0BD" />
         </svg>
       </div>
 
