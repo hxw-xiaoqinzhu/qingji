@@ -42,6 +42,10 @@
           <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
+        <button class="shadcn-btn-outline h-9 px-3 text-xs" @click="downloadUserBackup">
+          <Download class="w-4 h-4 shrink-0" />
+          <span>导出 JSON 备份</span>
+        </button>
         <button class="shadcn-btn-outline h-9 px-3 text-xs" @click="resetTokens">
           <KeyRound class="w-4 h-4 shrink-0" />
           <span>重置订阅/快捷密钥</span>
@@ -421,7 +425,8 @@
           <tbody class="divide-y divide-zinc-100">
             <tr v-for="s in data.sessions" :key="s.id" class="hover:bg-zinc-50/70">
               <td class="py-3 px-4">
-                <div class="font-medium text-zinc-900">{{ s.deviceInfo }}</div>
+                <div class="font-medium text-zinc-900">{{ s.deviceLabel || s.deviceInfo }}</div>
+                <div v-if="s.deviceLabel" class="text-[11px] text-zinc-500">{{ s.deviceInfo }}</div>
                 <div v-if="s.deviceId" class="text-[11px] font-mono text-zinc-400 mt-0.5">ID: {{ s.deviceId.slice(0, 10) }}</div>
               </td>
               <td class="py-3 px-4">
@@ -766,7 +771,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import dayjs from 'dayjs';
-import { ArrowLeft, KeyRound, Loader2, LogOut, Plus, RefreshCw, Search } from 'lucide-vue-next';
+import { ArrowLeft, Download, KeyRound, LogOut, Plus, RefreshCw, Search } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
@@ -1235,6 +1240,18 @@ async function kickAllSessions() {
   await adminHttp.delete(`/users/${userId.value}/sessions`);
   adminToast('已踢出该账号全部设备');
   await loadData();
+}
+
+async function downloadUserBackup() {
+  const res = await adminHttp.get('/backup', { params: { userId: userId.value }, responseType: 'blob' });
+  const blob = new Blob([res.data], { type: 'application/json;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `qingji-backup-${data.value?.user?.username || userId.value.slice(0, 8)}-${dayjs().format('YYYYMMDD')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  adminToast('单账号 JSON 备份已下载');
 }
 
 async function resetTokens() {

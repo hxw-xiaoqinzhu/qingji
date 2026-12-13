@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
+import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
 
 const router = Router();
 router.use(requireAuth);
@@ -36,24 +37,48 @@ async function checkScheduleConflict(
   serviceDate: string,
   startTime: string,
   endTime: string,
-  excludeOrderId?: string
+  excludeOrderId?: string,
+  endDate?: string | null
 ) {
+  const effectiveEnd = endDate && endDate >= serviceDate ? endDate : serviceDate;
+
+  // Query all active orders whose [serviceDate, endDate||serviceDate] overlaps [serviceDate, effectiveEnd]
   const existingOrders = await prisma.order.findMany({
     where: {
       userId,
-      serviceDate,
       deletedAt: null,
       status: { not: 'CANCELLED' },
       ...(excludeOrderId ? { id: { not: excludeOrderId } } : {}),
+      OR: [
+        { serviceDate: { gte: serviceDate, lte: effectiveEnd } },
+        { serviceDate: { lte: effectiveEnd }, endDate: { gte: serviceDate } },
+      ],
     },
   });
 
   const newStart = timeToMinutes(startTime);
   const newEnd = timeToMinutes(endTime);
+  const isNewMultiDay = effectiveEnd > serviceDate;
 
   const conflicts: Array<{ id: string; title: string; clientName: string; startTime: string; endTime: string; reason: string }> = [];
 
   for (const order of existingOrders) {
+    const oEndDate = order.endDate && order.endDate >= order.serviceDate ? order.endDate : order.serviceDate;
+    const isExistingMultiDay = oEndDate > order.serviceDate;
+
+    // If either order spans multiple days and dates overlap, flag direct multi-day date conflict
+    if (isNewMultiDay || isExistingMultiDay) {
+      conflicts.push({
+        id: order.id,
+        title: order.title,
+        clientName: order.clientName,
+        startTime: order.startTime,
+        endTime: order.endTime,
+        reason: `多日行程日期重叠（${order.serviceDate}${order.endDate ? ` 至 ${order.endDate}` : ''}）`,
+      });
+      continue;
+    }
+
     const oStart = timeToMinutes(order.startTime);
     const oEnd = timeToMinutes(order.endTime);
 
@@ -160,6 +185,134 @@ router.get('/', async (req: AuthRequest, res: Response) => {
   }
 });
 
+// Smart alerts: tomorrow's bookings + overdue unpaid balances
+router.get('/smart-alerts', async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const today = dayjs().format('YYYY-MM-DD');
+    const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD');
+
+    const [tomorrowOrders, overdueBalanceOrders] = await Promise.all([
+      prisma.order.findMany({
+        where: {
+          userId,
+          deletedAt: null,
+          status: { not: 'CANCELLED' },
+          serviceDate: tomorrow,
+        },
+        orderBy: { startTime: 'asc' },
+        select: {
+          id: true,
+          clientName: true,
+          clientPhone: true,
+          title: true,
+          serviceType: true,
+          serviceDate: true,
+          startTime: true,
+          location: true,
+          balanceDue: true,
+        },
+      }),
+      prisma.order.findMany({
+        where: {
+          userId,
+          deletedAt: null,
+          status: { not: 'CANCELLED' },
+          serviceDate: { lte: today },
+          balanceDue: { gt: 0 },
+        },
+        orderBy: { serviceDate: 'desc' },
+        take: 10,
+        select: {
+          id: true,
+          clientName: true,
+          clientPhone: true,
+          title: true,
+          serviceDate: true,
+          totalAmount: true,
+          depositPaid: true,
+          balanceDue: true,
+        },
+      }),
+    ]);
+
+    res.json({ tomorrowOrders, overdueBalanceOrders });
+  } catch (err) {
+    console.error('Smart alerts error:', err);
+    res.status(500).json({ error: '加载智能提醒失败' });
+  }
+});
+
+// Unpaid assistant fees list
+router.get('/assistant-dues', async (req: AuthRequest, res: Response) => {
+  try {
+    const orders = await prisma.order.findMany({
+      where: {
+        userId: req.user!.userId,
+        deletedAt: null,
+        status: { not: 'CANCELLED' },
+        assistantFee: { gt: 0 },
+        assistantPaid: false,
+      },
+      orderBy: { serviceDate: 'desc' },
+      select: {
+        id: true,
+        clientName: true,
+        title: true,
+        serviceDate: true,
+        assistantName: true,
+        assistantFee: true,
+        assistantPaid: true,
+      },
+    });
+    const totalDue = Number(orders.reduce((s, o) => s + (o.assistantFee || 0), 0).toFixed(2));
+    res.json({ orders, totalDue });
+  } catch (err) {
+    console.error('Assistant dues error:', err);
+    res.status(500).json({ error: '加载待结助理费失败' });
+  }
+});
+
+router.post('/:id/settle-assistant', async (req: AuthRequest, res: Response) => {
+  try {
+    const order = await prisma.order.findFirst({
+      where: { id: String(req.params.id), userId: req.user!.userId, deletedAt: null },
+    });
+    if (!order) {
+      res.status(404).json({ error: '订单不存在' });
+      return;
+    }
+    if (order.assistantPaid) {
+      res.json({ success: true, alreadyPaid: true });
+      return;
+    }
+    const recordExpense = req.body?.recordExpense !== false;
+
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { assistantPaid: true },
+    });
+
+    if (recordExpense && order.assistantFee > 0) {
+      await prisma.expense.create({
+        data: {
+          userId: req.user!.userId,
+          orderId: order.id,
+          category: '助理费用',
+          amount: order.assistantFee,
+          incurredAt: new Date(),
+          note: `结算助理费：${order.assistantName || '跟妆助理'}（${order.clientName} · ${order.serviceDate}）`,
+        },
+      });
+    }
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Settle assistant error:', err);
+    res.status(500).json({ error: '结算助理费失败' });
+  }
+});
+
 router.get('/:id', async (req: AuthRequest, res: Response) => {
   try {
     const order = await prisma.order.findFirst({
@@ -222,7 +375,14 @@ router.post('/', async (req: AuthRequest, res: Response) => {
     }
 
     if (!force) {
-      const conflicts = await checkScheduleConflict(req.user!.userId, serviceDate, startTime, endTime);
+      const conflicts = await checkScheduleConflict(
+        req.user!.userId,
+        serviceDate,
+        startTime,
+        endTime,
+        undefined,
+        endDate
+      );
       if (conflicts.length > 0) {
         res.status(409).json({
           code: 'SCHEDULE_CONFLICT',
@@ -386,14 +546,15 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
 
     if (
       !body.force &&
-      (body.serviceDate !== undefined || body.startTime !== undefined || body.endTime !== undefined)
+      (body.serviceDate !== undefined || body.endDate !== undefined || body.startTime !== undefined || body.endTime !== undefined)
     ) {
       const conflicts = await checkScheduleConflict(
         req.user!.userId,
         serviceDate,
         startTime,
         endTime,
-        existing.id
+        existing.id,
+        body.endDate !== undefined ? body.endDate : existing.endDate
       );
       if (conflicts.length > 0) {
         res.status(409).json({
@@ -542,13 +703,26 @@ router.delete('/trash/empty', async (req: AuthRequest, res: Response) => {
     const userId = req.user!.userId;
     const trashed = await prisma.order.findMany({
       where: { userId, deletedAt: { not: null } },
-      select: { id: true, clientId: true },
+      select: { id: true, clientId: true, referenceImages: true },
     });
     const clientIds = [...new Set(trashed.map((o) => o.clientId).filter(Boolean))] as string[];
+    const candidateImgs: string[] = [];
+    for (const o of trashed) {
+      try {
+        const arr = JSON.parse(o.referenceImages || '[]');
+        if (Array.isArray(arr)) candidateImgs.push(...arr.map(String));
+      } catch {
+        // ignore
+      }
+    }
 
     await prisma.order.deleteMany({
       where: { userId, deletedAt: { not: null } },
     });
+
+    if (candidateImgs.length > 0) {
+      await cleanupOrphanUploadedFiles(candidateImgs);
+    }
 
     // Cascade-clean orphaned clients that have 0 remaining orders
     if (clientIds.length > 0) {
@@ -580,7 +754,18 @@ router.delete('/:id', async (req: AuthRequest, res: Response) => {
     }
 
     if (permanent) {
+      let candidateImgs: string[] = [];
+      try {
+        const arr = JSON.parse(existing.referenceImages || '[]');
+        if (Array.isArray(arr)) candidateImgs = arr.map(String);
+      } catch {
+        candidateImgs = [];
+      }
+
       await prisma.order.delete({ where: { id: existing.id } });
+      if (candidateImgs.length > 0) {
+        await cleanupOrphanUploadedFiles(candidateImgs);
+      }
       // If client has no remaining orders (active or trashed), remove orphaned client archive
       if (existing.clientId) {
         const remaining = await prisma.order.count({
@@ -612,6 +797,26 @@ router.post('/:id/restore', async (req: AuthRequest, res: Response) => {
     if (!existing) {
       res.status(404).json({ error: '订单不存在' });
       return;
+    }
+
+    const force = req.body?.force === true || req.query.force === 'true';
+    if (!force && existing.status !== 'CANCELLED') {
+      const conflicts = await checkScheduleConflict(
+        req.user!.userId,
+        existing.serviceDate,
+        existing.startTime,
+        existing.endTime,
+        existing.id,
+        existing.endDate
+      );
+      if (conflicts.length > 0) {
+        res.status(409).json({
+          code: 'SCHEDULE_CONFLICT',
+          error: '恢复该订单将与现有档期冲突，是否仍要强制恢复？',
+          conflicts,
+        });
+        return;
+      }
     }
 
     const restored = await prisma.order.update({

@@ -13,12 +13,20 @@ const publicLimiter = rateLimit({
   message: { error: '请求过于频繁，请稍后再试' },
 });
 
+const inquiryLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '提交过于频繁，请 1 小时后再试' },
+});
+
 // Strictly anonymized read-only schedule for clients
 router.get('/schedule/:shareToken', publicLimiter, async (req: Request, res: Response) => {
   try {
     const user = await prisma.user.findUnique({
       where: { shareToken: String(req.params.shareToken) },
-      select: { id: true, studioName: true },
+      select: { id: true, studioName: true, allowBookingInquiry: true },
     });
 
     if (!user) {
@@ -85,6 +93,7 @@ router.get('/schedule/:shareToken', publicLimiter, async (req: Request, res: Res
 
     res.json({
       studioName: user.studioName,
+      allowBookingInquiry: user.allowBookingInquiry !== false,
       year,
       month,
       days,
@@ -92,6 +101,73 @@ router.get('/schedule/:shareToken', publicLimiter, async (req: Request, res: Res
   } catch (err) {
     console.error('Public schedule error:', err);
     res.status(500).json({ error: '加载档期失败' });
+  }
+});
+
+// Client submits a booking inquiry from the public schedule page (strictly rate-limited + honeypot)
+router.post('/schedule/:shareToken/inquiries', inquiryLimiter, async (req: Request, res: Response) => {
+  try {
+    // Honeypot anti-bot field: bots fill hidden 'website' field
+    if (req.body?.website) {
+      res.status(201).json({ success: true });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { shareToken: String(req.params.shareToken) },
+      select: { id: true, disabled: true, allowBookingInquiry: true },
+    });
+    if (!user || user.disabled) {
+      res.status(404).json({ error: '档期链接不存在或已失效' });
+      return;
+    }
+    if (!user.allowBookingInquiry) {
+      res.status(403).json({ error: '化妆师暂未开启在线预约意向提交' });
+      return;
+    }
+
+    const clientName = String(req.body?.clientName || '').trim().slice(0, 40);
+    const clientPhone = String(req.body?.clientPhone || '').trim().slice(0, 24) || null;
+    const clientWechat = String(req.body?.clientWechat || '').trim().slice(0, 40) || null;
+    const serviceDate = String(req.body?.serviceDate || '').trim();
+    const serviceType = String(req.body?.serviceType || '新娘全天跟妆').trim().slice(0, 40);
+    const notes = String(req.body?.notes || '').trim().slice(0, 300);
+
+    if (!clientName) {
+      res.status(400).json({ error: '请填写您的称呼' });
+      return;
+    }
+    if (!clientPhone && !clientWechat) {
+      res.status(400).json({ error: '请至少填写手机号或微信号以便化妆师联系您' });
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) {
+      res.status(400).json({ error: '请选择有效的预约日期' });
+      return;
+    }
+
+    const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '';
+    const inquiry = await prisma.bookingInquiry.create({
+      data: {
+        userId: user.id,
+        clientName,
+        clientPhone,
+        clientWechat,
+        serviceDate,
+        serviceType,
+        notes,
+        ip,
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      id: inquiry.id,
+      message: '预约意向已提交，化妆师会尽快联系您确认档期 ✨',
+    });
+  } catch (err) {
+    console.error('Submit public inquiry error:', err);
+    res.status(500).json({ error: '提交预约失败，请稍后重试' });
   }
 });
 

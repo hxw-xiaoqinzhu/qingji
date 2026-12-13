@@ -188,6 +188,42 @@
           </div>
         </section>
 
+        <!-- Pending Assistant Fees Settlement Card -->
+        <section v-if="assistantDues.length > 0" class="card-soft p-5 stagger-item" style="--stagger: 1">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-[15px] font-semibold text-ink">待结助理费</h2>
+              <p class="text-[11px] text-ink-muted mt-0.5">一键标记结清并自动记入「助理费用」开支</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] text-[12px] font-semibold tabular-nums">
+              待结 {{ ui.formatMoney(assistantTotalDue) }}
+            </span>
+          </div>
+          <div class="space-y-2">
+            <div
+              v-for="item in assistantDues"
+              :key="item.id"
+              class="flex items-center justify-between gap-2 bg-canvas/85 rounded-2xl px-3.5 py-2.5"
+            >
+              <div class="min-w-0">
+                <div class="text-[13px] font-medium text-ink truncate">
+                  {{ item.assistantName || '跟妆助理' }} · {{ item.clientName }}
+                </div>
+                <div class="text-[11px] text-ink-muted tabular-nums">
+                  {{ item.serviceDate }} · ¥{{ item.assistantFee }}
+                </div>
+              </div>
+              <button
+                type="button"
+                class="shrink-0 px-3 h-7 rounded-full bg-brand text-white text-[11.5px] font-semibold pressable"
+                @click="settleAssistantFee(item)"
+              >
+                结清入账
+              </button>
+            </div>
+          </div>
+        </section>
+
         <!-- Trend Rose Gradient Bar Chart (Year 12-Month when 'all', otherwise 6-Month) -->
         <section class="card-soft p-5 stagger-item" style="--stagger: 1">
           <div class="flex items-center justify-between mb-2">
@@ -433,6 +469,28 @@ const month = ref(dayjs().month() + 1);
 const mode = ref<'all' | 'service_date' | 'cash_date'>('service_date');
 const stats = ref<StatsOverview | null>(null);
 const loading = ref(true);
+const assistantDues = ref<any[]>([]);
+const assistantTotalDue = ref(0);
+
+async function fetchAssistantDues() {
+  try {
+    const { data } = await http.get('/orders/assistant-dues');
+    assistantDues.value = data?.orders || [];
+    assistantTotalDue.value = data?.totalDue || 0;
+  } catch {
+    // non-fatal
+  }
+}
+
+async function settleAssistantFee(item: any) {
+  try {
+    await http.post(`/orders/${item.id}/settle-assistant`, { recordExpense: true });
+    showToast(`已结清 ${item.assistantName || '助理'} ¥${item.assistantFee} 并记入开支`);
+    await Promise.all([fetchAssistantDues(), fetchStats()]);
+  } catch {
+    showToast('结算失败，请重试');
+  }
+}
 const hasTrendData = computed(() =>
   Boolean(stats.value?.trend?.some((t) => Number(t.revenue || 0) > 0))
 );
@@ -668,7 +726,10 @@ watch([year, month, mode], () => {
   fetchStats();
 });
 watch(() => ui.privacyMode, renderCharts);
-onMounted(fetchStats);
+onMounted(() => {
+  fetchStats();
+  fetchAssistantDues();
+});
 
 onBeforeUnmount(() => {
   barChart?.dispose();

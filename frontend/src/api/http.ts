@@ -139,6 +139,10 @@ const http = {
     if (isFirebaseMode) return runFirebaseCall('PUT', url, data, config);
     return axiosClient.put(url, data, config);
   },
+  patch(url: string, data?: any, config?: AxiosRequestConfig) {
+    if (isFirebaseMode) return runFirebaseCall('PUT', url, data, config);
+    return axiosClient.patch(url, data, config);
+  },
   delete(url: string, config?: AxiosRequestConfig) {
     if (isFirebaseMode) return runFirebaseCall('DELETE', url, undefined, config);
     return axiosClient.delete(url, config);

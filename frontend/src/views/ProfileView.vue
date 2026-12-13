@@ -1152,27 +1152,37 @@
             </div>
           </Transition>
           <div v-if="sessions.length > 0" class="space-y-2.5">
-            <div v-for="s in sessions" :key="s.id" class="bg-white rounded-2xl p-3.5 flex items-center justify-between">
-              <div>
-                <div class="text-[14px] font-medium text-ink flex items-center gap-2">
-                  <span>{{ s.deviceInfo }}</span>
+            <div v-for="s in sessions" :key="s.id" class="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[14px] font-medium text-ink flex items-center gap-1.5 flex-wrap">
+                  <span>{{ s.deviceLabel || s.deviceInfo }}</span>
                   <span v-if="s.isCurrent" class="px-2 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[10px] font-semibold">
                     本机在线
                   </span>
                 </div>
+                <div v-if="s.deviceLabel" class="text-[11px] text-ink-secondary mt-0.5">{{ s.deviceInfo }}</div>
                 <div class="text-[11px] text-ink-muted mt-0.5 tabular-nums">
-                  IP: {{ s.ip }} · 活跃于 {{ dayjs(s.lastActiveAt).format('MM-DD HH:mm') }}
+                  {{ s.ipLocation ? `${s.ipLocation} · ` : '' }}IP: {{ s.ip }} · {{ dayjs(s.lastActiveAt).format('MM-DD HH:mm') }}
                 </div>
               </div>
-              <button
-                v-if="!s.isCurrent"
-                type="button"
-                class="icon-btn-white text-status-danger-text"
-                aria-label="移除设备"
-                @click="kickSession(s.id)"
-              >
-                <Trash2 class="w-4 h-4" />
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  class="px-2.5 h-7 rounded-full bg-brand-soft/70 text-brand-deep text-[11px] font-medium pressable"
+                  @click="renameSession(s)"
+                >
+                  备注
+                </button>
+                <button
+                  v-if="!s.isCurrent"
+                  type="button"
+                  class="icon-btn-white text-status-danger-text"
+                  aria-label="移除设备"
+                  @click="kickSession(s.id)"
+                >
+                  <Trash2 class="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
           <div v-else-if="!loadingSessions" class="h-full flex items-center justify-center py-6">
@@ -2127,6 +2137,18 @@ async function kickSession(id: string) {
   showToast('已移除该设备');
 }
 
+async function renameSession(s: any) {
+  const next = window.prompt('给这台设备起个好记的备注名（留空可清除）：', s.deviceLabel || '');
+  if (next === null) return;
+  try {
+    const { data } = await http.patch(`/auth/sessions/${s.id}/label`, { label: next.trim() });
+    s.deviceLabel = data?.deviceLabel ?? next.trim();
+    showToast('设备备注已更新');
+  } catch {
+    showToast('更新备注失败');
+  }
+}
+
 async function openRecycleBin() {
   showRecycleSheet.value = true;
   loadingRecycle.value = true;
@@ -2143,9 +2165,30 @@ async function openRecycleBin() {
 }
 
 async function restoreOrder(id: string) {
-  await http.post(`/orders/${id}/restore`);
-  deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
-  showToast('行程已恢复');
+  try {
+    await http.post(`/orders/${id}/restore`);
+    deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
+    showToast('行程已恢复');
+  } catch (err: any) {
+    if (err?.response?.status === 409 && err?.response?.data?.code === 'SCHEDULE_CONFLICT') {
+      const conflicts = err.response.data.conflicts || [];
+      const first = conflicts[0];
+      try {
+        await showConfirmDialog({
+          title: '恢复撞档提醒',
+          message: `该行程与「${first?.clientName || '已有行程'}（${first?.reason || '时间冲突'}）」冲突，确定仍要强制恢复吗？`,
+          confirmButtonText: '强制恢复',
+        });
+        await http.post(`/orders/${id}/restore`, { force: true });
+        deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
+        showToast('已强制恢复行程');
+      } catch {
+        // cancelled
+      }
+      return;
+    }
+    showToast(err?.response?.data?.error || '恢复失败');
+  }
 }
 
 async function editDeletedOrder(id: string) {

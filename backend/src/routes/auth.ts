@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { getSystemConfig } from '../lib/systemConfig';
 import { resolveIpLocation } from '../lib/ipGeo';
+import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
 import {
   AuthRequest,
   comparePassword,
@@ -120,6 +121,7 @@ function sanitizeUser(user: any) {
     shareToken: user.shareToken,
     calendarToken: user.calendarToken || null,
     shortcutToken: user.shortcutToken || null,
+    allowBookingInquiry: user.allowBookingInquiry !== false,
     createdAt: user.createdAt,
   };
 }
@@ -150,6 +152,33 @@ async function createSessionTokens(userId: string, req: Request) {
   const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
   const ipLocation = await resolveIpLocation(ip);
 
+  // Detect brand-new deviceId login for security telemetry
+  if (deviceId) {
+    const known = await prisma.userSession.findFirst({
+      where: { userId, deviceId },
+      select: { id: true, deviceLabel: true },
+    });
+    if (!known) {
+      const userRec = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } });
+      await logSecurityEvent({
+        scope: 'USER_LOGIN',
+        account: userRec?.username || userId,
+        eventType: 'NEW_DEVICE_LOGIN',
+        ip,
+        location: ipLocation,
+        detail: `新设备登录：${deviceInfo}`,
+      });
+    }
+  }
+
+  // Preserve custom deviceLabel if this deviceId was previously named
+  const prevLabeled = deviceId
+    ? await prisma.userSession.findFirst({
+        where: { userId, deviceId, deviceLabel: { not: '' } },
+        select: { deviceLabel: true },
+      })
+    : null;
+
   // Clean up expired sessions AND any prior session for the same Device ID (fallback to same IP for legacy clients without Device ID)
   await prisma.userSession.deleteMany({
     where: {
@@ -167,6 +196,7 @@ async function createSessionTokens(userId: string, req: Request) {
       refreshTokenHash: 'pending',
       deviceId,
       deviceInfo,
+      deviceLabel: prevLabeled?.deviceLabel || '',
       ip,
       ipLocation,
       expiresAt,
@@ -264,7 +294,7 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
 
     const { username, password } = parsed.data;
     const lockKey = username.trim().toLowerCase();
-    const remainMin = checkAccountLock(lockKey);
+    const remainMin = Math.max(checkAccountLock(lockKey), await checkPersistentLock('USER_LOGIN', lockKey, 15));
     if (remainMin > 0) {
       res.status(429).json({ error: `该账号密码错误次数过多，请 ${remainMin} 分钟后再试` });
       return;
@@ -278,6 +308,14 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
 
     if (!user || !(await comparePassword(password, user.passwordHash))) {
       recordFailedLogin(lockKey);
+      const reqIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
+      void recordPersistentFailure({
+        scope: 'USER_LOGIN',
+        account: lockKey,
+        ip: reqIp,
+        maxAttempts: MAX_FAILED_ATTEMPTS,
+        lockMinutes: 15,
+      });
       res.status(401).json({ error: '账号或密码不正确' });
       return;
     }
@@ -384,7 +422,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
 
 router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const { studioName, phone, monthlyTarget, noticeTemplate, checklistTemplate, avatarUrl, bio } = req.body;
+    const { studioName, phone, monthlyTarget, noticeTemplate, checklistTemplate, avatarUrl, bio, allowBookingInquiry } = req.body;
     const data: any = {};
     if (typeof studioName === 'string' && studioName.trim()) data.studioName = studioName.trim().slice(0, 50);
     if (typeof phone === 'string' || phone === null) data.phone = phone ? phone.trim().slice(0, 20) : null;
@@ -392,6 +430,7 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
       data.monthlyTarget = monthlyTarget;
     }
     if (typeof noticeTemplate === 'string') data.noticeTemplate = noticeTemplate.slice(0, 2000);
+    if (typeof allowBookingInquiry === 'boolean') data.allowBookingInquiry = allowBookingInquiry;
     if (Array.isArray(checklistTemplate)) {
       const cleanList = checklistTemplate
         .filter((x) => typeof x === 'string')
@@ -476,6 +515,16 @@ router.post('/change-password', requireAuth, async (req: AuthRequest, res: Respo
   }
 });
 
+// Public site announcement & maintenance status for H5
+router.get('/site-status', async (_req: Request, res: Response) => {
+  const cfg = await getSystemConfig();
+  res.json({
+    announcement: cfg.siteAnnouncement,
+    maintenanceMode: cfg.maintenanceMode,
+    maintenanceMessage: cfg.maintenanceMessage,
+  });
+});
+
 // Lightweight session liveness check (used on visibilitychange / background pulse via Authorization header)
 router.get('/ping', requireAuth, (req: AuthRequest, res: Response) => {
   res.json({ ok: true, sessionId: req.user!.sessionId });
@@ -492,6 +541,7 @@ router.get('/sessions', requireAuth, async (req: AuthRequest, res: Response) => 
       id: true,
       deviceId: true,
       deviceInfo: true,
+      deviceLabel: true,
       ip: true,
       ipLocation: true,
       lastActiveAt: true,
@@ -515,6 +565,25 @@ router.get('/sessions', requireAuth, async (req: AuthRequest, res: Response) => 
   );
 
   res.json({ sessions: sorted });
+});
+
+router.patch('/sessions/:id/label', requireAuth, async (req: AuthRequest, res: Response) => {
+  const targetId = String(req.params.id);
+  const label = String(req.body?.label ?? '').trim().slice(0, 32);
+  const target = await prisma.userSession.findFirst({
+    where: { id: targetId, userId: req.user!.userId },
+  });
+  if (!target) {
+    res.status(404).json({ error: '设备会话不存在' });
+    return;
+  }
+  await prisma.userSession.updateMany({
+    where: target.deviceId
+      ? { userId: req.user!.userId, deviceId: target.deviceId }
+      : { id: target.id },
+    data: { deviceLabel: label },
+  });
+  res.json({ success: true, deviceLabel: label });
 });
 
 router.delete('/sessions/:id', requireAuth, async (req: AuthRequest, res: Response) => {

@@ -84,7 +84,10 @@
               <td class="py-3.5 px-4">
                 <div class="inline-flex items-center gap-2 text-zinc-900 font-medium">
                   <MonitorSmartphone class="w-4 h-4 text-zinc-400 shrink-0" />
-                  <span>{{ s.deviceInfo }}</span>
+                  <span>{{ s.deviceLabel || s.deviceInfo }}</span>
+                  <span v-if="s.deviceLabel" class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 text-[11px] font-normal">
+                    {{ s.deviceInfo }}
+                  </span>
                 </div>
                 <div v-if="s.deviceId" class="text-[11px] font-mono text-zinc-400 mt-0.5 pl-6">
                   ID: {{ s.deviceId.slice(0, 10) }}
@@ -98,6 +101,12 @@
               <td class="py-3.5 px-4 text-xs text-zinc-700 tabular-nums">{{ fmtTime(s.lastActiveAt) }}</td>
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center gap-1.5">
+                  <button
+                    class="shadcn-btn-outline h-8 px-2.5 text-xs"
+                    @click="openLabelModal(s)"
+                  >
+                    备注
+                  </button>
                   <button
                     class="shadcn-btn-outline h-8 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
                     @click="kickSession(s)"
@@ -122,11 +131,27 @@
         </table>
       </div>
     </div>
+
+    <!-- Device Label Modal -->
+    <div v-if="labelModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="fixed inset-0 bg-black/40" @click="labelModal.open = false" />
+      <div class="relative z-10 w-full max-w-sm shadcn-card p-6 bg-white">
+        <h3 class="text-base font-semibold text-zinc-950">设置设备备注</h3>
+        <p class="text-xs text-zinc-500 mt-1">给常用设备打个标签（例如：老板的 iPhone 15、工作室 iPad），留空可清除。</p>
+        <form class="space-y-4 mt-4" @submit.prevent="saveDeviceLabel">
+          <input v-model="labelModal.label" type="text" maxlength="32" class="shadcn-input w-full" placeholder="输入设备备注名..." />
+          <div class="flex justify-end gap-2">
+            <button type="button" class="shadcn-btn-outline" @click="labelModal.open = false">取消</button>
+            <button type="submit" class="shadcn-btn-primary">保存备注</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { LogOut, MonitorSmartphone, RefreshCw, Search, ShieldAlert } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
@@ -137,6 +162,20 @@ const sessions = ref<any[]>([]);
 const users = ref<any[]>([]);
 const selectedUserId = ref('');
 const q = ref('');
+const labelModal = reactive({ open: false, sessionId: '', label: '' });
+
+function openLabelModal(s: any) {
+  labelModal.sessionId = s.id;
+  labelModal.label = s.deviceLabel || '';
+  labelModal.open = true;
+}
+
+async function saveDeviceLabel() {
+  await adminHttp.patch(`/sessions/${labelModal.sessionId}/label`, { label: labelModal.label.trim() });
+  labelModal.open = false;
+  adminToast('设备备注已更新');
+  loadSessions();
+}
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 function debouncedLoad() {

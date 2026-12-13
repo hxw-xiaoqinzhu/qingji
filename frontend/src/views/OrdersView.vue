@@ -51,6 +51,18 @@
             {{ pendingBalanceCount }}
           </span>
         </button>
+
+        <button
+          v-if="pendingInquiriesCount > 0"
+          type="button"
+          class="pressable shrink-0 px-3.5 h-8 rounded-full text-[13px] font-medium bg-[#FFF4E5] text-[#B45309] flex items-center gap-1.5"
+          @click="openInquiriesSheet"
+        >
+          <span>新预约意向</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-[#F59E0B] text-white tabular-nums">
+            {{ pendingInquiriesCount }}
+          </span>
+        </button>
       </div>
     </header>
 
@@ -90,6 +102,54 @@
       </div>
 
       <template v-else>
+        <!-- Smart Reminders Strip: Tomorrow's bookings + Overdue unpaid balances -->
+        <div
+          v-if="(tomorrowOrders.length > 0 || overdueBalanceOrders.length > 0) && !searchQuery && activeStatus === 'ALL'"
+          class="mb-3.5 space-y-2"
+        >
+          <div
+            v-if="tomorrowOrders.length > 0"
+            class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2"
+            style="background: linear-gradient(135deg, #FFF7FA 0%, #FFFFFF 100%);"
+          >
+            <div class="min-w-0">
+              <div class="text-[12px] font-semibold text-brand-deep">
+                ✨ 明天有 {{ tomorrowOrders.length }} 场跟妆（{{ tomorrowOrders[0].clientName }} {{ tomorrowOrders[0].startTime }}）
+              </div>
+              <div class="text-[11px] text-ink-muted truncate">记得提前发送妆前注意事项给新娘哦</div>
+            </div>
+            <button
+              type="button"
+              class="shrink-0 px-2.5 h-7 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold pressable"
+              @click="copyTomorrowNotice"
+            >
+              复制须知
+            </button>
+          </div>
+
+          <div
+            v-if="overdueBalanceOrders.length > 0"
+            class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2"
+            style="background: linear-gradient(135deg, #FFFBF5 0%, #FFFFFF 100%);"
+          >
+            <div class="min-w-0">
+              <div class="text-[12px] font-semibold text-[#A16207]">
+                💰 {{ overdueBalanceOrders.length }} 笔已到期尾款待收（共 ¥{{ overdueBalanceTotal }}）
+              </div>
+              <div class="text-[11px] text-ink-muted truncate">
+                {{ overdueBalanceOrders[0].clientName }} · 待收 ¥{{ overdueBalanceOrders[0].balanceDue }}
+              </div>
+            </div>
+            <button
+              type="button"
+              class="shrink-0 px-2.5 h-7 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-semibold pressable"
+              @click="copyBalanceReminder(overdueBalanceOrders[0])"
+            >
+              复制话术
+            </button>
+          </div>
+        </div>
+
         <!-- Clean Background-Free Count Below Tabs (Hidden when 0 orders) -->
         <div
           v-if="orders.length > 0"
@@ -214,6 +274,59 @@
         </div>
       </template>
     </div>
+    <!-- Pending Client Inquiries Bottom Sheet -->
+    <van-popup v-model:show="inquiriesSheetOpen" position="bottom" round teleport="body" :style="{ maxHeight: '78vh' }">
+      <div class="p-5 pb-safe-sheet flex flex-col max-h-[76vh]">
+        <div class="sheet-grabber" />
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-[16px] font-semibold text-ink">公开档期页 · 客户预约意向</h3>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">客户通过您的分享链接提交的档期咨询</p>
+          </div>
+          <button type="button" class="ios27-icon-btn" @click="inquiriesSheetOpen = false">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+        <div class="overflow-y-auto no-scrollbar space-y-2.5 flex-1">
+          <div v-for="inq in inquiries" :key="inq.id" class="bg-[#FCF8F9] border border-brand/10 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[14px] font-semibold text-ink">{{ inq.clientName }} · {{ inq.serviceType }}</div>
+                <div class="text-[12px] text-brand-deep font-medium tabular-nums mt-0.5">意向日期：{{ inq.serviceDate }}</div>
+              </div>
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                :class="inq.status === 'PENDING' ? 'bg-[#FEF3C7] text-[#B45309]' : inq.status === 'CONVERTED' ? 'bg-brand-soft text-brand-deep' : 'bg-zinc-100 text-zinc-500'"
+              >
+                {{ inq.status === 'PENDING' ? '待处理' : inq.status === 'CONVERTED' ? '已转单' : '已忽略' }}
+              </span>
+            </div>
+            <div class="text-[12px] text-ink-secondary space-y-0.5">
+              <div v-if="inq.clientWechat">微信：{{ inq.clientWechat }}</div>
+              <div v-if="inq.clientPhone">手机：{{ inq.clientPhone }}</div>
+              <div v-if="inq.notes" class="text-ink-muted">备注：{{ inq.notes }}</div>
+            </div>
+            <div v-if="inq.status === 'PENDING'" class="flex gap-2 pt-1">
+              <button
+                type="button"
+                class="flex-1 h-8 rounded-full bg-brand text-white text-[12px] font-semibold pressable"
+                @click="convertInquiry(inq)"
+              >
+                一键转为正式订单
+              </button>
+              <button
+                type="button"
+                class="px-3.5 h-8 rounded-full bg-white border border-brand/15 text-ink-secondary text-[12px] pressable"
+                @click="dismissInquiry(inq)"
+              >
+                忽略
+              </button>
+            </div>
+          </div>
+          <div v-if="inquiries.length === 0" class="py-8 text-center text-[13px] text-ink-muted">暂无预约意向</div>
+        </div>
+      </div>
+    </van-popup>
   </div>
 </template>
 
@@ -242,6 +355,15 @@ const activeStatus = ref<string>((route.query.status as string) || 'ALL');
 const orders = ref<Order[]>([]);
 const pendingBalanceCount = ref(0);
 const loading = ref(true);
+const tomorrowOrders = ref<any[]>([]);
+const overdueBalanceOrders = ref<any[]>([]);
+const inquiries = ref<any[]>([]);
+const pendingInquiriesCount = ref(0);
+const inquiriesSheetOpen = ref(false);
+
+const overdueBalanceTotal = computed(() =>
+  Number(overdueBalanceOrders.value.reduce((s, o) => s + Number(o.balanceDue || 0), 0).toFixed(0))
+);
 
 const statusPills = [
   { label: '全部', value: 'ALL' },
@@ -268,9 +390,72 @@ async function fetchOrders() {
   }
 }
 
+async function fetchSmartWidgets() {
+  try {
+    const [alertRes, inqRes] = await Promise.all([
+      http.get('/orders/smart-alerts'),
+      http.get('/inquiries', { params: { status: 'ALL' } }),
+    ]);
+    tomorrowOrders.value = alertRes.data?.tomorrowOrders || [];
+    overdueBalanceOrders.value = alertRes.data?.overdueBalanceOrders || [];
+    inquiries.value = inqRes.data?.inquiries || [];
+    pendingInquiriesCount.value = inqRes.data?.pendingCount || 0;
+  } catch {
+    // non-fatal
+  }
+}
+
+async function copyTomorrowNotice() {
+  try {
+    const { data } = await http.get('/auth/me');
+    const text = data?.user?.noticeTemplate || '亲爱的新娘，明天见！今晚记得早点休息敷一片补水面膜哦✨';
+    await navigator.clipboard.writeText(text);
+    showToast('已复制妆前注意事项，可直接粘贴发微信');
+  } catch {
+    showToast('复制失败，请手动复制');
+  }
+}
+
+async function copyBalanceReminder(o: any) {
+  const text = `亲爱的${o.clientName}，感谢选择我们的跟妆服务 ✨ 您 ${o.serviceDate} 的档期尚有尾款 ¥${o.balanceDue} 待结清，方便的时候微信或支付宝转账即可，祝您新婚快乐！`;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('已复制尾款确认话术');
+  } catch {
+    showToast('复制失败');
+  }
+}
+
+function openInquiriesSheet() {
+  inquiriesSheetOpen.value = true;
+}
+
+async function convertInquiry(inq: any) {
+  try {
+    const { data } = await http.post(`/inquiries/${inq.id}/convert`);
+    showToast('已转为正式预约订单 ✨');
+    inquiriesSheetOpen.value = false;
+    await Promise.all([fetchOrders(), fetchSmartWidgets()]);
+    if (data?.order?.id) {
+      router.push(`/orders/${data.order.id}/edit`);
+    }
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '转单失败');
+  }
+}
+
+async function dismissInquiry(inq: any) {
+  await http.post(`/inquiries/${inq.id}/dismiss`);
+  showToast('已忽略该意向');
+  fetchSmartWidgets();
+}
+
 watch(activeStatus, fetchOrders);
 watchDebounced(searchQuery, fetchOrders, { debounce: 240 });
-onMounted(fetchOrders);
+onMounted(() => {
+  fetchOrders();
+  fetchSmartWidgets();
+});
 
 const groupedOrders = computed(() => {
   const map = new Map<string, Order[]>();

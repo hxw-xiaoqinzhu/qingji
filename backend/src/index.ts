@@ -17,6 +17,7 @@ import clientRoutes from './routes/clients';
 import publicRoutes from './routes/public';
 import uploadRoutes from './routes/upload';
 import reminderRoutes from './routes/reminders';
+import inquiryRoutes from './routes/inquiries';
 import adminRoutes from './routes/admin';
 import { ensureInitialAdmin } from './lib/adminAuth';
 import { prisma } from './lib/prisma';
@@ -128,6 +129,7 @@ app.use('/api/v1/clients', clientRoutes);
 app.use('/api/v1/public', publicRoutes);
 app.use('/api/v1/upload', uploadRoutes);
 app.use('/api/v1/reminders', reminderRoutes);
+app.use('/api/v1/inquiries', inquiryRoutes);
 app.use('/api/v1/admin', adminRoutes);
 
 // Standalone Super Admin Console SPA Hosting (/admin/* -> admin-frontend/dist)

@@ -5,6 +5,9 @@ export interface AppSystemConfig {
   registerInviteCode: string;
   maxUploadMbPerUser: number;
   maxUploadFilesPerUser: number;
+  siteAnnouncement: string;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
 }
 
 const DEFAULT_CONFIG: AppSystemConfig = {
@@ -12,6 +15,9 @@ const DEFAULT_CONFIG: AppSystemConfig = {
   registerInviteCode: (process.env.REGISTER_INVITE_CODE || '').trim(),
   maxUploadMbPerUser: 50,
   maxUploadFilesPerUser: 100,
+  siteAnnouncement: '',
+  maintenanceMode: false,
+  maintenanceMessage: '系统正在例行升级维护中，请稍后再试',
 };
 
 let cache: { data: AppSystemConfig; expiresAt: number } | null = null;
@@ -33,6 +39,9 @@ export async function getSystemConfig(): Promise<AppSystemConfig> {
     const inviteRaw = map.get('registerInviteCode');
     const maxMbRaw = map.get('maxUploadMbPerUser');
     const maxFilesRaw = map.get('maxUploadFilesPerUser');
+    const announcementRaw = map.get('siteAnnouncement');
+    const maintModeRaw = map.get('maintenanceMode');
+    const maintMsgRaw = map.get('maintenanceMessage');
 
     const parsedMb = maxMbRaw !== undefined ? Number(maxMbRaw) : DEFAULT_CONFIG.maxUploadMbPerUser;
     const parsedFiles = maxFilesRaw !== undefined ? Number(maxFilesRaw) : DEFAULT_CONFIG.maxUploadFilesPerUser;
@@ -44,6 +53,9 @@ export async function getSystemConfig(): Promise<AppSystemConfig> {
         inviteRaw !== undefined ? inviteRaw.trim() : DEFAULT_CONFIG.registerInviteCode,
       maxUploadMbPerUser: Number.isFinite(parsedMb) && parsedMb >= 5 && parsedMb <= 500 ? Math.round(parsedMb) : 50,
       maxUploadFilesPerUser: Number.isFinite(parsedFiles) && parsedFiles >= 10 && parsedFiles <= 2000 ? Math.round(parsedFiles) : 100,
+      siteAnnouncement: announcementRaw !== undefined ? announcementRaw.trim().slice(0, 300) : '',
+      maintenanceMode: maintModeRaw === 'true',
+      maintenanceMessage: maintMsgRaw?.trim() || DEFAULT_CONFIG.maintenanceMessage,
     };
 
     cache = { data, expiresAt: Date.now() + 5000 };
@@ -68,6 +80,15 @@ export async function updateSystemConfig(patch: Partial<AppSystemConfig>): Promi
   if (typeof patch.maxUploadFilesPerUser === 'number' && Number.isFinite(patch.maxUploadFilesPerUser)) {
     const clamped = Math.min(2000, Math.max(10, Math.round(patch.maxUploadFilesPerUser)));
     entries.push(['maxUploadFilesPerUser', String(clamped)]);
+  }
+  if (typeof patch.siteAnnouncement === 'string') {
+    entries.push(['siteAnnouncement', patch.siteAnnouncement.trim().slice(0, 300)]);
+  }
+  if (typeof patch.maintenanceMode === 'boolean') {
+    entries.push(['maintenanceMode', String(patch.maintenanceMode)]);
+  }
+  if (typeof patch.maintenanceMessage === 'string') {
+    entries.push(['maintenanceMessage', patch.maintenanceMessage.trim().slice(0, 200) || DEFAULT_CONFIG.maintenanceMessage]);
   }
 
   for (const [key, value] of entries) {

@@ -63,16 +63,20 @@
             <div
               v-for="item in days"
               :key="item.date"
-              class="h-12 rounded-[14px] flex flex-col items-center justify-center tabular-nums"
-              :class="
+              class="h-12 rounded-[14px] flex flex-col items-center justify-center tabular-nums transition-all"
+              :class="[
                 item.status === 'BUSY'
                   ? 'bg-brand-soft text-brand-deep'
-                  : 'bg-white text-ink border border-brand/10'
-              "
+                  : selectedDate === item.date
+                    ? 'bg-brand text-white shadow-sm'
+                    : 'bg-white text-ink border border-brand/10',
+                item.status === 'AVAILABLE' && allowBookingInquiry ? 'cursor-pointer active:scale-95' : '',
+              ]"
+              @click="onSelectDate(item)"
             >
               <span class="text-[14px] font-semibold leading-none">{{ Number(item.date.slice(8)) }}</span>
               <span class="text-[10px] mt-1 leading-none">
-                {{ item.status === 'BUSY' ? '已定' : '可约' }}
+                {{ item.status === 'BUSY' ? '已定' : item.status === 'BLOCKED' ? '休息' : '可约' }}
               </span>
             </div>
             </div>
@@ -94,22 +98,73 @@
       class="px-4 pt-2 shrink-0"
       style="padding-bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) * 0.65))"
     >
-      <div class="max-w-[440px] mx-auto">
+      <div class="max-w-[440px] mx-auto flex gap-2.5">
+        <button
+          v-if="allowBookingInquiry && !isFirebaseMode"
+          type="button"
+          class="btn-unified flex-1 btn-rose text-white inline-flex items-center justify-center gap-1.5 leading-none"
+          @click="openInquiryModal"
+        >
+          <span class="leading-none">{{ selectedDate ? `预约 ${selectedDate.slice(5)}` : '在线预约档期' }}</span>
+        </button>
         <button
           type="button"
-          class="btn-unified w-full btn-rose text-white inline-flex items-center justify-center gap-1.5 leading-none"
+          class="btn-unified inline-flex items-center justify-center gap-1.5 leading-none"
+          :class="allowBookingInquiry && !isFirebaseMode ? 'btn-glass px-4' : 'w-full btn-rose text-white'"
           @click="copyScheduleLink"
         >
           <Copy class="w-[15px] h-[15px] shrink-0" />
-          <span class="leading-none">复制档期链接</span>
+          <span class="leading-none">复制链接</span>
         </button>
       </div>
     </div>
+
+    <!-- Client Online Booking Inquiry Bottom Sheet -->
+    <van-popup v-model:show="inquiryOpen" position="bottom" round teleport="body">
+      <div class="p-5 pb-safe-sheet">
+        <div class="sheet-grabber" />
+        <h3 class="text-[16px] font-semibold text-ink">提交档期预约意向</h3>
+        <p class="text-[12px] text-ink-muted mt-0.5">提交后化妆师会尽快联系您确认具体细节与定金</p>
+        <form class="space-y-3 mt-4" @submit.prevent="submitInquiry">
+          <!-- Honeypot field for bot filtering -->
+          <input v-model="inquiryForm.website" type="text" tabindex="-1" autocomplete="off" class="hidden" />
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-1">意向日期 *</label>
+            <input v-model="inquiryForm.serviceDate" type="date" required class="input-silk w-full px-3" />
+          </div>
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-1">您的称呼 *</label>
+            <input v-model.trim="inquiryForm.clientName" type="text" required placeholder="例如：林小姐" class="input-silk w-full h-[42px] px-3" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[12px] text-ink-secondary mb-1">微信号</label>
+              <input v-model.trim="inquiryForm.clientWechat" type="text" placeholder="选填" class="input-silk w-full h-[42px] px-3" />
+            </div>
+            <div>
+              <label class="block text-[12px] text-ink-secondary mb-1">手机号</label>
+              <input v-model.trim="inquiryForm.clientPhone" type="tel" placeholder="选填" class="input-silk w-full h-[42px] px-3" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-1">意向妆型</label>
+            <input v-model.trim="inquiryForm.serviceType" type="text" placeholder="新娘全天跟妆 / 订婚妆 / 试妆" class="input-silk w-full h-[42px] px-3" />
+          </div>
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-1">备注说明</label>
+            <textarea v-model.trim="inquiryForm.notes" rows="2" placeholder="酒店地点、是否需要妈妈妆等（选填）" class="input-silk w-full p-3" />
+          </div>
+          <button type="submit" :disabled="submittingInquiry" class="btn-unified btn-rose w-full h-11 mt-1">
+            {{ submittingInquiry ? '提交中...' : '提交预约意向' }}
+          </button>
+        </form>
+      </div>
+    </van-popup>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import dayjs from 'dayjs';
 import axios from 'axios';
@@ -128,6 +183,19 @@ const { onPaneScroll, headerStyle } = useScrollHeader(44);
 const year = ref(dayjs().year());
 const month = ref(dayjs().month() + 1);
 const studioName = ref('');
+const allowBookingInquiry = ref(false);
+const selectedDate = ref('');
+const inquiryOpen = ref(false);
+const submittingInquiry = ref(false);
+const inquiryForm = reactive({
+  serviceDate: dayjs().add(1, 'day').format('YYYY-MM-DD'),
+  clientName: '',
+  clientPhone: '',
+  clientWechat: '',
+  serviceType: '新娘全天跟妆',
+  notes: '',
+  website: '',
+});
 const days = ref<Array<{ date: string; status: 'AVAILABLE' | 'BUSY' | 'BLOCKED' }>>([]);
 const loading = ref(true);
 const errorMsg = ref('');
@@ -153,6 +221,7 @@ async function fetchPublicSchedule() {
           })
         ).data;
     studioName.value = data.studioName;
+    allowBookingInquiry.value = Boolean(data.allowBookingInquiry);
     days.value = data.days || [];
   } catch (err: any) {
     errorMsg.value = err?.response?.data?.error || '档期链接不存在或已失效';
@@ -173,6 +242,38 @@ async function copyScheduleLink() {
     showToast('已复制公开档期链接');
   } catch {
     showToast(url);
+  }
+}
+
+function onSelectDate(item: { date: string; status: string }) {
+  if (item.status !== 'AVAILABLE' || !allowBookingInquiry.value || isFirebaseMode) return;
+  selectedDate.value = item.date;
+  inquiryForm.serviceDate = item.date;
+}
+
+function openInquiryModal() {
+  if (selectedDate.value) inquiryForm.serviceDate = selectedDate.value;
+  inquiryOpen.value = true;
+}
+
+async function submitInquiry() {
+  if (!inquiryForm.clientPhone && !inquiryForm.clientWechat) {
+    showToast('请至少填写手机号或微信号');
+    return;
+  }
+  submittingInquiry.value = true;
+  try {
+    const { data } = await axios.post(`${API_BASE_URL}/public/schedule/${route.params.shareToken}/inquiries`, inquiryForm);
+    showToast(data?.message || '预约意向已提交 ✨');
+    inquiryOpen.value = false;
+    inquiryForm.clientName = '';
+    inquiryForm.clientPhone = '';
+    inquiryForm.clientWechat = '';
+    inquiryForm.notes = '';
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '提交失败，请稍后重试');
+  } finally {
+    submittingInquiry.value = false;
   }
 }
 

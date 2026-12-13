@@ -3,6 +3,35 @@
     <!-- Global Living Pale-Pastel Aurora Mesh Background across ALL routes -->
     <AmbientSilkBackground />
 
+    <!-- Global Site Maintenance Overlay (Controlled from Super Admin Console) -->
+    <div
+      v-if="siteStatus.maintenanceMode"
+      class="fixed inset-0 z-[99] bg-[#FDF5F8]/95 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center"
+    >
+      <div class="w-14 h-14 rounded-2xl bg-brand-soft text-brand-deep flex items-center justify-center text-2xl mb-4">
+        ✨
+      </div>
+      <h2 class="text-[18px] font-semibold text-ink">系统维护中</h2>
+      <p class="text-[13.5px] text-ink-secondary mt-2 leading-relaxed max-w-xs">
+        {{ siteStatus.maintenanceMessage || '系统正在例行升级维护中，请稍后再试' }}
+      </p>
+    </div>
+
+    <!-- Dismissible Global Announcement Strip -->
+    <div
+      v-if="siteStatus.announcement && !announcementDismissed && !siteStatus.maintenanceMode"
+      class="relative z-30 mx-3 mt-1.5 px-3.5 py-2 rounded-2xl bg-white/90 border border-brand/20 text-[12px] text-brand-deep flex items-center justify-between gap-2 shadow-sm shrink-0"
+    >
+      <span class="truncate">📣 {{ siteStatus.announcement }}</span>
+      <button
+        type="button"
+        class="text-[11px] text-ink-muted shrink-0 px-1"
+        @click="announcementDismissed = true"
+      >
+        关闭
+      </button>
+    </div>
+
     <!-- Each page manages its own fixed header + scrollable body -->
     <div class="relative z-10 flex-1 min-h-0 w-full overflow-hidden flex flex-col">
       <router-view v-slot="{ Component }">
@@ -17,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showToast } from 'vant';
 import http from '@/api/http';
@@ -35,6 +64,25 @@ const auth = useAuthStore();
 useViewportLock();
 
 const showTabbar = computed(() => Boolean(route.meta.showTabbar));
+
+const siteStatus = reactive({
+  announcement: '',
+  maintenanceMode: false,
+  maintenanceMessage: '',
+});
+const announcementDismissed = ref(false);
+
+async function fetchSiteStatus() {
+  if (isFirebaseMode) return;
+  try {
+    const { data } = await http.get('/auth/site-status');
+    siteStatus.announcement = data?.announcement || '';
+    siteStatus.maintenanceMode = Boolean(data?.maintenanceMode);
+    siteStatus.maintenanceMessage = data?.maintenanceMessage || '';
+  } catch {
+    // non-fatal
+  }
+}
 
 let fbSessionUnsub: (() => void) | null = null;
 let pulseTimer: ReturnType<typeof setInterval> | null = null;
@@ -136,6 +184,7 @@ watch(
 );
 
 onMounted(() => {
+  fetchSiteStatus();
   if (auth.isAuthenticated && !auth.user) {
     auth.fetchMe();
   }

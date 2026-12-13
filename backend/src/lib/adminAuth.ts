@@ -28,6 +28,7 @@ export interface AdminTokenPayload {
   username: string;
   role: 'SUPER_ADMIN';
   scope: 'FULL' | 'PWD_CHANGE_ONLY';
+  tokenVersion: number;
 }
 
 export interface AdminRequest extends Request {
@@ -119,6 +120,12 @@ export function requireAdminAuth(options?: { allowPwdChangeOnly?: boolean }) {
         return;
       }
 
+      // Server-side JWT revocation: changing password or revoking sessions increments tokenVersion
+      if (typeof payload.tokenVersion === 'number' && payload.tokenVersion !== admin.tokenVersion) {
+        res.status(401).json({ error: '管理员会话已失效，请重新登录' });
+        return;
+      }
+
       if ((admin.mustChangePassword || payload.scope === 'PWD_CHANGE_ONLY') && !allowPwdChangeOnly) {
         res.status(403).json({
           code: 'MUST_CHANGE_PASSWORD',
@@ -132,6 +139,7 @@ export function requireAdminAuth(options?: { allowPwdChangeOnly?: boolean }) {
         username: admin.username,
         role: 'SUPER_ADMIN',
         scope: admin.mustChangePassword ? 'PWD_CHANGE_ONLY' : 'FULL',
+        tokenVersion: admin.tokenVersion,
       };
       next();
     } catch {

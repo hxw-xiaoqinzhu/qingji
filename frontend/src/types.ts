@@ -11,13 +11,17 @@ export interface UserProfile {
   shareToken: string;
   calendarToken?: string | null;
   shortcutToken?: string | null;
+  allowBookingInquiry?: boolean;
   createdAt: string;
 }
 
 export interface UserSession {
   id: string;
+  deviceId?: string | null;
   deviceInfo: string;
+  deviceLabel?: string;
   ip: string;
+  ipLocation?: string;
   lastActiveAt: string;
   createdAt: string;
   isCurrent: boolean;

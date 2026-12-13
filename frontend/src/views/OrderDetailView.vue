@@ -11,15 +11,24 @@
         <ChevronLeft class="w-[17px] h-[17px]" />
       </button>
       <h1 class="text-[17px] font-semibold text-ink">新娘妆造档案</h1>
-      <button
-        v-if="order"
-        type="button"
-        class="ios27-icon-btn"
-        aria-label="编辑订单"
-        @click="router.push(`/orders/${order.id}/edit`)"
-      >
-        <Pencil class="w-[16px] h-[16px]" />
-      </button>
+      <div v-if="order" class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="ios27-icon-btn"
+          aria-label="电子确认单"
+          @click="showReceiptModal = true"
+        >
+          <FileImage class="w-[16px] h-[16px]" />
+        </button>
+        <button
+          type="button"
+          class="ios27-icon-btn"
+          aria-label="编辑订单"
+          @click="router.push(`/orders/${order.id}/edit`)"
+        >
+          <Pencil class="w-[16px] h-[16px]" />
+        </button>
+      </div>
       <div v-else class="w-[34px]" />
     </header>
 
@@ -330,6 +339,13 @@
       :studio-name="auth.user?.studioName || '嘻嘻化妆室'"
       :notice-template="auth.user?.noticeTemplate || ''"
     />
+    <OrderReceiptModal
+      v-if="order"
+      v-model:show="showReceiptModal"
+      :order="order"
+      :studio-name="auth.user?.studioName || '嘻嘻化妆室'"
+      :notice-template="auth.user?.noticeTemplate || ''"
+    />
   </div>
 </template>
 
@@ -337,7 +353,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showImagePreview, showToast } from 'vant';
-import { ChevronLeft, Pencil, Phone, Check } from 'lucide-vue-next';
+import { ChevronLeft, FileImage, Pencil, Phone, Check } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -360,6 +376,7 @@ import {
   IconTabItinerary,
 } from '@/components/icons/BeautyIcons';
 import OrderConfirmPosterModal from '@/components/OrderConfirmPosterModal.vue';
+import OrderReceiptModal from '@/components/OrderReceiptModal.vue';
 import type { ChecklistItem, Order } from '@/types';
 
 const route = useRoute();
@@ -371,6 +388,7 @@ const { onPaneScroll, headerStyle } = useScrollHeader(44);
 const order = ref<Order | null>(null);
 const loading = ref(true);
 const showConfirmPoster = ref(false);
+const showReceiptModal = ref(false);
 
 onMounted(async () => {
   try {

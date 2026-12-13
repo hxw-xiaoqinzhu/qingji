@@ -18,21 +18,23 @@ model User {
   monthlyTarget     Float             @default(20000)
   noticeTemplate    String            @default("亲爱的新娘，为了明天呈现最清透服帖的妆效，请留意：\n1. 今晚22:00前敷一片补水面膜，避免熬夜与过多饮水；\n2. 头发洗净吹干，勿用护发素或精油涂抹发根；\n3. 明天请穿前开扣/宽领口衣服，方便换装不蹭妆；\n4. 如有隐形眼镜或美瞳请提前佩戴好。期待明天见！")
   checklistTemplate String            @default("[\"粉底液/遮瑕/定妆散粉\",\"假睫毛/胶水/双眼皮贴\",\"卷发棒/玉米须夹板/定型喷雾\",\"新娘头饰/耳环/头纱\",\"补妆包/吸油纸/棉签/湿巾\",\"充电宝/小风扇/备用发卡\"]")
-  shareToken        String            @unique @default(cuid())
-  calendarToken     String?           @unique
-  shortcutToken     String?           @unique
-  disabled          Boolean           @default(false)
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  shareToken          String            @unique @default(cuid())
+  calendarToken       String?           @unique
+  shortcutToken       String?           @unique
+  allowBookingInquiry Boolean           @default(true)
+  disabled            Boolean           @default(false)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 
-  sessions          UserSession[]
-  clients           Client[]
-  orders            Order[]
-  payments          PaymentRecord[]
-  expenses          Expense[]
-  blockedDates      BlockedDate[]
-  packages          PackageTemplate[]
-  reminders         CalendarReminder[]
+  sessions            UserSession[]
+  clients             Client[]
+  orders              Order[]
+  payments            PaymentRecord[]
+  expenses            Expense[]
+  blockedDates        BlockedDate[]
+  packages            PackageTemplate[]
+  reminders           CalendarReminder[]
+  inquiries           BookingInquiry[]
 }
 
 model UserSession {
@@ -42,6 +44,7 @@ model UserSession {
   refreshTokenHash String
   deviceId         String?
   deviceInfo       String   @default("Unknown Device")
+  deviceLabel      String   @default("")
   ip               String   @default("127.0.0.1")
   ipLocation       String   @default("")
   lastActiveAt     DateTime @default(now())
@@ -221,10 +224,45 @@ model AdminAccount {
   username           String    @unique
   passwordHash       String
   mustChangePassword Boolean   @default(true)
+  tokenVersion       Int       @default(1)
   lastLoginAt        DateTime?
   lastLoginIp        String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
+}
+
+model BookingInquiry {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientName       String
+  clientPhone      String?
+  clientWechat     String?
+  serviceDate      String
+  serviceType      String   @default("新娘全天跟妆")
+  notes            String   @default("")
+  status           String   @default("PENDING") // PENDING | CONVERTED | DISMISSED
+  convertedOrderId String?
+  ip               String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+}
+
+model SecurityEvent {
+  id        String   @id @default(cuid())
+  scope     String   // USER_LOGIN | ADMIN_LOGIN | PUBLIC_INQUIRY
+  account   String
+  eventType String   // LOGIN_FAILED | ACCOUNT_LOCKED | NEW_DEVICE_LOGIN | ADMIN_TOKEN_REVOKED
+  ip        String   @default("")
+  location  String   @default("")
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([scope, account, createdAt])
+  @@index([createdAt])
 }
 
 model AdminAuditLog {

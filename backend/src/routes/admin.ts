@@ -15,6 +15,8 @@ import {
   signAdminToken,
 } from '../lib/adminAuth';
 import { getSystemConfig, updateSystemConfig } from '../lib/systemConfig';
+import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
+import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
 
 const router = Router();
 
@@ -109,7 +111,7 @@ router.post('/login', adminLoginLimiter, async (req: Request, res: Response) => 
     }
 
     const lockKey = username.toLowerCase();
-    const remainMin = checkAdminLock(lockKey);
+    const remainMin = Math.max(checkAdminLock(lockKey), await checkPersistentLock('ADMIN_LOGIN', lockKey, 30));
     if (remainMin > 0) {
       res.status(429).json({ error: `连续密码错误过多，管理员登录已锁定，请 ${remainMin} 分钟后再试` });
       return;
@@ -118,6 +120,13 @@ router.post('/login', adminLoginLimiter, async (req: Request, res: Response) => 
     const admin = await prisma.adminAccount.findUnique({ where: { username } });
     if (!admin || !(await compareAdminPassword(password, admin.passwordHash))) {
       recordAdminFailed(lockKey);
+      void recordPersistentFailure({
+        scope: 'ADMIN_LOGIN',
+        account: lockKey,
+        ip: getClientIp(req),
+        maxAttempts: ADMIN_MAX_FAILED,
+        lockMinutes: 30,
+      });
       res.status(401).json({ error: '管理员账号或密码不正确' });
       return;
     }
@@ -135,6 +144,7 @@ router.post('/login', adminLoginLimiter, async (req: Request, res: Response) => 
       adminId: updated.id,
       username: updated.username,
       scope,
+      tokenVersion: updated.tokenVersion,
     });
 
     await logAdminAudit(
@@ -216,13 +226,14 @@ router.post('/change-password', requireAdminAuth({ allowPwdChangeOnly: true }), 
     const passwordHash = await hashAdminPassword(newPassword);
     const updated = await prisma.adminAccount.update({
       where: { id: admin.id },
-      data: { passwordHash, mustChangePassword: false },
+      data: { passwordHash, mustChangePassword: false, tokenVersion: { increment: 1 } },
     });
 
     const token = signAdminToken({
       adminId: updated.id,
       username: updated.username,
       scope: 'FULL',
+      tokenVersion: updated.tokenVersion,
     });
 
     await logAdminAudit(updated.id, 'ADMIN_CHANGE_PASSWORD', 'AdminAccount', updated.id, '修改超管密码并解锁后台权限', req);
@@ -784,7 +795,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
       prisma.userSession.findMany({
         where: { userId, expiresAt: { gt: now } },
         orderBy: { lastActiveAt: 'desc' },
-        select: { id: true, userId: true, deviceId: true, deviceInfo: true, ip: true, ipLocation: true, lastActiveAt: true, createdAt: true, expiresAt: true },
+        select: { id: true, userId: true, deviceId: true, deviceInfo: true, deviceLabel: true, ip: true, ipLocation: true, lastActiveAt: true, createdAt: true, expiresAt: true },
       }),
       prisma.uploadedFile.findMany({
         where: { userId },
@@ -1007,6 +1018,7 @@ router.get('/sessions', async (req: AdminRequest, res: Response) => {
         userId: true,
         deviceId: true,
         deviceInfo: true,
+        deviceLabel: true,
         ip: true,
         ipLocation: true,
         lastActiveAt: true,
@@ -1393,12 +1405,23 @@ router.get('/config', async (_req: AdminRequest, res: Response) => {
 
 router.put('/config', async (req: AdminRequest, res: Response) => {
   try {
-    const { allowPublicRegister, registerInviteCode, maxUploadMbPerUser, maxUploadFilesPerUser } = req.body || {};
+    const {
+      allowPublicRegister,
+      registerInviteCode,
+      maxUploadMbPerUser,
+      maxUploadFilesPerUser,
+      siteAnnouncement,
+      maintenanceMode,
+      maintenanceMessage,
+    } = req.body || {};
     const updated = await updateSystemConfig({
       ...(typeof allowPublicRegister === 'boolean' ? { allowPublicRegister } : {}),
       ...(typeof registerInviteCode === 'string' ? { registerInviteCode } : {}),
       ...(typeof maxUploadMbPerUser === 'number' ? { maxUploadMbPerUser } : {}),
       ...(typeof maxUploadFilesPerUser === 'number' ? { maxUploadFilesPerUser } : {}),
+      ...(typeof siteAnnouncement === 'string' ? { siteAnnouncement } : {}),
+      ...(typeof maintenanceMode === 'boolean' ? { maintenanceMode } : {}),
+      ...(typeof maintenanceMessage === 'string' ? { maintenanceMessage } : {}),
     });
 
     await logAdminAudit(
@@ -1406,7 +1429,7 @@ router.put('/config', async (req: AdminRequest, res: Response) => {
       'CONFIG_UPDATE',
       'SystemConfig',
       'global',
-      `更新系统配置：公开注册=${updated.allowPublicRegister ? '开启' : '关闭'}，单账号配额=${updated.maxUploadMbPerUser}MB/${updated.maxUploadFilesPerUser}张`,
+      `更新系统配置：公开注册=${updated.allowPublicRegister ? '开启' : '关闭'}，维护模式=${updated.maintenanceMode ? '开启' : '关闭'}，配额=${updated.maxUploadMbPerUser}MB/${updated.maxUploadFilesPerUser}张`,
       req
     );
 
@@ -1552,6 +1575,41 @@ router.put('/users/:userId/orders/:orderId', async (req: AdminRequest, res: Resp
       },
     });
 
+    // Keep PaymentRecord strictly in sync when admin edits depositPaid
+    if (b.depositPaid !== undefined) {
+      const existingPayments = await prisma.paymentRecord.findMany({ where: { orderId } });
+      const currentPaidSum = existingPayments.reduce((s, p) => s + p.amount, 0);
+      const diff = Number((depositPaid - currentPaidSum).toFixed(2));
+      if (depositPaid <= 0 && existingPayments.length > 0) {
+        await prisma.paymentRecord.deleteMany({ where: { orderId } });
+      } else if (diff > 0.009) {
+        await prisma.paymentRecord.create({
+          data: {
+            userId,
+            orderId,
+            type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
+            amount: diff,
+            channel: 'WECHAT',
+            note: '超管后台调整已收款补差',
+          },
+        });
+      } else if (diff < -0.009) {
+        await prisma.paymentRecord.deleteMany({ where: { orderId } });
+        if (depositPaid > 0) {
+          await prisma.paymentRecord.create({
+            data: {
+              userId,
+              orderId,
+              type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
+              amount: depositPaid,
+              channel: 'WECHAT',
+              note: '超管后台重设已收款',
+            },
+          });
+        }
+      }
+    }
+
     await logAdminAudit(req.admin!.adminId, 'ORDER_UPDATE', 'Order', orderId, `修改订单：${updated.clientName} · ${updated.title}`, req);
     res.json({ order: updated });
   } catch (err) {
@@ -1572,7 +1630,17 @@ router.delete('/users/:userId/orders/:orderId', async (req: AdminRequest, res: R
     }
 
     if (hard) {
+      let candidateImgs: string[] = [];
+      try {
+        const arr = JSON.parse(existing.referenceImages || '[]');
+        if (Array.isArray(arr)) candidateImgs = arr.map(String);
+      } catch {
+        candidateImgs = [];
+      }
       await prisma.order.delete({ where: { id: orderId } });
+      if (candidateImgs.length > 0) {
+        await cleanupOrphanUploadedFiles(candidateImgs);
+      }
       await logAdminAudit(req.admin!.adminId, 'ORDER_DELETE_HARD', 'Order', orderId, `永久删除订单：${existing.clientName} · ${existing.title}`, req);
     } else {
       await prisma.order.update({ where: { id: orderId }, data: { deletedAt: new Date() } });
@@ -2001,6 +2069,253 @@ router.delete('/users/:userId/reminders/:reminderId', async (req: AdminRequest, 
   } catch (err) {
     console.error('Admin delete reminder error:', err);
     res.status(500).json({ error: '删除提醒失败' });
+  }
+});
+
+// ============================================================
+// 9. Ops, Security Events, Device Labels, Backup & Consistency Diagnostics
+// ============================================================
+
+router.post('/revoke-admin-sessions', async (req: AdminRequest, res: Response) => {
+  try {
+    const updated = await prisma.adminAccount.update({
+      where: { id: req.admin!.adminId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+    const freshToken = signAdminToken({
+      adminId: updated.id,
+      username: updated.username,
+      scope: 'FULL',
+      tokenVersion: updated.tokenVersion,
+    });
+    await logAdminAudit(updated.id, 'ADMIN_REVOKE_SESSIONS', 'AdminAccount', updated.id, '吊销所有其他超管登录凭证', req);
+    await logSecurityEvent({
+      scope: 'ADMIN_LOGIN',
+      account: updated.username,
+      eventType: 'ADMIN_TOKEN_REVOKED',
+      ip: getClientIp(req),
+      detail: `管理员手动吊销旧会话（tokenVersion -> ${updated.tokenVersion}）`,
+    });
+    res.json({ success: true, token: freshToken });
+  } catch (err) {
+    console.error('Revoke admin sessions error:', err);
+    res.status(500).json({ error: '吊销超管会话失败' });
+  }
+});
+
+router.patch('/sessions/:id/label', async (req: AdminRequest, res: Response) => {
+  try {
+    const sessionId = String(req.params.id);
+    const label = String(req.body?.label ?? '').trim().slice(0, 32);
+    const existing = await prisma.userSession.findUnique({ where: { id: sessionId } });
+    if (!existing) {
+      res.status(404).json({ error: '设备会话不存在' });
+      return;
+    }
+    await prisma.userSession.updateMany({
+      where: existing.deviceId
+        ? { userId: existing.userId, deviceId: existing.deviceId }
+        : { id: existing.id },
+      data: { deviceLabel: label },
+    });
+    await logAdminAudit(req.admin!.adminId, 'SESSION_LABEL', 'UserSession', sessionId, `设置设备备注：${label || '(清除)'}`, req);
+    res.json({ success: true, deviceLabel: label });
+  } catch (err) {
+    console.error('Admin label session error:', err);
+    res.status(500).json({ error: '更新设备备注失败' });
+  }
+});
+
+router.get('/security-events', async (req: AdminRequest, res: Response) => {
+  try {
+    const limit = Math.min(200, Math.max(10, Number(req.query.limit) || 100));
+    const events = await prisma.securityEvent.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+    res.json({ events });
+  } catch (err) {
+    console.error('Admin security events error:', err);
+    res.status(500).json({ error: '获取安全风控日志失败' });
+  }
+});
+
+router.get('/backup', async (req: AdminRequest, res: Response) => {
+  try {
+    const userId = String(req.query.userId || '').trim();
+    const userWhere = userId ? { id: userId } : undefined;
+    const relWhere = userId ? { userId } : undefined;
+
+    const [users, clients, orders, payments, expenses, packages, reminders, blockedDates, inquiries] = await Promise.all([
+      prisma.user.findMany({
+        where: userWhere,
+        select: {
+          id: true,
+          username: true,
+          phone: true,
+          studioName: true,
+          bio: true,
+          monthlyTarget: true,
+          allowBookingInquiry: true,
+          disabled: true,
+          createdAt: true,
+        },
+      }),
+      prisma.client.findMany({ where: relWhere }),
+      prisma.order.findMany({ where: relWhere, include: { extraItems: true } }),
+      prisma.paymentRecord.findMany({ where: relWhere }),
+      prisma.expense.findMany({ where: relWhere }),
+      prisma.packageTemplate.findMany({ where: relWhere }),
+      prisma.calendarReminder.findMany({ where: relWhere }),
+      prisma.blockedDate.findMany({ where: relWhere }),
+      prisma.bookingInquiry.findMany({ where: relWhere }),
+    ]);
+
+    const snapshot = {
+      exportedAt: new Date().toISOString(),
+      scope: userId ? `user:${userId}` : 'global',
+      version: '1.0',
+      counts: {
+        users: users.length,
+        clients: clients.length,
+        orders: orders.length,
+        payments: payments.length,
+        expenses: expenses.length,
+        packages: packages.length,
+        reminders: reminders.length,
+        inquiries: inquiries.length,
+      },
+      data: { users, clients, orders, payments, expenses, packages, reminders, blockedDates, inquiries },
+    };
+
+    await logAdminAudit(
+      req.admin!.adminId,
+      'DATA_BACKUP',
+      userId ? 'User' : 'System',
+      userId || 'global',
+      `导出${userId ? '单账号' : '全库'} JSON 数据备份（订单 ${orders.length} 条）`,
+      req
+    );
+
+    const filename = `qingji-backup-${userId ? userId.slice(0, 8) : 'all'}-${dayjs().format('YYYYMMDD-HHmm')}.json`;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(JSON.stringify(snapshot, null, 2));
+  } catch (err) {
+    console.error('Admin backup error:', err);
+    res.status(500).json({ error: '导出数据备份失败' });
+  }
+});
+
+router.get('/diagnostics', async (_req: AdminRequest, res: Response) => {
+  try {
+    const now = new Date();
+    const [files, refs, expiredSessionsCount, orphanClientsCount, activeOrders] = await Promise.all([
+      prisma.uploadedFile.findMany({ select: { id: true, filename: true, size: true } }),
+      getReferencedFilenames(),
+      prisma.userSession.count({ where: { expiresAt: { lte: now } } }),
+      prisma.client.count({ where: { orders: { none: {} } } }),
+      prisma.order.findMany({
+        where: { deletedAt: null },
+        select: { id: true, clientName: true, title: true, depositPaid: true, payments: { select: { amount: true } } },
+      }),
+    ]);
+
+    const orphanFiles = files.filter((f) => !refs.has(f.filename));
+    const orphanBytes = orphanFiles.reduce((s, f) => s + f.size, 0);
+
+    const paymentMismatches = activeOrders
+      .map((o) => {
+        const paySum = Number(o.payments.reduce((s, p) => s + p.amount, 0).toFixed(2));
+        const delta = Number((o.depositPaid - paySum).toFixed(2));
+        return { id: o.id, clientName: o.clientName, title: o.title, depositPaid: o.depositPaid, paySum, delta };
+      })
+      .filter((x) => Math.abs(x.delta) > 0.01);
+
+    res.json({
+      orphanFilesCount: orphanFiles.length,
+      orphanFilesBytes: orphanBytes,
+      expiredSessionsCount,
+      orphanClientsCount,
+      paymentMismatchesCount: paymentMismatches.length,
+      paymentMismatches: paymentMismatches.slice(0, 20),
+    });
+  } catch (err) {
+    console.error('Admin diagnostics error:', err);
+    res.status(500).json({ error: '运行数据体检失败' });
+  }
+});
+
+router.post('/diagnostics/fix', async (req: AdminRequest, res: Response) => {
+  try {
+    const target = String(req.body?.target || 'all');
+    const summary: Record<string, number> = {};
+
+    if (target === 'all' || target === 'expiredSessions') {
+      const del = await prisma.userSession.deleteMany({ where: { expiresAt: { lte: new Date() } } });
+      summary.expiredSessionsCleaned = del.count;
+    }
+
+    if (target === 'all' || target === 'orphanClients') {
+      const del = await prisma.client.deleteMany({ where: { orders: { none: {} } } });
+      summary.orphanClientsCleaned = del.count;
+    }
+
+    if (target === 'all' || target === 'orphanFiles') {
+      const [files, refs] = await Promise.all([
+        prisma.uploadedFile.findMany({ select: { id: true, filename: true } }),
+        getReferencedFilenames(),
+      ]);
+      const orphanIds = files.filter((f) => !refs.has(f.filename)).map((f) => f.id);
+      if (orphanIds.length > 0) {
+        const del = await prisma.uploadedFile.deleteMany({ where: { id: { in: orphanIds } } });
+        summary.orphanFilesCleaned = del.count;
+      } else {
+        summary.orphanFilesCleaned = 0;
+      }
+    }
+
+    if (target === 'all' || target === 'paymentMismatches') {
+      const orders = await prisma.order.findMany({
+        where: { deletedAt: null },
+        select: { id: true, userId: true, depositPaid: true, balanceDue: true, payments: { select: { amount: true } } },
+      });
+      let fixed = 0;
+      for (const o of orders) {
+        const paySum = Number(o.payments.reduce((s, p) => s + p.amount, 0).toFixed(2));
+        const diff = Number((o.depositPaid - paySum).toFixed(2));
+        if (diff > 0.01) {
+          await prisma.paymentRecord.create({
+            data: {
+              userId: o.userId,
+              orderId: o.id,
+              type: o.balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
+              amount: diff,
+              channel: 'WECHAT',
+              note: '数据体检自动补齐流水',
+            },
+          });
+          fixed += 1;
+        } else if (diff < -0.01) {
+          await recalcOrderPayments(o.id);
+          fixed += 1;
+        }
+      }
+      summary.paymentMismatchesFixed = fixed;
+    }
+
+    await logAdminAudit(
+      req.admin!.adminId,
+      'DIAGNOSTICS_FIX',
+      'System',
+      target,
+      `执行数据体检修复（${JSON.stringify(summary)}）`,
+      req
+    );
+    res.json({ success: true, summary });
+  } catch (err) {
+    console.error('Admin diagnostics fix error:', err);
+    res.status(500).json({ error: '执行自动修复失败' });
   }
 });
 
