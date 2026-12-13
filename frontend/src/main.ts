@@ -61,7 +61,7 @@ router.isReady().finally(() => {
   if (!splash) return;
   const startedAt = Number((window as any).__QJ_SPLASH_START__ || Date.now());
   const elapsed = Date.now() - startedAt;
-  const minVisibleMs = 950;
+  const minVisibleMs = 1250;
   const wait = Math.max(0, minVisibleMs - elapsed);
   setTimeout(() => {
     splash.classList.add('is-leaving');
