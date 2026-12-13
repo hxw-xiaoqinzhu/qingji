@@ -2,9 +2,27 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import path from 'path';
 
+const APP_VERSION = process.env.BUILD_VERSION || String(Date.now());
+
+function versionJsonPlugin() {
+  return {
+    name: 'write-version-json',
+    generateBundle(this: any) {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ version: APP_VERSION, builtAt: new Date().toISOString() }),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: '/admin/',
-  plugins: [vue()],
+  plugins: [vue(), versionJsonPlugin()],
+  define: {
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

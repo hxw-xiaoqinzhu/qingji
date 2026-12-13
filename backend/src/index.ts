@@ -136,6 +136,17 @@ app.use('/api/v1/admin', adminRoutes);
 const adminStaticDir = process.env.ADMIN_STATIC_DIR || path.join(__dirname, '../../admin-frontend/dist');
 const adminIndexHtml = path.join(adminStaticDir, 'index.html');
 if (fs.existsSync(adminIndexHtml)) {
+  app.get('/admin/version.json', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const vFile = path.join(adminStaticDir, 'version.json');
+    if (fs.existsSync(vFile)) {
+      res.sendFile(vFile);
+    } else {
+      res.status(404).json({ error: 'version not found' });
+    }
+  });
   app.use('/admin', express.static(adminStaticDir, { maxAge: '7d', index: false }));
   app.get(['/admin', '/admin/*'], (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -147,6 +158,17 @@ if (fs.existsSync(adminIndexHtml)) {
 const staticDir = process.env.STATIC_DIR || path.join(__dirname, '../../frontend/dist');
 const indexHtml = path.join(staticDir, 'index.html');
 if (fs.existsSync(indexHtml)) {
+  app.get('/version.json', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const vFile = path.join(staticDir, 'version.json');
+    if (fs.existsSync(vFile)) {
+      res.sendFile(vFile);
+    } else {
+      res.status(404).json({ error: 'version not found' });
+    }
+  });
   app.use(express.static(staticDir, { maxAge: '7d', index: false }));
   app.get('*', (req: Request, res: Response, next: NextFunction) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/admin')) {

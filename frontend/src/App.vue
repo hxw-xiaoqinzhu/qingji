@@ -17,6 +17,21 @@
       </p>
     </div>
 
+    <!-- Subtle Update Pill (Only shown if a new build arrived while user was actively editing a form) -->
+    <div
+      v-if="hasPendingUpdate && !siteStatus.maintenanceMode"
+      class="relative z-30 mx-3 mt-1.5 px-3.5 py-2 rounded-2xl bg-brand text-white text-[12px] font-medium flex items-center justify-between gap-2 shadow-sm shrink-0"
+    >
+      <span>✨ 晴记已有新版本，保存后点击立即升级</span>
+      <button
+        type="button"
+        class="px-2.5 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-semibold shrink-0"
+        @click="applyUpdateNow()"
+      >
+        立即更新
+      </button>
+    </div>
+
     <!-- Dismissible Global Announcement Strip -->
     <div
       v-if="siteStatus.announcement && !announcementDismissed && !siteStatus.maintenanceMode"
@@ -54,6 +69,7 @@ import { isFirebaseMode } from '@/lib/firebase';
 import { waitForFirebaseUser, watchFirebaseSessionRevoked } from '@/api/firebaseBackend';
 import { useAuthStore } from '@/stores/auth';
 import { useViewportLock } from '@/composables/useViewportLock';
+import { useAutoUpdate } from '@/composables/useAutoUpdate';
 import AmbientSilkBackground from '@/components/AmbientSilkBackground.vue';
 import FloatingTabbar from '@/components/FloatingTabbar.vue';
 
@@ -62,6 +78,7 @@ const router = useRouter();
 const auth = useAuthStore();
 
 useViewportLock();
+const { hasPendingUpdate, applyUpdateNow } = useAutoUpdate();
 
 const showTabbar = computed(() => Boolean(route.meta.showTabbar));
 

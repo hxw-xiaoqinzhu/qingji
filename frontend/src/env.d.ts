@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+declare const __APP_VERSION__: string;
+
 declare module 'lunar-javascript' {
   export class Lunar {
     static fromYmd(year: number, month: number, day: number): Lunar;
