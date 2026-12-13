@@ -150,7 +150,9 @@ if (fs.existsSync(adminIndexHtml)) {
   app.use('/admin', express.static(adminStaticDir, { maxAge: '7d', index: false }));
   app.get(['/admin', '/admin/*'], (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.sendFile(adminIndexHtml);
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.sendFile(adminIndexHtml, { etag: false, lastModified: false });
   });
 }
 
@@ -164,10 +166,16 @@ if (fs.existsSync(indexHtml)) {
     res.setHeader('Expires', '0');
     const vFile = path.join(staticDir, 'version.json');
     if (fs.existsSync(vFile)) {
-      res.sendFile(vFile);
+      res.sendFile(vFile, { etag: false, lastModified: false });
     } else {
       res.status(404).json({ error: 'version not found' });
     }
+  });
+  app.get(['/', '/index.html'], (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.sendFile(indexHtml, { etag: false, lastModified: false });
   });
   app.use(express.static(staticDir, { maxAge: '7d', index: false }));
   app.get('*', (req: Request, res: Response, next: NextFunction) => {
@@ -176,7 +184,9 @@ if (fs.existsSync(indexHtml)) {
       return;
     }
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.sendFile(indexHtml);
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.sendFile(indexHtml, { etag: false, lastModified: false });
   });
 }
 

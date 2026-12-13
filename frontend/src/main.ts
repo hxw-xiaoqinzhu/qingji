@@ -55,16 +55,16 @@ app.use(ImagePreview);
 
 app.mount('#app');
 
-// Smoothly dissolve the minimal Apple-style cold-launch transition once router & first frame are ready
+// Smoothly fade out the unbroken cursive Qingji cold-launch splash once router & first write finish
 router.isReady().finally(() => {
   const splash = document.getElementById('qj-launch-splash');
   if (!splash) return;
   const startedAt = Number((window as any).__QJ_SPLASH_START__ || Date.now());
   const elapsed = Date.now() - startedAt;
-  const minVisibleMs = 720;
+  const minVisibleMs = 2150;
   const wait = Math.max(0, minVisibleMs - elapsed);
   setTimeout(() => {
     splash.classList.add('is-leaving');
-    setTimeout(() => splash.remove(), 400);
+    setTimeout(() => splash.remove(), 360);
   }, wait);
 });

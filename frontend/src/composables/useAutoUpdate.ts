@@ -42,7 +42,20 @@ export function useAutoUpdate() {
     return false;
   }
 
+  function stripVersionParam() {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('_v')) {
+        url.searchParams.delete('_v');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   function applyUpdateNow(targetUrl?: string) {
+    const ver = pendingVersion.value || String(Date.now());
     if (pendingVersion.value) {
       try {
         sessionStorage.setItem(RELOAD_GUARD_KEY, pendingVersion.value);
@@ -50,10 +63,16 @@ export function useAutoUpdate() {
         // ignore storage restrictions
       }
     }
-    if (targetUrl) {
-      window.location.assign(targetUrl);
-    } else {
-      window.location.reload();
+    try {
+      const next = new URL(targetUrl || window.location.href, window.location.origin);
+      next.searchParams.set('_v', ver);
+      window.location.replace(next.toString());
+    } catch {
+      if (targetUrl) {
+        window.location.assign(targetUrl);
+      } else {
+        window.location.reload();
+      }
     }
   }
 
@@ -86,8 +105,8 @@ export function useAutoUpdate() {
 
       pendingVersion.value = remoteVersion;
 
-      // On foreground resume when user is NOT busy editing, perform silent seamless update
-      if ((trigger === 'resume' || trigger === 'mount') && !isUserBusyEditing()) {
+      // Whenever user is NOT busy editing a form or viewing a popup, perform silent seamless update
+      if (!isUserBusyEditing()) {
         applyUpdateNow();
         return;
       }
@@ -138,12 +157,13 @@ export function useAutoUpdate() {
   }
 
   onMounted(() => {
+    stripVersionParam();
     if (!import.meta.env.PROD) return;
 
-    // Initial quiet check shortly after launch
+    // Initial quiet check shortly after launch (catches stale iOS PWA cached HTML immediately)
     setTimeout(() => {
       void checkForUpdate('mount');
-    }, 2500);
+    }, 900);
 
     // Seamless upgrade on next route navigation if an update was queued while user was editing
     removeNavHook = router.beforeEach((to) => {
