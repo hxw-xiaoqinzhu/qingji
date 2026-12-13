@@ -340,6 +340,7 @@ import { Search, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { markInitialScreenReady } from '@/lib/launchReady';
 import { getRelativeDayLabel, serviceCategoryVisual, statusMeta } from '@/utils/format';
 import { IconPearlPin } from '@/components/icons/BeautyIcons';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
@@ -452,9 +453,12 @@ async function dismissInquiry(inq: any) {
 
 watch(activeStatus, fetchOrders);
 watchDebounced(searchQuery, fetchOrders, { debounce: 240 });
-onMounted(() => {
-  fetchOrders();
-  fetchSmartWidgets();
+onMounted(async () => {
+  try {
+    await Promise.all([fetchOrders(), fetchSmartWidgets()]);
+  } finally {
+    markInitialScreenReady();
+  }
 });
 
 const groupedOrders = computed(() => {

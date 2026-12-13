@@ -470,6 +470,7 @@ import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { markInitialScreenReady } from '@/lib/launchReady';
 import { statusMeta } from '@/utils/format';
 import {
   formatLunarMonthDay,
@@ -603,6 +604,7 @@ onMounted(async () => {
     ]);
   } finally {
     initialLoading.value = false;
+    markInitialScreenReady();
   }
 });
 

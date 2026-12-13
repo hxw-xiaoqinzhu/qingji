@@ -443,6 +443,7 @@ import { ChevronRight, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { markInitialScreenReady } from '@/lib/launchReady';
 import {
   IconExportBill,
   IconLashEyeClosed,
@@ -726,9 +727,12 @@ watch([year, month, mode], () => {
   fetchStats();
 });
 watch(() => ui.privacyMode, renderCharts);
-onMounted(() => {
-  fetchStats();
-  fetchAssistantDues();
+onMounted(async () => {
+  try {
+    await Promise.all([fetchStats(), fetchAssistantDues()]);
+  } finally {
+    markInitialScreenReady();
+  }
 });
 
 onBeforeUnmount(() => {
