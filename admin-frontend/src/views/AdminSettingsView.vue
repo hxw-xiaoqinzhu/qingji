@@ -94,7 +94,7 @@
               <div>
                 <div class="text-xs font-semibold text-zinc-900">H5 主题皮肤 & 节日换装控制</div>
                 <div class="text-[11px] text-zinc-500 mt-0.5">
-                  当前分布：经典柔粉 {{ themeStats.rose }} 人 · 圣诞限定 {{ themeStats.christmas }} 人
+                  当前分布：柔粉主题 {{ themeStats.rose }} 人 · 圣诞限定 {{ themeStats.christmas }} 人
                 </div>
               </div>
             </div>
@@ -102,7 +102,7 @@
               <div class="space-y-1">
                 <label class="block text-[11.5px] font-medium text-zinc-700">全站默认 / 节日主题</label>
                 <select v-model="config.defaultTheme" class="shadcn-input w-full">
-                  <option value="rose">🌸 经典柔粉</option>
+                  <option value="rose">🌸 柔粉主题</option>
                   <option value="christmas">🎄 圣诞限定</option>
                 </select>
               </div>
@@ -158,7 +158,7 @@
                   </div>
                 </div>
                 <div class="text-xs font-semibold" style="color: #09090B;">☀️ 极简白</div>
-                <div class="text-[10px] mt-0.5" style="color: #71717A;">shadcn 经典亮色</div>
+                <div class="text-[10px] mt-0.5" style="color: #71717A;">shadcn 亮色主题</div>
               </button>
 
               <button
@@ -448,7 +448,7 @@ const adminTheme = useAdminThemeStore();
 
 async function pickAdminTheme(t: AdminThemeId) {
   await adminTheme.setTheme(t);
-  adminToast(t === 'christmas' ? '已切换超管主题：🎄 圣诞星夜限定' : t === 'dark' ? '已切换超管主题：🌙 曜石黑深色' : '已切换超管主题：☀️ 极简白浅色');
+  adminToast(t === 'christmas' ? '已切换主题：🎄 圣诞限定' : t === 'dark' ? '已切换主题：🌙 曜石黑' : '已切换主题：☀️ 极简白');
 }
 
 const config = reactive({

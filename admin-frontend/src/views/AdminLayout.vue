@@ -282,8 +282,8 @@ onMounted(async () => {
 
 async function switchTheme(next: AdminThemeId) {
   await adminTheme.setTheme(next);
-  const label = next === 'christmas' ? '🎄 圣诞星夜限定' : next === 'dark' ? '🌙 曜石黑深色' : '☀️ 极简白浅色';
-  adminToast(`已切换超管主题：${label}`);
+  const label = next === 'christmas' ? '🎄 圣诞限定' : next === 'dark' ? '🌙 曜石黑' : '☀️ 极简白';
+  adminToast(`已切换主题：${label}`);
 }
 
 async function handleLogout() {

@@ -180,7 +180,7 @@
               <div class="font-medium text-ink flex items-center gap-1.5">
                 <span>主题皮肤</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand-deep">
-                  {{ ui.isChristmas ? '🎄 圣诞星夜' : '🌸 经典柔粉' }}
+                  {{ ui.isChristmas ? '🎄 圣诞限定' : '🌸 柔粉主题' }}
                 </span>
               </div>
               <div class="text-[11px] text-ink-muted truncate">云端同步多设备 · 圣诞限定星夜与全套高定素材</div>
@@ -1566,7 +1566,7 @@
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="text-[15.5px] font-semibold text-[#3D3236]">🌸 经典柔粉</span>
+                  <span class="text-[15.5px] font-semibold text-[#3D3236]">🌸 柔粉主题</span>
                   <span
                     v-if="ui.userTheme === 'rose'"
                     class="px-2 py-0.5 rounded-full bg-[#DC99AA] text-white text-[10px] font-semibold"
@@ -1613,7 +1613,7 @@
             <div class="relative z-10 flex items-center justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="text-[15.5px] font-semibold text-[#F6EFE6]">🎄 圣诞星夜（圣诞限定）</span>
+                  <span class="text-[15.5px] font-semibold text-[#F6EFE6]">🎄 圣诞限定</span>
                   <span
                     v-if="ui.userTheme === 'christmas'"
                     class="px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold"
@@ -1781,7 +1781,7 @@ async function selectTheme(theme: 'rose' | 'christmas') {
   ui.setUserTheme(theme);
   try {
     await auth.updateProfile({ theme });
-    showToast(theme === 'christmas' ? '🎄 已切换至圣诞限定主题' : '🌸 已切换回经典柔粉主题');
+    showToast(theme === 'christmas' ? '🎄 已切换至圣诞限定主题' : '🌸 已切换至柔粉主题');
   } catch {
     showToast('本地已切换，云端同步稍后重试');
   }
