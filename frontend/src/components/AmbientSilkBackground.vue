@@ -1,38 +1,185 @@
 <template>
-  <div class="ambient-silk-stage" :class="{ 'is-paused': paused }" aria-hidden="true">
-    <!-- Static Multi-Layered Pastel Aurora Base (Zero per-frame GPU cost) -->
+  <div class="ambient-silk-stage" :class="{ 'is-paused': paused, 'is-christmas': ui.isChristmas }" aria-hidden="true">
+    <!-- Static Multi-Layered Aurora Base (Zero per-frame GPU cost) -->
     <div class="silk-static-base" />
 
-    <!-- Only 2 Lightweight Pure-Translate3d Pastel Clouds (No rotate/scale -> zero re-rasterization!) -->
+    <!-- Only 2 Lightweight Pure-Translate3d Ambient Clouds -->
     <span class="silk-cloud cloud-rose" />
     <span class="silk-cloud cloud-apricot" />
 
-    <!-- 4 Crisp Lightweight Glass Bubbles (Pure translate3d, zero box-shadow -> silky 60/120fps forever) -->
-    <span class="silk-bubble b1" />
-    <span class="silk-bubble b2" />
-    <span class="silk-bubble b3" />
-    <span class="silk-bubble b4" />
+    <!-- Rose Theme: 4 Crisp Lightweight Glass Bubbles -->
+    <template v-if="!ui.isChristmas">
+      <span class="silk-bubble b1" />
+      <span class="silk-bubble b2" />
+      <span class="silk-bubble b3" />
+      <span class="silk-bubble b4" />
+    </template>
 
-    <!-- Seamless Top Feather Veil: melts #FDF5F8 status bar organically into the pastel aurora with zero seam -->
+    <!-- Christmas Theme: Soft Festive Top Garland & 60fps Drifting Snowfall -->
+    <template v-else>
+      <img
+        src="/themes/christmas/garland-top.png"
+        alt=""
+        class="xmas-top-garland"
+      />
+      <canvas
+        v-if="ui.snowEnabled"
+        ref="snowCanvas"
+        class="xmas-snow-canvas"
+      />
+    </template>
+
+    <!-- Seamless Top Feather Veil: melts status bar organically into background with zero seam -->
     <div class="silk-top-veil" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useUiStore } from '@/stores/ui';
 
+const ui = useUiStore();
 const paused = ref(false);
+const snowCanvas = ref<HTMLCanvasElement | null>(null);
+
+let rafId: number | null = null;
+
+interface Flake {
+  x: number;
+  y: number;
+  r: number;
+  vy: number;
+  vx: number;
+  phase: number;
+  sway: number;
+  alpha: number;
+  gold: boolean;
+  crystal: boolean;
+}
+
+function stopSnow() {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+}
+
+function startSnow() {
+  stopSnow();
+  if (!ui.isChristmas || !ui.snowEnabled || paused.value) return;
+  const canvas = snowCanvas.value;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = canvas.clientWidth || window.innerWidth;
+  let H = canvas.clientHeight || window.innerHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const flakes: Flake[] = Array.from({ length: 30 }, (_, i) => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 1.8 + Math.random() * 3.4,
+    vy: 0.35 + Math.random() * 0.65,
+    vx: (Math.random() - 0.5) * 0.25,
+    phase: Math.random() * Math.PI * 2,
+    sway: 0.25 + Math.random() * 0.55,
+    alpha: 0.38 + Math.random() * 0.48,
+    gold: i % 5 === 0,
+    crystal: i % 6 === 0,
+  }));
+
+  function drawCrystal(x: number, y: number, r: number, alpha: number) {
+    if (!ctx) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.lineWidth = 1;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -r * 1.45);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function tick() {
+    if (!ctx || !canvas || paused.value || !ui.isChristmas || !ui.snowEnabled) {
+      rafId = null;
+      return;
+    }
+    if (canvas.clientWidth && Math.abs(canvas.clientWidth - W) > 4) {
+      W = canvas.clientWidth;
+      H = canvas.clientHeight || window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.phase += 0.018;
+      f.x += f.vx + Math.sin(f.phase) * f.sway;
+      f.y += f.vy;
+      if (f.y > H + 12) {
+        f.y = -10;
+        f.x = Math.random() * W;
+      }
+      if (f.x < -12) f.x = W + 10;
+      if (f.x > W + 12) f.x = -10;
+
+      if (f.crystal) {
+        drawCrystal(f.x, f.y, f.r, f.alpha);
+      } else {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = f.gold
+          ? `rgba(226, 184, 122, ${f.alpha * 0.85})`
+          : `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.fill();
+      }
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  rafId = requestAnimationFrame(tick);
+}
 
 function onVisibilityChange() {
   paused.value = document.visibilityState === 'hidden';
+  if (paused.value) {
+    stopSnow();
+  } else {
+    nextTick(startSnow);
+  }
 }
+
+watch(
+  () => [ui.isChristmas, ui.snowEnabled] as const,
+  ([isXmas, snow]) => {
+    if (isXmas && snow && !paused.value) {
+      nextTick(startSnow);
+    } else {
+      stopSnow();
+    }
+  },
+  { immediate: true }
+);
 
 onMounted(() => {
   paused.value = document.visibilityState === 'hidden';
   document.addEventListener('visibilitychange', onVisibilityChange);
+  nextTick(startSnow);
 });
 
 onBeforeUnmount(() => {
+  stopSnow();
   document.removeEventListener('visibilitychange', onVisibilityChange);
 });
 </script>
@@ -53,7 +200,7 @@ onBeforeUnmount(() => {
   animation-play-state: paused !important;
 }
 
-/* Rich Multi-Stop Static Pastel Base (Replaces 3 heavy animated ribbons with zero GPU overhead) */
+/* Rich Multi-Stop Static Pastel Base (Rose Theme) */
 .silk-static-base {
   position: absolute;
   inset: 0;
@@ -63,6 +210,16 @@ onBeforeUnmount(() => {
     radial-gradient(ellipse 70% 45% at 20% 72%, rgba(224, 206, 244, 0.28) 0%, rgba(224, 206, 244, 0) 70%),
     radial-gradient(ellipse 80% 46% at 82% 88%, rgba(245, 200, 216, 0.34) 0%, rgba(245, 200, 216, 0) 70%),
     linear-gradient(180deg, #FDF5F8 0%, #FCF8FA 48%, #FDF7F3 100%);
+}
+
+/* Luxury Christmas Snow-Ivory, Champagne Gold & Frosted Pine Base */
+.ambient-silk-stage.is-christmas .silk-static-base {
+  background:
+    radial-gradient(ellipse 82% 46% at 12% 16%, rgba(222, 146, 158, 0.28) 0%, rgba(222, 146, 158, 0) 70%),
+    radial-gradient(ellipse 78% 44% at 88% 24%, rgba(240, 206, 154, 0.36) 0%, rgba(240, 206, 154, 0) 70%),
+    radial-gradient(ellipse 72% 46% at 18% 76%, rgba(136, 174, 152, 0.22) 0%, rgba(136, 174, 152, 0) 70%),
+    radial-gradient(ellipse 80% 48% at 84% 86%, rgba(232, 168, 176, 0.26) 0%, rgba(232, 168, 176, 0) 70%),
+    linear-gradient(180deg, #FCF5F2 0%, #FFFBF8 48%, #F8F1EC 100%);
 }
 
 .silk-top-veil {
@@ -81,7 +238,40 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* Compact Pure-Translate3d Ambient Clouds (No rotate/scale -> stays 100% cached in GPU VRAM) */
+.ambient-silk-stage.is-christmas .silk-top-veil {
+  height: 68px;
+  background: linear-gradient(
+    180deg,
+    #FCF5F2 0%,
+    rgba(252, 245, 242, 0.72) 32%,
+    rgba(252, 245, 242, 0) 100%
+  );
+}
+
+.xmas-top-garland {
+  position: absolute;
+  top: max(0px, calc(var(--safe-top, 0px) - 10px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(490px, 104%);
+  max-width: none;
+  height: auto;
+  opacity: 0.24;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+}
+
+.xmas-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
 .silk-cloud {
   position: absolute;
   border-radius: 50%;
@@ -103,6 +293,15 @@ onBeforeUnmount(() => {
   animation: cloudDriftA 22s ease-in-out infinite alternate;
 }
 
+.ambient-silk-stage.is-christmas .cloud-rose {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(226, 134, 148, 0.24) 0%,
+    rgba(244, 198, 178, 0.14) 48%,
+    rgba(244, 198, 178, 0) 74%
+  );
+}
+
 .cloud-apricot {
   width: 280px;
   height: 210px;
@@ -117,7 +316,15 @@ onBeforeUnmount(() => {
   animation: cloudDriftB 26s ease-in-out infinite alternate;
 }
 
-/* Ultra-Light Glass Bubbles (Zero box-shadow, pure translate3d) */
+.ambient-silk-stage.is-christmas .cloud-apricot {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(236, 198, 144, 0.30) 0%,
+    rgba(136, 178, 154, 0.12) 52%,
+    rgba(136, 178, 154, 0) 74%
+  );
+}
+
 .silk-bubble {
   position: absolute;
   border-radius: 9999px;
@@ -139,7 +346,6 @@ onBeforeUnmount(() => {
   left: 10%;
   animation: bubbleFloatA 16s ease-in-out infinite alternate;
 }
-
 .silk-bubble.b2 {
   width: 36px;
   height: 36px;
@@ -147,7 +353,6 @@ onBeforeUnmount(() => {
   right: 14%;
   animation: bubbleFloatB 14s ease-in-out infinite alternate;
 }
-
 .silk-bubble.b3 {
   width: 64px;
   height: 64px;
@@ -155,7 +360,6 @@ onBeforeUnmount(() => {
   right: 8%;
   animation: bubbleFloatA 19s ease-in-out -5s infinite alternate;
 }
-
 .silk-bubble.b4 {
   width: 44px;
   height: 44px;
@@ -165,39 +369,20 @@ onBeforeUnmount(() => {
 }
 
 @keyframes cloudDriftA {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(90px, 65px, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(90px, 65px, 0); }
 }
-
 @keyframes cloudDriftB {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-85px, -70px, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-85px, -70px, 0); }
 }
-
 @keyframes bubbleFloatA {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(24px, -32px, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(24px, -32px, 0); }
 }
-
 @keyframes bubbleFloatB {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-22px, 28px, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-22px, 28px, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

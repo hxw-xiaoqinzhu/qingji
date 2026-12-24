@@ -69,24 +69,45 @@
         <!-- Bridal Vanity Hero Card -->
         <section
           class="card-soft p-5 relative overflow-hidden stagger-item"
-          style="background: linear-gradient(160deg, rgba(254,239,244,0.95) 0%, rgba(255,255,255,0.96) 48%)"
+          :style="
+            ui.isChristmas
+              ? 'background: linear-gradient(160deg, rgba(253,242,237,0.96) 0%, rgba(255,255,255,0.96) 48%)'
+              : 'background: linear-gradient(160deg, rgba(254,239,244,0.95) 0%, rgba(255,255,255,0.96) 48%)'
+          "
         >
-          <div class="flex items-start justify-between">
+          <img
+            v-if="ui.isChristmas"
+            src="/themes/christmas/gift-ornament.png"
+            alt=""
+            class="pointer-events-none absolute right-3 top-[66px] w-[52px] opacity-35"
+          />
+          <div class="relative z-10 flex items-start justify-between">
             <div class="flex items-center gap-3">
-              <div
-                class="w-12 h-12 rounded-[18px] bg-gradient-to-br flex items-center justify-center text-[18px] font-semibold shadow-sm"
+              <button
+                type="button"
+                class="w-12 h-12 rounded-[18px] bg-gradient-to-br flex items-center justify-center text-[18px] font-semibold shadow-sm pressable"
                 :class="serviceCategoryVisual(order.serviceType).avatarBg"
+                @click="openClientArchive"
               >
                 {{ order.clientName.slice(0, 1) }}
-              </div>
+              </button>
               <div>
                 <div class="flex items-center gap-2">
-                  <h2 class="text-[19px] font-semibold text-ink">{{ order.clientName }}</h2>
+                  <button
+                    type="button"
+                    class="text-[19px] font-semibold text-ink hover:text-brand-deep transition-colors"
+                    @click="openClientArchive"
+                  >
+                    {{ order.clientName }}
+                  </button>
                   <span class="px-2 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-medium shadow-sm">
                     {{ getRelativeDayLabel(order.serviceDate) }}
                   </span>
                 </div>
-                <p class="text-[13px] text-ink-secondary mt-0.5">{{ order.serviceType }}</p>
+                <p class="text-[13px] text-ink-secondary mt-0.5">
+                  {{ order.serviceType }}
+                  <span v-if="order.clientId" class="text-[11px] text-brand-deep/80 ml-1" @click="openClientArchive">· 查看档案 ›</span>
+                </p>
               </div>
             </div>
 
@@ -147,7 +168,7 @@
             </div>
           </div>
 
-          <!-- One-Tap Navigation & Call -->
+          <!-- One-Tap Navigation, Call & WeChat Next-Day Bridal Reminder -->
           <div class="grid grid-cols-2 gap-2.5 mt-4">
             <a
               :href="mapUrl"
@@ -167,6 +188,15 @@
               <span class="tabular-nums">{{ order.clientPhone || '未留电话' }}</span>
             </a>
           </div>
+
+          <button
+            type="button"
+            class="mt-2.5 w-full btn-unified bg-brand-soft/90 text-brand-deep border border-brand/20 text-[13px] !h-[38px]"
+            @click="copyWechatReminder"
+          >
+            <MessageCircleHeart class="w-4 h-4 shrink-0" />
+            <span>一键复制微信「出妆前温馨提醒」</span>
+          </button>
         </section>
 
         <!-- Fee Breakdown with Soft Pale-Blush Ratio Bar -->
@@ -353,7 +383,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showImagePreview, showToast } from 'vant';
-import { ChevronLeft, FileImage, Pencil, Phone, Check } from 'lucide-vue-next';
+import { ChevronLeft, FileImage, MessageCircleHeart, Pencil, Phone, Check } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -460,6 +490,47 @@ async function settleBalance() {
     order.value.balanceDue = amt;
     order.value.status = prevStatus;
     showToast('结清失败，已回滚');
+  }
+}
+
+function openClientArchive() {
+  if (order.value?.clientId) {
+    router.push(`/clients/${order.value.clientId}`);
+  }
+}
+
+async function copyWechatReminder() {
+  if (!order.value) return;
+  const o = order.value;
+  const studio = auth.user?.studioName || '晴记化妆室';
+  const lines = [
+    `亲爱的 ${o.clientName}，${studio} 温馨提醒您 ✨`,
+    `📅 日期：${o.serviceDate}${o.endDate ? ` 至 ${o.endDate}` : ''}`,
+    `⏰ 到场时间：${o.startTime}（结束约 ${o.endTime}）`,
+    `💄 服务项目：${o.serviceType || o.title}`,
+  ];
+  if (o.location) lines.push(`📍 出妆地点：${o.location}`);
+  if (o.balanceDue > 0) {
+    lines.push(`💰 温馨提示：本次尚有尾款 ¥${Number(o.balanceDue).toLocaleString('zh-CN')}，可于当日妆造完成后结算~`);
+  }
+  const tpl = (auth.user?.noticeTemplate || '').trim();
+  if (tpl) {
+    lines.push('', '📋 妆前小贴士：', tpl);
+  }
+  lines.push('', ui.isChristmas ? '祝您圣诞快乐，期待为您打造最闪耀的妆容 🎄✨' : '期待相见，祝您拥有最闪耀的一天 ✨');
+  const msg = lines.join('\n');
+
+  try {
+    await navigator.clipboard.writeText(msg);
+    showToast('已复制温馨提醒文案，可直接发微信 💬');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('已复制温馨提醒文案，可直接发微信 💬');
   }
 }
 

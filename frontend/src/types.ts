@@ -1,3 +1,5 @@
+export type AppThemeId = 'rose' | 'christmas';
+
 export interface UserProfile {
   id: string;
   username: string;
@@ -12,6 +14,8 @@ export interface UserProfile {
   calendarToken?: string | null;
   shortcutToken?: string | null;
   allowBookingInquiry?: boolean;
+  theme?: AppThemeId;
+  snowEnabled?: boolean;
   createdAt: string;
 }
 
@@ -141,6 +145,34 @@ export interface ClientItem {
   pendingBalance?: number;
   lastServiceDate?: string | null;
   orders?: Order[];
+  gallery?: Array<{
+    url: string;
+    orderId: string;
+    serviceDate: string;
+    serviceType: string;
+  }>;
+}
+
+export interface AnnualRecapData {
+  year: number;
+  studioName: string;
+  avatarUrl?: string | null;
+  bio?: string;
+  totalOrders: number;
+  uniqueClients: number;
+  workDays: number;
+  totalRevenue: number;
+  receivedAmount: number;
+  netProfit: number;
+  expenseTotal: number;
+  busiestMonth: { month: number; count: number; revenue: number } | null;
+  highestSingleOrder: { amount: number; serviceType: string; date: string } | null;
+  earliestStartTime: string | null;
+  topServiceType: { name: string; count: number } | null;
+  topLocation: string | null;
+  monthlyBreakdown: Array<{ month: number; count: number; revenue: number }>;
+  personaTag: string;
+  personaDesc: string;
 }
 
 export interface StatsOverview {

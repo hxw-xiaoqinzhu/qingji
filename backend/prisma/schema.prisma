@@ -22,6 +22,8 @@ model User {
   calendarToken       String?           @unique
   shortcutToken       String?           @unique
   allowBookingInquiry Boolean           @default(true)
+  theme               String            @default("rose")
+  snowEnabled         Boolean           @default(true)
   disabled            Boolean           @default(false)
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt

@@ -274,4 +274,139 @@ router.get('/export', async (req: AuthRequest, res: Response) => {
   }
 });
 
+// Annual Makeup Artist Recap Poster Data (Recycle-bin excluded)
+router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
+  try {
+    const year = Number(req.query.year) || dayjs().year();
+    const startStr = `${year}-01-01`;
+    const endStr = `${year}-12-31`;
+    const startDate = dayjs(startStr).startOf('year').toDate();
+    const endDate = dayjs(startStr).endOf('year').toDate();
+
+    const [user, orders, expenses] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: req.user!.userId },
+        select: { studioName: true, avatarUrl: true, bio: true },
+      }),
+      prisma.order.findMany({
+        where: {
+          userId: req.user!.userId,
+          deletedAt: null,
+          status: { not: 'CANCELLED' },
+          serviceDate: { gte: startStr, lte: endStr },
+        },
+        orderBy: { serviceDate: 'asc' },
+      }),
+      prisma.expense.findMany({
+        where: {
+          userId: req.user!.userId,
+          incurredAt: { gte: startDate, lte: endDate },
+          OR: [{ orderId: null }, { order: { deletedAt: null } }],
+        },
+      }),
+    ]);
+
+    const totalOrders = orders.length;
+    const totalRevenue = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+    const receivedAmount = orders.reduce((s, o) => s + (o.depositPaid || 0), 0);
+    const expenseTotal = expenses.reduce((s, e) => s + (e.amount || 0), 0);
+    const assistantAndCommission = orders.reduce(
+      (s, o) => s + (o.assistantFee || 0) + (o.channelCommission || 0),
+      0
+    );
+    const netProfit = Math.max(0, receivedAmount - expenseTotal - assistantAndCommission);
+
+    const clientSet = new Set<string>();
+    const daySet = new Set<string>();
+    const monthBuckets = Array.from({ length: 12 }, (_, idx) => ({
+      month: idx + 1,
+      count: 0,
+      revenue: 0,
+    }));
+    const typeCounts = new Map<string, number>();
+    const locationCounts = new Map<string, number>();
+
+    let earliestStartTime: string | null = null;
+    let highestSingleOrder: { amount: number; serviceType: string; date: string } | null = null;
+
+    for (const o of orders) {
+      clientSet.add(o.clientId || o.clientName.trim());
+      daySet.add(o.serviceDate);
+      const mIdx = Number(o.serviceDate.slice(5, 7)) - 1;
+      if (mIdx >= 0 && mIdx < 12) {
+        monthBuckets[mIdx].count += 1;
+        monthBuckets[mIdx].revenue += o.totalAmount || 0;
+      }
+      if (o.serviceType) {
+        typeCounts.set(o.serviceType, (typeCounts.get(o.serviceType) || 0) + 1);
+      }
+      const loc = (o.location || '').trim();
+      if (loc) {
+        locationCounts.set(loc, (locationCounts.get(loc) || 0) + 1);
+      }
+      if (o.startTime && /^\d{2}:\d{2}$/.test(o.startTime)) {
+        if (!earliestStartTime || o.startTime < earliestStartTime) {
+          earliestStartTime = o.startTime;
+        }
+      }
+      if (!highestSingleOrder || (o.totalAmount || 0) > highestSingleOrder.amount) {
+        highestSingleOrder = {
+          amount: o.totalAmount || 0,
+          serviceType: o.serviceType,
+          date: o.serviceDate,
+        };
+      }
+    }
+
+    const busiestMonth = monthBuckets.reduce(
+      (best, cur) => (cur.count > best.count || (cur.count === best.count && cur.revenue > best.revenue) ? cur : best),
+      { month: 1, count: 0, revenue: 0 }
+    );
+
+    const topServiceEntry = Array.from(typeCounts.entries()).sort((a, b) => b[1] - a[1])[0];
+    const topLocationEntry = Array.from(locationCounts.entries()).sort((a, b) => b[1] - a[1])[0];
+
+    let personaTag = '温柔造梦主理人';
+    let personaDesc = '用指尖与彩妆，点亮每一场双向奔赴的浪漫时刻';
+    if (totalOrders >= 40) {
+      personaTag = '人气爆棚王牌化妆师';
+      personaDesc = '档期满满的一年，口碑与实力双丰收';
+    } else if (earliestStartTime && earliestStartTime <= '05:00') {
+      personaTag = '星光早妆守护者';
+      personaDesc = `最早 ${earliestStartTime} 便已启程，比清晨第一缕阳光更早奔赴浪漫`;
+    } else if (totalRevenue >= 100000) {
+      personaTag = '高定美学实力主理人';
+      personaDesc = '审美在线、稳步进阶，用专业赢得每一份信任';
+    } else if (totalOrders >= 12) {
+      personaTag = '细节控高定化妆师';
+      personaDesc = '每一笔粉黛都恰到好处，把温柔留给每一位新娘';
+    }
+
+    res.json({
+      year,
+      studioName: user?.studioName || '晴记化妆室',
+      avatarUrl: user?.avatarUrl || null,
+      bio: user?.bio || '',
+      totalOrders,
+      uniqueClients: clientSet.size,
+      workDays: daySet.size,
+      totalRevenue,
+      receivedAmount,
+      netProfit,
+      expenseTotal,
+      busiestMonth: busiestMonth.count > 0 ? busiestMonth : null,
+      highestSingleOrder,
+      earliestStartTime,
+      topServiceType: topServiceEntry ? { name: topServiceEntry[0], count: topServiceEntry[1] } : null,
+      topLocation: topLocationEntry ? topLocationEntry[0] : null,
+      monthlyBreakdown: monthBuckets,
+      personaTag,
+      personaDesc,
+    });
+  } catch (err) {
+    console.error('Annual recap error:', err);
+    res.status(500).json({ error: '加载年度复盘失败' });
+  }
+});
+
 export default router;

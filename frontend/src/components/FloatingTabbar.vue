@@ -1,9 +1,9 @@
 <template>
-  <nav class="tabbar-monolith px-2 pt-1.5 w-full select-none">
+  <nav class="tabbar-monolith px-2 pt-1.5 w-full select-none" :class="{ 'is-christmas': ui.isChristmas }">
     <!-- Continuous One-Piece Top Arch & Border (Concentric with larger 54x54 button lowered to cy=+17px) -->
     <div class="pointer-events-none absolute -top-[18px] inset-x-0 h-[19px] flex items-end z-0">
       <!-- Left Wing Flat Top Border -->
-      <div class="flex-1 h-[1px] bg-[#EADAE0]" />
+      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? '#EEDCD4' : '#EADAE0' }" />
 
       <!-- Mathematically Tangent Circular Dome Arch (R=33.5px around 54x54px r=27px button, r_f=10px shoulder fillets) -->
       <svg
@@ -13,18 +13,18 @@
       >
         <path
           d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5 L 116 21 L 0 21 Z"
-          fill="#FFFCFD"
+          :fill="ui.isChristmas ? '#FFFDFB' : '#FFFCFD'"
         />
         <path
           d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5"
           fill="none"
-          stroke="#EADAE0"
+          :stroke="ui.isChristmas ? '#EEDCD4' : '#EADAE0'"
           stroke-width="1"
         />
       </svg>
 
       <!-- Right Wing Flat Top Border -->
-      <div class="flex-1 h-[1px] bg-[#EADAE0]" />
+      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? '#EEDCD4' : '#EADAE0' }" />
     </div>
 
     <div class="relative z-10 grid grid-cols-5 items-center max-w-[440px] mx-auto">
@@ -36,10 +36,10 @@
       >
         <div
           class="w-full h-full rounded-[17px]"
-          style="
-            background: #FAF0F3;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95);
-          "
+          :style="{
+            background: ui.isChristmas ? '#FCF0EE' : '#FAF0F3',
+            boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+          }"
         />
       </div>
 
@@ -75,6 +75,12 @@
           aria-label="新建妆造行程"
           @click="goCreateOrder"
         >
+          <img
+            v-if="ui.isChristmas"
+            src="/themes/christmas/santa-hat.png"
+            alt=""
+            class="pointer-events-none absolute -top-[19px] -right-[7px] w-[36px] h-[36px] object-contain drop-shadow-[0_2px_4px_rgba(140,30,50,0.28)]"
+          />
           <IconCenterCreate :size="25" />
         </button>
       </div>
@@ -166,11 +172,24 @@ function goCreateOrder() {
   box-shadow: 0 -8px 24px -10px rgba(176, 132, 146, 0.12);
 }
 
+.tabbar-monolith.is-christmas {
+  background: #FFFDFB;
+  box-shadow: 0 -8px 24px -10px rgba(176, 86, 98, 0.14);
+}
+
 .center-create-orb {
   background: linear-gradient(155deg, #ECC0CC 0%, #DC99AA 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.9);
   box-shadow:
     0 6px 15px -3px rgba(212, 145, 163, 0.42),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65);
+}
+
+.tabbar-monolith.is-christmas .center-create-orb {
+  background: linear-gradient(155deg, #E26478 0%, #BF3A52 60%, #A42B42 100%);
+  border: 1.5px solid rgba(255, 245, 232, 0.94);
+  box-shadow:
+    0 8px 18px -4px rgba(186, 52, 72, 0.48),
+    inset 0 1.5px 1.5px rgba(255, 236, 210, 0.55);
 }
 </style>

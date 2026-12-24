@@ -17,6 +17,15 @@
         <button
           type="button"
           class="ios27-icon-btn"
+          aria-label="年度成就手账海报"
+          @click="showAnnualRecap = true"
+        >
+          <Sparkles class="w-[16px] h-[16px] text-brand" />
+        </button>
+
+        <button
+          type="button"
+          class="ios27-icon-btn"
           :class="{ 'is-active': ui.privacyMode }"
           :aria-label="ui.privacyMode ? '显示金额' : '隐藏金额'"
           @click="ui.togglePrivacy()"
@@ -130,8 +139,14 @@
       </div>
 
       <div v-else-if="stats" class="space-y-4">
-        <!-- Pale Silk-Blush Revenue Overview Card (Airy pastel, zero heavy dark plum) -->
+        <!-- Pale Silk-Blush Revenue Overview Card (Airy pastel; turns Festive Christmas Velvet in Christmas theme) -->
         <section class="card-velvet p-5 stagger-item">
+          <img
+            v-if="ui.isChristmas"
+            src="/themes/christmas/gift-ornament.png"
+            alt=""
+            class="pointer-events-none absolute top-[44px] right-4 w-[58px] opacity-85 z-0"
+          />
           <div class="relative z-10">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5 text-[12px] text-ink-secondary">
@@ -146,9 +161,18 @@
                   }}
                 </span>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full bg-[#FAF0F3] text-[11px] text-brand-deep font-medium tabular-nums">
-                共 {{ stats.summary.orderCount }} 单
-              </span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  class="px-2.5 py-0.5 rounded-full bg-white/85 border border-brand/20 text-[11px] text-brand-deep font-medium pressable"
+                  @click="showAnnualRecap = true"
+                >
+                  {{ ui.isChristmas ? '🎄' : '✨' }} {{ year }}年度复盘
+                </button>
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-[11px] text-brand-deep font-medium tabular-nums">
+                  共 {{ stats.summary.orderCount }} 单
+                </span>
+              </div>
             </div>
 
             <div class="mt-2.5 flex items-baseline gap-1 tabular-nums">
@@ -427,6 +451,8 @@
         </button>
       </div>
     </van-popup>
+
+    <AnnualRecapModal v-model:show="showAnnualRecap" :year="year" />
   </div>
 </template>
 
@@ -439,7 +465,7 @@ import * as echarts from 'echarts/core';
 import { BarChart, PieChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import { ChevronRight, X } from 'lucide-vue-next';
+import { ChevronRight, Sparkles, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
@@ -456,6 +482,7 @@ import {
 } from '@/components/icons/BeautyIcons';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
+import AnnualRecapModal from '@/components/AnnualRecapModal.vue';
 import type { StatsOverview } from '@/types';
 
 echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, CanvasRenderer]);
@@ -466,6 +493,7 @@ const { onPaneScroll, headerStyle } = useScrollHeader(44);
 
 const year = ref(dayjs().year());
 const month = ref(dayjs().month() + 1);
+const showAnnualRecap = ref(false);
 
 const mode = ref<'all' | 'service_date' | 'cash_date'>('service_date');
 const stats = ref<StatsOverview | null>(null);

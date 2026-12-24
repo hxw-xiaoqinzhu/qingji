@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import http from '@/api/http';
+import { useUiStore } from '@/stores/ui';
 import type { UserProfile } from '@/types';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -37,6 +38,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  function syncUserPrefs(u?: UserProfile | null) {
+    syncCachedAvatar(u?.avatarUrl);
+    if (u) {
+      const ui = useUiStore();
+      ui.syncThemeFromUser(u.theme, u.snowEnabled);
+    }
+  }
+
   async function fetchMe() {
     if (!accessToken.value) {
       initialized.value = true;
@@ -45,7 +54,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const { data } = await http.get('/auth/me');
       user.value = data.user;
-      syncCachedAvatar(data.user?.avatarUrl);
+      syncUserPrefs(data.user);
       currentSessionId.value = data.currentSessionId;
     } catch {
       clearAuth();
@@ -57,7 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(username: string, password: string) {
     const { data } = await http.post('/auth/login', { username, password });
     user.value = data.user;
-    syncCachedAvatar(data.user?.avatarUrl);
+    syncUserPrefs(data.user);
     setTokens(data.accessToken, data.refreshToken, data.sessionId);
     initialized.value = true;
     return data;
@@ -66,7 +75,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function register(payload: { username: string; password: string; studioName?: string; phone?: string }) {
     const { data } = await http.post('/auth/register', payload);
     user.value = data.user;
-    syncCachedAvatar(data.user?.avatarUrl);
+    syncUserPrefs(data.user);
     setTokens(data.accessToken, data.refreshToken, data.sessionId);
     initialized.value = true;
     return data;
@@ -75,7 +84,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function updateProfile(payload: Partial<UserProfile>) {
     const { data } = await http.put('/auth/me', payload);
     user.value = data.user;
-    syncCachedAvatar(data.user?.avatarUrl);
+    syncUserPrefs(data.user);
     return data.user;
   }
 

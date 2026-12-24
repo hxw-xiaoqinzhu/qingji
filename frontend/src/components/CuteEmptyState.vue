@@ -3,14 +3,20 @@
     class="flex flex-col items-center justify-center text-center select-none"
     :class="compact ? 'py-6 px-4' : 'py-10 px-6'"
   >
-    <!-- Cute Pastel Kawaii Inline SVG Illustration (Matches QingJi soft blush & cream palette) -->
+    <!-- Illustration (Switches seamlessly to bespoke Christmas art when Christmas theme is active) -->
     <div
       class="relative flex items-center justify-center mb-3 cute-float"
-      :class="compact ? 'w-[86px] h-[74px]' : 'w-[108px] h-[92px]'"
+      :class="compact ? 'w-[88px] h-[78px]' : 'w-[114px] h-[98px]'"
       aria-hidden="true"
     >
+      <img
+        v-if="ui.isChristmas"
+        :src="christmasArtSrc"
+        alt=""
+        class="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(168,84,98,0.14)]"
+      />
       <!-- Calendar / Free Day: Sleepy smiling blush cloud resting on a tiny calendar -->
-      <svg v-if="variant === 'calendar'" viewBox="0 0 120 100" class="w-full h-full overflow-visible">
+      <svg v-else-if="variant === 'calendar'" viewBox="0 0 120 100" class="w-full h-full overflow-visible">
         <ellipse cx="60" cy="86" rx="34" ry="6" fill="#F4E2E8" opacity="0.65" />
         <!-- Tiny pastel calendar card -->
         <rect x="30" y="24" width="60" height="54" rx="16" fill="#FFF9FB" stroke="#EED6DF" stroke-width="2" />
@@ -108,7 +114,12 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(
+import { computed } from 'vue';
+import { useUiStore } from '@/stores/ui';
+
+const ui = useUiStore();
+
+const props = withDefaults(
   defineProps<{
     variant?: 'calendar' | 'orders' | 'finance' | 'recycle' | 'clients' | 'packages' | 'sessions';
     title: string;
@@ -121,6 +132,20 @@ withDefaults(
     compact: false,
   }
 );
+
+const christmasArtSrc = computed(() => {
+  switch (props.variant) {
+    case 'calendar':
+    case 'orders':
+      return '/themes/christmas/snowglobe-empty.png';
+    case 'finance':
+      return '/themes/christmas/gift-ornament.png';
+    case 'recycle':
+      return '/themes/christmas/gingerbread-cute.png';
+    default:
+      return '/themes/christmas/christmas-stocking.png';
+  }
+});
 </script>
 
 <style scoped>

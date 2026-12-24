@@ -63,6 +63,11 @@ const router = createRouter({
       name: 'Packages',
       component: () => import('@/views/PackagesView.vue'),
     },
+    {
+      path: '/clients/:id',
+      name: 'ClientDetail',
+      component: () => import('@/views/ClientDetailView.vue'),
+    },
   ],
   scrollBehavior() {
     return { top: 0 };

@@ -97,7 +97,13 @@
       </div>
 
       <!-- Native-App 120fps 3-Month Carousel Card -->
-      <section class="card-soft px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center">
+      <section class="card-soft px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center relative">
+        <img
+          v-if="ui.isChristmas"
+          src="/themes/christmas/holly-corner.png"
+          alt=""
+          class="pointer-events-none absolute -top-2 -right-2 w-[50px] opacity-22 z-0"
+        />
         <!-- Centered Weekday Header -->
         <div class="grid grid-cols-7 place-items-center text-center text-[11px] font-medium mb-1.5 px-1">
           <span
@@ -149,19 +155,24 @@
                             : 'text-ink-muted/35',
                   ]"
                   @click="selectDate(cell.date)"
+                  @touchstart.passive="startCellLongPress(cell.date, $event)"
+                  @touchmove.passive="cancelCellLongPress"
+                  @touchend.passive="cancelCellLongPress"
+                  @touchcancel.passive="cancelCellLongPress"
+                  @contextmenu.prevent="openLongPressMenu(cell.date)"
                 >
                   <!-- Harmoniously Centered Stack: Day + Lunar + Crisp Tag -->
                   <div class="relative z-10 flex flex-col items-center justify-center text-center leading-none">
                     <span
                       class="text-[15px] font-semibold tabular-nums leading-none"
-                      :class="cell.tagLabel && cell.inCurrentMonth ? 'text-white' : ''"
+                      :class="cell.tagLabel && cell.tagLabel !== '休息' && cell.inCurrentMonth ? 'text-white' : ''"
                     >
                       {{ cell.day }}
                     </span>
                     <span
                       class="text-[9.5px] leading-none mt-[4px]"
                       :class="
-                        cell.tagLabel && cell.inCurrentMonth
+                        cell.tagLabel && cell.tagLabel !== '休息' && cell.inCurrentMonth
                           ? 'text-white/85'
                           : cell.inCurrentMonth
                             ? 'text-ink-muted'
@@ -185,6 +196,14 @@
                     class="pointer-events-none absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-[#FFE29A] ring-[1.5px] ring-white/95"
                   />
 
+                  <!-- Christmas Eve & Christmas Day Festive Star Dot when Christmas Theme is Active -->
+                  <span
+                    v-if="ui.isChristmas && cell.inCurrentMonth && (cell.date.endsWith('-12-24') || cell.date.endsWith('-12-25')) && !cell.tagLabel"
+                    class="pointer-events-none absolute top-[4px] right-[4px] text-[9px] leading-none"
+                  >
+                    🎄
+                  </span>
+
                   <!-- Floating Bottom Bar ONLY on Free Auspicious Days -->
                   <span
                     v-if="!cell.tagLabel && cell.isGoodWedding && cell.inCurrentMonth"
@@ -196,8 +215,8 @@
           </div>
         </div>
 
-        <!-- Minimal Legend (Clearly Distinguishing Booked Schedule vs Personal Reminder) -->
-        <div class="px-1.5 pt-0.5 flex items-center flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-ink-muted">
+        <!-- Minimal Legend (Clearly Distinguishing Booked Schedule vs Personal Reminder & Rest Day) -->
+        <div class="px-1.5 pt-0.5 flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-muted">
           <span class="flex items-center gap-1.5">
             <i class="w-3 h-[2.5px] rounded-full bg-brand/40 inline-block" />好日子
           </span>
@@ -208,13 +227,20 @@
             <i class="w-2.5 h-2.5 rounded-[4px] cal-reminder-tile inline-block" />提醒
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="w-2.5 h-2.5 rounded-[4px] bg-[#F8EAEF] inline-block" />今日
+            <i class="w-2.5 h-2.5 rounded-[4px] bg-status-rest-bg border border-ink-muted/20 inline-block" />休息
           </span>
+          <span class="ml-auto text-[10px] text-ink-muted/80">长按日期快捷操作</span>
         </div>
       </section>
 
       <!-- Selected Date Lunar Almanac Card (农历 + 宜 / 忌) -->
-      <section class="card-soft p-4 mt-3.5 space-y-2.5">
+      <section class="card-soft p-4 mt-3.5 space-y-2.5 relative overflow-hidden">
+        <img
+          v-if="ui.isChristmas"
+          src="/themes/christmas/mini-tree.png"
+          alt=""
+          class="pointer-events-none absolute -bottom-2 right-1 w-[56px] opacity-25"
+        />
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0 flex items-center flex-wrap gap-1.5">
             <span class="text-[14.5px] font-semibold text-ink tabular-nums">
@@ -447,6 +473,54 @@
       </div>
     </van-popup>
 
+    <!-- Long-Press Quick Action Sheet for Any Calendar Date -->
+    <van-popup
+      v-model:show="showQuickActionSheet"
+      position="bottom"
+      teleport="body"
+      round
+    >
+      <div class="p-5 pb-safe-sheet space-y-3">
+        <div class="sheet-grabber" />
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-[16.5px] font-semibold text-ink tabular-nums">{{ quickActionDate }} 快捷操作</h3>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">长按任意日期快速排单、记提醒或标记休息日</p>
+          </div>
+          <button type="button" class="icon-btn-white" @click="showQuickActionSheet = false">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button
+            type="button"
+            class="w-full px-4 py-3.5 rounded-2xl bg-brand-soft/80 text-brand-deep font-semibold text-[14px] flex items-center justify-between pressable"
+            @click="quickCreateOrder"
+          >
+            <span>✨ 新建当日妆造档期</span>
+            <span class="text-[11.5px] opacity-75">排新单 ›</span>
+          </button>
+          <button
+            type="button"
+            class="w-full px-4 py-3.5 rounded-2xl bg-[#FFF6EB] text-[#B56D28] font-semibold text-[14px] flex items-center justify-between pressable"
+            @click="quickCreateReminder"
+          >
+            <span>🔔 添加当日提醒 / 生日纪念日</span>
+            <span class="text-[11.5px] opacity-75">记提醒 ›</span>
+          </button>
+          <button
+            type="button"
+            class="w-full px-4 py-3.5 rounded-2xl bg-status-rest-bg text-ink font-medium text-[14px] flex items-center justify-between pressable"
+            @click="toggleRestDay"
+          >
+            <span>{{ isQuickDateBlocked ? '☀️ 取消当日休息标记' : '🌙 标记为休息日（不接单）' }}</span>
+            <span class="text-[11.5px] text-ink-muted">{{ isQuickDateBlocked ? '恢复可约' : '设为休' }}</span>
+          </button>
+        </div>
+      </div>
+    </van-popup>
+
     <!-- Schedule Poster Modal -->
     <SchedulePosterModal
       v-model:show="showPoster"
@@ -547,10 +621,69 @@ const currentMonth = ref(dayjs().month() + 1);
 const selectedDate = ref(todayStr);
 
 const ordersCache = reactive<Record<string, Order[]>>({});
+const blockedDatesSet = reactive(new Set<string>());
 const reminders = ref<CalendarReminder[]>([]);
 const showPoster = ref(false);
 const showDayScheduleSheet = ref(false);
+const showQuickActionSheet = ref(false);
+const quickActionDate = ref(todayStr);
 const initialLoading = ref(true);
+
+let longPressTimer: ReturnType<typeof setTimeout> | null = null;
+let didLongPress = false;
+
+const isQuickDateBlocked = computed(() => blockedDatesSet.has(quickActionDate.value));
+
+function startCellLongPress(dateStr: string, e: TouchEvent) {
+  if (e.touches.length !== 1) return;
+  cancelCellLongPress();
+  didLongPress = false;
+  longPressTimer = setTimeout(() => {
+    didLongPress = true;
+    openLongPressMenu(dateStr);
+  }, 480);
+}
+
+function cancelCellLongPress() {
+  if (longPressTimer) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+}
+
+function openLongPressMenu(dateStr: string) {
+  quickActionDate.value = dateStr;
+  selectedDate.value = dateStr;
+  showQuickActionSheet.value = true;
+}
+
+function quickCreateOrder() {
+  showQuickActionSheet.value = false;
+  router.push({ path: '/orders/new', query: { date: quickActionDate.value } });
+}
+
+function quickCreateReminder() {
+  showQuickActionSheet.value = false;
+  router.push({ path: '/orders/new', query: { date: quickActionDate.value, tab: 'reminder' } });
+}
+
+async function toggleRestDay() {
+  const dateStr = quickActionDate.value;
+  showQuickActionSheet.value = false;
+  try {
+    if (blockedDatesSet.has(dateStr)) {
+      await http.delete(`/calendar/block/${dateStr}`);
+      blockedDatesSet.delete(dateStr);
+      showToast('已取消休息日标记');
+    } else {
+      await http.post('/calendar/block', { date: dateStr, reason: '休息日' });
+      blockedDatesSet.add(dateStr);
+      showToast('已标记为休息日 🌙');
+    }
+  } catch {
+    showToast('操作失败，请稍后重试');
+  }
+}
 
 async function loadReminders() {
   try {
@@ -568,6 +701,11 @@ async function loadMonthIntoCache(y: number, m: number) {
   try {
     const { data } = await http.get('/calendar/month', { params: { year: y, month: m } });
     ordersCache[key] = data.orders || [];
+    if (Array.isArray(data.blockedDates)) {
+      for (const b of data.blockedDates) {
+        if (b?.date) blockedDatesSet.add(b.date);
+      }
+    }
   } catch {
     if (!ordersCache[key]) ordersCache[key] = [];
   }
@@ -665,6 +803,12 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
         ? `cal-reminder-tile text-white`
         : `bg-[#EBB678]/40 ${borderClass} border-[#EBB678]/30 text-white/85`;
       tagTextClass = inMonth ? 'text-white/95' : 'text-white/75';
+    } else if (blockedDatesSet.has(dateStr)) {
+      tagLabel = '休息';
+      tileClass = inMonth
+        ? `bg-status-rest-bg text-status-rest-text`
+        : `bg-status-rest-bg/50 text-status-rest-text/60`;
+      tagTextClass = inMonth ? 'text-status-rest-text' : 'text-status-rest-text/60';
     }
 
     const { lunarLabel, isGoodWedding } = getCachedLunar(dateStr);
@@ -822,6 +966,10 @@ function onTrackTransitionEnd(e: TransitionEvent) {
 
 function selectDate(dateStr: string) {
   if (isAnimating) return;
+  if (didLongPress) {
+    didLongPress = false;
+    return;
+  }
   const d = dayjs(dateStr);
   if (d.year() !== currentYear.value || d.month() + 1 !== currentMonth.value) {
     currentYear.value = d.year();

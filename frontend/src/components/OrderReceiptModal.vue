@@ -29,12 +29,28 @@
         <div
           v-else
           ref="cardEl"
-          class="rounded-[22px] p-5 border border-[#F2DCE4] text-ink"
-          style="background: linear-gradient(165deg, #FFF5F8 0%, #FFFFFF 45%, #FDF8F4 100%);"
+          class="relative overflow-hidden rounded-[22px] p-5 text-ink"
+          :style="
+            ui.isChristmas
+              ? 'background: linear-gradient(165deg, #FDF4EF 0%, #FFFFFF 46%, #F7EFEA 100%); border: 1px solid #EED6C9;'
+              : 'background: linear-gradient(165deg, #FFF5F8 0%, #FFFFFF 45%, #FDF8F4 100%); border: 1px solid #F2DCE4;'
+          "
         >
-          <div class="flex items-start justify-between pb-4" style="border-bottom: 1px dashed #EED4DD;">
+          <img
+            v-if="ui.isChristmas"
+            src="/themes/christmas/garland-top.png"
+            alt=""
+            class="pointer-events-none absolute -top-1 left-0 w-full h-auto opacity-80"
+          />
+          <div
+            class="relative z-10 flex items-start justify-between pb-4"
+            :class="ui.isChristmas ? 'pt-11' : ''"
+            :style="{ borderBottom: ui.isChristmas ? '1px dashed #EBD2C5' : '1px dashed #EED4DD' }"
+          >
             <div>
-              <div class="text-[10px] tracking-[0.22em] uppercase text-brand font-semibold">BOOKING CONFIRMATION</div>
+              <div class="text-[10px] tracking-[0.22em] uppercase text-brand font-semibold">
+                {{ ui.isChristmas ? '🎄 CHRISTMAS EDITION · CONFIRMATION' : 'BOOKING CONFIRMATION' }}
+              </div>
               <div class="text-[18px] font-semibold text-ink mt-1">{{ studioName || '晴记化妆室' }}</div>
               <div class="text-[11px] text-ink-muted mt-0.5">档期确认与收款凭证</div>
             </div>
@@ -138,6 +154,7 @@
 import { nextTick, ref, watch } from 'vue';
 import html2canvas from 'html2canvas';
 import { showToast } from 'vant';
+import { useUiStore } from '@/stores/ui';
 import { X } from 'lucide-vue-next';
 
 const props = defineProps<{
@@ -151,6 +168,7 @@ const emit = defineEmits<{
   (e: 'update:show', val: boolean): void;
 }>();
 
+const ui = useUiStore();
 const cardEl = ref<HTMLElement | null>(null);
 const generating = ref(false);
 const generatedUrl = ref('');

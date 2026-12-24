@@ -1,16 +1,35 @@
 <template>
   <div class="login-page relative h-full scroll-pane no-scrollbar overflow-x-hidden flex flex-col">
-    <!-- Full-Screen Pale Pastel Blush-Pink Canvas + Floating Translucent Bubbles -->
-    <div class="login-full-bg" aria-hidden="true">
-      <div class="login-hero-beam" />
-      <span class="sky-bubble b1" />
-      <span class="sky-bubble b2" />
-      <span class="sky-bubble b3" />
-      <span class="sky-bubble b4" />
-      <span class="sky-bubble b5" />
-      <span class="sky-bubble b6" />
-      <span class="sky-bubble b7" />
-      <span class="sky-bubble b8" />
+    <!-- Full-Screen Canvas (Switches seamlessly to snowy golden bokeh Christmas Eve banner when active) -->
+    <div class="login-full-bg" :class="{ 'is-christmas': ui.isChristmas }" aria-hidden="true">
+      <template v-if="ui.isChristmas">
+        <img
+          src="/themes/christmas/christmas-hero-bg.png"
+          alt=""
+          class="absolute inset-0 w-full h-full object-cover opacity-90"
+        />
+        <img
+          src="/themes/christmas/mini-tree.png"
+          alt=""
+          class="absolute -bottom-4 -left-6 w-[136px] opacity-35 pointer-events-none"
+        />
+        <img
+          src="/themes/christmas/gift-ornament.png"
+          alt=""
+          class="absolute -bottom-3 -right-4 w-[124px] opacity-35 pointer-events-none"
+        />
+      </template>
+      <template v-else>
+        <div class="login-hero-beam" />
+        <span class="sky-bubble b1" />
+        <span class="sky-bubble b2" />
+        <span class="sky-bubble b3" />
+        <span class="sky-bubble b4" />
+        <span class="sky-bubble b5" />
+        <span class="sky-bubble b6" />
+        <span class="sky-bubble b7" />
+        <span class="sky-bubble b8" />
+      </template>
       <div class="login-top-veil" />
     </div>
 
@@ -24,19 +43,27 @@
         <div class="pb-1 pr-3 min-w-0">
           <!-- Custom Cute Chubby Rounded Vector Wordmark "Hello !" (100% consistent across iOS/Android/WeChat) -->
           <div class="flex items-center gap-1.5">
-            <span class="cute-hello-text">Hello</span>
-            <span class="cute-hello-bang">!</span>
+            <span class="cute-hello-text" :class="{ 'is-christmas': ui.isChristmas }">
+              {{ ui.isChristmas ? 'Merry' : 'Hello' }}
+            </span>
+            <span class="cute-hello-bang" :class="{ 'is-christmas': ui.isChristmas }">!</span>
           </div>
-          <p class="text-[13.5px] text-[#6E4956] mt-2 font-medium tracking-[0.02em]">
-            很高兴认识您，欢迎来到晴记
+          <p class="text-[13.5px] mt-2 font-medium tracking-[0.02em]" :class="ui.isChristmas ? 'text-[#7A3F4B]' : 'text-[#6E4956]'">
+            {{ ui.isChristmas ? '圣诞快乐，欢迎回到晴记冬日手账 ❄' : '很高兴认识您，欢迎来到晴记' }}
           </p>
         </div>
 
         <!-- Circular Avatar Perched Elegantly Above the Right Tab -->
         <div class="relative shrink-0 -mb-7 mr-1 z-20">
           <div class="login-avatar-glow" aria-hidden="true" />
-          <div class="login-avatar-frame">
+          <div class="login-avatar-frame relative">
             <StudioAvatar :src="savedAvatar" :size="82" rounded-class="rounded-full" />
+            <img
+              v-if="ui.isChristmas"
+              src="/themes/christmas/santa-hat.png"
+              alt=""
+              class="pointer-events-none absolute -top-[24px] -right-[10px] w-[52px] h-[52px] object-contain drop-shadow-[0_3px_6px_rgba(150,35,55,0.28)]"
+            />
           </div>
           <div class="login-avatar-reflection" aria-hidden="true" />
           <svg
@@ -180,12 +207,14 @@
 import { reactive, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { IconLashEyeClosed, IconLashEyeOpen } from '@/components/icons/BeautyIcons';
 import StudioAvatar from '@/components/StudioAvatar.vue';
 
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
+const ui = useUiStore();
 
 const savedAvatar = ref<string>(localStorage.getItem('ms_last_avatar') || 'preset:ribbon');
 const mode = ref<'login' | 'register'>('login');
@@ -495,12 +524,36 @@ async function handleSubmit() {
   font-weight: 400;
 }
 
+.login-full-bg.is-christmas {
+  background: linear-gradient(180deg, #FCF5F2 0%, #FFF9F5 48%, #F7ECE6 100%);
+}
+.login-full-bg.is-christmas .login-top-veil {
+  background: linear-gradient(
+    180deg,
+    #FCF5F2 0%,
+    rgba(252, 245, 242, 0.78) 28%,
+    rgba(252, 245, 242, 0) 100%
+  );
+}
+.cute-hello-text.is-christmas,
+.cute-hello-bang.is-christmas {
+  color: #C43D54;
+  -webkit-text-stroke: 1.5px #FFFFFF;
+  text-shadow: 0 4px 16px rgba(196, 61, 84, 0.22);
+}
+
 .login-cta-btn {
   background: linear-gradient(92deg, #EAB7C7 0%, #DF9DB1 52%, #D78FA5 100%);
   box-shadow:
     0 12px 24px -10px rgba(206, 132, 155, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition: transform 140ms ease, box-shadow 180ms ease, opacity 160ms ease;
+}
+:global(html.theme-christmas) .login-cta-btn {
+  background: linear-gradient(92deg, #DE5B71 0%, #C23C54 54%, #A82C42 100%);
+  box-shadow:
+    0 12px 24px -10px rgba(186, 52, 72, 0.56),
+    inset 0 1px 0 rgba(255, 236, 210, 0.42);
 }
 
 .login-cta-btn:active {

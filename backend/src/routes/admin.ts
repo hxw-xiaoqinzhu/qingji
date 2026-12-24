@@ -1399,8 +1399,16 @@ router.post('/uploads/clean-orphans', async (req: AdminRequest, res: Response) =
 // ============================================================
 
 router.get('/config', async (_req: AdminRequest, res: Response) => {
-  const config = await getSystemConfig();
-  res.json({ config });
+  const [config, themeGroups] = await Promise.all([
+    getSystemConfig(),
+    prisma.user.groupBy({ by: ['theme'], _count: { _all: true } }),
+  ]);
+  const themeStats = { rose: 0, christmas: 0 };
+  for (const g of themeGroups) {
+    if (g.theme === 'christmas') themeStats.christmas += g._count._all;
+    else themeStats.rose += g._count._all;
+  }
+  res.json({ config, themeStats });
 });
 
 router.put('/config', async (req: AdminRequest, res: Response) => {
@@ -1413,6 +1421,8 @@ router.put('/config', async (req: AdminRequest, res: Response) => {
       siteAnnouncement,
       maintenanceMode,
       maintenanceMessage,
+      defaultTheme,
+      forceTheme,
     } = req.body || {};
     const updated = await updateSystemConfig({
       ...(typeof allowPublicRegister === 'boolean' ? { allowPublicRegister } : {}),
@@ -1422,6 +1432,8 @@ router.put('/config', async (req: AdminRequest, res: Response) => {
       ...(typeof siteAnnouncement === 'string' ? { siteAnnouncement } : {}),
       ...(typeof maintenanceMode === 'boolean' ? { maintenanceMode } : {}),
       ...(typeof maintenanceMessage === 'string' ? { maintenanceMessage } : {}),
+      ...(defaultTheme === 'rose' || defaultTheme === 'christmas' ? { defaultTheme } : {}),
+      ...(typeof forceTheme === 'boolean' ? { forceTheme } : {}),
     });
 
     await logAdminAudit(
@@ -1429,7 +1441,7 @@ router.put('/config', async (req: AdminRequest, res: Response) => {
       'CONFIG_UPDATE',
       'SystemConfig',
       'global',
-      `更新系统配置：公开注册=${updated.allowPublicRegister ? '开启' : '关闭'}，维护模式=${updated.maintenanceMode ? '开启' : '关闭'}，配额=${updated.maxUploadMbPerUser}MB/${updated.maxUploadFilesPerUser}张`,
+      `更新系统配置：公开注册=${updated.allowPublicRegister ? '开启' : '关闭'}，维护模式=${updated.maintenanceMode ? '开启' : '关闭'}，默认主题=${updated.defaultTheme}${updated.forceTheme ? '(全站强制)' : ''}，配额=${updated.maxUploadMbPerUser}MB/${updated.maxUploadFilesPerUser}张`,
       req
     );
 

@@ -14,6 +14,29 @@
   /* Unified Font Stack */
   --app-font: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
 
+  /* Dynamic Theme RGB Tokens (Default: Rose Pale-Blush — 100% untouched) */
+  --c-canvas: 252 248 249;
+  --c-surface: 255 255 255;
+  --c-ink: 61 50 54;
+  --c-ink-secondary: 138 123 129;
+  --c-ink-muted: 184 170 176;
+  --c-brand: 220 153 170;
+  --c-brand-deep: 168 110 126;
+  --c-brand-light: 240 200 210;
+  --c-brand-soft: 250 240 243;
+  --c-champagne: 176 141 121;
+  --c-champagne-soft: 250 243 238;
+  --c-pine: 94 134 112;
+  --c-status-locked-text: 166 110 126;
+  --c-status-locked-bg: 250 240 243;
+  --c-status-reserved-text: 173 137 114;
+  --c-status-reserved-bg: 250 244 239;
+  --c-status-danger-text: 181 110 128;
+  --c-status-danger-bg: 251 240 243;
+  --c-status-rest-text: 158 144 150;
+  --c-status-rest-bg: 245 242 244;
+  --c-page-bg: #FDF5F8;
+
   /* Vant 4 Soft Pale-Blush Overrides */
   --van-base-font: var(--app-font);
   --van-price-font: var(--app-font);
@@ -35,6 +58,41 @@
   --van-button-round-radius: 999px;
   --van-toast-background: rgba(43, 30, 35, 0.88);
   --van-toast-radius: 999px;
+}
+
+/* ============================================================
+ * Luxury Christmas Boutique Theme (Cream Ivory · Velvet Berry · Pine Gold)
+ * Maximizes compatibility with every existing page & iOS 26/27 PWA status bar
+ * ============================================================ */
+html.theme-christmas {
+  --c-canvas: 253 249 246;
+  --c-surface: 255 255 255;
+  --c-ink: 56 41 44;
+  --c-ink-secondary: 132 108 112;
+  --c-ink-muted: 176 156 158;
+  --c-brand: 198 76 96;
+  --c-brand-deep: 156 44 65;
+  --c-brand-light: 244 205 212;
+  --c-brand-soft: 252 240 242;
+  --c-champagne: 168 118 58;
+  --c-champagne-soft: 252 246 236;
+  --c-pine: 78 122 98;
+  --c-status-locked-text: 78 122 98;
+  --c-status-locked-bg: 238 245 241;
+  --c-status-reserved-text: 180 132 74;
+  --c-status-reserved-bg: 252 245 234;
+  --c-status-danger-text: 186 52 72;
+  --c-status-danger-bg: 253 240 242;
+  --c-status-rest-text: 122 138 128;
+  --c-status-rest-bg: 240 245 242;
+  --c-page-bg: #FCF5F2;
+
+  --van-primary-color: #C64C60;
+  --van-success-color: #4E7A62;
+  --van-warning-color: #C2945C;
+  --van-danger-color: #BA3448;
+  --van-background: #FDF9F6;
+  --van-border-color: rgba(198, 76, 96, 0.10);
 }
 
 .ios-top-blur-guard {
@@ -68,7 +126,7 @@
     height: var(--safe-top);
     z-index: 40;
     pointer-events: none;
-    background-color: #FDF5F8;
+    background-color: var(--c-page-bg, #FDF5F8);
     color: transparent;
     user-select: none;
     -webkit-user-select: none;
@@ -92,7 +150,7 @@
     width: 100%;
     height: var(--app-height, 100vh);
     overflow: hidden;
-    background-color: #FDF5F8;
+    background-color: var(--c-page-bg, #FDF5F8);
     color: #2B1E23;
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
@@ -113,7 +171,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background-color: #FDF5F8;
+    background-color: var(--c-page-bg, #FDF5F8);
     box-shadow: 0 0 60px rgba(160, 90, 112, 0.12);
   }
 
@@ -254,10 +312,38 @@
   box-shadow: 0 2px 6px rgba(186, 104, 128, 0.05);
 }
 
-/* Soft Powdery-Rose Primary Fill (Low-saturation, gentle on eyes) */
+/* Soft Powdery-Rose Primary Fill (Low-saturation, gentle on eyes; turns Velvet Crimson-Gold in Christmas) */
 .btn-rose {
   background: linear-gradient(135deg, #E7B0BD 0%, #DB98AA 100%);
   color: #FFFFFF;
+}
+html.theme-christmas .btn-rose {
+  background: linear-gradient(135deg, #D95B71 0%, #BD3D54 62%, #A82E44 100%);
+  box-shadow: 0 6px 16px -6px rgba(186, 52, 72, 0.36);
+}
+html.theme-christmas .card-soft {
+  background: rgba(255, 253, 251, 0.86);
+  border: 1px solid rgba(242, 224, 212, 0.88);
+  box-shadow:
+    0 8px 24px -8px rgba(168, 86, 98, 0.09),
+    0 2px 6px -1px rgba(194, 148, 92, 0.05);
+}
+html.theme-christmas .card-velvet {
+  background: linear-gradient(148deg, #FDF2EE 0%, #FFFFFF 55%, #F4F8F5 100%);
+  border: 1px solid #F0D9CE;
+  box-shadow: 0 10px 26px -10px rgba(176, 84, 96, 0.12);
+}
+html.theme-christmas .card-velvet::before {
+  background: radial-gradient(circle, rgba(240, 206, 158, 0.36) 0%, transparent 70%);
+}
+html.theme-christmas .skeleton-box {
+  background-color: #F6EBE7;
+}
+html.theme-christmas .icon-btn-white.is-active,
+html.theme-christmas .ios27-icon-btn.is-active {
+  color: #C64C60;
+  background: #FFF6F4;
+  border-color: rgba(198, 76, 96, 0.28);
 }
 
 /* Scrollable Page Content Region */

@@ -122,6 +122,8 @@ function sanitizeUser(user: any) {
     calendarToken: user.calendarToken || null,
     shortcutToken: user.shortcutToken || null,
     allowBookingInquiry: user.allowBookingInquiry !== false,
+    theme: user.theme === 'christmas' ? 'christmas' : 'rose',
+    snowEnabled: user.snowEnabled !== false,
     createdAt: user.createdAt,
   };
 }
@@ -258,6 +260,7 @@ router.post('/register', registerLimiter, async (req: Request, res: Response) =>
         phone: phone || null,
         passwordHash,
         studioName: studioName || '晴记工作室',
+        theme: sysConfig.defaultTheme || 'rose',
         calendarToken: generateStrongToken(24),
         shortcutToken: generateStrongToken(24),
       },
@@ -422,7 +425,18 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
 
 router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const { studioName, phone, monthlyTarget, noticeTemplate, checklistTemplate, avatarUrl, bio, allowBookingInquiry } = req.body;
+    const {
+      studioName,
+      phone,
+      monthlyTarget,
+      noticeTemplate,
+      checklistTemplate,
+      avatarUrl,
+      bio,
+      allowBookingInquiry,
+      theme,
+      snowEnabled,
+    } = req.body;
     const data: any = {};
     if (typeof studioName === 'string' && studioName.trim()) data.studioName = studioName.trim().slice(0, 50);
     if (typeof phone === 'string' || phone === null) data.phone = phone ? phone.trim().slice(0, 20) : null;
@@ -431,6 +445,8 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     }
     if (typeof noticeTemplate === 'string') data.noticeTemplate = noticeTemplate.slice(0, 2000);
     if (typeof allowBookingInquiry === 'boolean') data.allowBookingInquiry = allowBookingInquiry;
+    if (theme === 'rose' || theme === 'christmas') data.theme = theme;
+    if (typeof snowEnabled === 'boolean') data.snowEnabled = snowEnabled;
     if (Array.isArray(checklistTemplate)) {
       const cleanList = checklistTemplate
         .filter((x) => typeof x === 'string')
@@ -515,13 +531,15 @@ router.post('/change-password', requireAuth, async (req: AuthRequest, res: Respo
   }
 });
 
-// Public site announcement & maintenance status for H5
+// Public site announcement, maintenance & global theme status for H5
 router.get('/site-status', async (_req: Request, res: Response) => {
   const cfg = await getSystemConfig();
   res.json({
     announcement: cfg.siteAnnouncement,
     maintenanceMode: cfg.maintenanceMode,
     maintenanceMessage: cfg.maintenanceMessage,
+    defaultTheme: cfg.defaultTheme,
+    forceTheme: cfg.forceTheme,
   });
 });
 

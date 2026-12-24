@@ -88,6 +88,46 @@
             <input v-model="config.siteAnnouncement" type="text" class="shadcn-input w-full" placeholder="例如：本周日凌晨 2:00 进行例行数据备份" />
           </div>
 
+          <!-- Global Holiday Theme Control -->
+          <div class="rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold text-zinc-900">H5 主题皮肤 & 节日换装控制</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">
+                  当前分布：经典柔粉 {{ themeStats.rose }} 人 · 圣诞限定 {{ themeStats.christmas }} 人
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div class="space-y-1">
+                <label class="block text-[11.5px] font-medium text-zinc-700">全站默认 / 节日主题</label>
+                <select v-model="config.defaultTheme" class="shadcn-input w-full">
+                  <option value="rose">🌸 经典柔粉（晴记原版）</option>
+                  <option value="christmas">🎄 圣诞雪夜限定（多素材 + 飘雪）</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between pt-3 sm:pt-4">
+                <div>
+                  <div class="text-xs font-medium text-zinc-900">强制全站统一主题</div>
+                  <div class="text-[11px] text-zinc-500">开启后全员立即同步节日皮肤</div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  :aria-checked="config.forceTheme"
+                  class="w-11 h-6 rounded-full transition-colors relative shrink-0"
+                  :class="config.forceTheme ? 'bg-zinc-900' : 'bg-zinc-200'"
+                  @click="config.forceTheme = !config.forceTheme"
+                >
+                  <span
+                    class="block w-5 h-5 rounded-full bg-white shadow-xs transition-transform absolute top-0.5"
+                    :class="config.forceTheme ? 'translate-x-5' : 'translate-x-0.5'"
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="space-y-1.5">
             <label class="block text-xs font-medium text-zinc-700">注册邀请码（留空表示不限制）</label>
             <input
@@ -338,7 +378,10 @@ const config = reactive({
   siteAnnouncement: '',
   maintenanceMode: false,
   maintenanceMessage: '系统正在例行升级维护中，请稍后再试',
+  defaultTheme: 'rose' as 'rose' | 'christmas',
+  forceTheme: false,
 });
+const themeStats = reactive({ rose: 0, christmas: 0 });
 const loadingConfig = ref(true);
 const savingConfig = ref(false);
 const configSavedMsg = ref('');
@@ -377,6 +420,7 @@ async function loadConfig() {
   try {
     const { data } = await adminHttp.get('/config');
     if (data.config) Object.assign(config, data.config);
+    if (data.themeStats) Object.assign(themeStats, data.themeStats);
   } finally {
     loadingConfig.value = false;
   }

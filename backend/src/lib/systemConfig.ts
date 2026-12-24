@@ -1,5 +1,7 @@
 import { prisma } from './prisma';
 
+export type AppThemeId = 'rose' | 'christmas';
+
 export interface AppSystemConfig {
   allowPublicRegister: boolean;
   registerInviteCode: string;
@@ -8,6 +10,8 @@ export interface AppSystemConfig {
   siteAnnouncement: string;
   maintenanceMode: boolean;
   maintenanceMessage: string;
+  defaultTheme: AppThemeId;
+  forceTheme: boolean;
 }
 
 const DEFAULT_CONFIG: AppSystemConfig = {
@@ -18,6 +22,8 @@ const DEFAULT_CONFIG: AppSystemConfig = {
   siteAnnouncement: '',
   maintenanceMode: false,
   maintenanceMessage: '系统正在例行升级维护中，请稍后再试',
+  defaultTheme: 'rose',
+  forceTheme: false,
 };
 
 let cache: { data: AppSystemConfig; expiresAt: number } | null = null;
@@ -42,6 +48,8 @@ export async function getSystemConfig(): Promise<AppSystemConfig> {
     const announcementRaw = map.get('siteAnnouncement');
     const maintModeRaw = map.get('maintenanceMode');
     const maintMsgRaw = map.get('maintenanceMessage');
+    const defaultThemeRaw = map.get('defaultTheme');
+    const forceThemeRaw = map.get('forceTheme');
 
     const parsedMb = maxMbRaw !== undefined ? Number(maxMbRaw) : DEFAULT_CONFIG.maxUploadMbPerUser;
     const parsedFiles = maxFilesRaw !== undefined ? Number(maxFilesRaw) : DEFAULT_CONFIG.maxUploadFilesPerUser;
@@ -56,6 +64,8 @@ export async function getSystemConfig(): Promise<AppSystemConfig> {
       siteAnnouncement: announcementRaw !== undefined ? announcementRaw.trim().slice(0, 300) : '',
       maintenanceMode: maintModeRaw === 'true',
       maintenanceMessage: maintMsgRaw?.trim() || DEFAULT_CONFIG.maintenanceMessage,
+      defaultTheme: defaultThemeRaw === 'christmas' ? 'christmas' : 'rose',
+      forceTheme: forceThemeRaw === 'true',
     };
 
     cache = { data, expiresAt: Date.now() + 5000 };
@@ -89,6 +99,12 @@ export async function updateSystemConfig(patch: Partial<AppSystemConfig>): Promi
   }
   if (typeof patch.maintenanceMessage === 'string') {
     entries.push(['maintenanceMessage', patch.maintenanceMessage.trim().slice(0, 200) || DEFAULT_CONFIG.maintenanceMessage]);
+  }
+  if (patch.defaultTheme === 'rose' || patch.defaultTheme === 'christmas') {
+    entries.push(['defaultTheme', patch.defaultTheme]);
+  }
+  if (typeof patch.forceTheme === 'boolean') {
+    entries.push(['forceTheme', String(patch.forceTheme)]);
   }
 
   for (const [key, value] of entries) {

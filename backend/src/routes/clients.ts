@@ -92,6 +92,9 @@ router.get('/:id/history', async (req: AuthRequest, res: Response) => {
     include: {
       orders: {
         where: { deletedAt: null },
+        include: {
+          extraItems: true,
+        },
         orderBy: { serviceDate: 'desc' },
       },
     },
@@ -100,7 +103,44 @@ router.get('/:id/history', async (req: AuthRequest, res: Response) => {
     res.status(404).json({ error: '客户不存在' });
     return;
   }
-  res.json({ client });
+
+  const parsedOrders = client.orders.map((o) => {
+    let referenceImages: string[] = [];
+    let checklist: any[] = [];
+    try {
+      referenceImages = JSON.parse(o.referenceImages || '[]');
+    } catch {
+      referenceImages = [];
+    }
+    try {
+      checklist = JSON.parse(o.checklistJson || '[]');
+    } catch {
+      checklist = [];
+    }
+    return { ...o, referenceImages, checklist };
+  });
+
+  const validOrders = parsedOrders.filter((o) => o.status !== 'CANCELLED');
+  const gallery = parsedOrders.flatMap((o) =>
+    o.referenceImages.map((url) => ({
+      url,
+      orderId: o.id,
+      serviceDate: o.serviceDate,
+      serviceType: o.serviceType,
+    }))
+  );
+
+  res.json({
+    client: {
+      ...client,
+      orders: parsedOrders,
+      orderCount: parsedOrders.length,
+      totalSpent: validOrders.reduce((s, o) => s + o.totalAmount, 0),
+      receivedAmount: validOrders.reduce((s, o) => s + o.depositPaid, 0),
+      pendingBalance: validOrders.reduce((s, o) => s + o.balanceDue, 0),
+      gallery,
+    },
+  });
 });
 
 router.put('/:id', async (req: AuthRequest, res: Response) => {

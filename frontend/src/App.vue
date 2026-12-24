@@ -68,6 +68,7 @@ import http from '@/api/http';
 import { isFirebaseMode } from '@/lib/firebase';
 import { waitForFirebaseUser, watchFirebaseSessionRevoked } from '@/api/firebaseBackend';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { useViewportLock } from '@/composables/useViewportLock';
 import { useAutoUpdate } from '@/composables/useAutoUpdate';
 import AmbientSilkBackground from '@/components/AmbientSilkBackground.vue';
@@ -76,6 +77,7 @@ import FloatingTabbar from '@/components/FloatingTabbar.vue';
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 
 useViewportLock();
 const { hasPendingUpdate, applyUpdateNow } = useAutoUpdate();
@@ -96,6 +98,7 @@ async function fetchSiteStatus() {
     siteStatus.announcement = data?.announcement || '';
     siteStatus.maintenanceMode = Boolean(data?.maintenanceMode);
     siteStatus.maintenanceMessage = data?.maintenanceMessage || '';
+    ui.syncSiteThemeConfig(data?.defaultTheme, data?.forceTheme);
   } catch {
     // non-fatal
   }

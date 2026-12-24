@@ -880,6 +880,22 @@ const computedTotal = computed(() =>
 const computedBalance = computed(() => Math.max(0, computedTotal.value - (Number(form.depositPaid) || 0)));
 
 onMounted(async () => {
+  // Pre-fill bride info when launched from Client CRM Archive ("新建复购/正日行程")
+  if (!isEdit.value) {
+    if (typeof route.query.clientName === 'string' && route.query.clientName) {
+      form.clientName = route.query.clientName;
+    }
+    if (typeof route.query.clientPhone === 'string' && route.query.clientPhone) {
+      form.clientPhone = route.query.clientPhone;
+    }
+    if (typeof route.query.skinType === 'string' && route.query.skinType) {
+      form.skinType = route.query.skinType;
+    }
+    if (typeof route.query.allergyNote === 'string' && route.query.allergyNote) {
+      form.allergyNote = route.query.allergyNote;
+    }
+  }
+
   try {
     const { data } = await http.get('/packages');
     packages.value = data.packages || [];
