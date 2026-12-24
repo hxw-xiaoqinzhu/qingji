@@ -97,7 +97,10 @@
       </div>
 
       <!-- Native-App 120fps 3-Month Carousel Card -->
-      <section class="card-soft px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center relative">
+      <section
+        class="card-soft px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center relative"
+        :class="{ 'is-christmas': ui.isChristmas }"
+      >
         <img
           v-if="ui.isChristmas"
           src="/themes/christmas/holly-corner.png"
@@ -176,19 +179,13 @@
                   <div class="relative z-10 flex flex-col items-center justify-center text-center leading-none">
                     <span
                       class="text-[15px] font-semibold tabular-nums leading-none"
-                      :class="cell.tagLabel && cell.tagLabel !== '休息' && cell.inCurrentMonth ? 'text-white' : ''"
+                      :class="cell.dayTextClass"
                     >
                       {{ cell.day }}
                     </span>
                     <span
                       class="text-[9.5px] leading-none mt-[4px]"
-                      :class="
-                        cell.tagLabel && cell.tagLabel !== '休息' && cell.inCurrentMonth
-                          ? 'text-white/85'
-                          : cell.inCurrentMonth
-                            ? 'text-ink-muted'
-                            : 'text-ink-muted/35'
-                      "
+                      :class="cell.lunarTextClass"
                     >
                       {{ cell.lunarLabel }}
                     </span>
@@ -626,6 +623,8 @@ interface CalendarCell {
   tagLabel: string;
   shapeClass: string;
   tileClass: string;
+  dayTextClass: string;
+  lunarTextClass: string;
   tagTextClass: string;
   hasDualReminder: boolean;
 }
@@ -806,28 +805,51 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
 
     let tagLabel = '';
     let tileClass = '';
+    let dayTextClass = '';
+    let lunarTextClass = inMonth ? 'text-ink-muted' : 'text-ink-muted/45';
     let tagTextClass = '';
     let hasDualReminder = false;
 
     if (dayOrders.length > 0) {
       tagLabel = dayOrders.length >= 2 ? `${dayOrders.length}场` : shortServiceTag(dayOrders[0].serviceType);
-      tileClass = inMonth
-        ? `btn-rose text-white`
-        : `bg-[#E7B0BD]/40 ${borderClass} border-[#E7B0BD]/30 text-white/80`;
-      tagTextClass = inMonth ? 'text-white/95' : 'text-white/75';
+      if (inMonth) {
+        tileClass = `btn-rose text-white`;
+        dayTextClass = 'text-white';
+        lunarTextClass = 'text-white/85';
+        tagTextClass = 'text-white/95';
+      } else {
+        tileClass = `cal-adjacent-order ${borderClass}`;
+        dayTextClass = 'cal-adj-order-day';
+        lunarTextClass = 'cal-adj-order-lunar';
+        tagTextClass = 'cal-adj-order-tag';
+      }
       hasDualReminder = dayReminders.length > 0;
     } else if (dayReminders.length > 0) {
       tagLabel = dayReminders.length >= 2 ? `${dayReminders.length}提醒` : reminderTypeMeta(dayReminders[0].type).shortTag;
-      tileClass = inMonth
-        ? `cal-reminder-tile text-white`
-        : `bg-[#EBB678]/40 ${borderClass} border-[#EBB678]/30 text-white/85`;
-      tagTextClass = inMonth ? 'text-white/95' : 'text-white/75';
+      if (inMonth) {
+        tileClass = `cal-reminder-tile text-white`;
+        dayTextClass = 'text-white';
+        lunarTextClass = 'text-white/85';
+        tagTextClass = 'text-white/95';
+      } else {
+        tileClass = `cal-adjacent-reminder ${borderClass}`;
+        dayTextClass = 'cal-adj-rem-day';
+        lunarTextClass = 'cal-adj-rem-lunar';
+        tagTextClass = 'cal-adj-rem-tag';
+      }
     } else if (blockedDatesSet.has(dateStr)) {
       tagLabel = '休息';
-      tileClass = inMonth
-        ? `bg-status-rest-bg text-status-rest-text`
-        : `bg-status-rest-bg/50 text-status-rest-text/60`;
-      tagTextClass = inMonth ? 'text-status-rest-text' : 'text-status-rest-text/60';
+      if (inMonth) {
+        tileClass = `bg-status-rest-bg text-status-rest-text`;
+        dayTextClass = 'text-status-rest-text';
+        lunarTextClass = 'text-status-rest-text/80';
+        tagTextClass = 'text-status-rest-text';
+      } else {
+        tileClass = `cal-adjacent-rest ${borderClass}`;
+        dayTextClass = 'cal-adj-rest-day';
+        lunarTextClass = 'cal-adj-rest-lunar';
+        tagTextClass = 'cal-adj-rest-tag';
+      }
     }
 
     const { lunarLabel, isGoodWedding } = getCachedLunar(dateStr);
@@ -842,6 +864,8 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
       tagLabel,
       shapeClass,
       tileClass,
+      dayTextClass,
+      lunarTextClass,
       tagTextClass,
       hasDualReminder,
     });
@@ -1101,6 +1125,99 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
 .cal-reminder-tile {
   background: linear-gradient(155deg, #F3C385 0%, #E4A05A 100%);
   box-shadow: 0 4px 12px -4px rgba(228, 160, 90, 0.42);
+}
+
+/* Prev/Next-Month Schedule Tiles — Distinct, High-Contrast Outlined Frost Style (Rose Default) */
+.cal-adjacent-order {
+  background: linear-gradient(155deg, #F5EDF6 0%, #ECE1F0 100%);
+  border-style: dashed;
+  border-color: rgba(164, 122, 168, 0.52);
+}
+.cal-adj-order-day {
+  color: #6B4770;
+}
+.cal-adj-order-lunar {
+  color: #8A6B8F;
+}
+.cal-adj-order-tag {
+  color: #8E4F82;
+}
+
+.cal-adjacent-reminder {
+  background: linear-gradient(155deg, #FDF5E8 0%, #F8EBD6 100%);
+  border-style: dashed;
+  border-color: rgba(212, 146, 68, 0.55);
+}
+.cal-adj-rem-day {
+  color: #8F5419;
+}
+.cal-adj-rem-lunar {
+  color: #A8743A;
+}
+.cal-adj-rem-tag {
+  color: #B86719;
+}
+
+.cal-adjacent-rest {
+  background: rgba(240, 236, 239, 0.85);
+  border-style: dashed;
+  border-color: rgba(166, 152, 160, 0.45);
+}
+.cal-adj-rest-day {
+  color: #7D6F76;
+}
+.cal-adj-rest-lunar {
+  color: #9A8C93;
+}
+.cal-adj-rest-tag {
+  color: #7D6F76;
+}
+
+/* Prev/Next-Month Schedule Tiles — Midnight Christmas Frosted Spruce-Gold Palette */
+.is-christmas .cal-adjacent-order {
+  background: linear-gradient(155deg, rgba(34, 58, 66, 0.92) 0%, rgba(25, 42, 52, 0.94) 100%);
+  border-style: dashed;
+  border-color: rgba(235, 191, 124, 0.62);
+  box-shadow: inset 0 1px 0 rgba(235, 191, 124, 0.14);
+}
+.is-christmas .cal-adj-order-day {
+  color: #FAF3E8;
+}
+.is-christmas .cal-adj-order-lunar {
+  color: #B9D0D4;
+}
+.is-christmas .cal-adj-order-tag {
+  color: #F4CA85;
+}
+
+.is-christmas .cal-adjacent-reminder {
+  background: linear-gradient(155deg, rgba(64, 49, 34, 0.92) 0%, rgba(46, 36, 28, 0.94) 100%);
+  border-style: dashed;
+  border-color: rgba(242, 198, 128, 0.58);
+}
+.is-christmas .cal-adj-rem-day {
+  color: #FDE9C6;
+}
+.is-christmas .cal-adj-rem-lunar {
+  color: #D8BE95;
+}
+.is-christmas .cal-adj-rem-tag {
+  color: #F6C574;
+}
+
+.is-christmas .cal-adjacent-rest {
+  background: rgba(34, 41, 56, 0.82);
+  border-style: dashed;
+  border-color: rgba(162, 178, 196, 0.35);
+}
+.is-christmas .cal-adj-rest-day {
+  color: #C4CDD9;
+}
+.is-christmas .cal-adj-rest-lunar {
+  color: #94A0B4;
+}
+.is-christmas .cal-adj-rest-tag {
+  color: #B5C1D2;
 }
 .cal-viewport {
   touch-action: pan-y;
