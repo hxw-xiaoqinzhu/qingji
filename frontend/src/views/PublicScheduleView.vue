@@ -174,7 +174,6 @@ import { isFirebaseMode } from '@/lib/firebase';
 import { API_BASE_URL } from '@/api/http';
 import { fetchFirebasePublicSchedule } from '@/api/firebaseBackend';
 import { useScrollHeader } from '@/composables/useScrollHeader';
-import { markInitialScreenReady } from '@/lib/launchReady';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
 
@@ -279,11 +278,7 @@ async function submitInquiry() {
 }
 
 watch([year, month], fetchPublicSchedule);
-onMounted(async () => {
-  try {
-    await fetchPublicSchedule();
-  } finally {
-    markInitialScreenReady();
-  }
+onMounted(() => {
+  void fetchPublicSchedule();
 });
 </script>

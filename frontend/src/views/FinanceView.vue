@@ -474,7 +474,6 @@ import { ChevronRight, Sparkles, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
-import { markInitialScreenReady } from '@/lib/launchReady';
 import {
   IconExportBill,
   IconLashEyeClosed,
@@ -780,12 +779,8 @@ watch([year, month, mode], () => {
 watch([() => ui.privacyMode, () => ui.isChristmas], () => {
   renderCharts();
 });
-onMounted(async () => {
-  try {
-    await Promise.all([fetchStats(), fetchAssistantDues()]);
-  } finally {
-    markInitialScreenReady();
-  }
+onMounted(() => {
+  void Promise.all([fetchStats(), fetchAssistantDues()]);
 });
 
 onBeforeUnmount(() => {
