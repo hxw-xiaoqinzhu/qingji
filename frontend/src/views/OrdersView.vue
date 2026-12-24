@@ -109,14 +109,25 @@
         >
           <div
             v-if="tomorrowOrders.length > 0"
-            class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2"
+            class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 relative overflow-hidden"
             :style="
               ui.isChristmas
                 ? 'background: linear-gradient(135deg, rgba(44, 34, 48, 0.92) 0%, rgba(28, 33, 47, 0.92) 100%);'
                 : 'background: linear-gradient(135deg, #FFF7FA 0%, #FFFFFF 100%);'
             "
           >
-            <div class="min-w-0">
+            <template v-if="ui.isChristmas">
+              <img
+                src="/themes/christmas/night-village-banner.jpg"
+                alt=""
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.20]"
+              />
+              <div
+                class="pointer-events-none absolute inset-0"
+                style="background: linear-gradient(96deg, rgba(27, 30, 44, 0.94) 0%, rgba(27, 30, 44, 0.84) 64%, rgba(27, 30, 44, 0.42) 100%);"
+              />
+            </template>
+            <div class="relative z-10 min-w-0">
               <div class="text-[12px] font-semibold text-brand-deep">
                 ✨ 明天有 {{ tomorrowOrders.length }} 场跟妆（{{ tomorrowOrders[0].clientName }} {{ tomorrowOrders[0].startTime }}）
               </div>
@@ -124,7 +135,7 @@
             </div>
             <button
               type="button"
-              class="shrink-0 px-2.5 h-7 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold pressable"
+              class="relative z-10 shrink-0 px-2.5 h-7 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold pressable"
               @click="copyTomorrowNotice"
             >
               复制须知
@@ -186,7 +197,7 @@
 
           <div class="space-y-2.5 pl-3 border-l border-brand/15 ml-1">
             <van-swipe-cell
-              v-for="order in group.items"
+              v-for="(order, oIdx) in group.items"
               :key="order.id"
               class="rounded-[22px] overflow-hidden"
             >
@@ -194,12 +205,23 @@
                 class="card-soft p-4 pl-5 relative overflow-hidden pressable cursor-pointer"
                 @click="router.push(`/orders/${order.id}`)"
               >
+                <template v-if="ui.isChristmas">
+                  <img
+                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/christmas/night-vanity-hero.jpg' : '/themes/christmas/night-gifts-hero.jpg'"
+                    alt=""
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-28"
+                  />
+                  <div
+                    class="pointer-events-none absolute inset-0"
+                    style="background: linear-gradient(96deg, rgba(26, 31, 45, 0.96) 0%, rgba(26, 31, 45, 0.88) 56%, rgba(26, 31, 45, 0.56) 100%);"
+                  />
+                </template>
                 <span
-                  class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full"
+                  class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full z-10"
                   :class="statusMeta(order.status, order.balanceDue).ribbonClass"
                 />
 
-                <div class="flex items-center justify-between">
+                <div class="relative z-10 flex items-center justify-between">
                   <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[12px] font-semibold tabular-nums">
                     {{ order.startTime }} - {{ order.endTime }}
                   </span>
@@ -211,7 +233,7 @@
                   </span>
                 </div>
 
-                <div class="flex items-center justify-between mt-3">
+                <div class="relative z-10 flex items-center justify-between mt-3">
                   <div class="flex items-center gap-3 min-w-0 pr-3">
                     <div
                       class="w-10 h-10 rounded-2xl bg-gradient-to-br flex items-center justify-center text-[15px] font-semibold shrink-0"
@@ -273,12 +295,20 @@
         </section>
       </div>
 
-        <div v-else class="card-soft mt-2">
-          <CuteEmptyState
-            variant="orders"
-            title="暂无匹配的妆造行程"
-            description="可切换筛选状态，或轻点底部中央按钮新建行程"
+        <div v-else class="card-soft mt-2 relative overflow-hidden">
+          <img
+            v-if="ui.isChristmas"
+            src="/themes/christmas/night-village-banner.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-22"
           />
+          <div class="relative z-10">
+            <CuteEmptyState
+              variant="orders"
+              title="暂无匹配的妆造行程"
+              description="可切换筛选状态，或轻点底部中央按钮新建行程"
+            />
+          </div>
         </div>
       </template>
     </div>

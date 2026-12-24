@@ -443,20 +443,58 @@ html.theme-christmas .skeleton-box::after {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(235, 191, 124, 0.12) 50%, rgba(255, 255, 255, 0) 100%);
 }
 /* Maximum Compatibility Bridge: gracefully adapt all legacy light utility surfaces & Vant modals in Soft-Dark Midnight Christmas */
+html.theme-christmas select option {
+  background-color: #1B202E;
+  color: #F5EFE8;
+}
 html.theme-christmas .van-popup {
   background-color: #1B202E !important;
   color: #F5EFE8;
   border-top: 1px solid rgba(235, 191, 124, 0.18);
 }
+html.theme-christmas .van-dialog {
+  background-color: #1E2433 !important;
+  border: 1px solid rgba(235, 191, 124, 0.22);
+}
+html.theme-christmas .van-dialog__header {
+  color: #F5EFE8 !important;
+}
+html.theme-christmas .van-dialog__message {
+  color: #B8BDCC !important;
+}
+html.theme-christmas .van-dialog__cancel,
+html.theme-christmas .van-dialog__confirm {
+  background-color: #1E2433 !important;
+}
+html.theme-christmas .van-dialog__cancel {
+  color: #B8BDCC !important;
+}
+html.theme-christmas .van-dialog__confirm {
+  color: #F0C686 !important;
+}
+html.theme-christmas .van-hairline--top::after,
+html.theme-christmas .van-hairline--left::after,
+html.theme-christmas .van-hairline--bottom::after {
+  border-color: rgba(235, 191, 124, 0.16) !important;
+}
+html.theme-christmas .van-switch:not(.van-switch--on) {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
 html.theme-christmas .van-overlay {
   background: rgba(6, 8, 14, 0.68);
+}
+html.theme-christmas .\!bg-white,
+html.theme-christmas .input-silk.\!bg-white,
+html.theme-christmas .input-affix-wrap.\!bg-white {
+  background-color: #181D29 !important;
 }
 html.theme-christmas .bg-white,
 html.theme-christmas .bg-white\/95,
 html.theme-christmas .bg-white\/92,
 html.theme-christmas .bg-white\/90,
 html.theme-christmas .bg-white\/85,
-html.theme-christmas .bg-white\/80 {
+html.theme-christmas .bg-white\/80,
+html.theme-christmas .bg-white\/55 {
   background-color: rgba(34, 40, 56, 0.88) !important;
 }
 html.theme-christmas .bg-\[\#FAF0F3\],
@@ -464,54 +502,119 @@ html.theme-christmas .bg-\[\#FAF2F5\],
 html.theme-christmas .bg-\[\#FAF2F5\]\/85,
 html.theme-christmas .bg-\[\#FAF2F5\]\/80,
 html.theme-christmas .bg-\[\#FAF4F6\],
+html.theme-christmas .bg-\[\#FAF4EF\],
 html.theme-christmas .bg-\[\#FAF5F7\],
 html.theme-christmas .bg-\[\#F8EAEF\],
 html.theme-christmas .bg-\[\#F8E7EE\],
+html.theme-christmas .bg-\[\#FCFAFB\],
 html.theme-christmas .bg-\[\#FCF7F9\],
 html.theme-christmas .bg-\[\#FCF8F9\],
 html.theme-christmas .bg-\[\#FDF8FA\],
 html.theme-christmas .bg-\[\#FDF5F8\],
+html.theme-christmas .bg-\[\#F5F2F4\],
+html.theme-christmas .bg-\[\#F6F3F4\],
+html.theme-christmas .bg-\[\#EFE0E5\],
+html.theme-christmas .bg-\[\#ECE0E5\],
 html.theme-christmas .bg-\[\#FFF6EB\],
 html.theme-christmas .bg-\[\#FEF4E6\],
 html.theme-christmas .bg-\[\#FFF4E5\],
+html.theme-christmas .bg-\[\#FEF0DF\],
+html.theme-christmas .bg-\[\#FDEEE6\],
+html.theme-christmas .bg-\[\#FBF1E3\],
 html.theme-christmas .bg-\[\#F3EEF0\],
-html.theme-christmas .bg-\[\#FEF3C7\] {
-  background-color: rgba(46, 52, 72, 0.85) !important;
+html.theme-christmas .bg-\[\#FEF3C7\],
+html.theme-christmas .bg-zinc-100 {
+  background-color: rgba(44, 50, 70, 0.86) !important;
 }
+/* Nested cards inside dark sheets/trays get subtle elevation contrast */
+html.theme-christmas .bg-\[\#FAF5F7\] .bg-white {
+  background-color: rgba(24, 29, 42, 0.92) !important;
+  border: 1px solid rgba(235, 191, 124, 0.12);
+}
+/* Status left-ribbon accents & client avatar gradients from utils/format.ts */
+html.theme-christmas .bg-\[\#EBE5E8\],
+html.theme-christmas .bg-\[\#EDE6E9\] {
+  background-color: #55607A !important;
+}
+html.theme-christmas .bg-\[\#F0CDD7\],
+html.theme-christmas .bg-\[\#ECC8D2\] {
+  background-color: #DA586E !important;
+}
+html.theme-christmas .bg-\[\#EFE0D5\] {
+  background-color: #EBBF7C !important;
+}
+html.theme-christmas .from-\[\#FBF0F4\],
+html.theme-christmas .from-\[\#FBF2F5\],
+html.theme-christmas .from-\[\#FAF1F4\] {
+  --tw-gradient-from: #38283B var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(56 40 59 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.theme-christmas .to-\[\#F6E4EA\],
+html.theme-christmas .to-\[\#F7E8EC\],
+html.theme-christmas .to-\[\#F5E6EB\] {
+  --tw-gradient-to: #262235 var(--tw-gradient-to-position) !important;
+}
+html.theme-christmas .border-white\/95,
 html.theme-christmas .border-\[\#F1E1E7\]\/75,
 html.theme-christmas .border-\[\#F4ECEF\],
 html.theme-christmas .border-\[\#F4EAEF\],
+html.theme-christmas .border-\[\#F4E8EC\],
 html.theme-christmas .border-\[\#F2E2E8\],
 html.theme-christmas .border-\[\#F3E6EB\],
 html.theme-christmas .border-\[\#EFE2E6\],
+html.theme-christmas .border-\[\#EFE1E7\],
 html.theme-christmas .border-\[\#EFE3E8\]\/80,
 html.theme-christmas .border-\[\#F0DCE3\],
 html.theme-christmas .border-\[\#F0DFE5\],
 html.theme-christmas .border-\[\#F2DCE4\],
+html.theme-christmas .border-\[\#DEC8D0\],
+html.theme-christmas .border-\[\#E2CCD4\],
+html.theme-christmas .border-\[\#E5CED6\],
+html.theme-christmas .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
 html.theme-christmas .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(235, 191, 124, 0.16) !important;
+  border-color: rgba(235, 191, 124, 0.18) !important;
 }
 html.theme-christmas .text-\[\#7D636D\],
 html.theme-christmas .text-\[\#8E7B82\],
+html.theme-christmas .text-\[\#8C7E84\],
+html.theme-christmas .text-\[\#A69A9F\],
+html.theme-christmas .text-\[\#AD97A0\],
 html.theme-christmas .text-\[\#66555C\],
 html.theme-christmas .text-\[\#9A7481\],
 html.theme-christmas .text-\[\#9B7380\],
 html.theme-christmas .text-\[\#9B7280\],
-html.theme-christmas .text-\[\#B69BA4\] {
+html.theme-christmas .text-\[\#B69BA4\],
+html.theme-christmas .text-zinc-500 {
   color: #C4C8D6 !important;
 }
 html.theme-christmas .text-\[\#AD7485\],
 html.theme-christmas .text-\[\#A46B7D\],
+html.theme-christmas .text-\[\#A86E7E\],
+html.theme-christmas .text-\[\#B07283\],
+html.theme-christmas .text-\[\#C28D9D\],
 html.theme-christmas .text-\[\#9A5B6E\],
 html.theme-christmas .text-\[\#B8637D\],
 html.theme-christmas .text-\[\#C98A9D\] {
   color: #F0C686 !important;
 }
+html.theme-christmas .text-\[\#AA8B77\],
+html.theme-christmas .text-\[\#BA6642\],
+html.theme-christmas .text-\[\#9F6A34\],
 html.theme-christmas .text-\[\#B56D28\],
 html.theme-christmas .text-\[\#B45309\],
 html.theme-christmas .text-\[\#A16207\],
 html.theme-christmas .text-\[\#92400E\] {
   color: #F2C680 !important;
+}
+html.theme-christmas .text-\[\#3E9B76\] {
+  color: #6ED9A0 !important;
+}
+html.theme-christmas .text-\[\#5B9BD5\] {
+  color: #79BDF5 !important;
+}
+html.theme-christmas .text-\[\#E5484D\] {
+  color: #FF7B89 !important;
 }
 /* Restore explicit white text inside bright badges/buttons */
 html.theme-christmas .text-white {

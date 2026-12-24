@@ -62,7 +62,10 @@
 import { computed, ref, watch } from 'vue';
 import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
+import { useUiStore } from '@/stores/ui';
 import type { PackageTemplate } from '@/types';
+
+const ui = useUiStore();
 
 const props = defineProps<{
   show: boolean;
@@ -460,40 +463,121 @@ async function renderPoster() {
     const ctx = canvas.getContext('2d')!;
     ctx.scale(DPR, DPR);
 
-    // 1. Pastel Gradient Outer Canvas
+    const isXmas = ui.isChristmas;
+    const pal = isXmas
+      ? {
+          outerStops: ['#121622', '#171C2A', '#1B2030', '#141824'] as const,
+          glow1: ['rgba(218, 88, 110, 0.28)', 'rgba(218, 88, 110, 0)'] as const,
+          glow2: ['rgba(235, 191, 124, 0.24)', 'rgba(235, 191, 124, 0)'] as const,
+          cardShadow: 'rgba(0, 0, 0, 0.5)',
+          cardFill: 'rgba(26, 32, 46, 0.96)',
+          cardStroke: 'rgba(235, 191, 124, 0.34)',
+          topPillBg: 'rgba(218, 88, 110, 0.2)',
+          topPillText: '#F0C686',
+          titleText: '#F6EFE6',
+          bioText: '#B8BDCC',
+          dashLine: 'rgba(235, 191, 124, 0.24)',
+          secGrad: ['rgba(218, 88, 110, 0.22)', 'rgba(235, 191, 124, 0.16)'] as const,
+          secText: '#F0C686',
+          sigText: '#8E97AE',
+          itemGrad: ['#22283A', '#1C2232'] as const,
+          itemStroke: 'rgba(235, 191, 124, 0.18)',
+          itemName: '#F6EFE6',
+          durBg: '#161B28',
+          durStroke: 'rgba(235, 191, 124, 0.28)',
+          durText: '#EBBF7C',
+          priceText: '#F0C686',
+          descText: '#AEB5C9',
+          addonDash: 'rgba(235, 191, 124, 0.16)',
+          addonHeading: '#EBBF7C',
+          addonName: '#D5D9E6',
+          addonPrice: '#F48A9D',
+          subLabel: '#B8BDCC',
+          subPrice: '#F0C686',
+          totalGrad: ['rgba(196, 58, 82, 0.28)', 'rgba(235, 191, 124, 0.18)'] as const,
+          totalStroke: 'rgba(235, 191, 124, 0.36)',
+          totalLabel: '#F6EFE6',
+          totalSub: '#C9CEDD',
+          grandPrice: '#F4CE90',
+          footTitle: '#F0C686',
+          footSub: '#9EA6BC',
+          footPillBg: 'rgba(235, 191, 124, 0.16)',
+          footPillText: '#F0C686',
+        }
+      : {
+          outerStops: ['#FFEBF1', '#FFF8FA', '#FFFDFB', '#FCEEE9'] as const,
+          glow1: ['rgba(244, 189, 206, 0.5)', 'rgba(244, 189, 206, 0)'] as const,
+          glow2: ['rgba(247, 214, 194, 0.45)', 'rgba(247, 214, 194, 0)'] as const,
+          cardShadow: 'rgba(196, 130, 152, 0.14)',
+          cardFill: 'rgba(255, 255, 255, 0.94)',
+          cardStroke: '#F6DAE4',
+          topPillBg: '#FDEEF3',
+          topPillText: '#C2748B',
+          titleText: '#3B2B31',
+          bioText: '#8B6E78',
+          dashLine: '#F3DCE4',
+          secGrad: ['#FDEAF0', '#FDF2EB'] as const,
+          secText: '#B4657D',
+          sigText: '#BFA5AE',
+          itemGrad: ['#FFF7FA', '#FFFDFB'] as const,
+          itemStroke: '#F5E2E8',
+          itemName: '#3B2B31',
+          durBg: '#FFFFFF',
+          durStroke: '#F0DCE3',
+          durText: '#A67584',
+          priceText: '#C76A86',
+          descText: '#7D646D',
+          addonDash: '#F2DEE5',
+          addonHeading: '#A97A89',
+          addonName: '#5B454D',
+          addonPrice: '#AD6E82',
+          subLabel: '#8F6C77',
+          subPrice: '#B85D79',
+          totalGrad: ['#FDEBF1', '#FDF2EC'] as const,
+          totalStroke: '#F3D4DF',
+          totalLabel: '#8E4F64',
+          totalSub: '#A87C8B',
+          grandPrice: '#BD5B79',
+          footTitle: '#B56E84',
+          footSub: '#A68D96',
+          footPillBg: '#FDEEF3',
+          footPillText: '#C2748B',
+        };
+
+    // 1. Gradient Outer Canvas
     const outerBg = ctx.createLinearGradient(0, 0, W, totalH);
-    outerBg.addColorStop(0, '#FFEBF1');
-    outerBg.addColorStop(0.38, '#FFF8FA');
-    outerBg.addColorStop(0.68, '#FFFDFB');
-    outerBg.addColorStop(1, '#FCEEE9');
+    outerBg.addColorStop(0, pal.outerStops[0]);
+    outerBg.addColorStop(0.38, pal.outerStops[1]);
+    outerBg.addColorStop(0.68, pal.outerStops[2]);
+    outerBg.addColorStop(1, pal.outerStops[3]);
     ctx.fillStyle = outerBg;
     ctx.fillRect(0, 0, W, totalH);
 
     // Ambient Radial Glows
     const glow1 = ctx.createRadialGradient(W - 25, 25, 0, W - 25, 25, 130);
-    glow1.addColorStop(0, 'rgba(244, 189, 206, 0.5)');
-    glow1.addColorStop(1, 'rgba(244, 189, 206, 0)');
+    glow1.addColorStop(0, pal.glow1[0]);
+    glow1.addColorStop(1, pal.glow1[1]);
     ctx.fillStyle = glow1;
     ctx.fillRect(0, 0, W, 200);
 
     const glow2 = ctx.createRadialGradient(25, totalH - 25, 0, 25, totalH - 25, 140);
-    glow2.addColorStop(0, 'rgba(247, 214, 194, 0.45)');
-    glow2.addColorStop(1, 'rgba(247, 214, 194, 0)');
+    glow2.addColorStop(0, pal.glow2[0]);
+    glow2.addColorStop(1, pal.glow2[1]);
     ctx.fillStyle = glow2;
     ctx.fillRect(0, totalH - 200, W, 200);
 
-    // 2. Inner Couture White Framed Card
+    // 2. Inner Couture Framed Card
     ctx.save();
-    ctx.shadowColor = 'rgba(196, 130, 152, 0.14)';
+    ctx.shadowColor = pal.cardShadow;
     ctx.shadowBlur = 28;
     ctx.shadowOffsetY = 10;
     roundRectPath(ctx, cardX, outerPad, cardW, cardH, 26);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+    ctx.fillStyle = pal.cardFill;
     ctx.fill();
     ctx.restore();
 
     roundRectPath(ctx, cardX, outerPad, cardW, cardH, 26);
-    ctx.strokeStyle = '#F6DAE4';
+    ctx.strokeStyle = pal.cardStroke;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -501,7 +585,7 @@ async function renderPoster() {
 
     // 3. Top Pill: BRIDAL MAKEUP MENU (100% Symmetric Left/Right & Top/Bottom!)
     ctx.font = `600 10.5px ${FONT_STACK}`;
-    const topLabel = 'BRIDAL MAKEUP MENU';
+    const topLabel = isXmas ? 'CHRISTMAS MAKEUP MENU' : 'BRIDAL MAKEUP MENU';
     const topLabelW = measureInkWidth(ctx, topLabel);
     const starR = 3.6;
     const starGap = 7;
@@ -511,12 +595,12 @@ async function renderPoster() {
     const topPillX = W / 2 - topPillW / 2;
     const topPillCenterY = y + topPillH / 2;
     roundRectPath(ctx, topPillX, y, topPillW, topPillH, 13);
-    ctx.fillStyle = '#FDEEF3';
+    ctx.fillStyle = pal.topPillBg;
     ctx.fill();
 
-    drawFourPointStar(ctx, W / 2 - topLabelW / 2 - starGap - starR, topPillCenterY, starR, '#C2748B');
-    drawFourPointStar(ctx, W / 2 + topLabelW / 2 + starGap + starR, topPillCenterY, starR, '#C2748B');
-    ctx.fillStyle = '#C2748B';
+    drawFourPointStar(ctx, W / 2 - topLabelW / 2 - starGap - starR, topPillCenterY, starR, pal.topPillText);
+    drawFourPointStar(ctx, W / 2 + topLabelW / 2 + starGap + starR, topPillCenterY, starR, pal.topPillText);
+    ctx.fillStyle = pal.topPillText;
     drawInkCenteredText(ctx, topLabel, W / 2, topPillCenterY);
 
     y += topPillH + 16;
@@ -528,12 +612,12 @@ async function renderPoster() {
 
     // 5. Studio Name + Playful Bio
     ctx.font = `700 21px ${FONT_STACK}`;
-    ctx.fillStyle = '#3B2B31';
+    ctx.fillStyle = pal.titleText;
     drawInkCenteredText(ctx, studio, W / 2, y + 13);
     y += 26 + 6;
 
     ctx.font = `400 11.5px ${FONT_STACK}`;
-    ctx.fillStyle = '#8B6E78';
+    ctx.fillStyle = pal.bioText;
     for (const line of bioLines) {
       drawInkCenteredText(ctx, line, W / 2, y + 8.5);
       y += 17;
@@ -543,7 +627,7 @@ async function renderPoster() {
     // Dashed Divider
     ctx.save();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = '#F3DCE4';
+    ctx.strokeStyle = pal.dashLine;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(contentX, y);
@@ -565,19 +649,19 @@ async function renderPoster() {
       const secCenterY = y + secPillH / 2;
 
       const secGrad = ctx.createLinearGradient(contentX, y, contentX + secPillW, y);
-      secGrad.addColorStop(0, '#FDEAF0');
-      secGrad.addColorStop(1, '#FDF2EB');
+      secGrad.addColorStop(0, pal.secGrad[0]);
+      secGrad.addColorStop(1, pal.secGrad[1]);
       roundRectPath(ctx, contentX, y, secPillW, secPillH, 13);
       ctx.fillStyle = secGrad;
       ctx.fill();
 
       const groupStartX = contentX + (secPillW - mainGroupW) / 2;
-      drawFourPointStar(ctx, groupStartX + sR, secCenterY, sR, '#B4657D');
-      ctx.fillStyle = '#B4657D';
+      drawFourPointStar(ctx, groupStartX + sR, secCenterY, sR, pal.secText);
+      ctx.fillStyle = pal.secText;
       drawInkCenteredText(ctx, mainSecLabel, groupStartX + sR * 2 + sGap + mainSecLabelW / 2, secCenterY);
 
       ctx.font = `500 10px ${FONT_STACK}`;
-      ctx.fillStyle = '#BFA5AE';
+      ctx.fillStyle = pal.sigText;
       const sigText = 'QUOTATION';
       const sigW = ctx.measureText(sigText).width;
       drawInkLeftText(ctx, sigText, contentX + contentW - sigW, secCenterY);
@@ -587,12 +671,12 @@ async function renderPoster() {
       for (let i = 0; i < packageLayouts.length; i++) {
         const { pkg, descLines, addons, subtotal, cardH: itemH } = packageLayouts[i];
         const cardGrad = ctx.createLinearGradient(contentX, y, contentX + contentW, y + itemH);
-        cardGrad.addColorStop(0, '#FFF7FA');
-        cardGrad.addColorStop(1, '#FFFDFB');
+        cardGrad.addColorStop(0, pal.itemGrad[0]);
+        cardGrad.addColorStop(1, pal.itemGrad[1]);
         roundRectPath(ctx, contentX, y, contentW, itemH, 18);
         ctx.fillStyle = cardGrad;
         ctx.fill();
-        ctx.strokeStyle = '#F5E2E8';
+        ctx.strokeStyle = pal.itemStroke;
         ctx.lineWidth = 1;
         ctx.stroke();
 
@@ -600,7 +684,7 @@ async function renderPoster() {
         const rowCenterY = y + 16 + 12;
 
         ctx.font = `700 15px ${FONT_STACK}`;
-        ctx.fillStyle = '#3B2B31';
+        ctx.fillStyle = pal.itemName;
         drawInkLeftText(ctx, pkg.name, contentX + 14, rowCenterY);
         const nameW = ctx.measureText(pkg.name).width;
 
@@ -614,13 +698,13 @@ async function renderPoster() {
           const pillY = rowCenterY - pillH / 2;
 
           roundRectPath(ctx, pillX, pillY, pillW, pillH, 10.5);
-          ctx.fillStyle = '#FFFFFF';
+          ctx.fillStyle = pal.durBg;
           ctx.fill();
-          ctx.strokeStyle = '#F0DCE3';
+          ctx.strokeStyle = pal.durStroke;
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          ctx.fillStyle = '#A67584';
+          ctx.fillStyle = pal.durText;
           drawInkCenteredText(ctx, durLabel, pillX + pillW / 2, rowCenterY);
         }
 
@@ -631,7 +715,7 @@ async function renderPoster() {
         const yenW = ctx.measureText('¥').width;
         const priceRightX = contentX + contentW - 14;
 
-        ctx.fillStyle = '#C76A86';
+        ctx.fillStyle = pal.priceText;
         ctx.font = `700 12px ${FONT_STACK}`;
         drawInkLeftText(ctx, '¥', priceRightX - numW - yenW - 1.5, rowCenterY + 1);
         ctx.font = `700 17px ${FONT_STACK}`;
@@ -643,7 +727,7 @@ async function renderPoster() {
         if (descLines.length > 0) {
           curY += 8;
           ctx.font = `400 11.5px ${FONT_STACK}`;
-          ctx.fillStyle = '#7D646D';
+          ctx.fillStyle = pal.descText;
           for (const dLine of descLines) {
             drawInkLeftText(ctx, dLine, contentX + 14, curY + 8.5);
             curY += 17;
@@ -655,7 +739,7 @@ async function renderPoster() {
           curY += 12;
           ctx.save();
           ctx.setLineDash([3, 3]);
-          ctx.strokeStyle = '#F2DEE5';
+          ctx.strokeStyle = pal.addonDash;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(contentX + 14, curY);
@@ -665,20 +749,20 @@ async function renderPoster() {
 
           curY += 10;
           ctx.font = `600 10.5px ${FONT_STACK}`;
-          ctx.fillStyle = '#A97A89';
+          ctx.fillStyle = pal.addonHeading;
           drawInkLeftText(ctx, '附带增项服务', contentX + 14, curY + 4);
           curY += 12;
 
           for (const addon of addons) {
             const addonCenterY = curY + 11;
             ctx.font = `400 12px ${FONT_STACK}`;
-            ctx.fillStyle = '#5B454D';
+            ctx.fillStyle = pal.addonName;
             drawInkLeftText(ctx, `· ${addon.name}`, contentX + 14, addonCenterY);
 
             const aPriceText = `¥${fmtMoney(addon.price)}`;
             ctx.font = `600 12px ${FONT_STACK}`;
             const aW = ctx.measureText(aPriceText).width;
-            ctx.fillStyle = '#AD6E82';
+            ctx.fillStyle = pal.addonPrice;
             drawInkLeftText(ctx, aPriceText, contentX + contentW - 14 - aW, addonCenterY);
             curY += 22;
           }
@@ -686,13 +770,13 @@ async function renderPoster() {
           curY += 8;
           const subCenterY = curY + 9;
           ctx.font = `600 11.5px ${FONT_STACK}`;
-          ctx.fillStyle = '#8F6C77';
+          ctx.fillStyle = pal.subLabel;
           drawInkLeftText(ctx, '本套餐小计', contentX + 14, subCenterY);
 
           const subPriceText = `¥${fmtMoney(subtotal)}`;
           ctx.font = `700 13.5px ${FONT_STACK}`;
           const sW = ctx.measureText(subPriceText).width;
-          ctx.fillStyle = '#B85D79';
+          ctx.fillStyle = pal.subPrice;
           drawInkLeftText(ctx, subPriceText, contentX + contentW - 14 - sW, subCenterY);
         }
 
@@ -703,21 +787,21 @@ async function renderPoster() {
       y += 14;
       const totalHBox = 54;
       const totalGrad = ctx.createLinearGradient(contentX, y, contentX + contentW, y + totalHBox);
-      totalGrad.addColorStop(0, '#FDEBF1');
-      totalGrad.addColorStop(1, '#FDF2EC');
+      totalGrad.addColorStop(0, pal.totalGrad[0]);
+      totalGrad.addColorStop(1, pal.totalGrad[1]);
       roundRectPath(ctx, contentX, y, contentW, totalHBox, 16);
       ctx.fillStyle = totalGrad;
       ctx.fill();
-      ctx.strokeStyle = '#F3D4DF';
+      ctx.strokeStyle = pal.totalStroke;
       ctx.lineWidth = 1;
       ctx.stroke();
 
       const totalMidY = y + totalHBox / 2;
       ctx.font = `700 13px ${FONT_STACK}`;
-      ctx.fillStyle = '#8E4F64';
+      ctx.fillStyle = pal.totalLabel;
       drawInkLeftText(ctx, '报价总计', contentX + 16, totalMidY - 7);
       ctx.font = `400 10.5px ${FONT_STACK}`;
-      ctx.fillStyle = '#A87C8B';
+      ctx.fillStyle = pal.totalSub;
       drawInkLeftText(ctx, `共 ${packageLayouts.length} 个已选套餐`, contentX + 16, totalMidY + 10);
 
       const grandStr = fmtMoney(grandTotal.value);
@@ -727,7 +811,7 @@ async function renderPoster() {
       const gYenW = ctx.measureText('¥').width;
       const gRightX = contentX + contentW - 16;
 
-      ctx.fillStyle = '#BD5B79';
+      ctx.fillStyle = pal.grandPrice;
       ctx.font = `700 14px ${FONT_STACK}`;
       drawInkLeftText(ctx, '¥', gRightX - gNumW - gYenW - 2, totalMidY + 2);
       ctx.font = `700 22px ${FONT_STACK}`;
@@ -740,7 +824,7 @@ async function renderPoster() {
     y += 20;
     ctx.save();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = '#F3DCE4';
+    ctx.strokeStyle = pal.dashLine;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(contentX, y);
@@ -753,30 +837,30 @@ async function renderPoster() {
 
     if (props.phone) {
       ctx.font = `600 11.5px ${FONT_STACK}`;
-      ctx.fillStyle = '#B56E84';
+      ctx.fillStyle = pal.footTitle;
       drawInkLeftText(ctx, '私信试妆 · 定金锁档', contentX, y + 8);
       ctx.font = `400 10.5px ${FONT_STACK}`;
-      ctx.fillStyle = '#A68D96';
+      ctx.fillStyle = pal.footSub;
       drawInkLeftText(ctx, `预约咨询：${props.phone}`, contentX, y + 25);
     } else {
       ctx.font = `600 11.5px ${FONT_STACK}`;
-      ctx.fillStyle = '#B56E84';
+      ctx.fillStyle = pal.footTitle;
       drawInkLeftText(ctx, '私信试妆 · 定金锁档', contentX, footerCenterY);
     }
 
     // Footer Right Pill: 晴记 · 专属价目 (100% Symmetric Left/Right & Top/Bottom!)
     ctx.font = `600 10.5px ${FONT_STACK}`;
-    const footLabel = '晴记 · 专属价目';
+    const footLabel = isXmas ? '晴记 · 圣诞星夜价目' : '晴记 · 专属价目';
     const footLabelW = measureInkWidth(ctx, footLabel);
     const footPillW = Math.ceil(footLabelW + 24);
     const footPillH = 25;
     const footPillX = contentX + contentW - footPillW;
     const footPillY = footerCenterY - footPillH / 2;
     roundRectPath(ctx, footPillX, footPillY, footPillW, footPillH, 12.5);
-    ctx.fillStyle = '#FDEEF3';
+    ctx.fillStyle = pal.footPillBg;
     ctx.fill();
 
-    ctx.fillStyle = '#C2748B';
+    ctx.fillStyle = pal.footPillText;
     drawInkCenteredText(ctx, footLabel, footPillX + footPillW / 2, footerCenterY);
 
     posterDataUrl.value = canvas.toDataURL('image/png');

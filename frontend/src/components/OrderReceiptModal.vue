@@ -106,7 +106,7 @@
           <div
             v-if="order.extraItems && order.extraItems.length > 0"
             class="py-3.5 space-y-1.5 text-[12.5px]"
-            style="border-bottom: 1px dashed #EED4DD;"
+            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #EED4DD' }"
           >
             <div class="text-[11px] font-semibold text-ink-muted mb-1">加项明细</div>
             <div v-for="item in order.extraItems" :key="item.id || item.name" class="flex justify-between">
@@ -131,7 +131,11 @@
             </div>
           </div>
 
-          <div v-if="noticeTemplate" class="mt-4 pt-3.5 text-[11.5px] text-ink-secondary leading-relaxed whitespace-pre-line" style="border-top: 1px dashed #EED4DD;">
+          <div
+            v-if="noticeTemplate"
+            class="mt-4 pt-3.5 text-[11.5px] text-ink-secondary leading-relaxed whitespace-pre-line"
+            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #EED4DD' }"
+          >
             <div class="text-[11px] font-semibold text-brand-deep mb-1">✨ 妆前温馨提示</div>
             {{ noticeTemplate }}
           </div>

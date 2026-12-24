@@ -40,7 +40,26 @@
     <div class="scroll-pane no-scrollbar px-4 pt-2 pb-6" @scroll.passive="onPaneScroll">
       <!-- TAB 2: Personal Reminder Form -->
       <div v-if="activeTab === 'reminder'" class="space-y-4">
-        <section class="card-soft p-4 space-y-4">
+        <section class="card-soft p-4 space-y-4 relative overflow-hidden">
+          <template v-if="ui.isChristmas">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[108px] overflow-hidden">
+              <img
+                src="/themes/christmas/night-village-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-center opacity-32"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(25,30,44,0.45) 0%, rgba(28,34,48,0.86) 65%, rgba(30,36,51,1) 100%);"
+              />
+            </div>
+            <img
+              src="/themes/christmas/night-lantern.png"
+              alt=""
+              class="pointer-events-none absolute -top-1 right-2 w-[40px] opacity-65"
+            />
+          </template>
+          <div class="relative z-10 space-y-4">
           <!-- Custom Manual Title -->
           <div>
             <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">事项标题 *</label>
@@ -179,6 +198,7 @@
               class="w-full input-silk px-3.5 py-3 min-h-[82px] leading-relaxed"
             />
           </div>
+          </div>
         </section>
       </div>
 
@@ -235,12 +255,27 @@
       <!-- Smart WeChat Chat Snippet Parser -->
       <section
         v-if="!isEdit"
-        class="card-soft overflow-hidden"
-        style="background: linear-gradient(135deg, rgba(254,240,245,0.95) 0%, rgba(255,255,255,0.96) 100%)"
+        class="card-soft overflow-hidden relative"
+        :style="
+          ui.isChristmas
+            ? 'background: linear-gradient(135deg, rgba(44, 34, 52, 0.94) 0%, rgba(28, 34, 48, 0.94) 100%);'
+            : 'background: linear-gradient(135deg, rgba(254,240,245,0.95) 0%, rgba(255,255,255,0.96) 100%)'
+        "
       >
+        <template v-if="ui.isChristmas">
+          <img
+            src="/themes/christmas/night-village-banner.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-30"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(26, 30, 44, 0.94) 0%, rgba(26, 30, 44, 0.80) 60%, rgba(26, 30, 44, 0.45) 100%);"
+          />
+        </template>
         <button
           type="button"
-          class="w-full px-4 py-3.5 flex items-center justify-between text-left"
+          class="relative z-10 w-full px-4 py-3.5 flex items-center justify-between text-left"
           @click="showWechatParser = !showWechatParser"
         >
           <div class="flex items-center gap-2.5">
@@ -258,7 +293,7 @@
           />
         </button>
 
-        <div v-if="showWechatParser" class="px-4 pb-4 space-y-2.5 stagger-item">
+        <div v-if="showWechatParser" class="relative z-10 px-4 pb-4 space-y-2.5 stagger-item">
           <textarea
             v-model="wechatText"
             rows="3"
@@ -285,7 +320,21 @@
       </section>
 
       <!-- Core Required Section -->
-      <section class="card-soft p-4 space-y-4">
+      <section class="card-soft p-4 space-y-4 relative overflow-hidden">
+        <template v-if="ui.isChristmas">
+          <div class="pointer-events-none absolute top-0 left-0 right-0 h-[116px] overflow-hidden">
+            <img
+              src="/themes/christmas/night-vanity-hero.jpg"
+              alt=""
+              class="w-full h-full object-cover object-right opacity-34"
+            />
+            <div
+              class="absolute inset-0"
+              style="background: linear-gradient(180deg, rgba(26,31,45,0.48) 0%, rgba(28,34,48,0.88) 65%, rgba(30,36,51,1) 100%);"
+            />
+          </div>
+        </template>
+        <div class="relative z-10 space-y-4">
         <div class="flex items-center gap-1.5 text-[13px] font-semibold text-brand-deep">
           <IconTabItinerary :size="16" class="text-brand" />
           <span>核心预约信息</span>
@@ -446,25 +495,48 @@
         </div>
 
         <div
-          class="rounded-[18px] p-3.5 flex items-center justify-between tabular-nums"
-          style="background: linear-gradient(135deg, #FDEEF3 0%, #FDF4EB 100%)"
+          class="rounded-[18px] p-3.5 flex items-center justify-between tabular-nums relative overflow-hidden"
+          :style="
+            ui.isChristmas
+              ? 'background: linear-gradient(135deg, rgba(48, 34, 48, 0.9) 0%, rgba(44, 39, 34, 0.9) 100%); border: 1px solid rgba(235, 191, 124, 0.24);'
+              : 'background: linear-gradient(135deg, #FDEEF3 0%, #FDF4EB 100%)'
+          "
         >
-          <div>
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/night-gifts-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.18]"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(90deg, rgba(28, 24, 36, 0.85) 0%, rgba(28, 24, 36, 0.48) 50%, rgba(28, 24, 36, 0.82) 100%);"
+            />
+          </template>
+          <div class="relative z-10">
             <span class="text-[11px] text-ink-secondary block">订单总额</span>
             <span class="text-[17px] font-semibold text-ink">¥{{ computedTotal }}</span>
           </div>
-          <div class="text-right">
+          <div class="relative z-10 text-right">
             <span class="text-[11px] text-ink-secondary block">待收尾款</span>
             <span class="text-[17px] font-semibold text-brand-deep">¥{{ computedBalance }}</span>
           </div>
         </div>
+        </div>
       </section>
 
       <!-- Progressive Disclosure: Professional Details -->
-      <section class="card-soft overflow-hidden">
+      <section class="card-soft overflow-hidden relative">
+        <img
+          v-if="ui.isChristmas"
+          src="/themes/christmas/night-gifts-square.jpg"
+          alt=""
+          class="pointer-events-none absolute right-0 top-0 h-[76px] w-[112px] object-cover opacity-26"
+          style="mask-image: linear-gradient(90deg, transparent 0%, black 65%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 65%);"
+        />
         <button
           type="button"
-          class="w-full px-4 py-4 flex items-center justify-between text-left"
+          class="relative z-10 w-full px-4 py-4 flex items-center justify-between text-left"
           @click="showAdvanced = !showAdvanced"
         >
           <div>
@@ -690,6 +762,7 @@ import Compressor from 'compressorjs';
 import { showConfirmDialog, showToast } from 'vant';
 import { ChevronLeft, ChevronDown, Clock, X, ImagePlus } from 'lucide-vue-next';
 import http from '@/api/http';
+import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
 import { parseWechatBookingText } from '@/utils/wechatParser';
 import {
@@ -704,6 +777,7 @@ import type { CalendarReminder, OrderExtraItem, PackageTemplate } from '@/types'
 
 const route = useRoute();
 const router = useRouter();
+const ui = useUiStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
 
 const isEdit = computed(() => Boolean(route.params.id));

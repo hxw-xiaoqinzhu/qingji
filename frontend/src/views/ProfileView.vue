@@ -153,7 +153,21 @@
       </section>
 
       <!-- Group 1: Bespoke Beauty Tools (Unified Theme Squircles) -->
-      <section class="card-soft p-2.5 stagger-item" style="--stagger: 1">
+      <section class="card-soft p-2.5 stagger-item relative overflow-hidden" style="--stagger: 1">
+        <template v-if="ui.isChristmas">
+          <img
+            src="/themes/christmas/night-gifts-hero.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.14]"
+            style="mask-image: linear-gradient(102deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 36%, black 100%);"
+          />
+          <img
+            src="/themes/christmas/holly-corner.png"
+            alt=""
+            class="pointer-events-none absolute -top-2 -right-2 w-[56px] opacity-35"
+          />
+        </template>
+        <div class="relative z-10">
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">美妆百宝箱</div>
 
         <!-- Theme Switcher Entry (Backend-persisted across devices!) -->
@@ -226,10 +240,25 @@
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
+        </div>
       </section>
 
       <!-- Group 2: Share & Apple Calendar Sync -->
-      <section class="card-soft p-2.5 stagger-item" style="--stagger: 2">
+      <section class="card-soft p-2.5 stagger-item relative overflow-hidden" style="--stagger: 2">
+        <template v-if="ui.isChristmas">
+          <img
+            src="/themes/christmas/night-village-banner.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.17]"
+            style="mask-image: linear-gradient(102deg, transparent 34%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 34%, black 100%);"
+          />
+          <img
+            src="/themes/christmas/night-lantern.png"
+            alt=""
+            class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-55"
+          />
+        </template>
+        <div class="relative z-10">
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">分享与同步</div>
         <button type="button" class="menu-row" @click="previewPublicSchedule">
           <div class="flex items-center gap-3">
@@ -269,10 +298,25 @@
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
+        </div>
       </section>
 
       <!-- Group 3: Account & Security (Unified Pale Blush Squircles matching above groups) -->
-      <section class="card-soft p-2.5 stagger-item" style="--stagger: 3">
+      <section class="card-soft p-2.5 stagger-item relative overflow-hidden" style="--stagger: 3">
+        <template v-if="ui.isChristmas">
+          <img
+            src="/themes/christmas/night-vanity-hero.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.16]"
+            style="mask-image: linear-gradient(104deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(104deg, transparent 36%, black 100%);"
+          />
+          <img
+            src="/themes/christmas/christmas-stocking.png"
+            alt=""
+            class="pointer-events-none absolute bottom-1 right-2 w-[42px] opacity-38"
+          />
+        </template>
+        <div class="relative z-10">
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">账号与安全</div>
         <button type="button" class="menu-row" @click="openPasswordSheet">
           <div class="flex items-center gap-3">
@@ -301,6 +345,7 @@
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
+        </div>
       </section>
 
       <!-- Bottom Logout Button -->

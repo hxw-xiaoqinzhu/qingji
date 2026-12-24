@@ -27,19 +27,47 @@
         <div
           ref="cardRef"
           class="w-full max-w-[344px] rounded-[26px] p-6 relative overflow-hidden"
-          style="
-            background: linear-gradient(170deg, #FFF4F7 0%, #FFFFFF 36%, #FDF6EF 100%);
-            border: 1px solid #FADBE5;
-            box-shadow: 0 12px 32px rgba(186, 104, 128, 0.12);
+          :style="
+            ui.isChristmas
+              ? 'background: linear-gradient(170deg, #171C28 0%, #1F2536 48%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);'
+              : 'background: linear-gradient(170deg, #FFF4F7 0%, #FFFFFF 36%, #FDF6EF 100%); border: 1px solid #FADBE5; box-shadow: 0 12px 32px rgba(186, 104, 128, 0.12);'
           "
         >
-          <div class="text-center pb-4" style="border-bottom: 1px dashed #F2DCE4">
-            <p class="text-[10px] uppercase tracking-[0.26em] text-brand font-semibold">BRIDAL RESERVATION</p>
+          <template v-if="ui.isChristmas">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[102px] overflow-hidden">
+              <img
+                src="/themes/christmas/night-village-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-center opacity-82"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(21,25,35,0.14) 0%, rgba(23,28,40,0.72) 66%, #171C28 100%);"
+              />
+            </div>
+            <img
+              src="/themes/christmas/night-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-90"
+            />
+          </template>
+
+          <div
+            class="text-center pb-4 relative z-10"
+            :class="ui.isChristmas ? 'pt-10' : ''"
+            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.28)' : '1px dashed #F2DCE4' }"
+          >
+            <p
+              class="text-[10px] uppercase tracking-[0.26em] font-semibold"
+              :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+            >
+              {{ ui.isChristmas ? '🎄 CHRISTMAS BRIDAL RESERVATION' : 'BRIDAL RESERVATION' }}
+            </p>
             <h2 class="text-[20px] font-semibold text-ink mt-1.5">{{ studioName }}</h2>
             <p class="text-[11px] text-ink-secondary mt-1">♥ 您的重要时刻 · 专属妆造档期已锁定 ♥</p>
           </div>
 
-          <div class="mt-4 space-y-2.5 text-[13px]">
+          <div class="mt-4 space-y-2.5 text-[13px] relative z-10">
             <div class="flex justify-between">
               <span class="text-ink-muted">预约新娘</span>
               <span class="font-semibold text-ink">{{ order.clientName }}</span>
@@ -65,8 +93,12 @@
           </div>
 
           <div
-            class="mt-4 rounded-2xl p-3.5 space-y-2 text-[13px] tabular-nums"
-            style="background: rgba(253, 238, 243, 0.65)"
+            class="mt-4 rounded-2xl p-3.5 space-y-2 text-[13px] tabular-nums relative z-10"
+            :style="
+              ui.isChristmas
+                ? 'background: rgba(36, 43, 62, 0.88); border: 1px solid rgba(235, 191, 124, 0.18);'
+                : 'background: rgba(253, 238, 243, 0.65)'
+            "
           >
             <div class="flex justify-between">
               <span class="text-ink-secondary">套餐总额</span>
@@ -123,7 +155,10 @@ import { ref } from 'vue';
 import html2canvas from 'html2canvas';
 import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
+import { useUiStore } from '@/stores/ui';
 import type { Order } from '@/types';
+
+const ui = useUiStore();
 
 const props = defineProps<{
   show: boolean;
@@ -168,7 +203,7 @@ async function generateImage() {
     const canvas = await html2canvas(cardRef.value, {
       scale: 3,
       useCORS: true,
-      backgroundColor: '#FFF8FA',
+      backgroundColor: ui.isChristmas ? '#171C28' : '#FFF8FA',
     });
     const url = canvas.toDataURL('image/png');
     generatedUrl.value = url;

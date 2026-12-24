@@ -19,18 +19,42 @@
       <div class="max-w-[440px] mx-auto">
         <div
           class="card-soft p-6 relative overflow-hidden stagger-item"
-          style="
-            background: linear-gradient(165deg, #FFF4F8 0%, #FFFFFF 42%, #FDF6F0 100%);
-            border: 1px solid #FADCE6;
+          :style="
+            ui.isChristmas
+              ? 'background: linear-gradient(168deg, #181D2B 0%, #1F2536 52%, #151923 100%); border: 1px solid rgba(235, 191, 124, 0.28);'
+              : 'background: linear-gradient(165deg, #FFF4F8 0%, #FFFFFF 42%, #FDF6F0 100%); border: 1px solid #FADCE6;'
           "
         >
-          <div class="flex items-start justify-between mb-5 relative z-10">
-            <div>
-              <p class="text-[10px] uppercase tracking-[0.24em] text-brand font-semibold">MAKEUP SCHEDULE</p>
-              <h2 class="text-[21px] font-semibold text-ink mt-1">{{ studioName || '档期查询' }}</h2>
+          <template v-if="ui.isChristmas">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[108px] overflow-hidden">
+              <img
+                src="/themes/christmas/night-village-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-center opacity-75"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(21,25,35,0.14) 0%, rgba(24,29,43,0.72) 66%, #181D2B 100%);"
+              />
+            </div>
+            <img
+              src="/themes/christmas/night-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[44px] opacity-90"
+            />
+          </template>
+          <div class="flex items-start justify-between gap-2 mb-5 relative z-10" :class="ui.isChristmas ? 'pt-10' : ''">
+            <div class="min-w-0">
+              <p
+                class="text-[10px] uppercase tracking-[0.22em] font-semibold"
+                :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+              >
+                {{ ui.isChristmas ? '🎄 CHRISTMAS SCHEDULE' : 'MAKEUP SCHEDULE' }}
+              </p>
+              <h2 class="text-[21px] font-semibold text-ink mt-1 truncate">{{ studioName || '档期查询' }}</h2>
               <p class="text-[12px] text-ink-secondary mt-0.5">实时可约档期 · 客户隐私已严格保护</p>
             </div>
-            <div class="px-3 py-1 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold tabular-nums">
+            <div class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold tabular-nums">
               余 {{ availableCount }} 天可约
             </div>
           </div>
@@ -66,10 +90,14 @@
               class="h-12 rounded-[14px] flex flex-col items-center justify-center tabular-nums transition-all"
               :class="[
                 item.status === 'BUSY'
-                  ? 'bg-brand-soft text-brand-deep'
+                  ? ui.isChristmas
+                    ? 'bg-[#C43C54]/28 text-[#F59AAA] border border-[#DA586E]/35'
+                    : 'bg-brand-soft text-brand-deep'
                   : selectedDate === item.date
                     ? 'bg-brand text-white shadow-sm'
-                    : 'bg-white text-ink border border-brand/10',
+                    : ui.isChristmas
+                      ? 'bg-[#232A3C] text-ink border border-[#EBBF7C]/15'
+                      : 'bg-white text-ink border border-brand/10',
                 item.status === 'AVAILABLE' && allowBookingInquiry ? 'cursor-pointer active:scale-95' : '',
               ]"
               @click="onSelectDate(item)"
@@ -82,7 +110,10 @@
             </div>
           </div>
 
-          <div class="mt-6 pt-4 flex items-center justify-between text-[12px] text-ink-muted" style="border-top: 1px dashed #F2DCE4">
+          <div
+            class="mt-6 pt-4 flex items-center justify-between text-[12px] text-ink-muted"
+            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #F2DCE4' }"
+          >
             <div class="flex items-center gap-3.5">
               <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-white border border-brand inline-block" />可约</span>
               <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-brand inline-block" />已定</span>
@@ -173,12 +204,14 @@ import { ChevronLeft, Copy } from 'lucide-vue-next';
 import { isFirebaseMode } from '@/lib/firebase';
 import { API_BASE_URL } from '@/api/http';
 import { fetchFirebasePublicSchedule } from '@/api/firebaseBackend';
+import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
 
 const route = useRoute();
 const router = useRouter();
+const ui = useUiStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
 const year = ref(dayjs().year());
 const month = ref(dayjs().month() + 1);

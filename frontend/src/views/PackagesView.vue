@@ -87,7 +87,13 @@
           >
             <article
               class="card-soft p-4 transition-all"
-              :class="selectedIds.has(pkg.id) ? 'ring-1.5 ring-[#DF9BB0] bg-white' : ''"
+              :class="
+                selectedIds.has(pkg.id)
+                  ? ui.isChristmas
+                    ? 'ring-1.5 ring-[#EBBF7C]'
+                    : 'ring-1.5 ring-[#DF9BB0] bg-white'
+                  : ''
+              "
             >
               <!-- Card Header: Tap checkbox to select for quote; tap body to expand details -->
               <div class="flex items-start gap-3">
@@ -366,7 +372,9 @@
           :class="
             selectedPackages.length > 0
               ? 'btn-rose text-white'
-              : 'bg-[#ECE0E5] text-[#AD97A0] cursor-not-allowed shadow-none'
+              : ui.isChristmas
+                ? 'bg-[#252C3E] text-[#7D869E] border border-[#EBBF7C]/15 cursor-not-allowed shadow-none'
+                : 'bg-[#ECE0E5] text-[#AD97A0] cursor-not-allowed shadow-none'
           "
           @click="openQuotePoster"
         >
@@ -493,6 +501,7 @@ import { showConfirmDialog, showToast } from 'vant';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus, Sparkles, Trash2, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import PriceListPosterModal from '@/components/PriceListPosterModal.vue';
@@ -500,6 +509,7 @@ import type { PackageAddon, PackageTemplate } from '@/types';
 
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
 
 const loading = ref(true);

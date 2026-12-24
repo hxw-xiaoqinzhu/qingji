@@ -254,8 +254,21 @@
         </section>
 
         <!-- Trend Rose Gradient Bar Chart (Year 12-Month when 'all', otherwise 6-Month) -->
-        <section class="card-soft p-5 stagger-item" style="--stagger: 1">
-          <div class="flex items-center justify-between mb-2">
+        <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 1">
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/night-village-banner.jpg"
+              alt=""
+              class="pointer-events-none absolute top-0 left-0 right-0 h-[128px] w-full object-cover object-center opacity-22"
+              style="mask-image: linear-gradient(180deg, black 0%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, transparent 100%);"
+            />
+            <img
+              src="/themes/christmas/night-lantern.png"
+              alt=""
+              class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-50"
+            />
+          </template>
+          <div class="relative z-10 flex items-center justify-between mb-2">
             <div>
               <h2 class="text-[15px] font-semibold text-ink">
                 {{
@@ -274,23 +287,32 @@
               {{ mode === 'all' ? '全年' : '本月' }} {{ stats.summary.orderCount }} 单
             </span>
           </div>
-          <div v-if="hasTrendData" ref="barChartRef" class="w-full h-44" />
-          <CuteEmptyState
-            v-else
-            variant="finance"
-            :title="mode === 'all' ? '该年暂无营收趋势' : '近 6 月暂无营收趋势'"
-            description="记入妆造预约后，这里将自动生成月度营收柱状图"
-            compact
-          />
+          <div v-if="hasTrendData" ref="barChartRef" class="relative z-10 w-full h-44" />
+          <div v-else class="relative z-10">
+            <CuteEmptyState
+              variant="finance"
+              :title="mode === 'all' ? '该年暂无营收趋势' : '近 6 月暂无营收趋势'"
+              description="记入妆造预约后，这里将自动生成月度营收柱状图"
+              compact
+            />
+          </div>
         </section>
 
         <!-- Couture Donut Breakdown Chart (Synced to Year or Month & Mode) -->
-        <section class="card-soft p-5 stagger-item" style="--stagger: 2">
-          <h2 class="text-[15px] font-semibold text-ink mb-2">
+        <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 2">
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/night-vanity-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-20"
+              style="mask-image: linear-gradient(110deg, transparent 15%, black 100%); -webkit-mask-image: linear-gradient(110deg, transparent 15%, black 100%);"
+            />
+          </template>
+          <h2 class="relative z-10 text-[15px] font-semibold text-ink mb-2">
             {{ mode === 'cash_date' ? '妆型实收结构' : '妆型收入结构' }}
           </h2>
           <template v-if="stats.breakdown.length > 0">
-            <div class="relative w-full h-40 mb-2">
+            <div class="relative z-10 w-full h-40 mb-2">
               <div ref="pieChartRef" class="w-full h-full" />
               <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span class="text-[10px] text-ink-muted">主打妆型</span>
@@ -299,7 +321,7 @@
                 </span>
               </div>
             </div>
-            <div class="space-y-2">
+            <div class="relative z-10 space-y-2">
               <div
                 v-for="(item, idx) in stats.breakdown"
                 :key="item.name"
@@ -316,25 +338,39 @@
               </div>
             </div>
           </template>
-          <CuteEmptyState
-            v-else
-            variant="finance"
-            :title="mode === 'all' ? '全年暂无妆型收入' : mode === 'cash_date' ? '本月暂无实收款项' : '本月暂无妆型收入'"
-            description="记入妆造预约与收款后，这里会自动展示各妆型占比"
-            compact
-          />
+          <div v-else class="relative z-10">
+            <CuteEmptyState
+              variant="finance"
+              :title="mode === 'all' ? '全年暂无妆型收入' : mode === 'cash_date' ? '本月暂无实收款项' : '本月暂无妆型收入'"
+              description="记入妆造预约与收款后，这里会自动展示各妆型占比"
+              compact
+            />
+          </div>
         </section>
 
         <!-- Ledger List (Synced to Year or Month) -->
-        <section class="card-soft p-5 stagger-item" style="--stagger: 3">
-          <div class="flex items-center justify-between mb-3">
+        <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 3">
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/night-gifts-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-18"
+              style="mask-image: linear-gradient(125deg, transparent 22%, black 100%); -webkit-mask-image: linear-gradient(125deg, transparent 22%, black 100%);"
+            />
+            <img
+              src="/themes/christmas/mini-tree.png"
+              alt=""
+              class="pointer-events-none absolute -bottom-2 right-1 w-[46px] opacity-30"
+            />
+          </template>
+          <div class="relative z-10 flex items-center justify-between mb-3">
             <h2 class="text-[15px] font-semibold text-ink">{{ mode === 'all' ? '全年收支手账' : '当月收支手账' }}</h2>
             <span class="text-[11px] text-ink-muted tabular-nums">
               {{ mode === 'all' ? '全年支出' : '本月支出' }} {{ ui.formatMoney(stats.summary.expenseTotal) }}
             </span>
           </div>
 
-          <div v-if="stats.ledger.length > 0" class="space-y-2.5">
+          <div v-if="stats.ledger.length > 0" class="relative z-10 space-y-2.5">
             <div
               v-for="item in stats.ledger"
               :key="item.id"

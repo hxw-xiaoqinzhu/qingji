@@ -28,15 +28,39 @@
         <div
           ref="posterRef"
           class="w-full max-w-[344px] rounded-[26px] p-6 relative overflow-hidden"
-          style="
-            background: linear-gradient(165deg, #FFF4F7 0%, #FFFFFF 44%, #FDF6F0 100%);
-            border: 1px solid #FADCE6;
-            box-shadow: 0 12px 32px rgba(186, 104, 128, 0.12);
+          :style="
+            ui.isChristmas
+              ? 'background: linear-gradient(168deg, #171C28 0%, #1F2536 52%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);'
+              : 'background: linear-gradient(165deg, #FFF4F7 0%, #FFFFFF 44%, #FDF6F0 100%); border: 1px solid #FADCE6; box-shadow: 0 12px 32px rgba(186, 104, 128, 0.12);'
           "
         >
-          <div class="flex items-start justify-between mb-5 relative z-10">
+          <template v-if="ui.isChristmas">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[100px] overflow-hidden">
+              <img
+                src="/themes/christmas/night-village-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-center opacity-80"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(21,25,35,0.14) 0%, rgba(23,28,40,0.72) 66%, #171C28 100%);"
+              />
+            </div>
+            <img
+              src="/themes/christmas/night-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-90"
+            />
+          </template>
+
+          <div class="flex items-start justify-between mb-5 relative z-10" :class="ui.isChristmas ? 'pt-9' : ''">
             <div>
-              <p class="text-[10px] uppercase tracking-[0.22em] text-brand font-semibold">MAKEUP SCHEDULE</p>
+              <p
+                class="text-[10px] uppercase tracking-[0.22em] font-semibold"
+                :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+              >
+                {{ ui.isChristmas ? '🎄 CHRISTMAS SCHEDULE' : 'MAKEUP SCHEDULE' }}
+              </p>
               <h2 class="text-[22px] font-semibold text-ink tabular-nums mt-1">
                 {{ year }}年{{ month }}月档期表
               </h2>
@@ -47,20 +71,24 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-7 text-center text-[11px] text-ink-muted mb-2 font-medium">
+          <div class="grid grid-cols-7 text-center text-[11px] text-ink-muted mb-2 font-medium relative z-10">
             <span v-for="w in ['一', '二', '三', '四', '五', '六', '日']" :key="w">{{ w }}</span>
           </div>
 
-          <div class="grid grid-cols-7 gap-1.5">
+          <div class="grid grid-cols-7 gap-1.5 relative z-10">
             <div v-for="n in leadingBlanks" :key="'b-' + n" class="h-10" />
             <div
               v-for="cell in posterDays"
               :key="cell.date"
               class="h-10 rounded-[12px] flex flex-col items-center justify-center tabular-nums"
               :style="
-                cell.status === 'BUSY'
-                  ? 'background: linear-gradient(135deg, #FDE8EE 0%, #FAD6E1 100%); color: #BE506E;'
-                  : 'background: #FFFFFF; color: #2B1E23; border: 1px solid #F7E8ED;'
+                ui.isChristmas
+                  ? cell.status === 'BUSY'
+                    ? 'background: linear-gradient(135deg, #D9536A 0%, #B23047 100%); color: #FFFFFF;'
+                    : 'background: #232A3C; color: #F5EFE8; border: 1px solid rgba(235,191,124,0.16);'
+                  : cell.status === 'BUSY'
+                    ? 'background: linear-gradient(135deg, #FDE8EE 0%, #FAD6E1 100%); color: #BE506E;'
+                    : 'background: #FFFFFF; color: #2B1E23; border: 1px solid #F7E8ED;'
               "
             >
               <span class="text-[13px] font-semibold leading-none">{{ cell.day }}</span>
@@ -71,12 +99,15 @@
           </div>
 
           <div
-            class="mt-5 pt-4 flex items-center justify-between text-[11px] text-ink-secondary"
-            style="border-top: 1px dashed #F2DCE4"
+            class="mt-5 pt-4 flex items-center justify-between text-[11px] text-ink-secondary relative z-10"
+            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #F2DCE4' }"
           >
             <div class="flex items-center gap-3">
               <span class="flex items-center gap-1">
-                <i class="w-2 h-2 rounded-full bg-white border border-brand inline-block" />可约
+                <i
+                  class="w-2 h-2 rounded-full border inline-block"
+                  :class="ui.isChristmas ? 'bg-[#232A3C] border-[#EBBF7C]' : 'bg-white border-brand'"
+                />可约
               </span>
               <span class="flex items-center gap-1">
                 <i class="w-2 h-2 rounded-full bg-brand inline-block" />已定
@@ -119,7 +150,10 @@ import dayjs from 'dayjs';
 import html2canvas from 'html2canvas';
 import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
+import { useUiStore } from '@/stores/ui';
 import type { Order } from '@/types';
+
+const ui = useUiStore();
 
 const props = defineProps<{
   show: boolean;
@@ -173,7 +207,7 @@ async function generatePoster() {
     const canvas = await html2canvas(posterRef.value, {
       scale: 3,
       useCORS: true,
-      backgroundColor: '#FFF8FA',
+      backgroundColor: ui.isChristmas ? '#171C28' : '#FFF8FA',
     });
     const url = canvas.toDataURL('image/png');
     generatedUrl.value = url;

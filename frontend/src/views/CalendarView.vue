@@ -105,7 +105,7 @@
           class="pointer-events-none absolute -top-2 -right-2 w-[50px] opacity-22 z-0"
         />
         <!-- Centered Weekday Header -->
-        <div class="grid grid-cols-7 place-items-center text-center text-[11px] font-medium mb-1.5 px-1">
+        <div class="relative z-10 grid grid-cols-7 place-items-center text-center text-[11px] font-medium mb-1.5 px-1">
           <span
             v-for="(w, idx) in ['一', '二', '三', '四', '五', '六', '日']"
             :key="w"
@@ -118,7 +118,7 @@
         <!-- 3-Panel Pre-rendered GPU Track (Prev | Current | Next) -->
         <div
           ref="viewportRef"
-          class="overflow-hidden w-full cal-viewport"
+          class="relative z-10 overflow-hidden w-full cal-viewport"
           @touchstart.passive="onTouchStart"
           @touchmove="onTouchMove"
           @touchend.passive="onTouchEnd"
@@ -227,7 +227,7 @@
         </div>
 
         <!-- Minimal Legend (Clearly Distinguishing Booked Schedule vs Personal Reminder & Rest Day) -->
-        <div class="px-1.5 pt-0.5 flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-muted">
+        <div class="relative z-10 px-1.5 pt-0.5 flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-muted">
           <span class="flex items-center gap-1.5">
             <i class="w-3 h-[2.5px] rounded-full bg-brand/40 inline-block" />好日子
           </span>
@@ -250,12 +250,16 @@
           <img
             src="/themes/christmas/night-village-banner.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-bottom opacity-18"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-bottom opacity-32"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(100deg, rgba(22, 27, 40, 0.88) 0%, rgba(22, 27, 40, 0.72) 60%, rgba(22, 27, 40, 0.45) 100%);"
           />
           <img
             src="/themes/christmas/mini-tree.png"
             alt=""
-            class="pointer-events-none absolute -bottom-2 right-1 w-[56px] opacity-35"
+            class="pointer-events-none absolute -bottom-2 right-1 w-[56px] opacity-45"
           />
         </template>
         <div class="relative z-10 flex items-center justify-between gap-2">

@@ -40,15 +40,23 @@
       <div v-else-if="client" class="space-y-4">
         <!-- Client Identity & Skin/Hair/Allergy Profile Card -->
         <section class="card-soft p-5 relative overflow-hidden stagger-item">
-          <img
-            v-if="ui.isChristmas"
-            src="/themes/christmas/holly-corner.png"
-            alt=""
-            class="pointer-events-none absolute -top-1 -right-1 w-[78px] opacity-55"
-          />
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/night-vanity-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-38"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(96deg, rgba(23,28,40,0.96) 0%, rgba(23,28,40,0.84) 58%, rgba(23,28,40,0.32) 100%);"
+            />
+          </template>
           <div class="relative z-10">
             <div class="flex items-center gap-3.5">
-              <div class="w-14 h-14 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center text-[22px] font-semibold shrink-0 border-2 border-white shadow-sm">
+              <div
+                class="w-14 h-14 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center text-[22px] font-semibold shrink-0 border-2 shadow-sm"
+                :class="ui.isChristmas ? 'border-[#EBBF7C]/45' : 'border-white'"
+              >
                 {{ client.name.slice(0, 1) }}
               </div>
               <div class="min-w-0 flex-1">
