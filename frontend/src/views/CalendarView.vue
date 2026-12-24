@@ -98,8 +98,10 @@
 
       <!-- Native-App 120fps 3-Month Carousel Card -->
       <section
-        class="card-soft px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center relative"
+        class="card-soft cal-no-callout px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center relative"
         :class="{ 'is-christmas': ui.isChristmas }"
+        @selectstart.prevent
+        @dragstart.prevent
       >
         <img
           v-if="ui.isChristmas"
@@ -170,13 +172,14 @@
                   ]"
                   @click="selectDate(cell.date)"
                   @touchstart.passive="startCellLongPress(cell.date, $event)"
-                  @touchmove.passive="cancelCellLongPress"
+                  @touchmove.passive="moveCellLongPress($event)"
                   @touchend.passive="cancelCellLongPress"
                   @touchcancel.passive="cancelCellLongPress"
                   @contextmenu.prevent="openLongPressMenu(cell.date)"
+                  @selectstart.prevent
                 >
-                  <!-- Harmoniously Centered Stack: Day + Lunar + Crisp Tag -->
-                  <div class="relative z-10 flex flex-col items-center justify-center text-center leading-none">
+                  <!-- Harmoniously Centered Stack: Day + Lunar + Crisp Tag (pointer-events-none prevents iOS WebKit text-node hit & Copy callout!) -->
+                  <div class="pointer-events-none relative z-10 flex flex-col items-center justify-center text-center leading-none">
                     <span
                       class="text-[15px] font-semibold tabular-nums leading-none"
                       :class="cell.dayTextClass"
@@ -650,6 +653,8 @@ const initialLoading = ref(true);
 
 let longPressTimer: ReturnType<typeof setTimeout> | null = null;
 let didLongPress = false;
+let lpStartX = 0;
+let lpStartY = 0;
 
 const isQuickDateBlocked = computed(() => blockedDatesSet.has(quickActionDate.value));
 
@@ -657,10 +662,21 @@ function startCellLongPress(dateStr: string, e: TouchEvent) {
   if (e.touches.length !== 1) return;
   cancelCellLongPress();
   didLongPress = false;
+  lpStartX = e.touches[0].clientX;
+  lpStartY = e.touches[0].clientY;
   longPressTimer = setTimeout(() => {
     didLongPress = true;
     openLongPressMenu(dateStr);
-  }, 480);
+  }, 420);
+}
+
+function moveCellLongPress(e: TouchEvent) {
+  if (!longPressTimer || e.touches.length !== 1) return;
+  const dx = Math.abs(e.touches[0].clientX - lpStartX);
+  const dy = Math.abs(e.touches[0].clientY - lpStartY);
+  if (dx > 10 || dy > 10) {
+    cancelCellLongPress();
+  }
 }
 
 function cancelCellLongPress() {
@@ -671,6 +687,12 @@ function cancelCellLongPress() {
 }
 
 function openLongPressMenu(dateStr: string) {
+  cancelCellLongPress();
+  try {
+    window.getSelection()?.removeAllRanges();
+  } catch {
+    // ignore
+  }
   quickActionDate.value = dateStr;
   selectedDate.value = dateStr;
   showQuickActionSheet.value = true;
@@ -1218,6 +1240,13 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
 }
 .is-christmas .cal-adj-rest-tag {
   color: #B5C1D2;
+}
+.cal-no-callout,
+.cal-no-callout * {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent;
 }
 .cal-viewport {
   touch-action: pan-y;
