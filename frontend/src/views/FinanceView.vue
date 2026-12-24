@@ -139,14 +139,19 @@
       </div>
 
       <div v-else-if="stats" class="space-y-4">
-        <!-- Pale Silk-Blush Revenue Overview Card (Airy pastel; turns Festive Christmas Velvet in Christmas theme) -->
+        <!-- Pale Silk-Blush Revenue Overview Card (Turns Midnight Christmas Luxury Gift Showcase in Christmas theme) -->
         <section class="card-velvet p-5 stagger-item">
-          <img
-            v-if="ui.isChristmas"
-            src="/themes/christmas/gift-ornament.png"
-            alt=""
-            class="pointer-events-none absolute top-[44px] right-4 w-[58px] opacity-85 z-0"
-          />
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/night-gifts-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-75 z-0"
+            />
+            <div
+              class="pointer-events-none absolute inset-0 z-0"
+              style="background: linear-gradient(96deg, rgba(20, 24, 36, 0.96) 0%, rgba(20, 24, 36, 0.86) 54%, rgba(20, 24, 36, 0.25) 100%);"
+            />
+          </template>
           <div class="relative z-10">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5 text-[12px] text-ink-secondary">
@@ -530,8 +535,12 @@ const pieChartRef = ref<HTMLElement | null>(null);
 let barChart: echarts.ECharts | null = null;
 let pieChart: echarts.ECharts | null = null;
 
-// Monochromatic Soft Pale Blush-Champagne Palette (Zero harsh purple/green contrast)
-const pieColors = ['#DF9FB0', '#ECC3CE', '#E6CCB9', '#F2DEE4', '#DDD0D5'];
+// Reactive palette: Soft Pale Blush-Champagne in Rose vs Velvety Crimson-Gold-Spruce in Midnight Christmas
+const pieColors = computed(() =>
+  ui.isChristmas
+    ? ['#DA586E', '#EBBF7C', '#6EB08A', '#B87495', '#7F93B8']
+    : ['#DF9FB0', '#ECC3CE', '#E6CCB9', '#F2DEE4', '#DDD0D5']
+);
 
 const showExpenseModal = ref(false);
 const expenseCategories = ['耗材采购', '交通打车', '助理费用', '推广返点', '工作室杂费', '其他'];
@@ -602,6 +611,7 @@ function renderCharts() {
     const trend = stats.value.trend;
     const isYearView = mode.value === 'all';
     const currentMonthKey = dayjs().format('YYYY-MM');
+    const isXmas = ui.isChristmas;
     barChart.setOption({
       grid: { left: 6, right: 6, top: 18, bottom: 24, containLabel: false },
       tooltip: {
@@ -609,11 +619,12 @@ function renderCharts() {
         axisPointer: { type: 'none' },
         confine: true,
         position: clampTooltipPosition,
-        backgroundColor: 'rgba(58, 36, 45, 0.92)',
-        borderWidth: 0,
+        backgroundColor: isXmas ? 'rgba(20, 25, 38, 0.95)' : 'rgba(58, 36, 45, 0.92)',
+        borderColor: isXmas ? 'rgba(235, 191, 124, 0.35)' : 'transparent',
+        borderWidth: isXmas ? 1 : 0,
         borderRadius: 10,
         padding: [6, 10],
-        textStyle: { color: '#fff', fontSize: 12 },
+        textStyle: { color: '#F5EFE8', fontSize: 12 },
         formatter: (params: any) => {
           const p = params[0];
           const label = isYearView ? `${p.name}月` : p.name;
@@ -625,7 +636,7 @@ function renderCharts() {
         data: trend.map((t) => (isYearView ? t.label.replace('月', '') : t.label)),
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: '#AD96A0', fontSize: isYearView ? 10 : 11, interval: 0 },
+        axisLabel: { color: isXmas ? '#A8B0C4' : '#AD96A0', fontSize: isYearView ? 10 : 11, interval: 0 },
       },
       yAxis: {
         type: 'value',
@@ -641,14 +652,24 @@ function renderCharts() {
               value: t.revenue,
               itemStyle: {
                 color: isHighlighted
-                  ? new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                      { offset: 0, color: '#EAB6C4' },
-                      { offset: 1, color: '#DB98AA' },
-                    ])
-                  : new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                      { offset: 0, color: '#FAF0F3' },
-                      { offset: 1, color: '#F3E1E7' },
-                    ]),
+                  ? new echarts.graphic.LinearGradient(0, 0, 0, 1, isXmas
+                      ? [
+                          { offset: 0, color: '#EBBF7C' },
+                          { offset: 1, color: '#DA586E' },
+                        ]
+                      : [
+                          { offset: 0, color: '#EAB6C4' },
+                          { offset: 1, color: '#DB98AA' },
+                        ])
+                  : new echarts.graphic.LinearGradient(0, 0, 0, 1, isXmas
+                      ? [
+                          { offset: 0, color: '#3E4660' },
+                          { offset: 1, color: '#293044' },
+                        ]
+                      : [
+                          { offset: 0, color: '#FAF0F3' },
+                          { offset: 1, color: '#F3E1E7' },
+                        ]),
                 borderRadius: isYearView ? [6, 6, 6, 6] : [10, 10, 10, 10],
               },
             };
@@ -664,17 +685,19 @@ function renderCharts() {
       pieChart = null;
     }
     if (!pieChart) pieChart = echarts.init(pieChartRef.value);
+    const isXmas = ui.isChristmas;
     pieChart.setOption({
-      color: pieColors,
+      color: pieColors.value,
       tooltip: {
         trigger: 'item',
         confine: true,
         position: clampTooltipPosition,
-        backgroundColor: 'rgba(58, 36, 45, 0.92)',
-        borderWidth: 0,
+        backgroundColor: isXmas ? 'rgba(20, 25, 38, 0.95)' : 'rgba(58, 36, 45, 0.92)',
+        borderColor: isXmas ? 'rgba(235, 191, 124, 0.35)' : 'transparent',
+        borderWidth: isXmas ? 1 : 0,
         borderRadius: 10,
         padding: [6, 10],
-        textStyle: { color: '#fff', fontSize: 12 },
+        textStyle: { color: '#F5EFE8', fontSize: 12 },
         formatter: (p: any) =>
           `${p.name}：${ui.privacyMode ? '¥****' : '¥' + Number(p.value).toLocaleString()} (${p.percent}%)`,
       },
@@ -686,7 +709,7 @@ function renderCharts() {
           avoidLabelOverlap: false,
           label: { show: false },
           labelLine: { show: false },
-          itemStyle: { borderRadius: 8, borderColor: '#FFFFFF', borderWidth: 2.5 },
+          itemStyle: { borderRadius: 8, borderColor: isXmas ? '#1E2433' : '#FFFFFF', borderWidth: 2.5 },
           data: stats.value.breakdown,
         },
       ],
@@ -754,7 +777,9 @@ async function exportCsv() {
 watch([year, month, mode], () => {
   fetchStats();
 });
-watch(() => ui.privacyMode, renderCharts);
+watch([() => ui.privacyMode, () => ui.isChristmas], () => {
+  renderCharts();
+});
 onMounted(async () => {
   try {
     await Promise.all([fetchStats(), fetchAssistantDues()]);

@@ -12,8 +12,8 @@ export function useScrollHeader(threshold = 48) {
 
   const headerStyle = computed(() => {
     const progress = Math.min(1, scrollTop.value / threshold);
-    const bgRgb = ui.isChristmas ? '252, 245, 242' : '253, 245, 248';
-    const borderRgb = ui.isChristmas ? '198, 76, 96' : '220, 153, 170';
+    const bgRgb = ui.isChristmas ? '21, 25, 35' : '253, 245, 248';
+    const borderRgb = ui.isChristmas ? '235, 191, 124' : '220, 153, 170';
     if (progress <= 0.01) {
       return {
         backgroundColor: `rgba(${bgRgb}, 0)`,
@@ -21,8 +21,8 @@ export function useScrollHeader(threshold = 48) {
       };
     }
     return {
-      backgroundColor: `rgba(${bgRgb}, ${progress.toFixed(3)})`,
-      borderBottom: `1px solid rgba(${borderRgb}, ${(progress * 0.14).toFixed(3)})`,
+      backgroundColor: `rgba(${bgRgb}, ${(progress * (ui.isChristmas ? 0.94 : 1)).toFixed(3)})`,
+      borderBottom: `1px solid rgba(${borderRgb}, ${(progress * (ui.isChristmas ? 0.2 : 0.12)).toFixed(3)})`,
     };
   });
 

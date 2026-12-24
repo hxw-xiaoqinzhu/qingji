@@ -18,6 +18,62 @@
       </div>
     </div>
 
+    <!-- Panoramic Executive Midnight Christmas Hero Banner (Shown in Christmas theme) -->
+    <section
+      v-if="adminTheme.isChristmas"
+      class="relative overflow-hidden rounded-2xl border border-[#EBBF7C]/30 p-5 sm:p-6 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)]"
+      style="background: #171C28;"
+    >
+      <img
+        src="/themes/christmas/night-village-banner.jpg"
+        alt=""
+        class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-75"
+      />
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: linear-gradient(96deg, rgba(19, 23, 34, 0.96) 0%, rgba(19, 23, 34, 0.82) 52%, rgba(19, 23, 34, 0.28) 100%);"
+      />
+      <img
+        src="/themes/christmas/night-lantern.png"
+        alt=""
+        class="pointer-events-none absolute -top-1 right-4 w-[66px] opacity-90 drop-shadow-[0_6px_16px_rgba(240,190,108,0.45)]"
+      />
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="min-w-0 max-w-xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DA586E]/25 border border-[#EBBF7C]/35 text-[11px] font-semibold tracking-wider text-[#F4CE90]">
+            <span>🎄 MERRY CHRISTMAS · ATELIER CONSOLE</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[#FAF4EC] mt-2.5">
+            圣诞星夜快乐 · 晴记超管全局工作台
+          </h2>
+          <p class="text-xs sm:text-sm text-[#C9CEDD] mt-1.5 leading-relaxed">
+            已为您点亮淡黑鎏金圣诞限定皮肤与飘雪星光。实时洞察全平台
+            <span class="text-[#F4CE90] font-semibold tabular-nums">{{ data?.kpis.totalUsers ?? '-' }}</span> 位化妆师工作室、
+            <span class="text-[#F4CE90] font-semibold tabular-nums">{{ data?.kpis.totalOrders ?? '-' }}</span> 笔有效档期与资金流水。
+          </p>
+        </div>
+
+        <!-- Twin Couture Midnight Art Preview Frames -->
+        <div class="hidden sm:flex items-center gap-3 shrink-0 pr-10">
+          <div class="w-[96px] h-[96px] rounded-2xl overflow-hidden border border-[#EBBF7C]/40 shadow-xl rotate-[-2deg]">
+            <img
+              src="/themes/christmas/night-vanity-square.jpg"
+              alt="圣诞烛光化妆台"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="w-[96px] h-[96px] rounded-2xl overflow-hidden border border-[#EBBF7C]/40 shadow-xl rotate-[2deg]">
+            <img
+              src="/themes/christmas/night-gifts-square.jpg"
+              alt="圣诞红丝绒礼盒"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Skeleton Screen while initial loading -->
     <template v-if="loading && !data">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -128,8 +184,18 @@
             <p class="text-xs text-zinc-500 mt-0.5">按天统计全平台收款流水与日常开支</p>
           </div>
           <div class="flex items-center gap-3 text-xs text-zinc-500">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-900" />实收</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-300" />开支</span>
+            <span class="flex items-center gap-1.5">
+              <span
+                class="w-2.5 h-2.5 rounded-sm"
+                :style="{ backgroundColor: adminTheme.isChristmas ? '#DA586E' : adminTheme.isDark ? '#FAFAFA' : '#18181B' }"
+              />实收
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span
+                class="w-2.5 h-2.5 rounded-sm"
+                :style="{ backgroundColor: adminTheme.isChristmas ? '#EBBF7C' : adminTheme.isDark ? '#52525B' : '#D4D4D8' }"
+              />开支
+            </span>
           </div>
         </div>
         <div ref="chartEl" class="w-full h-64" />
@@ -291,12 +357,14 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import * as echarts from 'echarts';
 import dayjs from 'dayjs';
 import { Activity, Database, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import { useAdminThemeStore } from '@/stores/adminTheme';
 
+const adminTheme = useAdminThemeStore();
 const loading = ref(true);
 const data = ref<any>(null);
 const chartEl = ref<HTMLElement | null>(null);
@@ -326,47 +394,73 @@ function fmtTime(t: string) {
 
 function renderChart() {
   if (!chartEl.value || !data.value?.trend) return;
+  if (chartInstance && chartInstance.getDom() !== chartEl.value) {
+    chartInstance.dispose();
+    chartInstance = null;
+  }
   if (!chartInstance) {
     chartInstance = echarts.init(chartEl.value);
   }
   const trend = data.value.trend as Array<{ date: string; income: number; expense: number; orders: number }>;
+  const mode = adminTheme.theme;
+  const isXmas = mode === 'christmas';
+  const isDark = mode === 'dark';
+
   chartInstance.setOption({
     tooltip: {
       trigger: 'axis',
-      backgroundColor: '#18181B',
-      borderColor: '#27272A',
+      backgroundColor: isXmas ? 'rgba(20, 25, 38, 0.96)' : '#18181B',
+      borderColor: isXmas ? 'rgba(235, 191, 124, 0.35)' : '#27272A',
+      borderWidth: 1,
       textStyle: { color: '#FAFAFA', fontSize: 12 },
     },
     grid: { left: 46, right: 16, top: 14, bottom: 26 },
     xAxis: {
       type: 'category',
       data: trend.map((t) => t.date.slice(5)),
-      axisLine: { lineStyle: { color: '#E4E4E7' } },
-      axisLabel: { color: '#71717A', fontSize: 11 },
+      axisLine: { lineStyle: { color: isXmas ? 'rgba(235,191,124,0.2)' : isDark ? '#27272A' : '#E4E4E7' } },
+      axisLabel: { color: isXmas ? '#A8B0C4' : isDark ? '#A1A1AA' : '#71717A', fontSize: 11 },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: '#F4F4F5' } },
-      axisLabel: { color: '#71717A', fontSize: 11 },
+      splitLine: { lineStyle: { color: isXmas ? 'rgba(235,191,124,0.1)' : isDark ? '#222226' : '#F4F4F5' } },
+      axisLabel: { color: isXmas ? '#A8B0C4' : isDark ? '#A1A1AA' : '#71717A', fontSize: 11 },
     },
     series: [
       {
         name: '实收 (¥)',
         type: 'bar',
         barMaxWidth: 12,
-        itemStyle: { color: '#18181B', borderRadius: [3, 3, 0, 0] },
+        itemStyle: {
+          color: isXmas
+            ? new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#E8687E' },
+                { offset: 1, color: '#BD344C' },
+              ])
+            : isDark
+              ? '#FAFAFA'
+              : '#18181B',
+          borderRadius: [3, 3, 0, 0],
+        },
         data: trend.map((t) => t.income),
       },
       {
         name: '开支 (¥)',
         type: 'bar',
         barMaxWidth: 12,
-        itemStyle: { color: '#D4D4D8', borderRadius: [3, 3, 0, 0] },
+        itemStyle: {
+          color: isXmas ? '#EBBF7C' : isDark ? '#52525B' : '#D4D4D8',
+          borderRadius: [3, 3, 0, 0],
+        },
         data: trend.map((t) => t.expense),
       },
     ],
   });
 }
+
+watch(() => adminTheme.theme, () => {
+  renderChart();
+});
 
 function handleResize() {
   chartInstance?.resize();

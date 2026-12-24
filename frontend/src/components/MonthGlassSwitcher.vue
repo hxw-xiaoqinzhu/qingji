@@ -1,5 +1,5 @@
 <template>
-  <div class="inline-flex items-center gap-1.5 select-none">
+  <div class="inline-flex items-center gap-1.5 select-none" :class="{ 'is-christmas': ui.isChristmas }">
     <!-- iOS 27 Liquid Glass Month Stepper with Vertical Odometer Rolling Digits -->
     <div class="ios27-month-track p-[2px] rounded-full inline-flex items-center">
       <!-- Previous Month / Year -->
@@ -19,7 +19,7 @@
         v-if="yearOnly"
         class="px-2.5 min-w-[92px] flex items-end justify-center whitespace-nowrap tabular-nums"
       >
-        <div class="inline-flex items-center text-[20px] font-bold text-[#3D3236] tracking-tight leading-none">
+        <div class="month-main-num inline-flex items-center text-[20px] font-bold text-[#3D3236] tracking-tight leading-none">
           <span
             v-for="(digit, idx) in yearDigits"
             :key="'yo-' + idx"
@@ -35,13 +35,13 @@
             </span>
           </span>
         </div>
-        <span class="text-[12px] font-semibold text-[#5E4D53] ml-0.5 mb-[2.5px] leading-none">年</span>
+        <span class="month-unit text-[12px] font-semibold text-[#5E4D53] ml-0.5 mb-[2.5px] leading-none">年</span>
       </div>
 
       <!-- Odometer Rolling Digits: Large Month + Small Year -->
       <div v-else class="px-2.5 min-w-[92px] flex items-end justify-center whitespace-nowrap tabular-nums">
         <!-- Month Vertical Roller (Leading zero smoothly collapses for months 1-9) -->
-        <div class="inline-flex items-center text-[20px] font-bold text-[#3D3236] tracking-tight leading-none">
+        <div class="month-main-num inline-flex items-center text-[20px] font-bold text-[#3D3236] tracking-tight leading-none">
           <span
             v-for="(digit, idx) in monthDigits"
             :key="'m-' + idx"
@@ -59,10 +59,10 @@
           </span>
         </div>
 
-        <span class="text-[12px] font-semibold text-[#5E4D53] ml-0.5 mb-[2.5px] leading-none">月</span>
+        <span class="month-unit text-[12px] font-semibold text-[#5E4D53] ml-0.5 mb-[2.5px] leading-none">月</span>
 
         <!-- Year 4-Digit Vertical Roller -->
-        <div class="inline-flex items-center text-[11px] font-medium text-[#B89AA5] ml-1.5 mb-[2px] leading-none">
+        <div class="month-year-num inline-flex items-center text-[11px] font-medium text-[#B89AA5] ml-1.5 mb-[2px] leading-none">
           <span
             v-for="(digit, idx) in yearDigits"
             :key="'y-' + idx"
@@ -109,6 +109,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import dayjs from 'dayjs';
+import { useUiStore } from '@/stores/ui';
+
+const ui = useUiStore();
 
 const props = defineProps<{
   year: number;
@@ -208,5 +211,32 @@ function step(delta: number) {
   flex-direction: column;
   will-change: transform;
   transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft-Dark Midnight Christmas Adaptation */
+.is-christmas .ios27-month-track {
+  background: linear-gradient(180deg, rgba(33, 39, 55, 0.9) 0%, rgba(23, 28, 41, 0.88) 100%);
+  border: 1px solid rgba(235, 191, 124, 0.24);
+  box-shadow:
+    0 6px 16px -4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 240, 212, 0.1);
+}
+.is-christmas .ios27-month-btn {
+  background: linear-gradient(180deg, rgba(46, 54, 74, 0.96) 0%, rgba(32, 38, 54, 0.94) 100%);
+  color: #F5EFE8;
+  border: 1px solid rgba(235, 191, 124, 0.26);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.is-christmas .ios27-month-btn:active {
+  color: #F0C686;
+}
+.is-christmas .month-main-num {
+  color: #F5EFE8;
+}
+.is-christmas .month-unit {
+  color: #EBBF7C;
+}
+.is-christmas .month-year-num {
+  color: #9DA6BC;
 }
 </style>

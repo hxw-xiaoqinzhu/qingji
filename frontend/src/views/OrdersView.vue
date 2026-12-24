@@ -110,7 +110,11 @@
           <div
             v-if="tomorrowOrders.length > 0"
             class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2"
-            style="background: linear-gradient(135deg, #FFF7FA 0%, #FFFFFF 100%);"
+            :style="
+              ui.isChristmas
+                ? 'background: linear-gradient(135deg, rgba(44, 34, 48, 0.92) 0%, rgba(28, 33, 47, 0.92) 100%);'
+                : 'background: linear-gradient(135deg, #FFF7FA 0%, #FFFFFF 100%);'
+            "
           >
             <div class="min-w-0">
               <div class="text-[12px] font-semibold text-brand-deep">
@@ -130,7 +134,11 @@
           <div
             v-if="overdueBalanceOrders.length > 0"
             class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2"
-            style="background: linear-gradient(135deg, #FFFBF5 0%, #FFFFFF 100%);"
+            :style="
+              ui.isChristmas
+                ? 'background: linear-gradient(135deg, rgba(50, 42, 32, 0.92) 0%, rgba(28, 33, 47, 0.92) 100%);'
+                : 'background: linear-gradient(135deg, #FFFBF5 0%, #FFFFFF 100%);'
+            "
           >
             <div class="min-w-0">
               <div class="text-[12px] font-semibold text-[#A16207]">

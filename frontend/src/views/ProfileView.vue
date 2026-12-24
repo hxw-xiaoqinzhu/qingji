@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full flex flex-col overflow-hidden">
+  <div class="h-full flex flex-col overflow-hidden" :class="{ 'profile-christmas': ui.isChristmas }">
     <!-- Scrollable Studio Workbench (Adaptive safe-area top spacing, no top header bar) -->
     <div
       class="scroll-pane no-scrollbar px-4 pb-8 space-y-4"
@@ -75,28 +75,32 @@
         :class="{ 'is-christmas': ui.isChristmas }"
         @click="openProfileEditor"
       >
-        <!-- Soft Ambient Light Blooms -->
-        <div class="hero-orb hero-orb-1" aria-hidden="true" />
-        <div class="hero-orb hero-orb-2" aria-hidden="true" />
-
-        <!-- Christmas Boutique Hero Corner Art or Rose Sparkle Watermark (tucked cleanly in lower-right breathing room) -->
-        <img
-          v-if="ui.isChristmas"
-          src="/themes/christmas/mini-tree.png"
-          alt=""
-          class="pointer-events-none absolute right-2 bottom-9 w-[42px] opacity-40"
-        />
-        <svg
-          v-else
-          class="pointer-events-none absolute right-3 top-2.5 w-16 h-16 opacity-[0.45]"
-          viewBox="0 0 80 80"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M52 12L54.8 21.2L64 24L54.8 26.8L52 36L49.2 26.8L40 24L49.2 21.2L52 12Z" fill="#E8BCC9" />
-          <path d="M26 42L27.6 47.4L33 49L27.6 50.6L26 56L24.4 50.6L19 49L24.4 47.4L26 42Z" fill="#EFD3BC" />
-          <circle cx="62" cy="48" r="2.2" fill="#E9C2CE" />
-        </svg>
+        <!-- Soft Ambient Light Blooms (Rose) OR Dior Candlelit Bridal Vanity Hero Art (Midnight Christmas) -->
+        <template v-if="ui.isChristmas">
+          <img
+            src="/themes/christmas/night-vanity-hero.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-80"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(22, 26, 38, 0.96) 0%, rgba(22, 26, 38, 0.84) 56%, rgba(22, 26, 38, 0.24) 100%);"
+          />
+        </template>
+        <template v-else>
+          <div class="hero-orb hero-orb-1" aria-hidden="true" />
+          <div class="hero-orb hero-orb-2" aria-hidden="true" />
+          <svg
+            class="pointer-events-none absolute right-3 top-2.5 w-16 h-16 opacity-[0.45]"
+            viewBox="0 0 80 80"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M52 12L54.8 21.2L64 24L54.8 26.8L52 36L49.2 26.8L40 24L49.2 21.2L52 12Z" fill="#E8BCC9" />
+            <path d="M26 42L27.6 47.4L33 49L27.6 50.6L26 56L24.4 50.6L19 49L24.4 47.4L26 42Z" fill="#EFD3BC" />
+            <circle cx="62" cy="48" r="2.2" fill="#E9C2CE" />
+          </svg>
+        </template>
 
         <div class="relative z-10">
           <div class="flex items-center gap-3.5">
@@ -106,7 +110,7 @@
                 v-if="ui.isChristmas"
                 src="/themes/christmas/gingerbread-wreath.png"
                 alt=""
-                class="pointer-events-none absolute -inset-[12px] w-[92px] h-[92px] max-w-none object-contain z-20 drop-shadow-[0_3px_6px_rgba(120,40,56,0.2)]"
+                class="pointer-events-none absolute -inset-[12px] w-[92px] h-[92px] max-w-none object-contain z-20 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
               />
               <div class="avatar-ring">
                 <StudioAvatar :src="auth.user?.avatarUrl" :size="62" rounded-class="rounded-full" />
@@ -138,12 +142,12 @@
           </div>
 
           <!-- Whisper Greeting Strip -->
-          <div class="mt-4 pt-3 border-t border-[#F1E1E7]/75 flex items-center justify-between text-[11px]">
-            <span class="inline-flex items-center gap-1.5 text-[#9B7380] font-medium">
-              <Sparkles class="w-3 h-3 text-[#C98A9D]" />
-              <span>{{ timeGreeting }}</span>
+          <div class="mt-4 pt-3 border-t border-[#F1E1E7]/75 flex items-center justify-between gap-2 text-[11px]">
+            <span class="inline-flex items-center gap-1.5 text-[#9B7380] font-medium min-w-0">
+              <Sparkles class="w-3 h-3 text-[#C98A9D] shrink-0" />
+              <span class="truncate">{{ timeGreeting }}</span>
             </span>
-            <span class="text-[#B69BA4]">轻点自定义头像与签名</span>
+            <span class="text-[#B69BA4] shrink-0 whitespace-nowrap">轻点自定义名片</span>
           </div>
         </div>
       </section>
@@ -162,10 +166,10 @@
               <div class="font-medium text-ink flex items-center gap-1.5">
                 <span>主题皮肤</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand-deep">
-                  {{ ui.isChristmas ? '🎄 圣诞雪夜' : '🌸 经典柔粉' }}
+                  {{ ui.isChristmas ? '🎄 圣诞星夜' : '🌸 经典柔粉' }}
                 </span>
               </div>
-              <div class="text-[11px] text-ink-muted truncate">云端同步多设备 · 支持圣诞飘雪与全套节日素材</div>
+              <div class="text-[11px] text-ink-muted truncate">云端同步多设备 · 淡黑圣诞星夜与全套高定素材</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
@@ -173,7 +177,7 @@
 
         <button type="button" class="menu-row" @click="router.push('/profile/packages')">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <IconLipstick :size="19" />
             </span>
             <div class="text-left">
@@ -186,7 +190,7 @@
 
         <button type="button" class="menu-row" @click="openClients">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <IconVanityMirror :size="19" />
             </span>
             <div class="text-left">
@@ -199,7 +203,7 @@
 
         <button type="button" class="menu-row" @click="openChecklistTpl">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <IconCosmeticCase :size="19" />
             </span>
             <div class="text-left">
@@ -212,7 +216,7 @@
 
         <button type="button" class="menu-row" @click="openNoticeTpl">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <IconLoveNote :size="19" />
             </span>
             <div class="text-left">
@@ -229,7 +233,7 @@
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">分享与同步</div>
         <button type="button" class="menu-row" @click="previewPublicSchedule">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <IconPosterCard :size="19" />
             </span>
             <div class="text-left">
@@ -242,7 +246,7 @@
 
         <button type="button" class="menu-row" @click="copyIcsLink">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <IconCalendarSync :size="19" />
             </span>
             <div class="text-left">
@@ -255,7 +259,7 @@
 
         <button type="button" class="menu-row" @click="openShortcutSheet">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <Zap class="w-[18px] h-[18px]" />
             </span>
             <div class="text-left">
@@ -272,7 +276,7 @@
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">账号与安全</div>
         <button type="button" class="menu-row" @click="openPasswordSheet">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <KeyRound class="w-[18px] h-[18px]" />
             </span>
             <span class="font-medium text-ink">修改密码</span>
@@ -281,7 +285,7 @@
         </button>
         <button type="button" class="menu-row" @click="openSessions">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <Smartphone class="w-[18px] h-[18px]" />
             </span>
             <span class="font-medium text-ink">登录设备</span>
@@ -290,7 +294,7 @@
         </button>
         <button type="button" class="menu-row" @click="openRecycleBin">
           <div class="flex items-center gap-3">
-            <span class="icon-squircle" style="background: #FAF0F3; color: #AD7485">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
               <Trash2 class="w-[18px] h-[18px]" />
             </span>
             <span class="font-medium text-ink">回收站</span>
@@ -1483,7 +1487,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ maxHeight: '88vh', backgroundColor: ui.isChristmas ? '#FCF6F2' : '#FDF8FA' }"
+      :style="{ maxHeight: '88vh', backgroundColor: ui.isChristmas ? '#181D2A' : '#FDF8FA' }"
     >
       <div class="p-5 pb-safe-sheet space-y-4">
         <div class="sheet-grabber" />
@@ -1510,7 +1514,7 @@
           <button
             type="button"
             class="relative overflow-hidden rounded-[22px] p-4 text-left transition-all pressable border-2"
-            :class="ui.userTheme === 'rose' ? 'border-[#DC99AA] shadow-[0_10px_24px_-12px_rgba(220,153,170,0.45)]' : 'border-white/90'"
+            :class="ui.userTheme === 'rose' ? 'border-[#DC99AA] shadow-[0_10px_24px_-12px_rgba(220,153,170,0.45)]' : 'border-black/5'"
             style="background: linear-gradient(145deg, #FDF5F8 0%, #FFFFFF 55%, #FAF2EC 100%)"
             @click="selectTheme('rose')"
           >
@@ -1527,56 +1531,73 @@
                 </div>
                 <p class="text-[11.5px] text-[#8A7B81] mt-1">晴记原版丝缎柔粉 + 轻盈玻光气泡，温柔耐看</p>
                 <div class="flex items-center gap-1.5 mt-2.5">
-                  <span class="w-4 h-4 rounded-full bg-[#FDF5F8] border border-black/10" />
-                  <span class="w-4 h-4 rounded-full bg-[#DC99AA]" />
-                  <span class="w-4 h-4 rounded-full bg-[#F0C8D2]" />
-                  <span class="w-4 h-4 rounded-full bg-[#B08D79]" />
+                  <span class="w-4 h-4 rounded-full border border-black/10" style="background: #FDF5F8" />
+                  <span class="w-4 h-4 rounded-full" style="background: #DC99AA" />
+                  <span class="w-4 h-4 rounded-full" style="background: #F0C8D2" />
+                  <span class="w-4 h-4 rounded-full" style="background: #B08D79" />
                 </div>
               </div>
-              <div class="w-[74px] h-[64px] rounded-2xl bg-white/90 border border-[#F2DCE4] flex flex-col items-center justify-center shrink-0">
+              <div class="w-[74px] h-[64px] rounded-2xl bg-[#FFF6F9] border border-[#F2DCE4] flex flex-col items-center justify-center shrink-0">
                 <span class="text-[22px]">🎀</span>
                 <span class="text-[9.5px] text-[#AD7485] mt-0.5 font-medium">ROSE</span>
               </div>
             </div>
           </button>
 
-          <!-- Card 2: Luxury Christmas Boutique Edition -->
+          <!-- Card 2: Soft-Dark Midnight Christmas Luxury Edition -->
           <button
             type="button"
             class="relative overflow-hidden rounded-[22px] p-4 text-left transition-all pressable border-2"
-            :class="ui.userTheme === 'christmas' ? 'border-[#C64C60] shadow-[0_12px_28px_-12px_rgba(198,76,96,0.45)]' : 'border-white/90'"
-            style="background: linear-gradient(145deg, #FCF3EE 0%, #FFFBF8 52%, #F3F7F4 100%)"
+            :class="
+              ui.userTheme === 'christmas'
+                ? 'border-[#EBBF7C] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]'
+                : 'border-[#2E3548]'
+            "
+            style="background: #171C28"
             @click="selectTheme('christmas')"
           >
             <img
-              src="/themes/christmas/christmas-hero-bg.png"
+              src="/themes/christmas/night-village-banner.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-55"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(100deg, rgba(19, 23, 35, 0.94) 0%, rgba(21, 25, 36, 0.80) 58%, rgba(21, 25, 36, 0.32) 100%);"
             />
             <div class="relative z-10 flex items-center justify-between gap-3">
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="text-[15.5px] font-semibold text-[#38292C]">🎄 圣诞雪夜限定</span>
+                  <span class="text-[15.5px] font-semibold text-[#F6EFE6]">🎄 圣诞星夜（淡黑限定）</span>
                   <span
                     v-if="ui.userTheme === 'christmas'"
-                    class="px-2 py-0.5 rounded-full bg-[#C64C60] text-white text-[10px] font-semibold"
+                    class="px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold"
                   >
                     使用中
                   </span>
                 </div>
-                <p class="text-[11.5px] text-[#7D6167] mt-1">
-                  奶油红金 · 10 组定制手绘圣诞插画 + 60fps 飘雪 + 圣诞限定确认函与年度海报
+                <p class="text-[11.5px] text-[#C8C3BE] mt-1 leading-relaxed">
+                  淡黑鎏金星夜 · 定制高定烛光梳妆台 &amp; 礼盒油画 + 挂灯飘雪 + 圣诞限定确认函与年度海报
                 </p>
                 <div class="flex items-center gap-1.5 mt-2.5">
-                  <span class="w-4 h-4 rounded-full bg-[#FCF5F2] border border-black/10" />
-                  <span class="w-4 h-4 rounded-full bg-[#C64C60]" />
-                  <span class="w-4 h-4 rounded-full bg-[#4E7A62]" />
-                  <span class="w-4 h-4 rounded-full bg-[#DFB27A]" />
+                  <span class="w-4 h-4 rounded-full bg-[#151923] border border-white/25" />
+                  <span class="w-4 h-4 rounded-full bg-[#DA586E]" />
+                  <span class="w-4 h-4 rounded-full bg-[#EBBF7C]" />
+                  <span class="w-4 h-4 rounded-full bg-[#6EB08A]" />
                 </div>
               </div>
-              <div class="relative w-[78px] h-[72px] shrink-0 flex items-center justify-center">
-                <img src="/themes/christmas/mini-tree.png" alt="圣诞树" class="w-[62px] h-[68px] object-contain drop-shadow-sm" />
-                <img src="/themes/christmas/gift-ornament.png" alt="圣诞礼盒" class="w-[34px] h-[34px] object-contain absolute -bottom-1 -left-1" />
+              <!-- Twin Miniature High-Fashion Artwork Previews -->
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <img
+                  src="/themes/christmas/night-vanity-square.jpg"
+                  alt="圣诞烛光化妆台"
+                  class="w-[54px] h-[38px] rounded-[10px] object-cover border border-[#EBBF7C]/40 shadow-md"
+                />
+                <img
+                  src="/themes/christmas/night-gifts-square.jpg"
+                  alt="圣诞红丝绒礼盒"
+                  class="w-[54px] h-[38px] rounded-[10px] object-cover border border-[#EBBF7C]/40 shadow-md"
+                />
               </div>
             </div>
           </button>
@@ -1594,7 +1615,7 @@
           <van-switch
             :model-value="ui.snowEnabled"
             size="20px"
-            :active-color="ui.isChristmas ? '#C64C60' : '#DC99AA'"
+            :active-color="ui.isChristmas ? '#DA586E' : '#DC99AA'"
             @update:model-value="toggleSnow"
           />
         </div>
@@ -1698,7 +1719,7 @@ const ui = useUiStore();
 // Time-aware playful greeting for hero card
 const timeGreeting = computed(() => {
   if (ui.isChristmas) {
-    return 'Merry Christmas · 愿今冬每场妆造皆闪耀 🎄';
+    return '圣诞星夜 · 愿每场妆造皆闪耀 🎄';
   }
   const hour = new Date().getHours();
   if (hour < 6) return '凌晨出妆辛苦啦 · 星光伴你同行';
@@ -1715,7 +1736,7 @@ async function selectTheme(theme: 'rose' | 'christmas') {
   ui.setUserTheme(theme);
   try {
     await auth.updateProfile({ theme });
-    showToast(theme === 'christmas' ? '🎄 已切换至圣诞雪夜限定主题' : '🌸 已切换回经典柔粉主题');
+    showToast(theme === 'christmas' ? '🎄 已切换至淡黑圣诞星夜主题' : '🌸 已切换回经典柔粉主题');
   } catch {
     showToast('本地已切换，云端同步稍后重试');
   }
@@ -2473,15 +2494,24 @@ async function emptyRecycleBin() {
 }
 .hero-studio-card.is-christmas {
   background: linear-gradient(
-    140deg,
-    rgba(253, 243, 238, 0.96) 0%,
-    rgba(255, 253, 251, 0.95) 52%,
-    rgba(244, 248, 245, 0.94) 100%
+    145deg,
+    #1B2030 0%,
+    #161A26 56%,
+    #211B29 100%
   );
-  border: 1px solid rgba(240, 218, 204, 0.92);
+  border: 1px solid rgba(235, 191, 124, 0.28);
   box-shadow:
-    0 12px 30px -16px rgba(178, 84, 96, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    0 18px 36px -14px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 240, 212, 0.14);
+}
+.profile-christmas .avatar-ring {
+  background: linear-gradient(135deg, #EBBF7C 0%, #DA586E 52%, #2B2234 100%);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.56);
+}
+.profile-christmas .icon-squircle {
+  background: rgba(235, 191, 124, 0.11);
+  border: 1px solid rgba(235, 191, 124, 0.16);
+  color: #F0C686;
 }
 .hero-orb {
   position: absolute;

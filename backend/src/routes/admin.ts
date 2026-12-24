@@ -260,6 +260,15 @@ router.post('/logout', requireAdminAuth({ allowPwdChangeOnly: true }), async (re
   res.json({ success: true });
 });
 
+// Public admin appearance bootstrap (safe non-sensitive theme preference for login screen)
+router.get('/appearance', async (_req: Request, res: Response) => {
+  const cfg = await getSystemConfig();
+  res.json({
+    adminTheme: cfg.adminTheme,
+    adminSnowEnabled: cfg.adminSnowEnabled,
+  });
+});
+
 // ============================================================
 // All endpoints below require FULL super-admin permission
 // ============================================================
@@ -1397,6 +1406,23 @@ router.post('/uploads/clean-orphans', async (req: AdminRequest, res: Response) =
 // ============================================================
 // 7. System Config & Audit Logs
 // ============================================================
+
+router.put('/appearance', async (req: AdminRequest, res: Response) => {
+  try {
+    const { adminTheme, adminSnowEnabled } = req.body || {};
+    const updated = await updateSystemConfig({
+      ...(adminTheme === 'light' || adminTheme === 'dark' || adminTheme === 'christmas' ? { adminTheme } : {}),
+      ...(typeof adminSnowEnabled === 'boolean' ? { adminSnowEnabled } : {}),
+    });
+    res.json({
+      adminTheme: updated.adminTheme,
+      adminSnowEnabled: updated.adminSnowEnabled,
+    });
+  } catch (err) {
+    console.error('Admin update appearance error:', err);
+    res.status(500).json({ error: '保存后台主题失败' });
+  }
+});
 
 router.get('/config', async (_req: AdminRequest, res: Response) => {
   const [config, themeGroups] = await Promise.all([

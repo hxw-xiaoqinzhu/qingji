@@ -3,10 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#18181B" />
+    <meta name="theme-color" content="#FAFAFA" />
     <link rel="icon" type="image/svg+xml" href="/admin/favicon.svg" />
     <link rel="shortcut icon" type="image/svg+xml" href="/admin/favicon.svg" />
     <title>晴记 · 超管控制台</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('qj_admin_theme');
+          if (t === 'dark') {
+            document.documentElement.classList.add('admin-dark');
+            var m1 = document.querySelector('meta[name="theme-color"]');
+            if (m1) m1.setAttribute('content', '#09090B');
+          } else if (t === 'christmas') {
+            document.documentElement.classList.add('admin-christmas');
+            var m2 = document.querySelector('meta[name="theme-color"]');
+            if (m2) m2.setAttribute('content', '#131722');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#FAFAFA] text-zinc-950 antialiased">
     <div id="app"></div>

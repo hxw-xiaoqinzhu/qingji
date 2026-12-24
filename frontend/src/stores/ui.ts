@@ -6,7 +6,7 @@ import type { AppThemeId } from '@/types';
 
 const THEME_META_COLOR: Record<AppThemeId, string> = {
   rose: '#FDF5F8',
-  christmas: '#FCF5F2',
+  christmas: '#151923',
 };
 
 export const useUiStore = defineStore('ui', () => {

@@ -71,16 +71,21 @@
           class="card-soft p-5 relative overflow-hidden stagger-item"
           :style="
             ui.isChristmas
-              ? 'background: linear-gradient(160deg, rgba(253,242,237,0.96) 0%, rgba(255,255,255,0.96) 48%)'
+              ? 'background: linear-gradient(155deg, rgba(35,41,58,0.96) 0%, rgba(23,28,40,0.96) 62%)'
               : 'background: linear-gradient(160deg, rgba(254,239,244,0.95) 0%, rgba(255,255,255,0.96) 48%)'
           "
         >
-          <img
-            v-if="ui.isChristmas"
-            src="/themes/christmas/gift-ornament.png"
-            alt=""
-            class="pointer-events-none absolute right-3 top-[66px] w-[52px] opacity-35"
-          />
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/night-vanity-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-38"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(96deg, rgba(23,28,40,0.96) 0%, rgba(23,28,40,0.82) 56%, rgba(23,28,40,0.28) 100%);"
+            />
+          </template>
           <div class="relative z-10 flex items-start justify-between">
             <div class="flex items-center gap-3">
               <button
@@ -127,7 +132,7 @@
           </div>
 
           <!-- Connected 3-Node Morning Prep Countdown -->
-          <div class="mt-4 rounded-[20px] bg-white p-4 border border-brand/10 shadow-sm">
+          <div class="relative z-10 mt-4 rounded-[20px] bg-white p-4 border border-brand/10 shadow-sm">
             <div class="flex items-center justify-between text-[11px] text-brand-deep font-medium mb-3">
               <span class="flex items-center gap-1">
                 <IconTabItinerary :size="14" class="text-brand" />
@@ -139,11 +144,18 @@
             <div class="relative grid grid-cols-3 gap-2 text-center">
               <div
                 class="absolute top-3.5 left-[18%] right-[18%] h-[2px] pointer-events-none"
-                style="background: linear-gradient(90deg, #F5E1E7 0%, #DF9FB0 100%)"
+                :style="
+                  ui.isChristmas
+                    ? 'background: linear-gradient(90deg, rgba(235,191,124,0.25) 0%, #DA586E 100%)'
+                    : 'background: linear-gradient(90deg, #F5E1E7 0%, #DF9FB0 100%)'
+                "
               />
 
               <div class="relative z-10 flex flex-col items-center">
-                <span class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 border-white shadow-sm">
+                <span
+                  class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 shadow-sm"
+                  :class="ui.isChristmas ? 'border-[#252C3E]' : 'border-white'"
+                >
                   <IconRestMoon :size="14" />
                 </span>
                 <div class="text-[15px] font-semibold text-ink tabular-nums">{{ wakeUpTime }}</div>
@@ -151,7 +163,10 @@
               </div>
 
               <div class="relative z-10 flex flex-col items-center">
-                <span class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 border-white shadow-sm">
+                <span
+                  class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 shadow-sm"
+                  :class="ui.isChristmas ? 'border-[#252C3E]' : 'border-white'"
+                >
                   <IconPearlPin :size="14" />
                 </span>
                 <div class="text-[15px] font-semibold text-ink tabular-nums">{{ leaveTime }}</div>
@@ -159,7 +174,10 @@
               </div>
 
               <div class="relative z-10 flex flex-col items-center">
-                <span class="w-7 h-7 rounded-full btn-rose text-white flex items-center justify-center mb-1.5 border-2 border-white shadow-sm">
+                <span
+                  class="w-7 h-7 rounded-full btn-rose text-white flex items-center justify-center mb-1.5 border-2 shadow-sm"
+                  :class="ui.isChristmas ? 'border-[#252C3E]' : 'border-white'"
+                >
                   <IconLipstick :size="14" />
                 </span>
                 <div class="text-[15px] font-semibold text-brand-deep tabular-nums">{{ order.startTime }}</div>
@@ -169,7 +187,7 @@
           </div>
 
           <!-- One-Tap Navigation, Call & WeChat Next-Day Bridal Reminder -->
-          <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <div class="relative z-10 grid grid-cols-2 gap-2.5 mt-4">
             <a
               :href="mapUrl"
               target="_blank"
@@ -191,7 +209,7 @@
 
           <button
             type="button"
-            class="mt-2.5 w-full btn-unified bg-brand-soft/90 text-brand-deep border border-brand/20 text-[13px] !h-[38px]"
+            class="relative z-10 mt-2.5 w-full btn-unified bg-brand-soft/90 text-brand-deep border border-brand/20 text-[13px] !h-[38px]"
             @click="copyWechatReminder"
           >
             <MessageCircleHeart class="w-4 h-4 shrink-0" />
@@ -209,8 +227,12 @@
           <div class="h-2 rounded-full bg-brand-soft overflow-hidden mb-3">
             <div
               class="h-full rounded-full transition-transform duration-500 ease-ios origin-left"
-              style="background: linear-gradient(90deg, #F0CBD5 0%, #DF9FB0 100%)"
-              :style="{ transform: `scaleX(${paidRatio / 100})` }"
+              :style="{
+                background: ui.isChristmas
+                  ? 'linear-gradient(90deg, #DA586E 0%, #EBBF7C 100%)'
+                  : 'linear-gradient(90deg, #F0CBD5 0%, #DF9FB0 100%)',
+                transform: `scaleX(${paidRatio / 100})`,
+              }"
             />
           </div>
 
@@ -226,7 +248,10 @@
             <span class="text-ink-secondary">心意减免</span>
             <span class="text-status-locked-text">-{{ ui.formatMoney(order.discount) }}</span>
           </div>
-          <div class="pt-2.5 mt-2 flex justify-between font-semibold" style="border-top: 1px dashed #F2DCE4">
+          <div
+            class="pt-2.5 mt-2 flex justify-between font-semibold"
+            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.22)' : '1px dashed #F2DCE4' }"
+          >
             <span class="text-ink">订单总额</span>
             <span class="text-ink text-[17px]">{{ ui.formatMoney(order.totalAmount) }}</span>
           </div>

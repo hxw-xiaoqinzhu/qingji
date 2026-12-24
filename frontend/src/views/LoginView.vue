@@ -1,22 +1,31 @@
 <template>
-  <div class="login-page relative h-full scroll-pane no-scrollbar overflow-x-hidden flex flex-col">
+  <div class="login-page relative h-full scroll-pane no-scrollbar overflow-x-hidden flex flex-col" :class="{ 'is-christmas': ui.isChristmas }">
     <!-- Full-Screen Canvas (Switches seamlessly to snowy golden bokeh Christmas Eve banner when active) -->
     <div class="login-full-bg" :class="{ 'is-christmas': ui.isChristmas }" aria-hidden="true">
       <template v-if="ui.isChristmas">
         <img
-          src="/themes/christmas/christmas-hero-bg.png"
+          src="/themes/christmas/night-village-banner.jpg"
           alt=""
-          class="absolute inset-0 w-full h-full object-cover opacity-90"
+          class="absolute inset-0 w-full h-full object-cover object-center opacity-85"
+        />
+        <div
+          class="absolute inset-0"
+          style="background: linear-gradient(180deg, rgba(16, 20, 30, 0.62) 0%, rgba(18, 22, 33, 0.44) 36%, rgba(20, 24, 35, 0.86) 72%, #151923 100%);"
+        />
+        <img
+          src="/themes/christmas/night-lantern.png"
+          alt=""
+          class="absolute top-3 right-3 w-[68px] opacity-90 pointer-events-none drop-shadow-[0_6px_18px_rgba(240,190,108,0.45)]"
         />
         <img
           src="/themes/christmas/mini-tree.png"
           alt=""
-          class="absolute -bottom-4 -left-6 w-[136px] opacity-35 pointer-events-none"
+          class="absolute -bottom-3 -left-5 w-[132px] opacity-35 pointer-events-none"
         />
         <img
           src="/themes/christmas/gift-ornament.png"
           alt=""
-          class="absolute -bottom-3 -right-4 w-[124px] opacity-35 pointer-events-none"
+          class="absolute -bottom-2 -right-3 w-[112px] opacity-40 pointer-events-none"
         />
       </template>
       <template v-else>
@@ -48,8 +57,8 @@
             </span>
             <span class="cute-hello-bang" :class="{ 'is-christmas': ui.isChristmas }">!</span>
           </div>
-          <p class="text-[13.5px] mt-2 font-medium tracking-[0.02em]" :class="ui.isChristmas ? 'text-[#7A3F4B]' : 'text-[#6E4956]'">
-            {{ ui.isChristmas ? '圣诞快乐，欢迎回到晴记冬日手账 ❄' : '很高兴认识您，欢迎来到晴记' }}
+          <p class="text-[13.5px] mt-2 font-medium tracking-[0.02em]" :class="ui.isChristmas ? 'text-[#EBD8C2]' : 'text-[#6E4956]'">
+            {{ ui.isChristmas ? '圣诞星夜 · 欢迎回到晴记冬日手账 ❄' : '很高兴认识您，欢迎来到晴记' }}
           </p>
         </div>
 
@@ -90,24 +99,24 @@
             <!-- Non-overlapping Inactive Right Tab -->
             <path
               d="M160,0 L360,0 L360,54 L222,54 C190,54 186,0 160,0 Z"
-              fill="rgba(255, 236, 243, 0.34)"
+              :fill="ui.isChristmas ? 'rgba(18, 22, 34, 0.56)' : 'rgba(255, 236, 243, 0.34)'"
             />
             <!-- Active Left Tab + Full Card Body (Single uniform translucent glass fill) -->
             <path
               d="M0,400 L0,26 Q0,0 26,0 L160,0 C186,0 190,54 222,54 L360,54 L360,400 Z"
-              fill="rgba(255, 255, 255, 0.78)"
+              :fill="ui.isChristmas ? 'rgba(26, 32, 46, 0.86)' : 'rgba(255, 255, 255, 0.78)'"
             />
           </template>
           <template v-else>
             <!-- Non-overlapping Inactive Left Tab -->
             <path
               d="M0,0 L200,0 C174,0 170,54 138,54 L0,54 Z"
-              fill="rgba(255, 236, 243, 0.34)"
+              :fill="ui.isChristmas ? 'rgba(18, 22, 34, 0.56)' : 'rgba(255, 236, 243, 0.34)'"
             />
             <!-- Active Right Tab + Full Card Body (Single uniform translucent glass fill) -->
             <path
               d="M0,400 L0,54 L138,54 C170,54 174,0 200,0 L334,0 Q360,0 360,26 L360,400 Z"
-              fill="rgba(255, 255, 255, 0.78)"
+              :fill="ui.isChristmas ? 'rgba(26, 32, 46, 0.86)' : 'rgba(255, 255, 255, 0.78)'"
             />
           </template>
         </svg>
@@ -117,7 +126,11 @@
           <button
             type="button"
             class="flex-1 flex items-center justify-center text-[15.5px] transition-colors"
-            :class="mode === 'login' ? 'font-semibold text-[#3C2C32]' : 'font-medium text-[#7D5E69]'"
+            :class="
+              ui.isChristmas
+                ? mode === 'login' ? 'font-semibold text-[#F5EFE8]' : 'font-medium text-[#9DA5BA]'
+                : mode === 'login' ? 'font-semibold text-[#3C2C32]' : 'font-medium text-[#7D5E69]'
+            "
             @click="switchMode('login')"
           >
             <span>账号登录</span>
@@ -126,7 +139,11 @@
           <button
             type="button"
             class="flex-1 flex items-center justify-center text-[15.5px] transition-colors"
-            :class="mode === 'register' ? 'font-semibold text-[#3C2C32]' : 'font-medium text-[#7D5E69]'"
+            :class="
+              ui.isChristmas
+                ? mode === 'register' ? 'font-semibold text-[#F5EFE8]' : 'font-medium text-[#9DA5BA]'
+                : mode === 'register' ? 'font-semibold text-[#3C2C32]' : 'font-medium text-[#7D5E69]'
+            "
             @click="switchMode('register')"
           >
             <span>注册账号</span>
@@ -137,7 +154,12 @@
         <form class="relative z-10 px-6 pt-5 pb-7 space-y-5" @submit.prevent="handleSubmit">
           <!-- Field 1: Username -->
           <div>
-            <label class="block text-[13.5px] font-semibold text-[#3F3036] mb-2 pl-1">账号</label>
+            <label
+              class="block text-[13.5px] font-semibold mb-2 pl-1"
+              :class="ui.isChristmas ? 'text-[#EBD8C2]' : 'text-[#3F3036]'"
+            >
+              账号
+            </label>
             <div class="login-pill-field">
               <input
                 v-model.trim="form.username"
@@ -151,7 +173,12 @@
 
           <!-- Field 2: Password -->
           <div>
-            <label class="block text-[13.5px] font-semibold text-[#3F3036] mb-2 pl-1">密码</label>
+            <label
+              class="block text-[13.5px] font-semibold mb-2 pl-1"
+              :class="ui.isChristmas ? 'text-[#EBD8C2]' : 'text-[#3F3036]'"
+            >
+              密码
+            </label>
             <div class="login-pill-field">
               <input
                 v-model="form.password"
@@ -525,21 +552,50 @@ async function handleSubmit() {
 }
 
 .login-full-bg.is-christmas {
-  background: linear-gradient(180deg, #FCF5F2 0%, #FFF9F5 48%, #F7ECE6 100%);
+  background: linear-gradient(180deg, #131722 0%, #171D2C 52%, #141822 100%);
 }
 .login-full-bg.is-christmas .login-top-veil {
   background: linear-gradient(
     180deg,
-    #FCF5F2 0%,
-    rgba(252, 245, 242, 0.78) 28%,
-    rgba(252, 245, 242, 0) 100%
+    #151923 0%,
+    rgba(21, 25, 35, 0.72) 28%,
+    rgba(21, 25, 35, 0) 100%
   );
 }
 .cute-hello-text.is-christmas,
 .cute-hello-bang.is-christmas {
-  color: #C43D54;
-  -webkit-text-stroke: 1.5px #FFFFFF;
-  text-shadow: 0 4px 16px rgba(196, 61, 84, 0.22);
+  color: #F6DCAB;
+  -webkit-text-stroke: 1px rgba(255, 240, 210, 0.65);
+  text-shadow:
+    0 6px 20px rgba(235, 191, 124, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.login-page.is-christmas .login-glass-card {
+  border: 1px solid rgba(235, 191, 124, 0.26);
+  box-shadow:
+    0 24px 52px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 240, 210, 0.14);
+}
+.login-page.is-christmas .login-avatar-frame {
+  background: linear-gradient(145deg, #F0C686 0%, #C4465D 55%, #3B2430 100%);
+  box-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.56),
+    0 0 18px rgba(235, 191, 124, 0.25);
+}
+.login-page.is-christmas .login-pill-field {
+  background: rgba(16, 20, 31, 0.88);
+  border: 1px solid rgba(235, 191, 124, 0.24);
+}
+.login-page.is-christmas .login-pill-field:focus-within {
+  background: rgba(23, 29, 43, 0.96);
+  border-color: rgba(235, 191, 124, 0.58);
+  box-shadow: 0 0 0 3px rgba(235, 191, 124, 0.16);
+}
+.login-page.is-christmas .login-pill-input {
+  color: #F5EFE8;
+}
+.login-page.is-christmas .login-pill-input::placeholder {
+  color: #7D869E;
 }
 
 .login-cta-btn {
@@ -549,11 +605,11 @@ async function handleSubmit() {
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition: transform 140ms ease, box-shadow 180ms ease, opacity 160ms ease;
 }
-:global(html.theme-christmas) .login-cta-btn {
-  background: linear-gradient(92deg, #DE5B71 0%, #C23C54 54%, #A82C42 100%);
+.login-page.is-christmas .login-cta-btn {
+  background: linear-gradient(92deg, #E25B72 0%, #C43A52 54%, #A6283E 100%);
   box-shadow:
-    0 12px 24px -10px rgba(186, 52, 72, 0.56),
-    inset 0 1px 0 rgba(255, 236, 210, 0.42);
+    0 12px 26px -8px rgba(218, 72, 98, 0.58),
+    inset 0 1px 0 rgba(255, 236, 206, 0.38);
 }
 
 .login-cta-btn:active {

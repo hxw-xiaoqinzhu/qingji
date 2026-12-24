@@ -3,7 +3,7 @@
     <!-- Continuous One-Piece Top Arch & Border (Concentric with larger 54x54 button lowered to cy=+17px) -->
     <div class="pointer-events-none absolute -top-[18px] inset-x-0 h-[19px] flex items-end z-0">
       <!-- Left Wing Flat Top Border -->
-      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? '#EEDCD4' : '#EADAE0' }" />
+      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? 'rgba(235, 191, 124, 0.22)' : '#EADAE0' }" />
 
       <!-- Mathematically Tangent Circular Dome Arch (R=33.5px around 54x54px r=27px button, r_f=10px shoulder fillets) -->
       <svg
@@ -13,22 +13,22 @@
       >
         <path
           d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5 L 116 21 L 0 21 Z"
-          :fill="ui.isChristmas ? '#FFFDFB' : '#FFFCFD'"
+          :fill="ui.isChristmas ? '#191E2B' : '#FFFCFD'"
         />
         <path
           d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5"
           fill="none"
-          :stroke="ui.isChristmas ? '#EEDCD4' : '#EADAE0'"
+          :stroke="ui.isChristmas ? 'rgba(235, 191, 124, 0.22)' : '#EADAE0'"
           stroke-width="1"
         />
       </svg>
 
       <!-- Right Wing Flat Top Border -->
-      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? '#EEDCD4' : '#EADAE0' }" />
+      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? 'rgba(235, 191, 124, 0.22)' : '#EADAE0' }" />
     </div>
 
     <div class="relative z-10 grid grid-cols-5 items-center max-w-[440px] mx-auto">
-      <!-- Liquid Sliding Soft-Blush Indicator Pill for the 4 Outer Tabs (Untouched) -->
+      <!-- Liquid Sliding Indicator Pill for the 4 Outer Tabs -->
       <div
         v-if="activeColIndex >= 0"
         class="absolute top-0 bottom-0 left-0 w-1/5 px-1 py-0.5 pointer-events-none transition-transform duration-300 ease-spring"
@@ -37,8 +37,8 @@
         <div
           class="w-full h-full rounded-[17px]"
           :style="{
-            background: ui.isChristmas ? '#FCF0EE' : '#FAF0F3',
-            boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+            background: ui.isChristmas ? 'rgba(235, 191, 124, 0.14)' : '#FAF0F3',
+            boxShadow: ui.isChristmas ? 'inset 0 1px 0 rgba(255, 236, 200, 0.18)' : 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
           }"
         />
       </div>
@@ -173,8 +173,8 @@ function goCreateOrder() {
 }
 
 .tabbar-monolith.is-christmas {
-  background: #FFFDFB;
-  box-shadow: 0 -8px 24px -10px rgba(176, 86, 98, 0.14);
+  background: #191E2B;
+  box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.55);
 }
 
 .center-create-orb {
@@ -186,10 +186,10 @@ function goCreateOrder() {
 }
 
 .tabbar-monolith.is-christmas .center-create-orb {
-  background: linear-gradient(155deg, #E26478 0%, #BF3A52 60%, #A42B42 100%);
-  border: 1.5px solid rgba(255, 245, 232, 0.94);
+  background: linear-gradient(155deg, #E45E75 0%, #BF364E 58%, #972238 100%);
+  border: 1.5px solid rgba(242, 206, 152, 0.72);
   box-shadow:
-    0 8px 18px -4px rgba(186, 52, 72, 0.48),
-    inset 0 1.5px 1.5px rgba(255, 236, 210, 0.55);
+    0 10px 22px -4px rgba(214, 62, 88, 0.58),
+    inset 0 1.5px 1.5px rgba(255, 236, 204, 0.45);
 }
 </style>

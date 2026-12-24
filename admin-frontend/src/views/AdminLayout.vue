@@ -1,5 +1,6 @@
 <template>
-  <div class="h-full w-full flex bg-[#FAFAFA] text-zinc-950 overflow-hidden">
+  <div class="h-full w-full flex bg-[#FAFAFA] text-zinc-950 overflow-hidden relative">
+    <AdminSnowCanvas />
     <!-- Mobile Backdrop -->
     <div
       v-if="mobileMenuOpen"
@@ -17,12 +18,23 @@
       <!-- Sidebar Brand -->
       <div class="h-14 px-4 border-b border-zinc-200 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-zinc-900 text-white flex items-center justify-center">
+          <div class="relative w-7 h-7 rounded-lg bg-zinc-900 text-white flex items-center justify-center shrink-0">
             <ShieldCheck class="w-4 h-4" />
+            <img
+              v-if="adminTheme.isChristmas"
+              src="/themes/christmas/santa-hat.png"
+              alt=""
+              class="pointer-events-none absolute -top-3.5 -right-2.5 w-6 h-6 object-contain rotate-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
+            />
           </div>
           <div class="leading-tight">
-            <div class="text-sm font-semibold tracking-tight text-zinc-950">晴记超管</div>
-            <div class="text-[11px] text-zinc-500">Super Admin</div>
+            <div class="text-sm font-semibold tracking-tight text-zinc-950 flex items-center gap-1">
+              <span>晴记超管</span>
+              <span v-if="adminTheme.isChristmas" class="text-[11px]">🎄</span>
+            </div>
+            <div class="text-[11px] text-zinc-500">
+              {{ adminTheme.isChristmas ? 'Christmas Night' : 'Super Admin' }}
+            </div>
           </div>
         </div>
         <button class="lg:hidden p-1 rounded-md hover:bg-zinc-100 text-zinc-500" @click="mobileMenuOpen = false">
@@ -51,6 +63,47 @@
           <span>{{ item.label }}</span>
         </router-link>
       </nav>
+
+      <!-- Festive Christmas Atelier Sidebar Card (Shown in Christmas Night theme) -->
+      <div v-if="adminTheme.isChristmas" class="px-3 pb-2 shrink-0">
+        <div
+          class="relative overflow-hidden rounded-xl border border-[#EBBF7C]/30 p-3"
+          style="background: linear-gradient(145deg, #1E2436 0%, #151925 100%);"
+        >
+          <img
+            src="/themes/christmas/night-gifts-square.jpg"
+            alt=""
+            class="pointer-events-none absolute right-0 top-0 h-full w-24 object-cover opacity-55"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(95deg, rgba(22, 27, 40, 0.96) 0%, rgba(22, 27, 40, 0.78) 54%, rgba(22, 27, 40, 0.12) 100%);"
+          />
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#EBBF7C]">
+                HOLIDAY EDITION
+              </div>
+              <div class="text-xs font-semibold text-[#F6EFE6] mt-0.5 truncate">
+                🎄 圣诞星夜限定
+              </div>
+              <button
+                type="button"
+                class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium border border-[#EBBF7C]/35 text-[#F2CA8C] hover:bg-[#EBBF7C]/15 transition-colors"
+                @click="adminTheme.setSnowEnabled(!adminTheme.snowEnabled)"
+              >
+                <Snowflake class="w-3 h-3" />
+                <span>{{ adminTheme.snowEnabled ? '飘雪开启中' : '飘雪已暂停' }}</span>
+              </button>
+            </div>
+            <img
+              src="/themes/christmas/mini-tree.png"
+              alt=""
+              class="w-10 h-11 object-contain shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
+            />
+          </div>
+        </div>
+      </div>
 
       <!-- Sidebar Footer -->
       <div class="p-3 border-t border-zinc-200 space-y-2 shrink-0">
@@ -104,7 +157,57 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs text-zinc-500">
-          <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+          <!-- 3-Theme Switcher Pill (Light / Dark / Midnight Christmas — Persisted to DB) -->
+          <div
+            class="inline-flex items-center p-0.5 rounded-lg border border-zinc-200 bg-zinc-50"
+            role="radiogroup"
+            aria-label="后台主题切换"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 h-7 rounded-md text-xs font-medium transition-all"
+              :class="
+                adminTheme.theme === 'light'
+                  ? 'bg-white text-zinc-950 shadow-xs border border-zinc-200/80'
+                  : 'text-zinc-500 hover:text-zinc-900'
+              "
+              title="极简白主题"
+              @click="switchTheme('light')"
+            >
+              <Sun class="w-3.5 h-3.5" />
+              <span class="hidden sm:inline">浅色</span>
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 h-7 rounded-md text-xs font-medium transition-all"
+              :class="
+                adminTheme.theme === 'dark'
+                  ? 'bg-zinc-900 text-white shadow-xs'
+                  : 'text-zinc-500 hover:text-zinc-900'
+              "
+              title="曜石黑主题"
+              @click="switchTheme('dark')"
+            >
+              <Moon class="w-3.5 h-3.5" />
+              <span class="hidden sm:inline">深色</span>
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 h-7 rounded-md text-xs font-medium transition-all"
+              :class="
+                adminTheme.theme === 'christmas'
+                  ? 'bg-[#C43A52] text-white shadow-xs'
+                  : 'text-zinc-500 hover:text-zinc-900'
+              "
+              title="淡黑圣诞星夜主题"
+              @click="switchTheme('christmas')"
+            >
+              <Sparkles class="w-3.5 h-3.5" />
+              <span class="hidden sm:inline">圣诞</span>
+            </button>
+          </div>
+
+          <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             Neon PostgreSQL 已连接
           </span>
@@ -134,18 +237,26 @@ import {
   LogOut,
   Menu,
   MonitorSmartphone,
+  Moon,
   ReceiptText,
   Settings,
   ShieldCheck,
+  Snowflake,
+  Sparkles,
+  Sun,
   Users,
   X,
 } from 'lucide-vue-next';
 import { useAdminAuthStore } from '@/stores/adminAuth';
+import { useAdminThemeStore, type AdminThemeId } from '@/stores/adminTheme';
+import { adminToast } from '@/composables/useAdminDialog';
 import AdminDialogHost from '@/components/AdminDialogHost.vue';
+import AdminSnowCanvas from '@/components/AdminSnowCanvas.vue';
 
 const route = useRoute();
 const router = useRouter();
 const adminAuth = useAdminAuthStore();
+const adminTheme = useAdminThemeStore();
 const mobileMenuOpen = ref(false);
 
 const navItems = [
@@ -160,6 +271,7 @@ const navItems = [
 const pageTitle = computed(() => String(route.meta.title || '超管后台'));
 
 onMounted(async () => {
+  void adminTheme.loadPublicAppearance();
   const me = await adminAuth.fetchMe();
   if (!me) {
     router.replace('/login');
@@ -167,6 +279,12 @@ onMounted(async () => {
     router.replace('/login?forceChange=1');
   }
 });
+
+async function switchTheme(next: AdminThemeId) {
+  await adminTheme.setTheme(next);
+  const label = next === 'christmas' ? '🎄 圣诞星夜限定' : next === 'dark' ? '🌙 曜石黑深色' : '☀️ 极简白浅色';
+  adminToast(`已切换超管主题：${label}`);
+}
 
 async function handleLogout() {
   await adminAuth.logout();

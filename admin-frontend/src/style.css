@@ -61,7 +61,7 @@
     padding: 0 12px;
     font-size: 13.5px;
     color: #09090B;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
   .shadcn-input:focus {
     outline: none;
@@ -72,12 +72,20 @@
   select.shadcn-input {
     appearance: none;
     -webkit-appearance: none;
+    -moz-appearance: none;
     padding-right: 36px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
     background-size: 16px 16px;
     cursor: pointer;
+  }
+
+  .shadcn-switch-knob {
+    background-color: #FFFFFF !important;
   }
 
   .shadcn-input-search {
@@ -98,7 +106,7 @@
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
-    transition: background-color 150ms ease, opacity 150ms ease;
+    transition: background-color 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
   }
   .shadcn-btn-primary:hover:not(:disabled) {
     background: #27272A;
@@ -122,7 +130,7 @@
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
   .shadcn-btn-outline:hover:not(:disabled) {
     background: #F4F4F5;
@@ -183,6 +191,313 @@
   .admin-fade-in {
     animation: adminFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+}
+
+/* ============================================================================
+ * Theme 2: Obsidian Dark (曜石黑 — Authentic shadcn/ui Zinc Dark Mode)
+ * ============================================================================ */
+html.admin-dark {
+  color-scheme: dark;
+}
+html.admin-dark,
+html.admin-dark body,
+html.admin-dark #app {
+  background-color: #09090B;
+  color: #FAFAFA;
+}
+html.admin-dark input,
+html.admin-dark textarea,
+html.admin-dark select {
+  color: #FAFAFA;
+  caret-color: #FAFAFA;
+}
+html.admin-dark input::placeholder,
+html.admin-dark textarea::placeholder {
+  color: #71717A;
+}
+html.admin-dark .shadcn-card {
+  background: #121215;
+  border-color: #27272A;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+html.admin-dark .shadcn-input {
+  background-color: #18181B;
+  border-color: #2E2E33;
+  color: #FAFAFA;
+}
+html.admin-dark .shadcn-input:focus {
+  border-color: #71717A;
+  box-shadow: 0 0 0 2px rgba(250, 250, 250, 0.12);
+}
+html.admin-dark select.shadcn-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html.admin-dark .shadcn-btn-primary {
+  background: #FAFAFA;
+  color: #09090B;
+}
+html.admin-dark .shadcn-btn-primary:hover:not(:disabled) {
+  background: #E4E4E7;
+}
+html.admin-dark .shadcn-btn-outline,
+html.admin-dark .shadcn-icon-btn {
+  background: #18181B;
+  border-color: #2E2E33;
+  color: #E4E4E7;
+}
+html.admin-dark .shadcn-btn-outline:hover:not(:disabled),
+html.admin-dark .shadcn-icon-btn:hover:not(:disabled) {
+  background: #27272A;
+  border-color: #3F3F46;
+}
+html.admin-dark .shadcn-skeleton {
+  background-color: #27272A;
+}
+
+/* Comprehensive Tailwind Light -> Dark Compatibility Bridge for all 7 Admin views */
+html.admin-dark .bg-\[\#FAFAFA\] {
+  background-color: #09090B !important;
+}
+html.admin-dark .bg-white,
+html.admin-dark .bg-white\/90 {
+  background-color: #121215 !important;
+}
+html.admin-dark .bg-zinc-50,
+html.admin-dark .bg-zinc-50\/80,
+html.admin-dark .bg-zinc-50\/70 {
+  background-color: #18181B !important;
+}
+html.admin-dark .bg-zinc-100 {
+  background-color: #222226 !important;
+}
+html.admin-dark .bg-zinc-200 {
+  background-color: #333338 !important;
+}
+html.admin-dark .bg-zinc-900 {
+  background-color: #FAFAFA !important;
+  color: #09090B !important;
+}
+html.admin-dark .bg-zinc-900 .text-white,
+html.admin-dark .bg-zinc-900.text-white {
+  color: #09090B !important;
+}
+html.admin-dark .border-zinc-200,
+html.admin-dark .border-zinc-200\/80 {
+  border-color: #27272A !important;
+}
+html.admin-dark .border-zinc-100,
+html.admin-dark .divide-zinc-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #202024 !important;
+}
+html.admin-dark .text-zinc-950,
+html.admin-dark .text-zinc-900 {
+  color: #FAFAFA !important;
+}
+html.admin-dark .text-zinc-800,
+html.admin-dark .text-zinc-700 {
+  color: #D4D4D8 !important;
+}
+html.admin-dark .text-zinc-600 {
+  color: #A1A1AA !important;
+}
+html.admin-dark .text-zinc-500 {
+  color: #8E8E98 !important;
+}
+html.admin-dark .text-zinc-400 {
+  color: #71717A !important;
+}
+html.admin-dark .hover\:bg-zinc-50\/70:hover,
+html.admin-dark .hover\:bg-zinc-100:hover {
+  background-color: #1E1E22 !important;
+}
+html.admin-dark .hover\:text-zinc-950:hover {
+  color: #FFFFFF !important;
+}
+html.admin-dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+html.admin-dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+html.admin-dark .text-emerald-700 {
+  color: #34D399 !important;
+}
+html.admin-dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.14) !important;
+}
+html.admin-dark .border-red-200 {
+  border-color: rgba(239, 68, 68, 0.32) !important;
+}
+html.admin-dark .text-red-700,
+html.admin-dark .text-red-600 {
+  color: #F87171 !important;
+}
+html.admin-dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.admin-dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+html.admin-dark .text-amber-800,
+html.admin-dark .text-amber-700 {
+  color: #FBBF24 !important;
+}
+html.admin-dark .shadcn-switch-knob {
+  background-color: #FFFFFF !important;
+}
+html.admin-dark button[aria-checked='true'] .shadcn-switch-knob {
+  background-color: #09090B !important;
+}
+
+/* ============================================================================
+ * Theme 3: Soft-Dark Midnight Christmas (淡黑圣诞星夜 — Dior Holiday Executive)
+ * ============================================================================ */
+html.admin-christmas {
+  color-scheme: dark;
+}
+html.admin-christmas,
+html.admin-christmas body,
+html.admin-christmas #app {
+  background-color: #131722;
+  color: #F5EFE8;
+}
+html.admin-christmas input,
+html.admin-christmas textarea,
+html.admin-christmas select {
+  color: #F5EFE8;
+  caret-color: #EBBF7C;
+}
+html.admin-christmas input::placeholder,
+html.admin-christmas textarea::placeholder {
+  color: #7D859B;
+}
+html.admin-christmas .shadcn-card {
+  background: rgba(27, 32, 46, 0.9);
+  border-color: rgba(235, 191, 124, 0.18);
+  box-shadow:
+    0 10px 28px -12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 240, 212, 0.06);
+}
+html.admin-christmas .shadcn-input {
+  background-color: #161B28;
+  border-color: rgba(235, 191, 124, 0.22);
+  color: #F5EFE8;
+}
+html.admin-christmas .shadcn-input:focus {
+  border-color: #EBBF7C;
+  box-shadow: 0 0 0 2px rgba(235, 191, 124, 0.18);
+}
+html.admin-christmas select.shadcn-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23EBBF7C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html.admin-christmas .shadcn-btn-primary {
+  background: linear-gradient(135deg, #E25B72 0%, #C43A52 60%, #A6283E 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -6px rgba(218, 72, 98, 0.55);
+}
+html.admin-christmas .shadcn-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #EB687E 0%, #CF445C 60%, #B23047 100%);
+}
+html.admin-christmas .shadcn-btn-outline,
+html.admin-christmas .shadcn-icon-btn {
+  background: rgba(31, 37, 53, 0.9);
+  border-color: rgba(235, 191, 124, 0.22);
+  color: #F0E7DC;
+}
+html.admin-christmas .shadcn-btn-outline:hover:not(:disabled),
+html.admin-christmas .shadcn-icon-btn:hover:not(:disabled) {
+  background: rgba(45, 52, 74, 0.94);
+  border-color: rgba(235, 191, 124, 0.42);
+}
+html.admin-christmas .shadcn-skeleton {
+  background-color: #252C3F;
+}
+
+/* Soft-Dark Midnight Christmas Utility Bridge for all 7 Admin views */
+html.admin-christmas .bg-\[\#FAFAFA\] {
+  background: radial-gradient(circle at 12% 6%, rgba(196, 58, 82, 0.12) 0%, transparent 40%),
+              radial-gradient(circle at 88% 12%, rgba(235, 191, 124, 0.1) 0%, transparent 42%),
+              #131722 !important;
+}
+html.admin-christmas .bg-white,
+html.admin-christmas .bg-white\/90 {
+  background-color: #191F2E !important;
+}
+html.admin-christmas .bg-zinc-50,
+html.admin-christmas .bg-zinc-50\/80,
+html.admin-christmas .bg-zinc-50\/70 {
+  background-color: #1E2536 !important;
+}
+html.admin-christmas .bg-zinc-100 {
+  background-color: #252D42 !important;
+}
+html.admin-christmas .bg-zinc-200 {
+  background-color: #323B54 !important;
+}
+html.admin-christmas .bg-zinc-900 {
+  background: linear-gradient(135deg, #D95168 0%, #B73249 100%) !important;
+  color: #FFFFFF !important;
+}
+html.admin-christmas .border-zinc-200,
+html.admin-christmas .border-zinc-200\/80 {
+  border-color: rgba(235, 191, 124, 0.17) !important;
+}
+html.admin-christmas .border-zinc-100,
+html.admin-christmas .divide-zinc-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(235, 191, 124, 0.1) !important;
+}
+html.admin-christmas .text-zinc-950,
+html.admin-christmas .text-zinc-900 {
+  color: #F6EFE6 !important;
+}
+html.admin-christmas .text-zinc-800,
+html.admin-christmas .text-zinc-700 {
+  color: #D7D6E0 !important;
+}
+html.admin-christmas .text-zinc-600 {
+  color: #AEB5C9 !important;
+}
+html.admin-christmas .text-zinc-500 {
+  color: #959DB5 !important;
+}
+html.admin-christmas .text-zinc-400 {
+  color: #7D86A0 !important;
+}
+html.admin-christmas .hover\:bg-zinc-50\/70:hover,
+html.admin-christmas .hover\:bg-zinc-100:hover {
+  background-color: rgba(235, 191, 124, 0.08) !important;
+}
+html.admin-christmas .hover\:text-zinc-950:hover {
+  color: #F5CE93 !important;
+}
+html.admin-christmas .bg-emerald-50 {
+  background-color: rgba(94, 176, 134, 0.15) !important;
+}
+html.admin-christmas .border-emerald-200 {
+  border-color: rgba(110, 176, 138, 0.34) !important;
+}
+html.admin-christmas .text-emerald-700 {
+  color: #7EE0A6 !important;
+}
+html.admin-christmas .bg-red-50 {
+  background-color: rgba(218, 88, 110, 0.16) !important;
+}
+html.admin-christmas .border-red-200 {
+  border-color: rgba(218, 88, 110, 0.36) !important;
+}
+html.admin-christmas .text-red-700,
+html.admin-christmas .text-red-600 {
+  color: #FB8598 !important;
+}
+html.admin-christmas .bg-amber-50 {
+  background-color: rgba(235, 191, 124, 0.15) !important;
+}
+html.admin-christmas .border-amber-200 {
+  border-color: rgba(235, 191, 124, 0.35) !important;
+}
+html.admin-christmas .text-amber-800,
+html.admin-christmas .text-amber-700 {
+  color: #F2C98A !important;
 }
 
 @keyframes adminFadeIn {

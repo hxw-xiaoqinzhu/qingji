@@ -15,12 +15,17 @@
       <span class="silk-bubble b4" />
     </template>
 
-    <!-- Christmas Theme: Soft Festive Top Garland & 60fps Drifting Snowfall -->
+    <!-- Soft-Dark Midnight Christmas Theme: Dior Snowy Night Horizon + Glowing Lantern + 60fps Drifting Snowfall -->
     <template v-else>
       <img
-        src="/themes/christmas/garland-top.png"
+        src="/themes/christmas/night-village-banner.jpg"
         alt=""
-        class="xmas-top-garland"
+        class="xmas-night-horizon"
+      />
+      <img
+        src="/themes/christmas/night-lantern.png"
+        alt=""
+        class="xmas-night-lantern"
       />
       <canvas
         v-if="ui.snowEnabled"
@@ -212,14 +217,13 @@ onBeforeUnmount(() => {
     linear-gradient(180deg, #FDF5F8 0%, #FCF8FA 48%, #FDF7F3 100%);
 }
 
-/* Luxury Christmas Snow-Ivory, Champagne Gold & Frosted Pine Base */
+/* Soft-Dark Midnight Christmas Starry Velvet Base (#151923) */
 .ambient-silk-stage.is-christmas .silk-static-base {
   background:
-    radial-gradient(ellipse 82% 46% at 12% 16%, rgba(222, 146, 158, 0.28) 0%, rgba(222, 146, 158, 0) 70%),
-    radial-gradient(ellipse 78% 44% at 88% 24%, rgba(240, 206, 154, 0.36) 0%, rgba(240, 206, 154, 0) 70%),
-    radial-gradient(ellipse 72% 46% at 18% 76%, rgba(136, 174, 152, 0.22) 0%, rgba(136, 174, 152, 0) 70%),
-    radial-gradient(ellipse 80% 48% at 84% 86%, rgba(232, 168, 176, 0.26) 0%, rgba(232, 168, 176, 0) 70%),
-    linear-gradient(180deg, #FCF5F2 0%, #FFFBF8 48%, #F8F1EC 100%);
+    radial-gradient(ellipse 84% 46% at 14% 16%, rgba(196, 68, 92, 0.18) 0%, rgba(196, 68, 92, 0) 70%),
+    radial-gradient(ellipse 78% 44% at 86% 24%, rgba(235, 188, 114, 0.16) 0%, rgba(235, 188, 114, 0) 70%),
+    radial-gradient(ellipse 74% 46% at 20% 78%, rgba(72, 128, 98, 0.15) 0%, rgba(72, 128, 98, 0) 70%),
+    linear-gradient(180deg, #151923 0%, #171C28 50%, #121620 100%);
 }
 
 .silk-top-veil {
@@ -239,28 +243,46 @@ onBeforeUnmount(() => {
 }
 
 .ambient-silk-stage.is-christmas .silk-top-veil {
-  height: 68px;
+  height: 58px;
   background: linear-gradient(
     180deg,
-    #FCF5F2 0%,
-    rgba(252, 245, 242, 0.72) 32%,
-    rgba(252, 245, 242, 0) 100%
+    #151923 0%,
+    rgba(21, 25, 35, 0.72) 38%,
+    rgba(21, 25, 35, 0) 100%
   );
 }
 
-.xmas-top-garland {
+.xmas-night-horizon {
   position: absolute;
-  top: max(0px, calc(var(--safe-top, 0px) - 10px));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(490px, 104%);
-  max-width: none;
-  height: auto;
-  opacity: 0.24;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.44;
   pointer-events: none;
   z-index: 1;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+}
+
+.xmas-night-lantern {
+  position: absolute;
+  top: max(6px, var(--safe-top, 6px));
+  right: 10px;
+  width: 58px;
+  height: auto;
+  opacity: 0.42;
+  pointer-events: none;
+  z-index: 1;
+  animation: lanternSway 5.5s ease-in-out infinite alternate;
+  transform-origin: top center;
+}
+
+@keyframes lanternSway {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
 }
 
 .xmas-snow-canvas {

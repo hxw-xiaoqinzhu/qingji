@@ -32,23 +32,38 @@
           class="relative overflow-hidden rounded-[22px] p-5 text-ink"
           :style="
             ui.isChristmas
-              ? 'background: linear-gradient(165deg, #FDF4EF 0%, #FFFFFF 46%, #F7EFEA 100%); border: 1px solid #EED6C9;'
+              ? 'background: linear-gradient(165deg, #171C28 0%, #1E2434 52%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34);'
               : 'background: linear-gradient(165deg, #FFF5F8 0%, #FFFFFF 45%, #FDF8F4 100%); border: 1px solid #F2DCE4;'
           "
         >
-          <img
-            v-if="ui.isChristmas"
-            src="/themes/christmas/garland-top.png"
-            alt=""
-            class="pointer-events-none absolute -top-1 left-0 w-full h-auto opacity-80"
-          />
+          <template v-if="ui.isChristmas">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[106px] overflow-hidden">
+              <img
+                src="/themes/christmas/night-village-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-center opacity-85"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(21,25,35,0.12) 0%, rgba(23,28,40,0.68) 65%, #171C28 100%);"
+              />
+            </div>
+            <img
+              src="/themes/christmas/night-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[44px] opacity-90"
+            />
+          </template>
           <div
             class="relative z-10 flex items-start justify-between pb-4"
-            :class="ui.isChristmas ? 'pt-11' : ''"
-            :style="{ borderBottom: ui.isChristmas ? '1px dashed #EBD2C5' : '1px dashed #EED4DD' }"
+            :class="ui.isChristmas ? 'pt-12' : ''"
+            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.28)' : '1px dashed #EED4DD' }"
           >
             <div>
-              <div class="text-[10px] tracking-[0.22em] uppercase text-brand font-semibold">
+              <div
+                class="text-[10px] tracking-[0.22em] uppercase font-semibold"
+                :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+              >
                 {{ ui.isChristmas ? '🎄 CHRISTMAS EDITION · CONFIRMATION' : 'BOOKING CONFIRMATION' }}
               </div>
               <div class="text-[18px] font-semibold text-ink mt-1">{{ studioName || '晴记化妆室' }}</div>
@@ -59,7 +74,10 @@
             </span>
           </div>
 
-          <div class="py-4 space-y-2.5 text-[13px]" style="border-bottom: 1px dashed #EED4DD;">
+          <div
+            class="py-4 space-y-2.5 text-[13px]"
+            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #EED4DD' }"
+          >
             <div class="flex justify-between gap-2">
               <span class="text-ink-muted shrink-0">客户姓名</span>
               <span class="font-semibold text-right">{{ order.clientName }}</span>
@@ -188,7 +206,7 @@ async function generateImage() {
     const canvas = await html2canvas(cardEl.value, {
       scale: 2.5,
       useCORS: true,
-      backgroundColor: '#FFF5F8',
+      backgroundColor: ui.isChristmas ? '#171C28' : '#FFF5F8',
     });
     generatedUrl.value = canvas.toDataURL('image/png');
     showToast('确认单已生成，长按图片可保存或转发');

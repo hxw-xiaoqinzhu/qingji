@@ -52,7 +52,7 @@
               @click="config.allowPublicRegister = !config.allowPublicRegister"
             >
               <span
-                class="block w-5 h-5 rounded-full bg-white shadow-xs transition-transform absolute top-0.5"
+                class="block w-5 h-5 rounded-full shadcn-switch-knob shadow-xs transition-transform absolute top-0.5"
                 :class="config.allowPublicRegister ? 'translate-x-5' : 'translate-x-0.5'"
               />
             </button>
@@ -72,7 +72,7 @@
               @click="config.maintenanceMode = !config.maintenanceMode"
             >
               <span
-                class="block w-5 h-5 rounded-full bg-white shadow-xs transition-transform absolute top-0.5"
+                class="block w-5 h-5 rounded-full shadcn-switch-knob shadow-xs transition-transform absolute top-0.5"
                 :class="config.maintenanceMode ? 'translate-x-5' : 'translate-x-0.5'"
               />
             </button>
@@ -102,8 +102,8 @@
               <div class="space-y-1">
                 <label class="block text-[11.5px] font-medium text-zinc-700">全站默认 / 节日主题</label>
                 <select v-model="config.defaultTheme" class="shadcn-input w-full">
-                  <option value="rose">🌸 经典柔粉（晴记原版）</option>
-                  <option value="christmas">🎄 圣诞雪夜限定（多素材 + 飘雪）</option>
+                  <option value="rose">🌸 经典柔粉</option>
+                  <option value="christmas">🎄 淡黑圣诞星夜</option>
                 </select>
               </div>
               <div class="flex items-center justify-between pt-3 sm:pt-4">
@@ -120,11 +120,85 @@
                   @click="config.forceTheme = !config.forceTheme"
                 >
                   <span
-                    class="block w-5 h-5 rounded-full bg-white shadow-xs transition-transform absolute top-0.5"
+                    class="block w-5 h-5 rounded-full shadcn-switch-knob shadow-xs transition-transform absolute top-0.5"
                     :class="config.forceTheme ? 'translate-x-5' : 'translate-x-0.5'"
                   />
                 </button>
               </div>
+            </div>
+          </div>
+
+          <!-- Admin Console 3-Theme Visual Studio (Light / Dark / Midnight Christmas — Persisted to DB) -->
+          <div class="rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold text-zinc-900">超管控制台外观主题（黑白 / 圣诞星夜）</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">云端持久化保存，下次登录或切换电脑自动生效</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                class="rounded-xl p-2.5 text-left border-2 transition-all"
+                :class="adminTheme.theme === 'light' ? 'border-zinc-900 shadow-sm' : 'border-zinc-200 opacity-85 hover:opacity-100'"
+                style="background: #FFFFFF; color: #09090B;"
+                @click="pickAdminTheme('light')"
+              >
+                <div
+                  class="h-10 rounded-lg p-1.5 flex flex-col justify-between mb-2"
+                  style="background: #F4F4F6; border: 1px solid #E4E4E7;"
+                >
+                  <div class="flex gap-1">
+                    <span class="w-4 h-1.5 rounded" style="background: #18181B;" />
+                    <span class="w-6 h-1.5 rounded" style="background: #D4D4D8;" />
+                  </div>
+                  <div class="flex gap-1">
+                    <span class="w-8 h-2 rounded" style="background: #E4E4E7;" />
+                    <span class="w-5 h-2 rounded" style="background: #E4E4E7;" />
+                  </div>
+                </div>
+                <div class="text-xs font-semibold" style="color: #09090B;">☀️ 极简白</div>
+                <div class="text-[10px] mt-0.5" style="color: #71717A;">shadcn 经典亮色</div>
+              </button>
+
+              <button
+                type="button"
+                class="rounded-xl p-2.5 text-left border-2 transition-all"
+                :class="adminTheme.theme === 'dark' ? 'border-zinc-100 shadow-sm' : 'border-zinc-200 opacity-85 hover:opacity-100'"
+                style="background: #111114; color: #FAFAFA;"
+                @click="pickAdminTheme('dark')"
+              >
+                <div
+                  class="h-10 rounded-lg p-1.5 flex flex-col justify-between mb-2"
+                  style="background: #09090B; border: 1px solid #27272A;"
+                >
+                  <div class="flex gap-1">
+                    <span class="w-4 h-1.5 rounded" style="background: #FAFAFA;" />
+                    <span class="w-6 h-1.5 rounded" style="background: #3F3F46;" />
+                  </div>
+                  <div class="flex gap-1">
+                    <span class="w-8 h-2 rounded" style="background: #27272A;" />
+                    <span class="w-5 h-2 rounded" style="background: #27272A;" />
+                  </div>
+                </div>
+                <div class="text-xs font-semibold" style="color: #FAFAFA;">🌙 曜石黑</div>
+                <div class="text-[10px] mt-0.5" style="color: #A1A1AA;">护眼暗夜极简</div>
+              </button>
+
+              <button
+                type="button"
+                class="relative overflow-hidden rounded-xl p-2.5 text-left border-2 transition-all"
+                :class="adminTheme.theme === 'christmas' ? 'border-[#EBBF7C] shadow-md' : 'border-zinc-200 opacity-85 hover:opacity-100'"
+                style="background: #171C28; color: #F5EFE8;"
+                @click="pickAdminTheme('christmas')"
+              >
+                <div class="relative h-10 rounded-lg overflow-hidden border border-[#EBBF7C]/35 mb-2">
+                  <img src="/themes/christmas/night-village-banner.jpg" alt="" class="w-full h-full object-cover" />
+                  <img src="/themes/christmas/night-gifts-square.jpg" alt="" class="absolute right-1 bottom-1 w-6 h-6 rounded object-cover border border-[#EBBF7C]/60" />
+                </div>
+                <div class="text-xs font-semibold text-[#F6EFE6]">🎄 圣诞星夜</div>
+                <div class="text-[10px] text-[#EBBF7C] mt-0.5">淡黑鎏金 + 飘雪</div>
+              </button>
             </div>
           </div>
 
@@ -366,9 +440,16 @@ import dayjs from 'dayjs';
 import { Download, RefreshCw, ShieldAlert, Wrench } from 'lucide-vue-next';
 import adminHttp, { ADMIN_TOKEN_KEY } from '@/api/adminHttp';
 import { useAdminAuthStore } from '@/stores/adminAuth';
+import { useAdminThemeStore, type AdminThemeId } from '@/stores/adminTheme';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 
 const adminAuth = useAdminAuthStore();
+const adminTheme = useAdminThemeStore();
+
+async function pickAdminTheme(t: AdminThemeId) {
+  await adminTheme.setTheme(t);
+  adminToast(t === 'christmas' ? '已切换超管主题：🎄 圣诞星夜限定' : t === 'dark' ? '已切换超管主题：🌙 曜石黑深色' : '已切换超管主题：☀️ 极简白浅色');
+}
 
 const config = reactive({
   allowPublicRegister: false,

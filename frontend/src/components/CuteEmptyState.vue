@@ -137,7 +137,7 @@ const christmasArtSrc = computed(() => {
   switch (props.variant) {
     case 'calendar':
     case 'orders':
-      return '/themes/christmas/snowglobe-empty.png';
+      return '/themes/christmas/night-snowglobe.png';
     case 'finance':
       return '/themes/christmas/gift-ornament.png';
     case 'recycle':

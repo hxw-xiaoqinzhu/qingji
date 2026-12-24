@@ -145,11 +145,22 @@
                   :class="[
                     cell.shapeClass,
                     cell.tagLabel
-                      ? [cell.tileClass, cell.isToday ? 'ring-[1.5px] ring-[#F3D3DE] ring-offset-[1.5px]' : '']
+                      ? [
+                          cell.tileClass,
+                          cell.isToday
+                            ? ui.isChristmas
+                              ? 'ring-[1.5px] ring-[#EBBF7C] ring-offset-[1.5px] ring-offset-[#1E2433]'
+                              : 'ring-[1.5px] ring-[#F3D3DE] ring-offset-[1.5px]'
+                            : '',
+                        ]
                       : cell.isToday
-                        ? 'bg-[#F8EAEF] text-brand-deep'
+                        ? ui.isChristmas
+                          ? 'bg-[#2C283B] text-[#F0C686] ring-1 ring-[#EBBF7C]/45'
+                          : 'bg-[#F8EAEF] text-brand-deep'
                         : cell.date === selectedDate
-                          ? 'bg-[#FAF2F5] text-brand-deep'
+                          ? ui.isChristmas
+                            ? 'bg-[#283148] text-[#F5EFE8] ring-1 ring-[#EBBF7C]/30'
+                            : 'bg-[#FAF2F5] text-brand-deep'
                           : cell.inCurrentMonth
                             ? 'text-ink'
                             : 'text-ink-muted/35',
@@ -235,13 +246,19 @@
 
       <!-- Selected Date Lunar Almanac Card (农历 + 宜 / 忌) -->
       <section class="card-soft p-4 mt-3.5 space-y-2.5 relative overflow-hidden">
-        <img
-          v-if="ui.isChristmas"
-          src="/themes/christmas/mini-tree.png"
-          alt=""
-          class="pointer-events-none absolute -bottom-2 right-1 w-[56px] opacity-25"
-        />
-        <div class="flex items-center justify-between gap-2">
+        <template v-if="ui.isChristmas">
+          <img
+            src="/themes/christmas/night-village-banner.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-bottom opacity-18"
+          />
+          <img
+            src="/themes/christmas/mini-tree.png"
+            alt=""
+            class="pointer-events-none absolute -bottom-2 right-1 w-[56px] opacity-35"
+          />
+        </template>
+        <div class="relative z-10 flex items-center justify-between gap-2">
           <div class="min-w-0 flex items-center flex-wrap gap-1.5">
             <span class="text-[14.5px] font-semibold text-ink tabular-nums">
               {{ selectedAlmanac.solarText }} {{ selectedAlmanac.weekdayText }}
@@ -266,7 +283,7 @@
           </button>
         </div>
 
-        <div class="pt-2 border-t border-[#F4EAEF] space-y-1.5 text-[12px]">
+        <div class="relative z-10 pt-2 border-t border-[#F4EAEF] space-y-1.5 text-[12px]">
           <div class="flex items-start gap-2">
             <span
               class="w-[18px] h-[18px] rounded-full bg-[#FAF0F3] text-[#B8637D] text-[10.5px] font-semibold flex items-center justify-center shrink-0 mt-0.5"
