@@ -199,7 +199,7 @@
                   ? 'bg-[#C43A52] text-white shadow-xs'
                   : 'text-zinc-500 hover:text-zinc-900'
               "
-              title="淡黑圣诞星夜主题"
+              title="圣诞限定星夜主题"
               @click="switchTheme('christmas')"
             >
               <Sparkles class="w-3.5 h-3.5" />

@@ -103,7 +103,7 @@
                 <label class="block text-[11.5px] font-medium text-zinc-700">全站默认 / 节日主题</label>
                 <select v-model="config.defaultTheme" class="shadcn-input w-full">
                   <option value="rose">🌸 经典柔粉</option>
-                  <option value="christmas">🎄 淡黑圣诞星夜</option>
+                  <option value="christmas">🎄 圣诞限定</option>
                 </select>
               </div>
               <div class="flex items-center justify-between pt-3 sm:pt-4">
@@ -197,7 +197,7 @@
                   <img src="/themes/christmas/night-gifts-square.jpg" alt="" class="absolute right-1 bottom-1 w-6 h-6 rounded object-cover border border-[#EBBF7C]/60" />
                 </div>
                 <div class="text-xs font-semibold text-[#F6EFE6]">🎄 圣诞星夜</div>
-                <div class="text-[10px] text-[#EBBF7C] mt-0.5">淡黑鎏金 + 飘雪</div>
+                <div class="text-[10px] text-[#EBBF7C] mt-0.5">圣诞限定 + 飘雪</div>
               </button>
             </div>
           </div>

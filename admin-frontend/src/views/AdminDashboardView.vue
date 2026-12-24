@@ -48,7 +48,7 @@
             圣诞星夜快乐 · 晴记超管全局工作台
           </h2>
           <p class="text-xs sm:text-sm text-[#C9CEDD] mt-1.5 leading-relaxed">
-            已为您点亮淡黑鎏金圣诞限定皮肤与飘雪星光。实时洞察全平台
+            已为您点亮鎏金星夜圣诞限定皮肤与飘雪星光。实时洞察全平台
             <span class="text-[#F4CE90] font-semibold tabular-nums">{{ data?.kpis.totalUsers ?? '-' }}</span> 位化妆师工作室、
             <span class="text-[#F4CE90] font-semibold tabular-nums">{{ data?.kpis.totalOrders ?? '-' }}</span> 笔有效档期与资金流水。
           </p>

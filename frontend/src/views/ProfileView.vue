@@ -183,7 +183,7 @@
                   {{ ui.isChristmas ? '🎄 圣诞星夜' : '🌸 经典柔粉' }}
                 </span>
               </div>
-              <div class="text-[11px] text-ink-muted truncate">云端同步多设备 · 淡黑圣诞星夜与全套高定素材</div>
+              <div class="text-[11px] text-ink-muted truncate">云端同步多设备 · 圣诞限定星夜与全套高定素材</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
@@ -1613,7 +1613,7 @@
             <div class="relative z-10 flex items-center justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="text-[15.5px] font-semibold text-[#F6EFE6]">🎄 圣诞星夜（淡黑限定）</span>
+                  <span class="text-[15.5px] font-semibold text-[#F6EFE6]">🎄 圣诞星夜（圣诞限定）</span>
                   <span
                     v-if="ui.userTheme === 'christmas'"
                     class="px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold"
@@ -1622,7 +1622,7 @@
                   </span>
                 </div>
                 <p class="text-[11.5px] text-[#C8C3BE] mt-1 leading-relaxed">
-                  淡黑鎏金星夜 · 定制高定烛光梳妆台 &amp; 礼盒油画 + 挂灯飘雪 + 圣诞限定确认函与年度海报
+                  鎏金星夜圣诞限定 · 定制高定烛光梳妆台 &amp; 礼盒油画 + 挂灯飘雪 + 圣诞限定确认函与年度海报
                 </p>
                 <div class="flex items-center gap-1.5 mt-2.5">
                   <span class="w-4 h-4 rounded-full bg-[#151923] border border-white/25" />
@@ -1781,7 +1781,7 @@ async function selectTheme(theme: 'rose' | 'christmas') {
   ui.setUserTheme(theme);
   try {
     await auth.updateProfile({ theme });
-    showToast(theme === 'christmas' ? '🎄 已切换至淡黑圣诞星夜主题' : '🌸 已切换回经典柔粉主题');
+    showToast(theme === 'christmas' ? '🎄 已切换至圣诞限定主题' : '🌸 已切换回经典柔粉主题');
   } catch {
     showToast('本地已切换，云端同步稍后重试');
   }
