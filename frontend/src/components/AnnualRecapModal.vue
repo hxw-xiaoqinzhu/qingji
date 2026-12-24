@@ -4,7 +4,10 @@
     position="bottom"
     round
     teleport="body"
-    :style="{ maxHeight: '94vh', backgroundColor: posterTheme === 'christmas' ? '#161B26' : '#FDF8FA' }"
+    :style="{
+      maxHeight: '94vh',
+      backgroundColor: posterTheme === 'christmas' ? '#161B26' : posterTheme === 'dark' ? '#11131A' : posterTheme === 'mint' ? '#F3FAF5' : '#F7F7F9',
+    }"
     @update:show="emit('update:show', $event)"
   >
     <div class="p-5 pb-safe-sheet flex flex-col max-h-[92vh]">
@@ -21,22 +24,30 @@
 
       <!-- Compact Controls: Theme Style + Hide Revenue Toggle -->
       <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
-        <div class="inline-flex bg-white p-0.5 rounded-full text-[11.5px] border border-brand/15">
+        <div class="inline-flex bg-white p-0.5 rounded-full text-[11px] border border-brand/15">
           <button
             type="button"
-            class="px-3 py-1 rounded-full font-medium transition-colors"
-            :class="posterTheme === 'christmas' ? 'bg-[#C64C60] text-white' : 'text-ink-secondary'"
-            @click="switchPosterTheme('christmas')"
+            class="px-2.5 py-1 rounded-full font-medium transition-colors"
+            :class="posterTheme === 'light' ? 'bg-[#18181B] text-white' : 'text-ink-secondary'"
+            @click="switchPosterTheme('light')"
           >
-            🎄 圣诞典藏版
+            ☀️ 极简白
           </button>
           <button
             type="button"
-            class="px-3 py-1 rounded-full font-medium transition-colors"
-            :class="posterTheme === 'rose' ? 'bg-[#DC99AA] text-white' : 'text-ink-secondary'"
-            @click="switchPosterTheme('rose')"
+            class="px-2.5 py-1 rounded-full font-medium transition-colors"
+            :class="posterTheme === 'mint' ? 'bg-[#3EA66F] text-white' : 'text-ink-secondary'"
+            @click="switchPosterTheme('mint')"
           >
-            🌸 柔粉手账版
+            🌿 嫩绿
+          </button>
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-full font-medium transition-colors"
+            :class="posterTheme === 'christmas' ? 'bg-[#C64C60] text-white' : 'text-ink-secondary'"
+            @click="switchPosterTheme('christmas')"
+          >
+            🎄 圣诞
           </button>
         </div>
 
@@ -72,7 +83,11 @@
           :style="
             posterTheme === 'christmas'
               ? 'background: linear-gradient(168deg, #171C28 0%, #1C2232 52%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); color: #F5EFE8;'
-              : 'background: linear-gradient(168deg, #FFF3F7 0%, #FFFFFF 46%, #FAF2EC 100%); border: 1.5px solid #F2DAE3; color: #38292C;'
+              : posterTheme === 'dark'
+                ? 'background: linear-gradient(168deg, #13151D 0%, #191C26 52%, #0F1118 100%); border: 1.5px solid rgba(255, 255, 255, 0.14); color: #F4F4F7;'
+                : posterTheme === 'mint'
+                  ? 'background: linear-gradient(168deg, #EEF9F2 0%, #FFFFFF 48%, #E7F6ED 100%); border: 1.5px solid #C8EAD5; color: #1E3328;'
+                  : 'background: linear-gradient(168deg, #FFFFFF 0%, #FAFAFC 48%, #F2F3F7 100%); border: 1.5px solid #E4E4E7; color: #18181B;'
           "
         >
           <!-- Christmas Luxury Midnight Scenic Header Banner (Zero text overlap) -->
@@ -111,7 +126,7 @@
               <div>
                 <div
                   class="text-[10px] font-bold tracking-[0.28em] uppercase"
-                  :style="{ color: posterTheme === 'christmas' ? '#EBBF7C' : '#C47D92' }"
+                  :style="{ color: posterTheme === 'christmas' ? '#EBBF7C' : posterTheme === 'mint' ? '#2F885A' : posterTheme === 'dark' ? '#A8B0C4' : '#52525B' }"
                 >
                   {{ year }} ANNUAL ATELIER RECAP
                 </div>
@@ -122,10 +137,14 @@
                 :style="
                   posterTheme === 'christmas'
                     ? 'background: rgba(218, 88, 110, 0.2); color: #F5CE93; border: 1px solid rgba(235, 191, 124, 0.35);'
-                    : 'background: #FAF0F3; color: #A66E7E; border: 1px solid #F2D8E0;'
+                    : posterTheme === 'mint'
+                      ? 'background: #EAF7EF; color: #2F885A; border: 1px solid #C5E8D2;'
+                      : posterTheme === 'dark'
+                        ? 'background: rgba(255,255,255,0.08); color: #E4E6EE; border: 1px solid rgba(255,255,255,0.14);'
+                        : 'background: #F2F3F6; color: #18181B; border: 1px solid #E4E4E7;'
                 "
               >
-                {{ posterTheme === 'christmas' ? '🎄 圣诞星夜典藏' : '✨ 年度手账' }}
+                {{ posterTheme === 'christmas' ? '🎄 圣诞星夜典藏' : posterTheme === 'mint' ? '🌿 嫩绿手账' : '✨ 年度手账' }}
               </span>
             </div>
 
@@ -394,7 +413,7 @@ watch(
   () => props.show,
   (visible) => {
     if (visible) {
-      posterTheme.value = ui.isChristmas ? 'christmas' : 'rose';
+      posterTheme.value = ui.activeTheme;
       hideMoney.value = ui.privacyMode;
       void loadRecap();
     }

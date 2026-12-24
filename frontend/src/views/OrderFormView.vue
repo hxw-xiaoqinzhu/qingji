@@ -259,7 +259,11 @@
         :style="
           ui.isChristmas
             ? 'background: linear-gradient(135deg, rgba(44, 34, 52, 0.94) 0%, rgba(28, 34, 48, 0.94) 100%);'
-            : 'background: linear-gradient(135deg, rgba(254,240,245,0.95) 0%, rgba(255,255,255,0.96) 100%)'
+            : ui.isDark
+              ? 'background: linear-gradient(135deg, rgba(26, 29, 40, 0.95) 0%, rgba(19, 21, 29, 0.96) 100%);'
+              : ui.isMint
+                ? 'background: linear-gradient(135deg, rgba(235,248,240,0.96) 0%, rgba(255,255,255,0.98) 100%)'
+                : 'background: linear-gradient(135deg, rgba(245,246,249,0.96) 0%, rgba(255,255,255,0.98) 100%)'
         "
       >
         <template v-if="ui.isChristmas">
@@ -499,7 +503,11 @@
           :style="
             ui.isChristmas
               ? 'background: linear-gradient(135deg, rgba(48, 34, 48, 0.9) 0%, rgba(44, 39, 34, 0.9) 100%); border: 1px solid rgba(235, 191, 124, 0.24);'
-              : 'background: linear-gradient(135deg, #FDEEF3 0%, #FDF4EB 100%)'
+              : ui.isDark
+                ? 'background: linear-gradient(135deg, rgba(30, 34, 46, 0.94) 0%, rgba(22, 25, 35, 0.94) 100%); border: 1px solid rgba(255, 255, 255, 0.10);'
+                : ui.isMint
+                  ? 'background: linear-gradient(135deg, #E8F7EE 0%, #F2FBF5 100%); border: 1px solid #CDEBD9;'
+                  : 'background: linear-gradient(135deg, #F3F4F7 0%, #F9F9FB 100%); border: 1px solid #E4E4E7;'
           "
         >
           <template v-if="ui.isChristmas">

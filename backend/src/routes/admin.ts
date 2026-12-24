@@ -1429,10 +1429,12 @@ router.get('/config', async (_req: AdminRequest, res: Response) => {
     getSystemConfig(),
     prisma.user.groupBy({ by: ['theme'], _count: { _all: true } }),
   ]);
-  const themeStats = { rose: 0, christmas: 0 };
+  const themeStats = { light: 0, dark: 0, mint: 0, christmas: 0 };
   for (const g of themeGroups) {
     if (g.theme === 'christmas') themeStats.christmas += g._count._all;
-    else themeStats.rose += g._count._all;
+    else if (g.theme === 'dark') themeStats.dark += g._count._all;
+    else if (g.theme === 'mint') themeStats.mint += g._count._all;
+    else themeStats.light += g._count._all;
   }
   res.json({ config, themeStats });
 });
@@ -1458,7 +1460,9 @@ router.put('/config', async (req: AdminRequest, res: Response) => {
       ...(typeof siteAnnouncement === 'string' ? { siteAnnouncement } : {}),
       ...(typeof maintenanceMode === 'boolean' ? { maintenanceMode } : {}),
       ...(typeof maintenanceMessage === 'string' ? { maintenanceMessage } : {}),
-      ...(defaultTheme === 'rose' || defaultTheme === 'christmas' ? { defaultTheme } : {}),
+      ...(defaultTheme === 'light' || defaultTheme === 'dark' || defaultTheme === 'mint' || defaultTheme === 'christmas'
+        ? { defaultTheme }
+        : {}),
       ...(typeof forceTheme === 'boolean' ? { forceTheme } : {}),
     });
 

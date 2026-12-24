@@ -4,7 +4,10 @@
     teleport="body"
     position="bottom"
     round
-    :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.92)', backgroundColor: '#FCF6F8' }"
+    :style="{
+      maxHeight: 'calc(var(--app-height, 100vh) * 0.92)',
+      backgroundColor: ui.isChristmas ? '#181D2A' : ui.isDark ? '#11131A' : ui.isMint ? '#F3FAF5' : '#F7F7F9',
+    }"
     @update:show="emit('update:show', $event)"
   >
     <div v-if="order" class="p-5 pb-safe-sheet">
@@ -30,7 +33,11 @@
           :style="
             ui.isChristmas
               ? 'background: linear-gradient(170deg, #171C28 0%, #1F2536 48%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);'
-              : 'background: linear-gradient(170deg, #FFF4F7 0%, #FFFFFF 36%, #FDF6EF 100%); border: 1px solid #FADBE5; box-shadow: 0 12px 32px rgba(186, 104, 128, 0.12);'
+              : ui.isDark
+                ? 'background: linear-gradient(170deg, #151822 0%, #1B1E2A 48%, #11131A 100%); border: 1.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);'
+                : ui.isMint
+                  ? 'background: linear-gradient(170deg, #EEF9F2 0%, #FFFFFF 38%, #E8F7EE 100%); border: 1px solid #C8EAD5; box-shadow: 0 12px 32px rgba(47, 136, 90, 0.12);'
+                  : 'background: linear-gradient(170deg, #FFFFFF 0%, #FAFAFC 40%, #F2F3F7 100%); border: 1px solid #E4E4E7; box-shadow: 0 12px 32px rgba(24, 24, 27, 0.08);'
           "
         >
           <template v-if="ui.isChristmas">
@@ -55,7 +62,15 @@
           <div
             class="text-center pb-4 relative z-10"
             :class="ui.isChristmas ? 'pt-10' : ''"
-            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.28)' : '1px dashed #F2DCE4' }"
+            :style="{
+              borderBottom: ui.isChristmas
+                ? '1px dashed rgba(235,191,124,0.28)'
+                : ui.isDark
+                  ? '1px dashed rgba(255,255,255,0.14)'
+                  : ui.isMint
+                    ? '1px dashed #CBEBD8'
+                    : '1px dashed #E4E4E7',
+            }"
           >
             <p
               class="text-[10px] uppercase tracking-[0.26em] font-semibold"

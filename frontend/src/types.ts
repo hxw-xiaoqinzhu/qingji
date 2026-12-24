@@ -1,4 +1,4 @@
-export type AppThemeId = 'rose' | 'christmas';
+export type AppThemeId = 'light' | 'dark' | 'mint' | 'christmas';
 
 export interface UserProfile {
   id: string;

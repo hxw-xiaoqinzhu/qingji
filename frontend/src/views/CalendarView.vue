@@ -99,7 +99,11 @@
       <!-- Native-App 120fps 3-Month Carousel Card -->
       <section
         class="card-soft cal-no-callout px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center relative"
-        :class="{ 'is-christmas': ui.isChristmas }"
+        :class="{
+          'is-dark': ui.isDark,
+          'is-mint': ui.isMint,
+          'is-christmas': ui.isChristmas,
+        }"
         @selectstart.prevent
         @dragstart.prevent
       >
@@ -155,17 +159,29 @@
                           cell.isToday
                             ? ui.isChristmas
                               ? 'ring-[1.5px] ring-[#EBBF7C] ring-offset-[1.5px] ring-offset-[#1E2433]'
-                              : 'ring-[1.5px] ring-[#F3D3DE] ring-offset-[1.5px]'
+                              : ui.isDark
+                                ? 'ring-[1.5px] ring-[#9EA5BC] ring-offset-[1.5px] ring-offset-[#15171F]'
+                                : ui.isMint
+                                  ? 'ring-[1.5px] ring-[#88D8AC] ring-offset-[1.5px] ring-offset-white'
+                                  : 'ring-[1.5px] ring-[#27272A]/45 ring-offset-[1.5px] ring-offset-white'
                             : '',
                         ]
                       : cell.isToday
                         ? ui.isChristmas
                           ? 'bg-[#2C283B] text-[#F0C686] ring-1 ring-[#EBBF7C]/45'
-                          : 'bg-[#F8EAEF] text-brand-deep'
+                          : ui.isDark
+                            ? 'bg-[#262A38] text-[#F4F4F7] ring-1 ring-white/25'
+                            : ui.isMint
+                              ? 'bg-[#E2F5EA] text-[#236E47] ring-1 ring-[#4EB37C]/30'
+                              : 'bg-[#EBECEF] text-[#18181B] ring-1 ring-[#18181B]/15'
                         : cell.date === selectedDate
                           ? ui.isChristmas
                             ? 'bg-[#283148] text-[#F5EFE8] ring-1 ring-[#EBBF7C]/30'
-                            : 'bg-[#FAF2F5] text-brand-deep'
+                            : ui.isDark
+                              ? 'bg-[#1E2230] text-[#F4F4F7] ring-1 ring-white/18'
+                              : ui.isMint
+                                ? 'bg-[#EDF9F1] text-[#2F885A]'
+                                : 'bg-[#F2F3F6] text-[#18181B]'
                           : cell.inCurrentMonth
                             ? 'text-ink'
                             : 'text-ink-muted/35',
@@ -1149,24 +1165,24 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
   box-shadow: 0 4px 12px -4px rgba(228, 160, 90, 0.42);
 }
 
-/* Prev/Next-Month Schedule Tiles — Distinct, High-Contrast Outlined Frost Style (Rose Default) */
+/* Prev/Next-Month Schedule Tiles — Minimal White Crisp Slate-Indigo Dashed Style */
 .cal-adjacent-order {
-  background: linear-gradient(155deg, #F5EDF6 0%, #ECE1F0 100%);
+  background: linear-gradient(155deg, #F0F3F8 0%, #E6EBF3 100%);
   border-style: dashed;
-  border-color: rgba(164, 122, 168, 0.52);
+  border-color: rgba(71, 85, 105, 0.38);
 }
 .cal-adj-order-day {
-  color: #6B4770;
+  color: #1E293B;
 }
 .cal-adj-order-lunar {
-  color: #8A6B8F;
+  color: #64748B;
 }
 .cal-adj-order-tag {
-  color: #8E4F82;
+  color: #334155;
 }
 
 .cal-adjacent-reminder {
-  background: linear-gradient(155deg, #FDF5E8 0%, #F8EBD6 100%);
+  background: linear-gradient(155deg, #FDF6E9 0%, #F8EBD4 100%);
   border-style: dashed;
   border-color: rgba(212, 146, 68, 0.55);
 }
@@ -1181,18 +1197,91 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
 }
 
 .cal-adjacent-rest {
-  background: rgba(240, 236, 239, 0.85);
+  background: rgba(240, 241, 245, 0.9);
   border-style: dashed;
-  border-color: rgba(166, 152, 160, 0.45);
+  border-color: rgba(148, 152, 164, 0.45);
 }
 .cal-adj-rest-day {
-  color: #7D6F76;
+  color: #52525B;
 }
 .cal-adj-rest-lunar {
-  color: #9A8C93;
+  color: #71717A;
 }
 .cal-adj-rest-tag {
-  color: #7D6F76;
+  color: #52525B;
+}
+
+/* Prev/Next-Month Schedule Tiles — 🌿 Mint Botanical Sage Dashed Palette */
+.is-mint .cal-adjacent-order {
+  background: linear-gradient(155deg, #E8F7EE 0%, #D9F0E2 100%);
+  border-style: dashed;
+  border-color: rgba(47, 136, 90, 0.48);
+}
+.is-mint .cal-adj-order-day {
+  color: #1B5E3B;
+}
+.is-mint .cal-adj-order-lunar {
+  color: #4A7D62;
+}
+.is-mint .cal-adj-order-tag {
+  color: #24784D;
+}
+.is-mint .cal-adjacent-rest {
+  background: rgba(235, 245, 239, 0.9);
+  border-style: dashed;
+  border-color: rgba(112, 148, 128, 0.42);
+}
+.is-mint .cal-adj-rest-day,
+.is-mint .cal-adj-rest-tag {
+  color: #4D6B5B;
+}
+.is-mint .cal-adj-rest-lunar {
+  color: #708E7E;
+}
+
+/* Prev/Next-Month Schedule Tiles — 🌙 Obsidian Dark Titanium Dashed Palette */
+.is-dark .cal-adjacent-order {
+  background: linear-gradient(155deg, rgba(44, 49, 66, 0.92) 0%, rgba(30, 34, 48, 0.94) 100%);
+  border-style: dashed;
+  border-color: rgba(186, 194, 218, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.is-dark .cal-adj-order-day {
+  color: #F4F4F7;
+}
+.is-dark .cal-adj-order-lunar {
+  color: #A4ACC0;
+}
+.is-dark .cal-adj-order-tag {
+  color: #DCE2F2;
+}
+.is-dark .cal-adjacent-reminder {
+  background: linear-gradient(155deg, rgba(60, 46, 30, 0.92) 0%, rgba(44, 34, 24, 0.94) 100%);
+  border-style: dashed;
+  border-color: rgba(240, 194, 114, 0.55);
+}
+.is-dark .cal-adj-rem-day {
+  color: #FDE9C6;
+}
+.is-dark .cal-adj-rem-lunar {
+  color: #D8BE95;
+}
+.is-dark .cal-adj-rem-tag {
+  color: #F4C470;
+}
+.is-dark .cal-adjacent-rest {
+  background: rgba(30, 34, 46, 0.85);
+  border-style: dashed;
+  border-color: rgba(152, 158, 176, 0.35);
+}
+.is-dark .cal-adj-rest-day {
+  color: #C2C7D6;
+}
+.is-dark .cal-adj-rest-lunar {
+  color: #8E95A8;
+}
+.is-dark .cal-adj-rest-tag {
+  color: #B2B8C8;
 }
 
 /* Prev/Next-Month Schedule Tiles — Midnight Christmas Frosted Spruce-Gold Palette */

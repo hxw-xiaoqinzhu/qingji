@@ -1,7 +1,14 @@
 import { prisma } from './prisma';
 
-export type AppThemeId = 'rose' | 'christmas';
+export type AppThemeId = 'light' | 'dark' | 'mint' | 'christmas';
 export type AdminThemeId = 'light' | 'dark' | 'christmas';
+
+export function normalizeAppTheme(raw?: string | null): AppThemeId {
+  if (raw === 'dark' || raw === 'mint' || raw === 'christmas' || raw === 'light') {
+    return raw;
+  }
+  return 'light';
+}
 
 export interface AppSystemConfig {
   allowPublicRegister: boolean;
@@ -25,7 +32,7 @@ const DEFAULT_CONFIG: AppSystemConfig = {
   siteAnnouncement: '',
   maintenanceMode: false,
   maintenanceMessage: '系统正在例行升级维护中，请稍后再试',
-  defaultTheme: 'rose',
+  defaultTheme: 'light',
   forceTheme: false,
   adminTheme: 'light',
   adminSnowEnabled: true,
@@ -71,7 +78,7 @@ export async function getSystemConfig(): Promise<AppSystemConfig> {
       siteAnnouncement: announcementRaw !== undefined ? announcementRaw.trim().slice(0, 300) : '',
       maintenanceMode: maintModeRaw === 'true',
       maintenanceMessage: maintMsgRaw?.trim() || DEFAULT_CONFIG.maintenanceMessage,
-      defaultTheme: defaultThemeRaw === 'christmas' ? 'christmas' : 'rose',
+      defaultTheme: normalizeAppTheme(defaultThemeRaw),
       forceTheme: forceThemeRaw === 'true',
       adminTheme: adminThemeRaw === 'dark' || adminThemeRaw === 'christmas' ? adminThemeRaw : 'light',
       adminSnowEnabled: adminSnowRaw !== 'false',
@@ -109,7 +116,12 @@ export async function updateSystemConfig(patch: Partial<AppSystemConfig>): Promi
   if (typeof patch.maintenanceMessage === 'string') {
     entries.push(['maintenanceMessage', patch.maintenanceMessage.trim().slice(0, 200) || DEFAULT_CONFIG.maintenanceMessage]);
   }
-  if (patch.defaultTheme === 'rose' || patch.defaultTheme === 'christmas') {
+  if (
+    patch.defaultTheme === 'light' ||
+    patch.defaultTheme === 'dark' ||
+    patch.defaultTheme === 'mint' ||
+    patch.defaultTheme === 'christmas'
+  ) {
     entries.push(['defaultTheme', patch.defaultTheme]);
   }
   if (typeof patch.forceTheme === 'boolean') {

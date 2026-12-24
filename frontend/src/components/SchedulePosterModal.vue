@@ -4,7 +4,10 @@
     teleport="body"
     position="bottom"
     round
-    :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.92)', backgroundColor: '#FCF6F8' }"
+    :style="{
+      maxHeight: 'calc(var(--app-height, 100vh) * 0.92)',
+      backgroundColor: ui.isChristmas ? '#181D2A' : ui.isDark ? '#11131A' : ui.isMint ? '#F3FAF5' : '#F7F7F9',
+    }"
     @update:show="emit('update:show', $event)"
   >
     <div class="p-5 pb-safe-sheet">
@@ -31,7 +34,11 @@
           :style="
             ui.isChristmas
               ? 'background: linear-gradient(168deg, #171C28 0%, #1F2536 52%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);'
-              : 'background: linear-gradient(165deg, #FFF4F7 0%, #FFFFFF 44%, #FDF6F0 100%); border: 1px solid #FADCE6; box-shadow: 0 12px 32px rgba(186, 104, 128, 0.12);'
+              : ui.isDark
+                ? 'background: linear-gradient(168deg, #151822 0%, #1B1E2A 52%, #11131A 100%); border: 1.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);'
+                : ui.isMint
+                  ? 'background: linear-gradient(165deg, #EEF9F2 0%, #FFFFFF 46%, #E8F7EE 100%); border: 1px solid #C8EAD5; box-shadow: 0 12px 32px rgba(47, 136, 90, 0.12);'
+                  : 'background: linear-gradient(165deg, #FFFFFF 0%, #FAFAFC 46%, #F2F3F7 100%); border: 1px solid #E4E4E7; box-shadow: 0 12px 32px rgba(24, 24, 27, 0.08);'
           "
         >
           <template v-if="ui.isChristmas">

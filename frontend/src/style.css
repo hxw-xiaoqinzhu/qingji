@@ -14,56 +14,145 @@
   /* Unified Font Stack */
   --app-font: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
 
-  /* Dynamic Theme RGB Tokens (Default: Rose Pale-Blush — 100% untouched) */
-  --c-canvas: 252 248 249;
+  /* Dynamic Theme RGB Tokens (Default: Minimal Porcelain White 极简白) */
+  --c-canvas: 247 247 249;
   --c-surface: 255 255 255;
-  --c-ink: 61 50 54;
-  --c-ink-secondary: 138 123 129;
-  --c-ink-muted: 184 170 176;
-  --c-brand: 220 153 170;
-  --c-brand-deep: 168 110 126;
-  --c-brand-light: 240 200 210;
-  --c-brand-soft: 250 240 243;
-  --c-champagne: 176 141 121;
-  --c-champagne-soft: 250 243 238;
-  --c-pine: 94 134 112;
-  --c-status-locked-text: 166 110 126;
-  --c-status-locked-bg: 250 240 243;
-  --c-status-reserved-text: 173 137 114;
-  --c-status-reserved-bg: 250 244 239;
-  --c-status-danger-text: 181 110 128;
-  --c-status-danger-bg: 251 240 243;
-  --c-status-rest-text: 158 144 150;
-  --c-status-rest-bg: 245 242 244;
-  --c-page-bg: #FDF5F8;
+  --c-ink: 24 24 27;
+  --c-ink-secondary: 82 82 91;
+  --c-ink-muted: 152 152 162;
+  --c-brand: 39 39 42;
+  --c-brand-deep: 24 24 27;
+  --c-brand-light: 228 228 231;
+  --c-brand-soft: 241 242 245;
+  --c-champagne: 113 113 122;
+  --c-champagne-soft: 244 244 246;
+  --c-pine: 31 122 86;
+  --c-status-locked-text: 29 122 84;
+  --c-status-locked-bg: 236 247 241;
+  --c-status-reserved-text: 161 98 7;
+  --c-status-reserved-bg: 254 246 231;
+  --c-status-danger-text: 200 62 77;
+  --c-status-danger-bg: 253 238 239;
+  --c-status-rest-text: 113 113 122;
+  --c-status-rest-bg: 242 243 246;
+  --c-page-bg: #F7F7F9;
 
-  /* Vant 4 Soft Pale-Blush Overrides */
+  /* Vant 4 Minimal White Overrides */
   --van-base-font: var(--app-font);
   --van-price-font: var(--app-font);
-  --van-primary-color: #DC99AA;
-  --van-success-color: #A66E7E;
-  --van-warning-color: #AD8972;
-  --van-danger-color: #B56E80;
-  --van-text-color: #3D3236;
-  --van-text-color-2: #8A7B81;
-  --van-text-color-3: #B8AAB0;
-  --van-background: #FCF8F9;
+  --van-primary-color: #18181B;
+  --van-success-color: #1D7A54;
+  --van-warning-color: #A16207;
+  --van-danger-color: #C83E4D;
+  --van-text-color: #18181B;
+  --van-text-color-2: #52525B;
+  --van-text-color-3: #A1A1AA;
+  --van-background: #F7F7F9;
   --van-background-2: #FFFFFF;
-  --van-border-color: rgba(212, 104, 132, 0.08);
+  --van-border-color: rgba(24, 24, 27, 0.08);
   --van-cell-border-color: transparent;
   --van-radius-md: 16px;
   --van-radius-lg: 24px;
   --van-popup-round-radius: 28px;
   --van-dialog-radius: 24px;
   --van-button-round-radius: 999px;
-  --van-toast-background: rgba(43, 30, 35, 0.88);
+  --van-toast-background: rgba(24, 24, 27, 0.9);
   --van-toast-radius: 999px;
 }
 
 /* ============================================================
- * Luxury Soft-Dark Midnight Christmas Theme (淡黑圣诞星夜)
+ * Fresh Tender-Mint Theme (🌿 嫩绿清风)
+ * Airy Dew-Mint Canvas · Crisp White Cards · Tender Botanical Leaf-Green Accents
+ * ============================================================ */
+html.theme-mint {
+  --c-canvas: 243 250 245;
+  --c-surface: 255 255 255;
+  --c-ink: 30 51 40;
+  --c-ink-secondary: 82 110 95;
+  --c-ink-muted: 138 164 149;
+  --c-brand: 78 179 124;
+  --c-brand-deep: 47 136 90;
+  --c-brand-light: 186 232 204;
+  --c-brand-soft: 234 247 239;
+  --c-champagne: 146 126 88;
+  --c-champagne-soft: 247 245 236;
+  --c-pine: 58 148 102;
+  --c-status-locked-text: 42 130 84;
+  --c-status-locked-bg: 232 247 238;
+  --c-status-reserved-text: 162 116 44;
+  --c-status-reserved-bg: 253 246 233;
+  --c-status-danger-text: 196 74 88;
+  --c-status-danger-bg: 253 238 240;
+  --c-status-rest-text: 112 136 123;
+  --c-status-rest-bg: 238 245 241;
+  --c-page-bg: #F3FAF5;
+
+  --van-primary-color: #4EB37C;
+  --van-success-color: #2F885A;
+  --van-warning-color: #A2742C;
+  --van-danger-color: #C44A58;
+  --van-text-color: #1E3328;
+  --van-text-color-2: #526E5F;
+  --van-text-color-3: #8AA495;
+  --van-background: #F3FAF5;
+  --van-background-2: #FFFFFF;
+  --van-border-color: rgba(78, 179, 124, 0.14);
+  --van-toast-background: rgba(24, 46, 35, 0.9);
+}
+
+/* ============================================================
+ * Obsidian Dark Theme (🌙 曜石黑)
+ * Sleek Matte Charcoal · Titanium Graphite Accents · Crisp Monochrome Contrast
+ * ============================================================ */
+html.theme-dark {
+  color-scheme: dark;
+  --c-canvas: 11 12 16;
+  --c-surface: 21 23 31;
+  --c-ink: 244 244 247;
+  --c-ink-secondary: 161 166 181;
+  --c-ink-muted: 112 118 136;
+  --c-brand: 82 88 106;
+  --c-brand-deep: 230 233 242;
+  --c-brand-light: 54 58 72;
+  --c-brand-soft: 34 37 48;
+  --c-champagne: 184 190 206;
+  --c-champagne-soft: 32 35 45;
+  --c-pine: 94 186 138;
+  --c-status-locked-text: 110 212 158;
+  --c-status-locked-bg: 22 46 36;
+  --c-status-reserved-text: 240 194 114;
+  --c-status-reserved-bg: 48 39 24;
+  --c-status-danger-text: 248 124 138;
+  --c-status-danger-bg: 54 26 32;
+  --c-status-rest-text: 152 158 176;
+  --c-status-rest-bg: 32 35 46;
+  --c-page-bg: #0B0C10;
+
+  --van-primary-color: #52586A;
+  --van-success-color: #5EBA8A;
+  --van-warning-color: #F0C272;
+  --van-danger-color: #F87C8A;
+  --van-text-color: #F4F4F7;
+  --van-text-color-2: #A1A6B5;
+  --van-text-color-3: #707688;
+  --van-background: #0B0C10;
+  --van-background-2: #15171F;
+  --van-border-color: rgba(255, 255, 255, 0.1);
+  --van-toast-background: rgba(22, 24, 34, 0.95);
+  --van-dialog-background: #171A24;
+  --van-dialog-header-color: #F4F4F7;
+  --van-dialog-message-color: #A1A6B5;
+  --van-picker-background: #15171F;
+  --van-picker-mask-color: linear-gradient(180deg, rgba(21, 23, 31, 0.92), rgba(21, 23, 31, 0.4)), linear-gradient(0deg, rgba(21, 23, 31, 0.92), rgba(21, 23, 31, 0.4));
+  --van-picker-option-text-color: #F4F4F7;
+  --van-action-sheet-item-background: #171A24;
+  --van-action-sheet-cancel-text-color: #A1A6B5;
+  --van-action-sheet-cancel-padding-color: #0E1016;
+}
+
+/* ============================================================
+ * Luxury Midnight Christmas Theme (🎄 圣诞限定)
  * Velvety Smoked Charcoal · Glowing Champagne Gold · Crimson Velvet · Frosted Spruce
- * Maximizes compatibility with EVERY existing page & Vant modal (zero blinding white boxes)
  * ============================================================ */
 html.theme-christmas {
   color-scheme: dark;
@@ -142,7 +231,7 @@ html.theme-christmas {
     height: var(--safe-top);
     z-index: 40;
     pointer-events: none;
-    background-color: var(--c-page-bg, #FDF5F8);
+    background-color: var(--c-page-bg, #F7F7F9);
     color: transparent;
     user-select: none;
     -webkit-user-select: none;
@@ -166,8 +255,8 @@ html.theme-christmas {
     width: 100%;
     height: var(--app-height, 100vh);
     overflow: hidden;
-    background-color: var(--c-page-bg, #FDF5F8);
-    color: #2B1E23;
+    background-color: var(--c-page-bg, #F7F7F9);
+    color: rgb(var(--c-ink));
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
@@ -187,8 +276,8 @@ html.theme-christmas {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background-color: var(--c-page-bg, #FDF5F8);
-    box-shadow: 0 0 60px rgba(160, 90, 112, 0.12);
+    background-color: var(--c-page-bg, #F7F7F9);
+    box-shadow: 0 0 60px rgba(24, 24, 27, 0.08);
   }
 
   input,
@@ -196,15 +285,15 @@ html.theme-christmas {
   select {
     font-size: 14px;
     font-family: var(--app-font);
-    color: #3D3236;
+    color: rgb(var(--c-ink));
     min-width: 0;
     max-width: 100%;
-    caret-color: #DC99AA;
+    caret-color: rgb(var(--c-brand));
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: #C2B3B9;
+    color: rgb(var(--c-ink-muted));
     font-weight: 400;
     opacity: 1;
   }
@@ -230,7 +319,7 @@ html.theme-christmas {
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
-    -webkit-text-fill-color: #3D3236 !important;
+    -webkit-text-fill-color: rgb(var(--c-ink)) !important;
     -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
     transition: background-color 5000s ease-in-out 0s;
   }
@@ -270,20 +359,20 @@ html.theme-christmas {
   transition: box-shadow 180ms var(--ios-ease);
 }
 
-/* Clean Standalone Circular Icon Button (Unified 34x34px matching Month Switcher buttons, pure white, no glass tray) */
+/* Clean Standalone Circular Icon Button (Unified 34x34px matching Month Switcher buttons) */
 .icon-btn-white,
 .ios27-icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 9999px;
   background: #FFFFFF;
-  color: #3D2B32;
+  color: #18181B;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(212, 104, 132, 0.08);
-  box-shadow: 0 2px 6px rgba(186, 104, 128, 0.06);
+  border: 1px solid rgba(24, 24, 27, 0.09);
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.05);
   transition:
     transform 150ms var(--ios-ease),
     background-color 150ms var(--ios-ease),
@@ -292,17 +381,17 @@ html.theme-christmas {
 .icon-btn-white:active,
 .ios27-icon-btn:active {
   transform: scale(0.90);
-  background: #FDF0F4;
-  color: #D46884;
+  background: #F4F4F6;
+  color: #18181B;
 }
 .icon-btn-white.is-active,
 .ios27-icon-btn.is-active {
-  color: #D46884;
-  background: #FFF6F9;
-  border-color: rgba(212, 104, 132, 0.25);
+  color: #18181B;
+  background: #F1F2F5;
+  border-color: rgba(24, 24, 27, 0.24);
 }
 
-/* Unified Pill / Primary CTA Button (Clean solid/soft fill, no glass backdrop) */
+/* Unified Pill / Primary CTA Button */
 .btn-unified {
   height: 40px;
   padding-left: 16px;
@@ -320,45 +409,401 @@ html.theme-christmas {
   transform: scale(0.96);
 }
 
-/* Clean White Secondary Pill Button (No glass background) */
+/* Clean White Secondary Pill Button */
 .btn-glass {
   background: #FFFFFF;
-  color: #3D2B32;
-  border: 1px solid rgba(212, 104, 132, 0.10);
-  box-shadow: 0 2px 6px rgba(186, 104, 128, 0.05);
+  color: #18181B;
+  border: 1px solid rgba(24, 24, 27, 0.10);
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.04);
 }
 
-/* Soft Powdery-Rose Primary Fill (Turns Velvet Crimson-Gold in Soft-Dark Midnight Christmas) */
+/* Primary Action Button (.btn-rose class name retained for full component compatibility) */
+/* Default: Minimal White -> Crisp Charcoal Obsidian Pill */
 .btn-rose {
-  background: linear-gradient(135deg, #E7B0BD 0%, #DB98AA 100%);
+  background: linear-gradient(135deg, #27272A 0%, #18181B 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.34);
+}
+
+/* 🌿 Mint Theme Surface & Control Overrides */
+html.theme-mint #app {
+  box-shadow: 0 0 60px rgba(47, 136, 90, 0.10);
+}
+html.theme-mint .btn-rose {
+  background: linear-gradient(135deg, #5CC48C 0%, #3EA66F 100%);
+  color: #FFFFFF;
+  box-shadow:
+    0 8px 20px -6px rgba(62, 166, 111, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+html.theme-mint .icon-btn-white,
+html.theme-mint .ios27-icon-btn {
+  background: #FFFFFF;
+  color: #1E3328;
+  border: 1px solid rgba(78, 179, 124, 0.16);
+  box-shadow: 0 2px 6px rgba(47, 136, 90, 0.06);
+}
+html.theme-mint .icon-btn-white:active,
+html.theme-mint .ios27-icon-btn:active {
+  background: #EAF7EF;
+  color: #2F885A;
+}
+html.theme-mint .icon-btn-white.is-active,
+html.theme-mint .ios27-icon-btn.is-active {
+  color: #2F885A;
+  background: #EAF7EF;
+  border-color: rgba(78, 179, 124, 0.38);
+}
+html.theme-mint .btn-glass {
+  background: #FFFFFF;
+  color: #1E3328;
+  border: 1px solid rgba(78, 179, 124, 0.16);
+  box-shadow: 0 2px 6px rgba(47, 136, 90, 0.05);
+}
+html.theme-mint .card-soft {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(206, 236, 218, 0.85);
+  box-shadow:
+    0 8px 24px -8px rgba(47, 136, 90, 0.08),
+    0 2px 6px -1px rgba(47, 136, 90, 0.03);
+}
+html.theme-mint .card-velvet {
+  background: linear-gradient(145deg, #EEF9F2 0%, #FFFFFF 58%, #F4FBF6 100%);
+  border: 1px solid #D2EEDD;
+  color: #1E3328;
+  box-shadow: 0 8px 24px -8px rgba(47, 136, 90, 0.09);
+}
+html.theme-mint .card-velvet::before {
+  background: radial-gradient(circle, rgba(132, 214, 168, 0.30) 0%, transparent 70%);
+}
+html.theme-mint .input-silk,
+html.theme-mint .input-affix-wrap {
+  background: #F9FDFA;
+  border-color: #D5ECDE;
+  color: #1E3328;
+}
+html.theme-mint .input-silk:hover {
+  border-color: #BBE2CB;
+}
+html.theme-mint .input-silk:focus,
+html.theme-mint .input-silk:focus-within,
+html.theme-mint .input-affix-wrap:focus-within {
+  background: #FFFFFF;
+  border-color: #62C38E;
+  box-shadow: 0 0 0 3px rgba(78, 179, 124, 0.14);
+}
+html.theme-mint .input-search-pill {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #D5ECDE;
+  color: #1E3328;
+}
+html.theme-mint .input-search-pill:focus {
+  background: #FFFFFF;
+  border-color: #62C38E;
+  box-shadow: 0 0 0 3.5px rgba(78, 179, 124, 0.14);
+}
+html.theme-mint .dock-glass-bar {
+  background: rgba(246, 252, 248, 0.96);
+  border-top: 1px solid rgba(78, 179, 124, 0.14);
+}
+html.theme-mint .skeleton-box {
+  background-color: #E4F2E9;
+}
+html.theme-mint .van-dialog__confirm {
+  color: #2F885A !important;
+}
+
+/* ☀️ Light Mode Legacy-Hex Neutralization Bridge (ensures ZERO leftover pink anywhere in 极简白) */
+html.theme-light .van-dialog__confirm {
+  color: #18181B !important;
+}
+html.theme-light .bg-\[\#FAF0F3\],
+html.theme-light .bg-\[\#FAF2F5\],
+html.theme-light .bg-\[\#FAF2F5\]\/85,
+html.theme-light .bg-\[\#FAF2F5\]\/80,
+html.theme-light .bg-\[\#FAF4F6\],
+html.theme-light .bg-\[\#FAF5F7\],
+html.theme-light .bg-\[\#F8EAEF\],
+html.theme-light .bg-\[\#F8E7EE\],
+html.theme-light .bg-\[\#FCFAFB\],
+html.theme-light .bg-\[\#FCF7F9\],
+html.theme-light .bg-\[\#FCF8F9\],
+html.theme-light .bg-\[\#FDF8FA\],
+html.theme-light .bg-\[\#FDF5F8\],
+html.theme-light .bg-\[\#F5F2F4\],
+html.theme-light .bg-\[\#F6F3F4\],
+html.theme-light .bg-\[\#EFE0E5\],
+html.theme-light .bg-\[\#ECE0E5\],
+html.theme-light .bg-\[\#F3EEF0\] {
+  background-color: #F2F3F6 !important;
+}
+html.theme-light .bg-\[\#F0CDD7\],
+html.theme-light .bg-\[\#ECC8D2\] {
+  background-color: #27272A !important;
+}
+html.theme-light .from-\[\#FBF0F4\],
+html.theme-light .from-\[\#FBF2F5\],
+html.theme-light .from-\[\#FAF1F4\] {
+  --tw-gradient-from: #F3F4F7 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(243 244 247 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.theme-light .to-\[\#F6E4EA\],
+html.theme-light .to-\[\#F7E8EC\],
+html.theme-light .to-\[\#F5E6EB\] {
+  --tw-gradient-to: #E8EAEF var(--tw-gradient-to-position) !important;
+}
+html.theme-light .border-\[\#F1E1E7\]\/75,
+html.theme-light .border-\[\#F4ECEF\],
+html.theme-light .border-\[\#F4EAEF\],
+html.theme-light .border-\[\#F4E8EC\],
+html.theme-light .border-\[\#F2E2E8\],
+html.theme-light .border-\[\#F3E6EB\],
+html.theme-light .border-\[\#EFE2E6\],
+html.theme-light .border-\[\#EFE1E7\],
+html.theme-light .border-\[\#EFE3E8\]\/80,
+html.theme-light .border-\[\#F0DCE3\],
+html.theme-light .border-\[\#F0DFE5\],
+html.theme-light .border-\[\#F2DCE4\],
+html.theme-light .border-\[\#DEC8D0\],
+html.theme-light .border-\[\#E2CCD4\],
+html.theme-light .border-\[\#E5CED6\],
+html.theme-light .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
+html.theme-light .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E6E7EC !important;
+}
+html.theme-light .text-\[\#7D636D\],
+html.theme-light .text-\[\#8E7B82\],
+html.theme-light .text-\[\#8C7E84\],
+html.theme-light .text-\[\#A69A9F\],
+html.theme-light .text-\[\#AD97A0\],
+html.theme-light .text-\[\#66555C\],
+html.theme-light .text-\[\#9A7481\],
+html.theme-light .text-\[\#9B7380\],
+html.theme-light .text-\[\#9B7280\],
+html.theme-light .text-\[\#B69BA4\] {
+  color: #63636D !important;
+}
+html.theme-light .text-\[\#AD7485\],
+html.theme-light .text-\[\#A46B7D\],
+html.theme-light .text-\[\#A86E7E\],
+html.theme-light .text-\[\#B07283\],
+html.theme-light .text-\[\#C28D9D\],
+html.theme-light .text-\[\#9A5B6E\],
+html.theme-light .text-\[\#B8637D\],
+html.theme-light .text-\[\#C98A9D\] {
+  color: #27272A !important;
+}
+
+/* 🌿 Mint Mode Legacy-Hex Neutralization Bridge (ensures ZERO leftover pink anywhere in 嫩绿清风) */
+html.theme-mint .bg-\[\#FAF0F3\],
+html.theme-mint .bg-\[\#FAF2F5\],
+html.theme-mint .bg-\[\#FAF2F5\]\/85,
+html.theme-mint .bg-\[\#FAF2F5\]\/80,
+html.theme-mint .bg-\[\#FAF4F6\],
+html.theme-mint .bg-\[\#FAF5F7\],
+html.theme-mint .bg-\[\#F8EAEF\],
+html.theme-mint .bg-\[\#F8E7EE\],
+html.theme-mint .bg-\[\#FCFAFB\],
+html.theme-mint .bg-\[\#FCF7F9\],
+html.theme-mint .bg-\[\#FCF8F9\],
+html.theme-mint .bg-\[\#FDF8FA\],
+html.theme-mint .bg-\[\#FDF5F8\],
+html.theme-mint .bg-\[\#F5F2F4\],
+html.theme-mint .bg-\[\#F6F3F4\],
+html.theme-mint .bg-\[\#EFE0E5\],
+html.theme-mint .bg-\[\#ECE0E5\],
+html.theme-mint .bg-\[\#F3EEF0\] {
+  background-color: #EAF7EF !important;
+}
+html.theme-mint .bg-\[\#F0CDD7\],
+html.theme-mint .bg-\[\#ECC8D2\] {
+  background-color: #4EB37C !important;
+}
+html.theme-mint .from-\[\#FBF0F4\],
+html.theme-mint .from-\[\#FBF2F5\],
+html.theme-mint .from-\[\#FAF1F4\] {
+  --tw-gradient-from: #E8F7EE var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(232 247 238 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.theme-mint .to-\[\#F6E4EA\],
+html.theme-mint .to-\[\#F7E8EC\],
+html.theme-mint .to-\[\#F5E6EB\] {
+  --tw-gradient-to: #D4EEDD var(--tw-gradient-to-position) !important;
+}
+html.theme-mint .border-\[\#F1E1E7\]\/75,
+html.theme-mint .border-\[\#F4ECEF\],
+html.theme-mint .border-\[\#F4EAEF\],
+html.theme-mint .border-\[\#F4E8EC\],
+html.theme-mint .border-\[\#F2E2E8\],
+html.theme-mint .border-\[\#F3E6EB\],
+html.theme-mint .border-\[\#EFE2E6\],
+html.theme-mint .border-\[\#EFE1E7\],
+html.theme-mint .border-\[\#EFE3E8\]\/80,
+html.theme-mint .border-\[\#F0DCE3\],
+html.theme-mint .border-\[\#F0DFE5\],
+html.theme-mint .border-\[\#F2DCE4\],
+html.theme-mint .border-\[\#DEC8D0\],
+html.theme-mint .border-\[\#E2CCD4\],
+html.theme-mint .border-\[\#E5CED6\],
+html.theme-mint .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
+html.theme-mint .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #D6ECDF !important;
+}
+html.theme-mint .text-\[\#7D636D\],
+html.theme-mint .text-\[\#8E7B82\],
+html.theme-mint .text-\[\#8C7E84\],
+html.theme-mint .text-\[\#A69A9F\],
+html.theme-mint .text-\[\#AD97A0\],
+html.theme-mint .text-\[\#66555C\],
+html.theme-mint .text-\[\#9A7481\],
+html.theme-mint .text-\[\#9B7380\],
+html.theme-mint .text-\[\#9B7280\],
+html.theme-mint .text-\[\#B69BA4\] {
+  color: #526E5F !important;
+}
+html.theme-mint .text-\[\#AD7485\],
+html.theme-mint .text-\[\#A46B7D\],
+html.theme-mint .text-\[\#A86E7E\],
+html.theme-mint .text-\[\#B07283\],
+html.theme-mint .text-\[\#C28D9D\],
+html.theme-mint .text-\[\#9A5B6E\],
+html.theme-mint .text-\[\#B8637D\],
+html.theme-mint .text-\[\#C98A9D\] {
+  color: #2F885A !important;
+}
+
+/* ============================================================
+ * Shared Dark-Surface Overrides (Covers BOTH 🌙 Obsidian Dark & 🎄 Midnight Christmas)
+ * ============================================================ */
+html.theme-is-dark body,
+html.theme-is-dark #app {
+  color: rgb(var(--c-ink));
+  box-shadow: 0 0 70px rgba(0, 0, 0, 0.58);
+}
+html.theme-is-dark input,
+html.theme-is-dark textarea,
+html.theme-is-dark select {
+  color: rgb(var(--c-ink));
+}
+html.theme-is-dark input::placeholder,
+html.theme-is-dark textarea::placeholder {
+  color: #787E92;
+}
+html.theme-is-dark input:-webkit-autofill,
+html.theme-is-dark input:-webkit-autofill:hover,
+html.theme-is-dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgb(var(--c-ink)) !important;
+  -webkit-box-shadow: 0 0 0 1000px #161822 inset !important;
+}
+
+/* 🌙 Obsidian Dark Specific Surfaces */
+html.theme-dark .btn-rose {
+  background: linear-gradient(135deg, #4B5063 0%, #323645 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+html.theme-dark .card-soft {
+  background: rgba(21, 23, 31, 0.88);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 14px 32px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.theme-dark .card-velvet {
+  background: linear-gradient(148deg, #191C26 0%, #12141C 60%, #1B1E29 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F4F4F7;
+  box-shadow:
+    0 16px 36px -14px rgba(0, 0, 0, 0.60),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html.theme-dark .card-velvet::before {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+}
+html.theme-dark .icon-btn-white,
+html.theme-dark .ios27-icon-btn {
+  background: rgba(28, 31, 42, 0.92);
+  color: #F4F4F7;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+}
+html.theme-dark .icon-btn-white:active,
+html.theme-dark .ios27-icon-btn:active {
+  background: rgba(42, 46, 62, 0.95);
   color: #FFFFFF;
 }
+html.theme-dark .icon-btn-white.is-active,
+html.theme-dark .ios27-icon-btn.is-active {
+  color: #FFFFFF;
+  background: rgba(54, 58, 76, 0.96);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+html.theme-dark .btn-glass {
+  background: rgba(28, 31, 42, 0.90);
+  color: #F4F4F7;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30);
+}
+html.theme-dark .input-silk,
+html.theme-dark .input-affix-wrap {
+  background: #13151D;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F4F4F7;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+html.theme-dark .input-silk:focus,
+html.theme-dark .input-silk:focus-within,
+html.theme-dark .input-affix-wrap:focus-within {
+  background: #181B25;
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+html.theme-dark .input-search-pill {
+  background: rgba(22, 25, 34, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F4F4F7;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.38);
+}
+html.theme-dark .input-search-pill:focus {
+  background: #1B1E2A;
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+html.theme-dark .dock-glass-bar {
+  background: rgba(11, 12, 16, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+html.theme-dark .sheet-grabber {
+  background: rgba(255, 255, 255, 0.24);
+}
+html.theme-dark .skeleton-box {
+  background-color: #1E212D;
+}
+html.theme-dark .skeleton-box::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0) 100%);
+}
+html.theme-dark .van-dialog__confirm {
+  color: #E6E9F2 !important;
+}
+
+/* 🎄 Christmas Specific Surfaces (Layered on top of html.theme-is-dark) */
 html.theme-christmas .btn-rose {
   background: linear-gradient(135deg, #E25B72 0%, #C23850 58%, #9D243A 100%);
   box-shadow:
     0 8px 20px -6px rgba(218, 72, 98, 0.52),
     inset 0 1px 0 rgba(255, 232, 198, 0.35);
 }
-html.theme-christmas body,
-html.theme-christmas #app {
-  color: #F5EFE8;
-  box-shadow: 0 0 70px rgba(0, 0, 0, 0.55);
-}
 html.theme-christmas input,
 html.theme-christmas textarea,
 html.theme-christmas select {
-  color: #F5EFE8;
   caret-color: #EBBF7C;
-}
-html.theme-christmas input::placeholder,
-html.theme-christmas textarea::placeholder {
-  color: #7D859B;
-}
-html.theme-christmas input:-webkit-autofill,
-html.theme-christmas input:-webkit-autofill:hover,
-html.theme-christmas input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #F5EFE8 !important;
-  -webkit-box-shadow: 0 0 0 1000px #1C2230 inset !important;
 }
 html.theme-christmas .card-soft {
   background: rgba(30, 36, 51, 0.84);
@@ -442,106 +887,122 @@ html.theme-christmas .skeleton-box {
 html.theme-christmas .skeleton-box::after {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(235, 191, 124, 0.12) 50%, rgba(255, 255, 255, 0) 100%);
 }
-/* Maximum Compatibility Bridge: gracefully adapt all legacy light utility surfaces & Vant modals in Soft-Dark Midnight Christmas */
-html.theme-christmas select option {
-  background-color: #1B202E;
-  color: #F5EFE8;
-}
-html.theme-christmas .van-popup {
-  background-color: #1B202E !important;
-  color: #F5EFE8;
-  border-top: 1px solid rgba(235, 191, 124, 0.18);
-}
-html.theme-christmas .van-dialog {
-  background-color: #1E2433 !important;
-  border: 1px solid rgba(235, 191, 124, 0.22);
-}
-html.theme-christmas .van-dialog__header {
-  color: #F5EFE8 !important;
-}
-html.theme-christmas .van-dialog__message {
-  color: #B8BDCC !important;
-}
-html.theme-christmas .van-dialog__cancel,
-html.theme-christmas .van-dialog__confirm {
-  background-color: #1E2433 !important;
-}
-html.theme-christmas .van-dialog__cancel {
-  color: #B8BDCC !important;
-}
 html.theme-christmas .van-dialog__confirm {
   color: #F0C686 !important;
 }
-html.theme-christmas .van-hairline--top::after,
-html.theme-christmas .van-hairline--left::after,
-html.theme-christmas .van-hairline--bottom::after {
-  border-color: rgba(235, 191, 124, 0.16) !important;
+
+/* Shared Dark Compatibility Bridge (Covers BOTH 🌙 Obsidian Dark & 🎄 Midnight Christmas) */
+html.theme-is-dark select option {
+  background-color: #171A24;
+  color: rgb(var(--c-ink));
 }
-html.theme-christmas .van-switch:not(.van-switch--on) {
+html.theme-is-dark .van-popup {
+  background-color: #171A24 !important;
+  color: rgb(var(--c-ink));
+  border-top: 1px solid var(--van-border-color);
+}
+html.theme-is-dark .van-dialog {
+  background-color: #181B26 !important;
+  border: 1px solid var(--van-border-color);
+}
+html.theme-is-dark .van-dialog__header {
+  color: rgb(var(--c-ink)) !important;
+}
+html.theme-is-dark .van-dialog__message {
+  color: rgb(var(--c-ink-secondary)) !important;
+}
+html.theme-is-dark .van-dialog__cancel,
+html.theme-is-dark .van-dialog__confirm {
+  background-color: #181B26 !important;
+}
+html.theme-is-dark .van-dialog__cancel {
+  color: rgb(var(--c-ink-secondary)) !important;
+}
+html.theme-is-dark .van-hairline--top::after,
+html.theme-is-dark .van-hairline--left::after,
+html.theme-is-dark .van-hairline--bottom::after {
+  border-color: var(--van-border-color) !important;
+}
+html.theme-is-dark .van-switch:not(.van-switch--on) {
   background: rgba(255, 255, 255, 0.16) !important;
 }
-html.theme-christmas .van-overlay {
-  background: rgba(6, 8, 14, 0.68);
+html.theme-is-dark .van-overlay {
+  background: rgba(6, 8, 14, 0.70);
 }
-html.theme-christmas .\!bg-white,
-html.theme-christmas .input-silk.\!bg-white,
-html.theme-christmas .input-affix-wrap.\!bg-white {
-  background-color: #181D29 !important;
+html.theme-is-dark .\!bg-white,
+html.theme-is-dark .input-silk.\!bg-white,
+html.theme-is-dark .input-affix-wrap.\!bg-white {
+  background-color: #141720 !important;
 }
-html.theme-christmas .bg-white,
-html.theme-christmas .bg-white\/95,
-html.theme-christmas .bg-white\/92,
-html.theme-christmas .bg-white\/90,
-html.theme-christmas .bg-white\/85,
-html.theme-christmas .bg-white\/80,
-html.theme-christmas .bg-white\/55 {
-  background-color: rgba(34, 40, 56, 0.88) !important;
+html.theme-is-dark .bg-white,
+html.theme-is-dark .bg-white\/95,
+html.theme-is-dark .bg-white\/92,
+html.theme-is-dark .bg-white\/90,
+html.theme-is-dark .bg-white\/85,
+html.theme-is-dark .bg-white\/80,
+html.theme-is-dark .bg-white\/55 {
+  background-color: rgba(26, 29, 40, 0.90) !important;
 }
-html.theme-christmas .bg-\[\#FAF0F3\],
-html.theme-christmas .bg-\[\#FAF2F5\],
-html.theme-christmas .bg-\[\#FAF2F5\]\/85,
-html.theme-christmas .bg-\[\#FAF2F5\]\/80,
-html.theme-christmas .bg-\[\#FAF4F6\],
-html.theme-christmas .bg-\[\#FAF4EF\],
-html.theme-christmas .bg-\[\#FAF5F7\],
-html.theme-christmas .bg-\[\#F8EAEF\],
-html.theme-christmas .bg-\[\#F8E7EE\],
-html.theme-christmas .bg-\[\#FCFAFB\],
-html.theme-christmas .bg-\[\#FCF7F9\],
-html.theme-christmas .bg-\[\#FCF8F9\],
-html.theme-christmas .bg-\[\#FDF8FA\],
-html.theme-christmas .bg-\[\#FDF5F8\],
-html.theme-christmas .bg-\[\#F5F2F4\],
-html.theme-christmas .bg-\[\#F6F3F4\],
-html.theme-christmas .bg-\[\#EFE0E5\],
-html.theme-christmas .bg-\[\#ECE0E5\],
-html.theme-christmas .bg-\[\#FFF6EB\],
-html.theme-christmas .bg-\[\#FEF4E6\],
-html.theme-christmas .bg-\[\#FFF4E5\],
-html.theme-christmas .bg-\[\#FEF0DF\],
-html.theme-christmas .bg-\[\#FDEEE6\],
-html.theme-christmas .bg-\[\#FBF1E3\],
-html.theme-christmas .bg-\[\#F3EEF0\],
-html.theme-christmas .bg-\[\#FEF3C7\],
-html.theme-christmas .bg-zinc-100 {
-  background-color: rgba(44, 50, 70, 0.86) !important;
+html.theme-is-dark .bg-\[\#FAF0F3\],
+html.theme-is-dark .bg-\[\#FAF2F5\],
+html.theme-is-dark .bg-\[\#FAF2F5\]\/85,
+html.theme-is-dark .bg-\[\#FAF2F5\]\/80,
+html.theme-is-dark .bg-\[\#FAF4F6\],
+html.theme-is-dark .bg-\[\#FAF4EF\],
+html.theme-is-dark .bg-\[\#FAF5F7\],
+html.theme-is-dark .bg-\[\#F8EAEF\],
+html.theme-is-dark .bg-\[\#F8E7EE\],
+html.theme-is-dark .bg-\[\#FCFAFB\],
+html.theme-is-dark .bg-\[\#FCF7F9\],
+html.theme-is-dark .bg-\[\#FCF8F9\],
+html.theme-is-dark .bg-\[\#FDF8FA\],
+html.theme-is-dark .bg-\[\#FDF5F8\],
+html.theme-is-dark .bg-\[\#F5F2F4\],
+html.theme-is-dark .bg-\[\#F6F3F4\],
+html.theme-is-dark .bg-\[\#EFE0E5\],
+html.theme-is-dark .bg-\[\#ECE0E5\],
+html.theme-is-dark .bg-\[\#FFF6EB\],
+html.theme-is-dark .bg-\[\#FEF4E6\],
+html.theme-is-dark .bg-\[\#FFF4E5\],
+html.theme-is-dark .bg-\[\#FEF0DF\],
+html.theme-is-dark .bg-\[\#FDEEE6\],
+html.theme-is-dark .bg-\[\#FBF1E3\],
+html.theme-is-dark .bg-\[\#F3EEF0\],
+html.theme-is-dark .bg-\[\#FEF3C7\],
+html.theme-is-dark .bg-zinc-100 {
+  background-color: rgba(36, 40, 54, 0.88) !important;
 }
 /* Nested cards inside dark sheets/trays get subtle elevation contrast */
-html.theme-christmas .bg-\[\#FAF5F7\] .bg-white {
-  background-color: rgba(24, 29, 42, 0.92) !important;
-  border: 1px solid rgba(235, 191, 124, 0.12);
+html.theme-is-dark .bg-\[\#FAF5F7\] .bg-white {
+  background-color: rgba(20, 23, 32, 0.94) !important;
+  border: 1px solid var(--van-border-color);
 }
-/* Status left-ribbon accents & client avatar gradients from utils/format.ts */
-html.theme-christmas .bg-\[\#EBE5E8\],
-html.theme-christmas .bg-\[\#EDE6E9\] {
-  background-color: #55607A !important;
+html.theme-is-dark .bg-\[\#EBE5E8\],
+html.theme-is-dark .bg-\[\#EDE6E9\] {
+  background-color: #4A5064 !important;
+}
+html.theme-dark .bg-\[\#F0CDD7\],
+html.theme-dark .bg-\[\#ECC8D2\] {
+  background-color: #52586A !important;
 }
 html.theme-christmas .bg-\[\#F0CDD7\],
 html.theme-christmas .bg-\[\#ECC8D2\] {
   background-color: #DA586E !important;
 }
-html.theme-christmas .bg-\[\#EFE0D5\] {
+html.theme-is-dark .bg-\[\#EFE0D5\] {
   background-color: #EBBF7C !important;
+}
+html.theme-dark .from-\[\#FBF0F4\],
+html.theme-dark .from-\[\#FBF2F5\],
+html.theme-dark .from-\[\#FAF1F4\] {
+  --tw-gradient-from: #222634 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(34 38 52 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.theme-dark .to-\[\#F6E4EA\],
+html.theme-dark .to-\[\#F7E8EC\],
+html.theme-dark .to-\[\#F5E6EB\] {
+  --tw-gradient-to: #191C26 var(--tw-gradient-to-position) !important;
 }
 html.theme-christmas .from-\[\#FBF0F4\],
 html.theme-christmas .from-\[\#FBF2F5\],
@@ -555,38 +1016,48 @@ html.theme-christmas .to-\[\#F7E8EC\],
 html.theme-christmas .to-\[\#F5E6EB\] {
   --tw-gradient-to: #262235 var(--tw-gradient-to-position) !important;
 }
-html.theme-christmas .border-white\/95,
-html.theme-christmas .border-\[\#F1E1E7\]\/75,
-html.theme-christmas .border-\[\#F4ECEF\],
-html.theme-christmas .border-\[\#F4EAEF\],
-html.theme-christmas .border-\[\#F4E8EC\],
-html.theme-christmas .border-\[\#F2E2E8\],
-html.theme-christmas .border-\[\#F3E6EB\],
-html.theme-christmas .border-\[\#EFE2E6\],
-html.theme-christmas .border-\[\#EFE1E7\],
-html.theme-christmas .border-\[\#EFE3E8\]\/80,
-html.theme-christmas .border-\[\#F0DCE3\],
-html.theme-christmas .border-\[\#F0DFE5\],
-html.theme-christmas .border-\[\#F2DCE4\],
-html.theme-christmas .border-\[\#DEC8D0\],
-html.theme-christmas .border-\[\#E2CCD4\],
-html.theme-christmas .border-\[\#E5CED6\],
-html.theme-christmas .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
-html.theme-christmas .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(235, 191, 124, 0.18) !important;
+html.theme-is-dark .border-white\/95,
+html.theme-is-dark .border-\[\#F1E1E7\]\/75,
+html.theme-is-dark .border-\[\#F4ECEF\],
+html.theme-is-dark .border-\[\#F4EAEF\],
+html.theme-is-dark .border-\[\#F4E8EC\],
+html.theme-is-dark .border-\[\#F2E2E8\],
+html.theme-is-dark .border-\[\#F3E6EB\],
+html.theme-is-dark .border-\[\#EFE2E6\],
+html.theme-is-dark .border-\[\#EFE1E7\],
+html.theme-is-dark .border-\[\#EFE3E8\]\/80,
+html.theme-is-dark .border-\[\#F0DCE3\],
+html.theme-is-dark .border-\[\#F0DFE5\],
+html.theme-is-dark .border-\[\#F2DCE4\],
+html.theme-is-dark .border-\[\#DEC8D0\],
+html.theme-is-dark .border-\[\#E2CCD4\],
+html.theme-is-dark .border-\[\#E5CED6\],
+html.theme-is-dark .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
+html.theme-is-dark .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--van-border-color) !important;
 }
-html.theme-christmas .text-\[\#7D636D\],
-html.theme-christmas .text-\[\#8E7B82\],
-html.theme-christmas .text-\[\#8C7E84\],
-html.theme-christmas .text-\[\#A69A9F\],
-html.theme-christmas .text-\[\#AD97A0\],
-html.theme-christmas .text-\[\#66555C\],
-html.theme-christmas .text-\[\#9A7481\],
-html.theme-christmas .text-\[\#9B7380\],
-html.theme-christmas .text-\[\#9B7280\],
-html.theme-christmas .text-\[\#B69BA4\],
-html.theme-christmas .text-zinc-500 {
-  color: #C4C8D6 !important;
+html.theme-is-dark .text-\[\#7D636D\],
+html.theme-is-dark .text-\[\#8E7B82\],
+html.theme-is-dark .text-\[\#8C7E84\],
+html.theme-is-dark .text-\[\#A69A9F\],
+html.theme-is-dark .text-\[\#AD97A0\],
+html.theme-is-dark .text-\[\#66555C\],
+html.theme-is-dark .text-\[\#9A7481\],
+html.theme-is-dark .text-\[\#9B7380\],
+html.theme-is-dark .text-\[\#9B7280\],
+html.theme-is-dark .text-\[\#B69BA4\],
+html.theme-is-dark .text-zinc-500 {
+  color: #A8AEB9 !important;
+}
+html.theme-dark .text-\[\#AD7485\],
+html.theme-dark .text-\[\#A46B7D\],
+html.theme-dark .text-\[\#A86E7E\],
+html.theme-dark .text-\[\#B07283\],
+html.theme-dark .text-\[\#C28D9D\],
+html.theme-dark .text-\[\#9A5B6E\],
+html.theme-dark .text-\[\#B8637D\],
+html.theme-dark .text-\[\#C98A9D\] {
+  color: #E4E6EE !important;
 }
 html.theme-christmas .text-\[\#AD7485\],
 html.theme-christmas .text-\[\#A46B7D\],
@@ -598,26 +1069,26 @@ html.theme-christmas .text-\[\#B8637D\],
 html.theme-christmas .text-\[\#C98A9D\] {
   color: #F0C686 !important;
 }
-html.theme-christmas .text-\[\#AA8B77\],
-html.theme-christmas .text-\[\#BA6642\],
-html.theme-christmas .text-\[\#9F6A34\],
-html.theme-christmas .text-\[\#B56D28\],
-html.theme-christmas .text-\[\#B45309\],
-html.theme-christmas .text-\[\#A16207\],
-html.theme-christmas .text-\[\#92400E\] {
+html.theme-is-dark .text-\[\#AA8B77\],
+html.theme-is-dark .text-\[\#BA6642\],
+html.theme-is-dark .text-\[\#9F6A34\],
+html.theme-is-dark .text-\[\#B56D28\],
+html.theme-is-dark .text-\[\#B45309\],
+html.theme-is-dark .text-\[\#A16207\],
+html.theme-is-dark .text-\[\#92400E\] {
   color: #F2C680 !important;
 }
-html.theme-christmas .text-\[\#3E9B76\] {
+html.theme-is-dark .text-\[\#3E9B76\] {
   color: #6ED9A0 !important;
 }
-html.theme-christmas .text-\[\#5B9BD5\] {
+html.theme-is-dark .text-\[\#5B9BD5\] {
   color: #79BDF5 !important;
 }
-html.theme-christmas .text-\[\#E5484D\] {
+html.theme-is-dark .text-\[\#E5484D\] {
   color: #FF7B89 !important;
 }
 /* Restore explicit white text inside bright badges/buttons */
-html.theme-christmas .text-white {
+html.theme-is-dark .text-white {
   color: #FFFFFF !important;
 }
 
@@ -644,10 +1115,10 @@ html.kb-open .van-popup--bottom {
 .dock-glass-bar {
   position: relative;
   flex-shrink: 0;
-  background: rgba(255, 252, 253, 0.96);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-top: 1px solid rgba(212, 104, 132, 0.09);
+  border-top: 1px solid rgba(24, 24, 27, 0.08);
   padding-bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) * 0.55));
   z-index: 30;
 }
@@ -659,27 +1130,25 @@ html.kb-open .van-popup--bottom {
   padding-bottom: max(18px, calc(var(--safe-bottom) + 8px)) !important;
 }
 
-/* Pearl Surface Card (Gentle translucency lets the flowing pastel silk & bokeh warm through) */
+/* Pearl Surface Card */
 .card-soft {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(228, 228, 231, 0.88);
   border-radius: 22px;
   box-shadow:
-    0 8px 24px -8px rgba(186, 104, 128, 0.08),
-    0 2px 6px -1px rgba(186, 104, 128, 0.03);
+    0 8px 24px -8px rgba(24, 24, 27, 0.06),
+    0 2px 6px -1px rgba(24, 24, 27, 0.03);
 }
 
-/* Note: .btn-rose is defined above with iOS 27 Liquid Glass specular rim */
-
-/* Soft Pale Silk-Blush Hero Card (Replaces heavy dark plum block on Finance) */
+/* Soft Pearl-Silver Hero Card (Finance & Highlights) */
 .card-velvet {
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  background: linear-gradient(145deg, #FBF1F4 0%, #FFFFFF 58%, #FAF5F1 100%);
-  border: 1px solid #F3E0E6;
-  color: #3D3236;
-  box-shadow: 0 8px 24px -8px rgba(180, 136, 148, 0.08);
+  background: linear-gradient(145deg, #FFFFFF 0%, #F7F7FA 58%, #F1F2F6 100%);
+  border: 1px solid #E4E4E7;
+  color: #18181B;
+  box-shadow: 0 8px 24px -8px rgba(24, 24, 27, 0.06);
 }
 .card-velvet::before {
   content: '';
@@ -689,44 +1158,44 @@ html.kb-open .van-popup--bottom {
   width: 210px;
   height: 210px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(244, 212, 222, 0.35) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(228, 228, 236, 0.45) 0%, transparent 70%);
   pointer-events: none;
 }
 
-/* Refined Porcelain Input System (Replaces heavy muddy pink boxes) */
+/* Refined Porcelain Input System */
 .input-silk {
-  background: #FCFAFB;
-  border: 1px solid #EDE1E5;
+  background: #FAFAFB;
+  border: 1px solid #E4E4E7;
   border-radius: 11px;
-  color: #3D3236;
+  color: #18181B;
   font-size: 14px;
-  box-shadow: inset 0 1px 1.5px rgba(176, 132, 146, 0.025);
+  box-shadow: inset 0 1px 1.5px rgba(24, 24, 27, 0.02);
   transition:
     border-color 200ms var(--ios-ease),
     background-color 200ms var(--ios-ease),
     box-shadow 200ms var(--ios-ease);
 }
 .input-silk:hover {
-  border-color: #E5D3D9;
+  border-color: #D4D4D8;
 }
 .input-silk:focus,
 .input-silk:focus-within {
   outline: none;
   background: #FFFFFF;
-  border-color: #E4B8C4;
+  border-color: #71717A;
   box-shadow:
-    0 0 0 3px rgba(220, 153, 170, 0.12),
-    0 2px 8px rgba(180, 132, 148, 0.04);
+    0 0 0 3px rgba(24, 24, 27, 0.08),
+    0 2px 8px rgba(24, 24, 27, 0.04);
 }
 
 /* Search Pill Input in Adaptive Headers */
 .input-search-pill {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #EDE1E5;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #E4E4E7;
   border-radius: 9999px;
-  color: #3D3236;
+  color: #18181B;
   font-size: 13.5px;
-  box-shadow: 0 2px 10px -3px rgba(180, 136, 148, 0.07);
+  box-shadow: 0 2px 10px -3px rgba(24, 24, 27, 0.05);
   transition:
     border-color 200ms var(--ios-ease),
     background-color 200ms var(--ios-ease),
@@ -735,22 +1204,22 @@ html.kb-open .van-popup--bottom {
 .input-search-pill:focus {
   outline: none;
   background: #FFFFFF;
-  border-color: #DFABB9;
+  border-color: #71717A;
   box-shadow:
-    0 0 0 3.5px rgba(220, 153, 170, 0.13),
-    0 3px 10px -2px rgba(180, 136, 148, 0.08);
+    0 0 0 3.5px rgba(24, 24, 27, 0.08),
+    0 3px 10px -2px rgba(24, 24, 27, 0.06);
 }
 
 /* Composite Input Wrapper with Prefix/Suffix Unit (e.g., ¥ or 分钟) */
 .input-affix-wrap {
   display: flex;
   align-items: center;
-  background: #FCFAFB;
-  border: 1px solid #EDE1E5;
+  background: #FAFAFB;
+  border: 1px solid #E4E4E7;
   border-radius: 11px;
   padding: 0 12px;
   height: 42px;
-  box-shadow: inset 0 1px 1.5px rgba(176, 132, 146, 0.025);
+  box-shadow: inset 0 1px 1.5px rgba(24, 24, 27, 0.02);
   transition:
     border-color 200ms var(--ios-ease),
     background-color 200ms var(--ios-ease),
@@ -758,10 +1227,10 @@ html.kb-open .van-popup--bottom {
 }
 .input-affix-wrap:focus-within {
   background: #FFFFFF;
-  border-color: #E4B8C4;
+  border-color: #71717A;
   box-shadow:
-    0 0 0 3px rgba(220, 153, 170, 0.12),
-    0 2px 8px rgba(180, 132, 148, 0.04);
+    0 0 0 3px rgba(24, 24, 27, 0.08),
+    0 2px 8px rgba(24, 24, 27, 0.04);
 }
 .input-affix-wrap > input {
   flex: 1 1 0%;
@@ -774,7 +1243,7 @@ html.kb-open .van-popup--bottom {
 }
 .input-affix-unit {
   font-size: 12.5px;
-  color: #AD9BA2;
+  color: rgb(var(--c-ink-muted));
   font-weight: 500;
   flex-shrink: 0;
   user-select: none;
@@ -822,7 +1291,7 @@ html.kb-open .van-popup--bottom {
   width: 38px;
   height: 4px;
   border-radius: 999px;
-  background: rgba(176, 154, 163, 0.35);
+  background: rgba(113, 113, 122, 0.28);
   margin: 0 auto 14px;
 }
 
@@ -864,7 +1333,7 @@ html.kb-open .van-popup--bottom {
 .skeleton-box {
   position: relative;
   overflow: hidden;
-  background-color: #F6ECEF;
+  background-color: #ECEEF2;
   border-radius: 14px;
 }
 .skeleton-box::after {

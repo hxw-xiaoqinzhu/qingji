@@ -22,7 +22,11 @@
           :style="
             ui.isChristmas
               ? 'background: linear-gradient(168deg, #181D2B 0%, #1F2536 52%, #151923 100%); border: 1px solid rgba(235, 191, 124, 0.28);'
-              : 'background: linear-gradient(165deg, #FFF4F8 0%, #FFFFFF 42%, #FDF6F0 100%); border: 1px solid #FADCE6;'
+              : ui.isDark
+                ? 'background: linear-gradient(168deg, #151822 0%, #1B1E2A 52%, #11131A 100%); border: 1px solid rgba(255, 255, 255, 0.12);'
+                : ui.isMint
+                  ? 'background: linear-gradient(165deg, #EEF9F2 0%, #FFFFFF 44%, #F3FBF6 100%); border: 1px solid #CEEBD9;'
+                  : 'background: linear-gradient(165deg, #FFFFFF 0%, #FAFAFC 44%, #F4F5F8 100%); border: 1px solid #E4E4E7;'
           "
         >
           <template v-if="ui.isChristmas">

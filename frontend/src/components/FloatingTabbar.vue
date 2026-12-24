@@ -1,9 +1,16 @@
 <template>
-  <nav class="tabbar-monolith px-2 pt-1.5 w-full select-none" :class="{ 'is-christmas': ui.isChristmas }">
+  <nav
+    class="tabbar-monolith px-2 pt-1.5 w-full select-none"
+    :class="{
+      'is-dark': ui.isDark,
+      'is-mint': ui.isMint,
+      'is-christmas': ui.isChristmas,
+    }"
+  >
     <!-- Continuous One-Piece Top Arch & Border (Concentric with larger 54x54 button lowered to cy=+17px) -->
     <div class="pointer-events-none absolute -top-[18px] inset-x-0 h-[19px] flex items-end z-0">
       <!-- Left Wing Flat Top Border -->
-      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? 'rgba(235, 191, 124, 0.22)' : '#EADAE0' }" />
+      <div class="flex-1 h-[1px]" :style="{ backgroundColor: borderStroke }" />
 
       <!-- Mathematically Tangent Circular Dome Arch (R=33.5px around 54x54px r=27px button, r_f=10px shoulder fillets) -->
       <svg
@@ -13,18 +20,18 @@
       >
         <path
           d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5 L 116 21 L 0 21 Z"
-          :fill="ui.isChristmas ? '#191E2B' : '#FFFCFD'"
+          :fill="surfaceFill"
         />
         <path
           d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5"
           fill="none"
-          :stroke="ui.isChristmas ? 'rgba(235, 191, 124, 0.22)' : '#EADAE0'"
+          :stroke="borderStroke"
           stroke-width="1"
         />
       </svg>
 
       <!-- Right Wing Flat Top Border -->
-      <div class="flex-1 h-[1px]" :style="{ backgroundColor: ui.isChristmas ? 'rgba(235, 191, 124, 0.22)' : '#EADAE0' }" />
+      <div class="flex-1 h-[1px]" :style="{ backgroundColor: borderStroke }" />
     </div>
 
     <div class="relative z-10 grid grid-cols-5 items-center max-w-[440px] mx-auto">
@@ -36,10 +43,7 @@
       >
         <div
           class="w-full h-full rounded-[17px]"
-          :style="{
-            background: ui.isChristmas ? 'rgba(235, 191, 124, 0.14)' : '#FAF0F3',
-            boxShadow: ui.isChristmas ? 'inset 0 1px 0 rgba(255, 236, 200, 0.18)' : 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
-          }"
+          :style="pillStyle"
         />
       </div>
 
@@ -127,6 +131,45 @@ const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
 
+const surfaceFill = computed(() => {
+  if (ui.isChristmas) return '#191E2B';
+  if (ui.isDark) return '#12141B';
+  if (ui.isMint) return '#FAFEFB';
+  return '#FFFFFF';
+});
+
+const borderStroke = computed(() => {
+  if (ui.isChristmas) return 'rgba(235, 191, 124, 0.22)';
+  if (ui.isDark) return 'rgba(255, 255, 255, 0.10)';
+  if (ui.isMint) return '#D6ECDE';
+  return '#E6E7EC';
+});
+
+const pillStyle = computed(() => {
+  if (ui.isChristmas) {
+    return {
+      background: 'rgba(235, 191, 124, 0.14)',
+      boxShadow: 'inset 0 1px 0 rgba(255, 236, 200, 0.18)',
+    };
+  }
+  if (ui.isDark) {
+    return {
+      background: 'rgba(255, 255, 255, 0.09)',
+      boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.10)',
+    };
+  }
+  if (ui.isMint) {
+    return {
+      background: '#E7F6EC',
+      boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+    };
+  }
+  return {
+    background: '#F1F2F6',
+    boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+  };
+});
+
 const leftTabs = [
   { label: '档期', path: '/calendar', col: 0, icon: IconTabCalendar },
   { label: '行程', path: '/orders', col: 1, icon: IconTabItinerary },
@@ -166,10 +209,20 @@ function goCreateOrder() {
 .tabbar-monolith {
   position: relative;
   flex-shrink: 0;
-  background: #FFFCFD;
+  background: #FFFFFF;
   padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.55));
   z-index: 30;
-  box-shadow: 0 -8px 24px -10px rgba(176, 132, 146, 0.12);
+  box-shadow: 0 -8px 24px -10px rgba(24, 24, 27, 0.08);
+}
+
+.tabbar-monolith.is-dark {
+  background: #12141B;
+  box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+.tabbar-monolith.is-mint {
+  background: #FAFEFB;
+  box-shadow: 0 -8px 24px -10px rgba(58, 148, 100, 0.12);
 }
 
 .tabbar-monolith.is-christmas {
@@ -178,11 +231,27 @@ function goCreateOrder() {
 }
 
 .center-create-orb {
-  background: linear-gradient(155deg, #ECC0CC 0%, #DC99AA 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(155deg, #2C2C32 0%, #18181B 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 6px 15px -3px rgba(212, 145, 163, 0.42),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65);
+    0 8px 18px -4px rgba(24, 24, 27, 0.34),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.25);
+}
+
+.tabbar-monolith.is-dark .center-create-orb {
+  background: linear-gradient(155deg, #4B5164 0%, #2D3140 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 10px 22px -4px rgba(0, 0, 0, 0.62),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.22);
+}
+
+.tabbar-monolith.is-mint .center-create-orb {
+  background: linear-gradient(155deg, #62C991 0%, #3EA66F 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 8px 18px -4px rgba(62, 166, 111, 0.42),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.52);
 }
 
 .tabbar-monolith.is-christmas .center-create-orb {

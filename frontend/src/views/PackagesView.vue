@@ -91,7 +91,11 @@
                 selectedIds.has(pkg.id)
                   ? ui.isChristmas
                     ? 'ring-1.5 ring-[#EBBF7C]'
-                    : 'ring-1.5 ring-[#DF9BB0] bg-white'
+                    : ui.isDark
+                      ? 'ring-1.5 ring-white/40'
+                      : ui.isMint
+                        ? 'ring-1.5 ring-[#4EB37C] bg-white'
+                        : 'ring-1.5 ring-[#18181B] bg-white'
                   : ''
               "
             >

@@ -7,7 +7,15 @@
     <div
       v-if="siteStatus.maintenanceMode"
       class="fixed inset-0 z-[99] backdrop-blur-md flex flex-col items-center justify-center p-8 text-center"
-      :class="ui.isChristmas ? 'bg-[#151923]/95' : 'bg-[#FDF5F8]/95'"
+      :class="
+        ui.isChristmas
+          ? 'bg-[#151923]/95'
+          : ui.isDark
+            ? 'bg-[#0B0C10]/95'
+            : ui.isMint
+              ? 'bg-[#F3FAF5]/95'
+              : 'bg-[#F7F7F9]/95'
+      "
     >
       <div class="w-14 h-14 rounded-2xl bg-brand-soft text-brand-deep flex items-center justify-center text-2xl mb-4">
         ✨

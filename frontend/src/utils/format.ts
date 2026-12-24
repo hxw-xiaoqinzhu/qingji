@@ -9,72 +9,72 @@ export function statusMeta(status: OrderStatus, balanceDue = 0) {
   if (status === 'CANCELLED') {
     return {
       label: '已取消',
-      textClass: 'text-[#A69A9F]',
-      bgClass: 'bg-[#F5F2F4]',
-      dotClass: 'bg-[#C4B8BD]',
-      ribbonClass: 'bg-[#EBE5E8]',
+      textClass: 'text-status-rest-text',
+      bgClass: 'bg-status-rest-bg',
+      dotClass: 'bg-ink-muted',
+      ribbonClass: 'bg-ink-muted/40',
     };
   }
   if (status === 'SETTLED') {
     return {
       label: '已结清',
-      textClass: 'text-[#8C7E84]',
-      bgClass: 'bg-[#F6F3F4]',
-      dotClass: 'bg-[#C9BDC2]',
-      ribbonClass: 'bg-[#EDE6E9]',
+      textClass: 'text-status-locked-text',
+      bgClass: 'bg-status-locked-bg',
+      dotClass: 'bg-status-locked-text',
+      ribbonClass: 'bg-status-locked-text/60',
     };
   }
   if (status === 'COMPLETED' && balanceDue > 0) {
     return {
       label: '待收尾款',
-      textClass: 'text-[#B07283]',
-      bgClass: 'bg-[#FAF0F3]',
-      dotClass: 'bg-[#DC99AA]',
-      ribbonClass: 'bg-[#F0CDD7]',
+      textClass: 'text-status-danger-text',
+      bgClass: 'bg-status-danger-bg',
+      dotClass: 'bg-status-danger-text',
+      ribbonClass: 'bg-status-danger-text/80',
     };
   }
   if (status === 'COMPLETED') {
     return {
       label: '已完成',
-      textClass: 'text-[#8C7E84]',
-      bgClass: 'bg-[#F6F3F4]',
-      dotClass: 'bg-[#C9BDC2]',
-      ribbonClass: 'bg-[#EDE6E9]',
+      textClass: 'text-status-rest-text',
+      bgClass: 'bg-status-rest-bg',
+      dotClass: 'bg-ink-muted',
+      ribbonClass: 'bg-ink-muted/45',
     };
   }
   if (status === 'LOCKED') {
     return {
       label: '已锁档',
-      textClass: 'text-[#A86E7E]',
-      bgClass: 'bg-[#FAF0F3]',
-      dotClass: 'bg-[#DC99AA]',
-      ribbonClass: 'bg-[#ECC8D2]',
+      textClass: 'text-brand-deep',
+      bgClass: 'bg-brand-soft',
+      dotClass: 'bg-brand',
+      ribbonClass: 'bg-brand',
     };
   }
   return {
     label: '待确认',
-    textClass: 'text-[#AA8B77]',
-    bgClass: 'bg-[#FAF4EF]',
-    dotClass: 'bg-[#DFC3B0]',
-    ribbonClass: 'bg-[#EFE0D5]',
+    textClass: 'text-status-reserved-text',
+    bgClass: 'bg-status-reserved-bg',
+    dotClass: 'bg-status-reserved-text',
+    ribbonClass: 'bg-status-reserved-text/75',
   };
 }
 
 /**
- * Unified Monochromatic Pale-Blush Client Avatar (No purple/green/orange rainbow)
+ * Semantic Theme-Adaptive Client Initial Avatar (Adapts seamlessly across White / Dark / Mint / Christmas)
  */
 export function serviceCategoryVisual(serviceType: string) {
   const s = serviceType || '';
   if (s.includes('全天')) {
-    return { badge: '高定全天', avatarBg: 'from-[#FBF0F4] to-[#F6E4EA] text-[#A86E7E]' };
+    return { badge: '高定全天', avatarBg: 'bg-brand-soft text-brand-deep' };
   }
   if (s.includes('早妆') || s.includes('半天')) {
-    return { badge: '晨光早妆', avatarBg: 'from-[#FBF2F5] to-[#F7E8EC] text-[#A86E7E]' };
+    return { badge: '晨光早妆', avatarBg: 'bg-brand-soft text-brand-deep' };
   }
   if (s.includes('领证') || s.includes('轻婚纱')) {
-    return { badge: '甜美领证', avatarBg: 'from-[#FBF2F5] to-[#F7E8EC] text-[#A86E7E]' };
+    return { badge: '甜美领证', avatarBg: 'bg-brand-soft text-brand-deep' };
   }
-  return { badge: '定制妆造', avatarBg: 'from-[#FAF1F4] to-[#F5E6EB] text-[#A86E7E]' };
+  return { badge: '定制妆造', avatarBg: 'bg-brand-soft text-brand-deep' };
 }
 
 export function getRelativeDayLabel(serviceDate: string): string {

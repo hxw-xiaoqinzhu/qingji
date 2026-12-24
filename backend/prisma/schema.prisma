@@ -22,7 +22,7 @@ model User {
   calendarToken       String?           @unique
   shortcutToken       String?           @unique
   allowBookingInquiry Boolean           @default(true)
-  theme               String            @default("rose")
+  theme               String            @default("light")
   snowEnabled         Boolean           @default(true)
   disabled            Boolean           @default(false)
   createdAt           DateTime          @default(now())

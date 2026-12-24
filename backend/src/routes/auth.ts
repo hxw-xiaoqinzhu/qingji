@@ -122,7 +122,10 @@ function sanitizeUser(user: any) {
     calendarToken: user.calendarToken || null,
     shortcutToken: user.shortcutToken || null,
     allowBookingInquiry: user.allowBookingInquiry !== false,
-    theme: user.theme === 'christmas' ? 'christmas' : 'rose',
+    theme:
+      user.theme === 'christmas' || user.theme === 'dark' || user.theme === 'mint' || user.theme === 'light'
+        ? user.theme
+        : 'light',
     snowEnabled: user.snowEnabled !== false,
     createdAt: user.createdAt,
   };
@@ -260,7 +263,7 @@ router.post('/register', registerLimiter, async (req: Request, res: Response) =>
         phone: phone || null,
         passwordHash,
         studioName: studioName || '晴记工作室',
-        theme: sysConfig.defaultTheme || 'rose',
+        theme: sysConfig.defaultTheme || 'light',
         calendarToken: generateStrongToken(24),
         shortcutToken: generateStrongToken(24),
       },
@@ -445,7 +448,7 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     }
     if (typeof noticeTemplate === 'string') data.noticeTemplate = noticeTemplate.slice(0, 2000);
     if (typeof allowBookingInquiry === 'boolean') data.allowBookingInquiry = allowBookingInquiry;
-    if (theme === 'rose' || theme === 'christmas') data.theme = theme;
+    if (theme === 'light' || theme === 'dark' || theme === 'mint' || theme === 'christmas') data.theme = theme;
     if (typeof snowEnabled === 'boolean') data.snowEnabled = snowEnabled;
     if (Array.isArray(checklistTemplate)) {
       const cleanList = checklistTemplate

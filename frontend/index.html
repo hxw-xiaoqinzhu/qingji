@@ -9,17 +9,20 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="晴记" />
-    <meta name="theme-color" content="#FDF5F8" />
+    <meta name="theme-color" content="#F7F7F9" />
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('ms_active_theme') || localStorage.getItem('ms_user_theme');
-          if (t === 'christmas') {
-            document.documentElement.classList.add('theme-christmas');
-            document.documentElement.style.backgroundColor = '#151923';
-            var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.setAttribute('content', '#151923');
-          }
+          var t = localStorage.getItem('ms_active_theme') || localStorage.getItem('ms_user_theme') || 'light';
+          if (t !== 'light' && t !== 'dark' && t !== 'mint' && t !== 'christmas') t = 'light';
+          var html = document.documentElement;
+          html.classList.add('theme-' + t);
+          if (t === 'dark' || t === 'christmas') html.classList.add('theme-is-dark');
+          var colors = { light: '#F7F7F9', dark: '#0B0C10', mint: '#F3FAF5', christmas: '#151923' };
+          var bg = colors[t] || '#F7F7F9';
+          html.style.backgroundColor = bg;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', bg);
         } catch (e) {}
       })();
     </script>

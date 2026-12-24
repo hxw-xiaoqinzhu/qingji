@@ -1,5 +1,14 @@
 <template>
-  <div class="ambient-silk-stage" :class="{ 'is-paused': paused, 'is-christmas': ui.isChristmas }" aria-hidden="true">
+  <div
+    class="ambient-silk-stage"
+    :class="{
+      'is-paused': paused,
+      'is-dark': ui.isDark,
+      'is-mint': ui.isMint,
+      'is-christmas': ui.isChristmas,
+    }"
+    aria-hidden="true"
+  >
     <!-- Static Multi-Layered Aurora Base (Zero per-frame GPU cost) -->
     <div class="silk-static-base" />
 
@@ -7,8 +16,8 @@
     <span class="silk-cloud cloud-rose" />
     <span class="silk-cloud cloud-apricot" />
 
-    <!-- Rose Theme: 4 Crisp Lightweight Glass Bubbles -->
-    <template v-if="!ui.isChristmas">
+    <!-- Light & Mint Themes: 4 Crisp Lightweight Glass Bubbles -->
+    <template v-if="ui.isLight || ui.isMint">
       <span class="silk-bubble b1" />
       <span class="silk-bubble b2" />
       <span class="silk-bubble b3" />
@@ -16,7 +25,7 @@
     </template>
 
     <!-- Soft-Dark Midnight Christmas Theme: Dior Snowy Night Horizon + Glowing Lantern + 60fps Drifting Snowfall -->
-    <template v-else>
+    <template v-else-if="ui.isChristmas">
       <img
         src="/themes/christmas/night-village-banner.jpg"
         alt=""
@@ -205,16 +214,31 @@ onBeforeUnmount(() => {
   animation-play-state: paused !important;
 }
 
-/* Rich Multi-Stop Static Pastel Base (Rose Theme) */
+/* Minimal Porcelain White Base (Default Light Theme) */
 .silk-static-base {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 45% at 15% 18%, rgba(244, 194, 212, 0.40) 0%, rgba(244, 194, 212, 0) 70%),
-    radial-gradient(ellipse 75% 42% at 88% 26%, rgba(250, 212, 188, 0.34) 0%, rgba(250, 212, 188, 0) 70%),
-    radial-gradient(ellipse 70% 45% at 20% 72%, rgba(224, 206, 244, 0.28) 0%, rgba(224, 206, 244, 0) 70%),
-    radial-gradient(ellipse 80% 46% at 82% 88%, rgba(245, 200, 216, 0.34) 0%, rgba(245, 200, 216, 0) 70%),
-    linear-gradient(180deg, #FDF5F8 0%, #FCF8FA 48%, #FDF7F3 100%);
+    radial-gradient(ellipse 80% 45% at 15% 18%, rgba(226, 229, 238, 0.45) 0%, rgba(226, 229, 238, 0) 70%),
+    radial-gradient(ellipse 75% 42% at 88% 26%, rgba(236, 238, 244, 0.48) 0%, rgba(236, 238, 244, 0) 70%),
+    linear-gradient(180deg, #F7F7F9 0%, #FAFAFC 50%, #F4F5F8 100%);
+}
+
+/* Obsidian Dark Theme Base (#0B0C10) */
+.ambient-silk-stage.is-dark .silk-static-base {
+  background:
+    radial-gradient(ellipse 80% 45% at 16% 16%, rgba(72, 78, 102, 0.22) 0%, rgba(72, 78, 102, 0) 70%),
+    radial-gradient(ellipse 75% 42% at 86% 24%, rgba(56, 62, 82, 0.20) 0%, rgba(56, 62, 82, 0) 70%),
+    linear-gradient(180deg, #0B0C10 0%, #0E1016 52%, #090A0E 100%);
+}
+
+/* Fresh Tender-Mint Botanical Theme Base (#F3FAF5) */
+.ambient-silk-stage.is-mint .silk-static-base {
+  background:
+    radial-gradient(ellipse 80% 45% at 15% 18%, rgba(162, 226, 188, 0.36) 0%, rgba(162, 226, 188, 0) 70%),
+    radial-gradient(ellipse 75% 42% at 88% 26%, rgba(202, 240, 198, 0.36) 0%, rgba(202, 240, 198, 0) 70%),
+    radial-gradient(ellipse 70% 45% at 22% 76%, rgba(176, 232, 212, 0.26) 0%, rgba(176, 232, 212, 0) 70%),
+    linear-gradient(180deg, #F3FAF5 0%, #F8FCF9 48%, #EEF8F1 100%);
 }
 
 /* Soft-Dark Midnight Christmas Starry Velvet Base (#151923) */
@@ -231,15 +255,33 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 96px;
+  height: 88px;
   background: linear-gradient(
     180deg,
-    #FDF5F8 0%,
-    rgba(253, 245, 248, 0.88) 26%,
-    rgba(253, 245, 248, 0.42) 62%,
-    rgba(253, 245, 248, 0) 100%
+    #F7F7F9 0%,
+    rgba(247, 247, 249, 0.88) 28%,
+    rgba(247, 247, 249, 0) 100%
   );
   pointer-events: none;
+}
+
+.ambient-silk-stage.is-dark .silk-top-veil {
+  height: 64px;
+  background: linear-gradient(
+    180deg,
+    #0B0C10 0%,
+    rgba(11, 12, 16, 0.78) 38%,
+    rgba(11, 12, 16, 0) 100%
+  );
+}
+
+.ambient-silk-stage.is-mint .silk-top-veil {
+  background: linear-gradient(
+    180deg,
+    #F3FAF5 0%,
+    rgba(243, 250, 245, 0.88) 28%,
+    rgba(243, 250, 245, 0) 100%
+  );
 }
 
 .ambient-silk-stage.is-christmas .silk-top-veil {
@@ -308,11 +350,29 @@ onBeforeUnmount(() => {
   left: -60px;
   background: radial-gradient(
     ellipse at center,
-    rgba(244, 188, 208, 0.44) 0%,
-    rgba(248, 212, 224, 0.18) 48%,
-    rgba(248, 212, 224, 0) 74%
+    rgba(218, 222, 232, 0.35) 0%,
+    rgba(228, 232, 240, 0.14) 48%,
+    rgba(228, 232, 240, 0) 74%
   );
   animation: cloudDriftA 22s ease-in-out infinite alternate;
+}
+
+.ambient-silk-stage.is-dark .cloud-rose {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(92, 98, 124, 0.16) 0%,
+    rgba(72, 78, 100, 0.08) 48%,
+    rgba(72, 78, 100, 0) 74%
+  );
+}
+
+.ambient-silk-stage.is-mint .cloud-rose {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(142, 222, 176, 0.36) 0%,
+    rgba(182, 236, 204, 0.16) 48%,
+    rgba(182, 236, 204, 0) 74%
+  );
 }
 
 .ambient-silk-stage.is-christmas .cloud-rose {
@@ -331,11 +391,29 @@ onBeforeUnmount(() => {
   right: -60px;
   background: radial-gradient(
     ellipse at center,
-    rgba(250, 210, 186, 0.40) 0%,
-    rgba(252, 226, 208, 0.16) 48%,
-    rgba(252, 226, 208, 0) 74%
+    rgba(222, 226, 236, 0.34) 0%,
+    rgba(232, 235, 242, 0.14) 48%,
+    rgba(232, 235, 242, 0) 74%
   );
   animation: cloudDriftB 26s ease-in-out infinite alternate;
+}
+
+.ambient-silk-stage.is-dark .cloud-apricot {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(80, 88, 112, 0.14) 0%,
+    rgba(58, 64, 86, 0.06) 50%,
+    rgba(58, 64, 86, 0) 74%
+  );
+}
+
+.ambient-silk-stage.is-mint .cloud-apricot {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(188, 236, 186, 0.36) 0%,
+    rgba(210, 244, 212, 0.16) 48%,
+    rgba(210, 244, 212, 0) 74%
+  );
 }
 
 .ambient-silk-stage.is-christmas .cloud-apricot {
@@ -350,15 +428,25 @@ onBeforeUnmount(() => {
 .silk-bubble {
   position: absolute;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   background: radial-gradient(
     circle at 32% 30%,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(252, 228, 236, 0.36) 58%,
-    rgba(244, 206, 220, 0.08) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(232, 235, 242, 0.34) 58%,
+    rgba(220, 224, 234, 0.08) 100%
   );
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+.ambient-silk-stage.is-mint .silk-bubble {
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(184, 236, 204, 0.38) 58%,
+    rgba(148, 222, 180, 0.08) 100%
+  );
 }
 
 .silk-bubble.b1 {

@@ -1,7 +1,22 @@
 <template>
-  <div class="login-page relative h-full scroll-pane no-scrollbar overflow-x-hidden flex flex-col" :class="{ 'is-christmas': ui.isChristmas }">
-    <!-- Full-Screen Canvas (Switches seamlessly to snowy golden bokeh Christmas Eve banner when active) -->
-    <div class="login-full-bg" :class="{ 'is-christmas': ui.isChristmas }" aria-hidden="true">
+  <div
+    class="login-page relative h-full scroll-pane no-scrollbar overflow-x-hidden flex flex-col"
+    :class="{
+      'is-dark': ui.isDark,
+      'is-mint': ui.isMint,
+      'is-christmas': ui.isChristmas,
+    }"
+  >
+    <!-- Full-Screen Canvas (Adapts seamlessly across all 4 themes) -->
+    <div
+      class="login-full-bg"
+      :class="{
+        'is-dark': ui.isDark,
+        'is-mint': ui.isMint,
+        'is-christmas': ui.isChristmas,
+      }"
+      aria-hidden="true"
+    >
       <template v-if="ui.isChristmas">
         <img
           src="/themes/christmas/night-village-banner.jpg"
@@ -52,12 +67,37 @@
         <div class="pb-1 pr-3 min-w-0">
           <!-- Custom Cute Chubby Rounded Vector Wordmark "Hello !" (100% consistent across iOS/Android/WeChat) -->
           <div class="flex items-center gap-1.5">
-            <span class="cute-hello-text" :class="{ 'is-christmas': ui.isChristmas }">
+            <span
+              class="cute-hello-text"
+              :class="{
+                'is-dark': ui.isDark,
+                'is-mint': ui.isMint,
+                'is-christmas': ui.isChristmas,
+              }"
+            >
               {{ ui.isChristmas ? 'Merry' : 'Hello' }}
             </span>
-            <span class="cute-hello-bang" :class="{ 'is-christmas': ui.isChristmas }">!</span>
+            <span
+              class="cute-hello-bang"
+              :class="{
+                'is-dark': ui.isDark,
+                'is-mint': ui.isMint,
+                'is-christmas': ui.isChristmas,
+              }"
+            >!</span>
           </div>
-          <p class="text-[13.5px] mt-2 font-medium tracking-[0.02em]" :class="ui.isChristmas ? 'text-[#EBD8C2]' : 'text-[#6E4956]'">
+          <p
+            class="text-[13.5px] mt-2 font-medium tracking-[0.02em]"
+            :class="
+              ui.isChristmas
+                ? 'text-[#EBD8C2]'
+                : ui.isDark
+                  ? 'text-[#B2B7C6]'
+                  : ui.isMint
+                    ? 'text-[#39664E]'
+                    : 'text-[#52525B]'
+            "
+          >
             {{ ui.isChristmas ? '圣诞星夜 · 欢迎回到晴记冬日手账 ❄' : '很高兴认识您，欢迎来到晴记' }}
           </p>
         </div>
@@ -99,24 +139,52 @@
             <!-- Non-overlapping Inactive Right Tab -->
             <path
               d="M160,0 L360,0 L360,54 L222,54 C190,54 186,0 160,0 Z"
-              :fill="ui.isChristmas ? 'rgba(18, 22, 34, 0.56)' : 'rgba(255, 236, 243, 0.34)'"
+              :fill="
+                ui.isChristmas
+                  ? 'rgba(18, 22, 34, 0.56)'
+                  : ui.isDark
+                    ? 'rgba(15, 17, 24, 0.62)'
+                    : ui.isMint
+                      ? 'rgba(222, 244, 231, 0.52)'
+                      : 'rgba(235, 236, 240, 0.65)'
+              "
             />
             <!-- Active Left Tab + Full Card Body (Single uniform translucent glass fill) -->
             <path
               d="M0,400 L0,26 Q0,0 26,0 L160,0 C186,0 190,54 222,54 L360,54 L360,400 Z"
-              :fill="ui.isChristmas ? 'rgba(26, 32, 46, 0.86)' : 'rgba(255, 255, 255, 0.78)'"
+              :fill="
+                ui.isChristmas
+                  ? 'rgba(26, 32, 46, 0.86)'
+                  : ui.isDark
+                    ? 'rgba(22, 25, 35, 0.90)'
+                    : 'rgba(255, 255, 255, 0.88)'
+              "
             />
           </template>
           <template v-else>
             <!-- Non-overlapping Inactive Left Tab -->
             <path
               d="M0,0 L200,0 C174,0 170,54 138,54 L0,54 Z"
-              :fill="ui.isChristmas ? 'rgba(18, 22, 34, 0.56)' : 'rgba(255, 236, 243, 0.34)'"
+              :fill="
+                ui.isChristmas
+                  ? 'rgba(18, 22, 34, 0.56)'
+                  : ui.isDark
+                    ? 'rgba(15, 17, 24, 0.62)'
+                    : ui.isMint
+                      ? 'rgba(222, 244, 231, 0.52)'
+                      : 'rgba(235, 236, 240, 0.65)'
+              "
             />
             <!-- Active Right Tab + Full Card Body (Single uniform translucent glass fill) -->
             <path
               d="M0,400 L0,54 L138,54 C170,54 174,0 200,0 L334,0 Q360,0 360,26 L360,400 Z"
-              :fill="ui.isChristmas ? 'rgba(26, 32, 46, 0.86)' : 'rgba(255, 255, 255, 0.78)'"
+              :fill="
+                ui.isChristmas
+                  ? 'rgba(26, 32, 46, 0.86)'
+                  : ui.isDark
+                    ? 'rgba(22, 25, 35, 0.90)'
+                    : 'rgba(255, 255, 255, 0.88)'
+              "
             />
           </template>
         </svg>
@@ -127,9 +195,9 @@
             type="button"
             class="flex-1 flex items-center justify-center text-[15.5px] transition-colors"
             :class="
-              ui.isChristmas
+              ui.isDarkSurface
                 ? mode === 'login' ? 'font-semibold text-[#F5EFE8]' : 'font-medium text-[#9DA5BA]'
-                : mode === 'login' ? 'font-semibold text-[#3C2C32]' : 'font-medium text-[#7D5E69]'
+                : mode === 'login' ? 'font-semibold text-ink' : 'font-medium text-ink-secondary'
             "
             @click="switchMode('login')"
           >
@@ -140,9 +208,9 @@
             type="button"
             class="flex-1 flex items-center justify-center text-[15.5px] transition-colors"
             :class="
-              ui.isChristmas
+              ui.isDarkSurface
                 ? mode === 'register' ? 'font-semibold text-[#F5EFE8]' : 'font-medium text-[#9DA5BA]'
-                : mode === 'register' ? 'font-semibold text-[#3C2C32]' : 'font-medium text-[#7D5E69]'
+                : mode === 'register' ? 'font-semibold text-ink' : 'font-medium text-ink-secondary'
             "
             @click="switchMode('register')"
           >
@@ -156,7 +224,7 @@
           <div>
             <label
               class="block text-[13.5px] font-semibold mb-2 pl-1"
-              :class="ui.isChristmas ? 'text-[#EBD8C2]' : 'text-[#3F3036]'"
+              :class="ui.isChristmas ? 'text-[#EBD8C2]' : ui.isDark ? 'text-[#D8DCE8]' : 'text-ink'"
             >
               账号
             </label>
@@ -175,7 +243,7 @@
           <div>
             <label
               class="block text-[13.5px] font-semibold mb-2 pl-1"
-              :class="ui.isChristmas ? 'text-[#EBD8C2]' : 'text-[#3F3036]'"
+              :class="ui.isChristmas ? 'text-[#EBD8C2]' : ui.isDark ? 'text-[#D8DCE8]' : 'text-ink'"
             >
               密码
             </label>
@@ -189,7 +257,7 @@
               />
               <button
                 type="button"
-                class="w-8 h-8 rounded-full flex items-center justify-center text-[#AD959E] active:bg-white/80 active:text-[#C47E91] transition-colors shrink-0"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-ink-muted active:bg-white/80 active:text-ink transition-colors shrink-0"
                 :aria-label="showPwd ? '隐藏密码' : '显示密码'"
                 @click.prevent="showPwd = !showPwd"
               >
@@ -202,12 +270,12 @@
           <!-- Inline Soft Error Pill -->
           <p
             v-if="errorMsg"
-            class="text-[12.5px] text-status-danger-text bg-white/85 border border-[#F2D6DE] px-4 py-2 rounded-full text-center"
+            class="text-[12.5px] text-status-danger-text bg-status-danger-bg border border-status-danger-text/25 px-4 py-2 rounded-full text-center"
           >
             {{ errorMsg }}
           </p>
 
-          <!-- Full-Width Soft Blush-Rose Pill Submit CTA -->
+          <!-- Full-Width Theme Pill Submit CTA -->
           <div class="pt-1">
             <button
               type="submit"
@@ -222,7 +290,7 @@
 
       <!-- Subtle Editorial Footer Whisper -->
       <div class="mt-auto pt-8 text-center select-none">
-        <p class="text-[11.5px] text-[#9E7E89] tracking-[0.06em]">
+        <p class="text-[11.5px] text-ink-muted tracking-[0.06em]">
           每一场双向奔赴 · 都值得被温柔记录
         </p>
       </div>
@@ -290,17 +358,17 @@ async function handleSubmit() {
   background: transparent;
 }
 
-/* Full-Screen Pale Pastel Blush-Pink Gradient Canvas (Seamless #FDF5F8 top matching iOS status bar) */
+/* Full-Screen Minimal White Porcelain Gradient Canvas (Default: 极简白) */
 .login-full-bg {
   position: fixed;
   inset: 0;
   background: linear-gradient(
     180deg,
-    #FDF5F8 0%,
-    #F6DCE6 22%,
-    #EFC8D7 48%,
-    #F7E2EA 76%,
-    #FDF4F7 100%
+    #F7F7F9 0%,
+    #EFEFF4 26%,
+    #E7E8EF 52%,
+    #F1F2F6 78%,
+    #F7F7F9 100%
   );
   overflow: hidden;
   pointer-events: none;
@@ -315,11 +383,44 @@ async function handleSubmit() {
   height: 84px;
   background: linear-gradient(
     180deg,
-    #FDF5F8 0%,
-    rgba(253, 245, 248, 0.85) 28%,
-    rgba(253, 245, 248, 0) 100%
+    #F7F7F9 0%,
+    rgba(247, 247, 249, 0.85) 28%,
+    rgba(247, 247, 249, 0) 100%
   );
   pointer-events: none;
+}
+
+/* 🌿 Mint Login Backdrop */
+.login-full-bg.is-mint {
+  background: linear-gradient(
+    180deg,
+    #F3FAF5 0%,
+    #DEF4E6 24%,
+    #CCEED9 50%,
+    #E5F6EC 78%,
+    #F3FAF5 100%
+  );
+}
+.login-full-bg.is-mint .login-top-veil {
+  background: linear-gradient(
+    180deg,
+    #F3FAF5 0%,
+    rgba(243, 250, 245, 0.85) 28%,
+    rgba(243, 250, 245, 0) 100%
+  );
+}
+
+/* 🌙 Obsidian Dark Login Backdrop */
+.login-full-bg.is-dark {
+  background: linear-gradient(180deg, #0B0C10 0%, #141722 48%, #0E1017 100%);
+}
+.login-full-bg.is-dark .login-top-veil {
+  background: linear-gradient(
+    180deg,
+    #0B0C10 0%,
+    rgba(11, 12, 16, 0.80) 28%,
+    rgba(11, 12, 16, 0) 100%
+  );
 }
 
 .login-hero-beam {
@@ -344,12 +445,8 @@ async function handleSubmit() {
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.03em;
-  color: #FFFFFF;
-  -webkit-text-stroke: 1.5px #FFFFFF;
-  paint-order: stroke fill;
-  text-shadow:
-    0 4px 14px rgba(176, 108, 130, 0.28),
-    0 1px 2px rgba(176, 108, 130, 0.18);
+  color: #18181B;
+  text-shadow: 0 4px 14px rgba(24, 24, 27, 0.10);
 }
 
 .cute-hello-bang {
@@ -358,13 +455,21 @@ async function handleSubmit() {
   font-size: 42px;
   font-weight: 900;
   line-height: 1;
-  color: #FFFFFF;
-  -webkit-text-stroke: 1.5px #FFFFFF;
-  paint-order: stroke fill;
+  color: #18181B;
   transform: rotate(8deg) translateY(-1px);
-  text-shadow:
-    0 4px 14px rgba(176, 108, 130, 0.28),
-    0 1px 2px rgba(176, 108, 130, 0.18);
+  text-shadow: 0 4px 14px rgba(24, 24, 27, 0.10);
+}
+
+.cute-hello-text.is-mint,
+.cute-hello-bang.is-mint {
+  color: #1F6B44;
+  text-shadow: 0 4px 14px rgba(47, 136, 90, 0.16);
+}
+
+.cute-hello-text.is-dark,
+.cute-hello-bang.is-dark {
+  color: #F4F4F7;
+  text-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 /* Dreamy Floating Translucent Pastel Bubbles (Pure translate3d, zero box-shadow -> silky smooth forever) */
@@ -474,10 +579,20 @@ async function handleSubmit() {
   position: relative;
   padding: 4px;
   border-radius: 9999px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #FCEBF0 55%, #F2D1DC 100%);
+  background: linear-gradient(145deg, #FFFFFF 0%, #F1F2F6 55%, #DFDFE8 100%);
   box-shadow:
-    0 12px 26px -8px rgba(168, 108, 128, 0.34),
+    0 12px 26px -8px rgba(24, 24, 27, 0.18),
     inset 0 1px 1px rgba(255, 255, 255, 0.96);
+}
+.login-page.is-mint .login-avatar-frame {
+  background: linear-gradient(145deg, #FFFFFF 0%, #E7F7EE 55%, #BCE7CE 100%);
+  box-shadow:
+    0 12px 26px -8px rgba(47, 136, 90, 0.26),
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
+}
+.login-page.is-dark .login-avatar-frame {
+  background: linear-gradient(145deg, #4C5266 0%, #232736 55%, #161822 100%);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.62);
 }
 
 .login-avatar-reflection {
@@ -488,7 +603,7 @@ async function handleSubmit() {
   width: 64px;
   height: 12px;
   border-radius: 9999px;
-  background: radial-gradient(ellipse, rgba(196, 134, 154, 0.28) 0%, rgba(196, 134, 154, 0) 72%);
+  background: radial-gradient(ellipse, rgba(24, 24, 27, 0.16) 0%, rgba(24, 24, 27, 0) 72%);
   filter: blur(4px);
   pointer-events: none;
 }
@@ -512,10 +627,22 @@ async function handleSubmit() {
 .login-glass-card {
   backdrop-filter: blur(26px) saturate(180%);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 24px 48px -18px rgba(182, 118, 140, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 24px 48px -18px rgba(24, 24, 27, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.login-page.is-mint .login-glass-card {
+  border: 1px solid rgba(202, 236, 216, 0.9);
+  box-shadow:
+    0 24px 48px -18px rgba(47, 136, 90, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.login-page.is-dark .login-glass-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 24px 52px -16px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .login-pill-field {
@@ -524,15 +651,35 @@ async function handleSubmit() {
   height: 48px;
   padding: 0 14px 0 20px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(242, 222, 229, 0.9);
+  background: rgba(248, 248, 250, 0.92);
+  border: 1px solid #E4E4E7;
   transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .login-pill-field:focus-within {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: #E7BAC7;
-  box-shadow: 0 0 0 3px rgba(231, 186, 199, 0.24);
+  background: #FFFFFF;
+  border-color: #71717A;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+}
+
+.login-page.is-mint .login-pill-field {
+  background: rgba(246, 252, 248, 0.92);
+  border-color: #D2EEDD;
+}
+.login-page.is-mint .login-pill-field:focus-within {
+  background: #FFFFFF;
+  border-color: #5CC48C;
+  box-shadow: 0 0 0 3px rgba(78, 179, 124, 0.16);
+}
+
+.login-page.is-dark .login-pill-field {
+  background: rgba(14, 16, 23, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.login-page.is-dark .login-pill-field:focus-within {
+  background: rgba(21, 24, 34, 0.96);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 
 .login-pill-input {
@@ -543,11 +690,11 @@ async function handleSubmit() {
   border: none;
   outline: none;
   font-size: 14.5px;
-  color: #3A2D32;
+  color: rgb(var(--c-ink));
 }
 
 .login-pill-input::placeholder {
-  color: #BA9FA8;
+  color: rgb(var(--c-ink-muted));
   font-weight: 400;
 }
 
@@ -599,11 +746,24 @@ async function handleSubmit() {
 }
 
 .login-cta-btn {
-  background: linear-gradient(92deg, #EAB7C7 0%, #DF9DB1 52%, #D78FA5 100%);
+  background: linear-gradient(92deg, #27272A 0%, #18181B 100%);
   box-shadow:
-    0 12px 24px -10px rgba(206, 132, 155, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 12px 24px -10px rgba(24, 24, 27, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
   transition: transform 140ms ease, box-shadow 180ms ease, opacity 160ms ease;
+}
+.login-page.is-mint .login-cta-btn {
+  background: linear-gradient(92deg, #5DC68D 0%, #3EA66F 100%);
+  box-shadow:
+    0 12px 24px -10px rgba(62, 166, 111, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.login-page.is-dark .login-cta-btn {
+  background: linear-gradient(92deg, #4B5063 0%, #323645 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 12px 26px -8px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .login-page.is-christmas .login-cta-btn {
   background: linear-gradient(92deg, #E25B72 0%, #C43A52 54%, #A6283E 100%);

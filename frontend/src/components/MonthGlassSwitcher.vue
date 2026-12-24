@@ -1,5 +1,12 @@
 <template>
-  <div class="inline-flex items-center gap-1.5 select-none" :class="{ 'is-christmas': ui.isChristmas }">
+  <div
+    class="inline-flex items-center gap-1.5 select-none"
+    :class="{
+      'is-dark': ui.isDark,
+      'is-mint': ui.isMint,
+      'is-christmas': ui.isChristmas,
+    }"
+  >
     <!-- iOS 27 Liquid Glass Month Stepper with Vertical Odometer Rolling Digits -->
     <div class="ios27-month-track p-[2px] rounded-full inline-flex items-center">
       <!-- Previous Month / Year -->
@@ -153,40 +160,85 @@ function step(delta: number) {
 .ios27-month-track {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(254, 242, 246, 0.58) 100%
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(246, 247, 250, 0.88) 100%
   );
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(24, 24, 27, 0.08);
   box-shadow:
-    0 4px 14px -3px rgba(180, 96, 122, 0.12),
-    inset 0 1px 1px rgba(255, 255, 255, 0.96);
+    0 4px 12px -4px rgba(24, 24, 27, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.98);
 }
 
 .ios27-month-btn {
   width: 34px;
   height: 34px;
   border-radius: 9999px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(255, 245, 248, 0.82) 100%
-  );
-  color: #3D3236;
+  background: #FFFFFF;
+  color: #18181B;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.98);
-  box-shadow:
-    0 2px 8px rgba(176, 92, 118, 0.10),
-    inset 0 1px 0.5px rgba(255, 255, 255, 1);
+  border: 1px solid rgba(24, 24, 27, 0.07);
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.06);
   transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1), color 150ms ease;
 }
 .ios27-month-btn:active {
   transform: scale(0.89);
-  color: #DC99AA;
+  color: #52525B;
+}
+.month-main-num {
+  color: #18181B;
+}
+.month-unit {
+  color: #52525B;
+}
+.month-year-num {
+  color: #9CA3AF;
+}
+
+/* Tender Mint Theme */
+.is-mint .ios27-month-track {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(235, 248, 240, 0.82) 100%);
+  border: 1px solid rgba(78, 179, 124, 0.22);
+  box-shadow: 0 4px 14px -4px rgba(58, 148, 100, 0.12);
+}
+.is-mint .ios27-month-btn {
+  background: #FFFFFF;
+  color: #1E3328;
+  border-color: rgba(78, 179, 124, 0.18);
+}
+.is-mint .month-main-num {
+  color: #1E3328;
+}
+.is-mint .month-unit {
+  color: #2F885A;
+}
+.is-mint .month-year-num {
+  color: #7BA08C;
+}
+
+/* Obsidian Dark Theme */
+.is-dark .ios27-month-track {
+  background: linear-gradient(180deg, rgba(26, 29, 39, 0.92) 0%, rgba(19, 21, 29, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+}
+.is-dark .ios27-month-btn {
+  background: rgba(36, 40, 52, 0.96);
+  color: #F4F4F7;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.is-dark .month-main-num {
+  color: #F4F4F7;
+}
+.is-dark .month-unit {
+  color: #D4D7E2;
+}
+.is-dark .month-year-num {
+  color: #8E94A8;
 }
 
 .digit-window {

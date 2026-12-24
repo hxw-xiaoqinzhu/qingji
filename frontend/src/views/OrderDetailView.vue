@@ -72,7 +72,11 @@
           :style="
             ui.isChristmas
               ? 'background: linear-gradient(155deg, rgba(35,41,58,0.96) 0%, rgba(23,28,40,0.96) 62%)'
-              : 'background: linear-gradient(160deg, rgba(254,239,244,0.95) 0%, rgba(255,255,255,0.96) 48%)'
+              : ui.isDark
+                ? 'background: linear-gradient(155deg, rgba(26,29,40,0.96) 0%, rgba(18,20,28,0.96) 62%)'
+                : ui.isMint
+                  ? 'background: linear-gradient(160deg, rgba(235,248,240,0.96) 0%, rgba(255,255,255,0.96) 52%)'
+                  : 'background: linear-gradient(160deg, rgba(246,247,250,0.96) 0%, rgba(255,255,255,0.98) 52%)'
           "
         >
           <template v-if="ui.isChristmas">
@@ -147,14 +151,18 @@
                 :style="
                   ui.isChristmas
                     ? 'background: linear-gradient(90deg, rgba(235,191,124,0.25) 0%, #DA586E 100%)'
-                    : 'background: linear-gradient(90deg, #F5E1E7 0%, #DF9FB0 100%)'
+                    : ui.isDark
+                      ? 'background: linear-gradient(90deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.45) 100%)'
+                      : ui.isMint
+                        ? 'background: linear-gradient(90deg, #D5F0E0 0%, #4EB37C 100%)'
+                        : 'background: linear-gradient(90deg, #E4E4E7 0%, #27272A 100%)'
                 "
               />
 
               <div class="relative z-10 flex flex-col items-center">
                 <span
                   class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 shadow-sm"
-                  :class="ui.isChristmas ? 'border-[#252C3E]' : 'border-white'"
+                  :class="ui.isDarkSurface ? 'border-[#222634]' : 'border-white'"
                 >
                   <IconRestMoon :size="14" />
                 </span>
@@ -165,7 +173,7 @@
               <div class="relative z-10 flex flex-col items-center">
                 <span
                   class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 shadow-sm"
-                  :class="ui.isChristmas ? 'border-[#252C3E]' : 'border-white'"
+                  :class="ui.isDarkSurface ? 'border-[#222634]' : 'border-white'"
                 >
                   <IconPearlPin :size="14" />
                 </span>
@@ -176,7 +184,7 @@
               <div class="relative z-10 flex flex-col items-center">
                 <span
                   class="w-7 h-7 rounded-full btn-rose text-white flex items-center justify-center mb-1.5 border-2 shadow-sm"
-                  :class="ui.isChristmas ? 'border-[#252C3E]' : 'border-white'"
+                  :class="ui.isDarkSurface ? 'border-[#222634]' : 'border-white'"
                 >
                   <IconLipstick :size="14" />
                 </span>
@@ -230,7 +238,11 @@
               :style="{
                 background: ui.isChristmas
                   ? 'linear-gradient(90deg, #DA586E 0%, #EBBF7C 100%)'
-                  : 'linear-gradient(90deg, #F0CBD5 0%, #DF9FB0 100%)',
+                  : ui.isDark
+                    ? 'linear-gradient(90deg, #6A7188 0%, #E4E6EE 100%)'
+                    : ui.isMint
+                      ? 'linear-gradient(90deg, #7CD4A2 0%, #3EA66F 100%)'
+                      : 'linear-gradient(90deg, #52525B 0%, #18181B 100%)',
                 transform: `scaleX(${paidRatio / 100})`,
               }"
             />

@@ -1,5 +1,12 @@
 <template>
-  <div class="h-full flex flex-col overflow-hidden" :class="{ 'profile-christmas': ui.isChristmas }">
+  <div
+    class="h-full flex flex-col overflow-hidden"
+    :class="{
+      'profile-dark': ui.isDark,
+      'profile-mint': ui.isMint,
+      'profile-christmas': ui.isChristmas,
+    }"
+  >
     <!-- Scrollable Studio Workbench (Adaptive safe-area top spacing, no top header bar) -->
     <div
       class="scroll-pane no-scrollbar px-4 pb-8 space-y-4"
@@ -72,10 +79,14 @@
       <!-- Editorial Couture Studio Hero Card (Tap to customize avatar, nickname & playful quote) -->
       <section
         class="hero-studio-card relative overflow-hidden stagger-item pressable cursor-pointer"
-        :class="{ 'is-christmas': ui.isChristmas }"
+        :class="{
+          'is-dark': ui.isDark,
+          'is-mint': ui.isMint,
+          'is-christmas': ui.isChristmas,
+        }"
         @click="openProfileEditor"
       >
-        <!-- Soft Ambient Light Blooms (Rose) OR Dior Candlelit Bridal Vanity Hero Art (Midnight Christmas) -->
+        <!-- Soft Ambient Light Blooms OR Dior Candlelit Bridal Vanity Hero Art (Midnight Christmas) -->
         <template v-if="ui.isChristmas">
           <img
             src="/themes/christmas/night-vanity-hero.jpg"
@@ -91,14 +102,25 @@
           <div class="hero-orb hero-orb-1" aria-hidden="true" />
           <div class="hero-orb hero-orb-2" aria-hidden="true" />
           <svg
-            class="pointer-events-none absolute right-3 top-2.5 w-16 h-16 opacity-[0.45]"
+            class="pointer-events-none absolute right-3 top-2.5 w-16 h-16 opacity-[0.42]"
             viewBox="0 0 80 80"
             fill="none"
             aria-hidden="true"
           >
-            <path d="M52 12L54.8 21.2L64 24L54.8 26.8L52 36L49.2 26.8L40 24L49.2 21.2L52 12Z" fill="#E8BCC9" />
-            <path d="M26 42L27.6 47.4L33 49L27.6 50.6L26 56L24.4 50.6L19 49L24.4 47.4L26 42Z" fill="#EFD3BC" />
-            <circle cx="62" cy="48" r="2.2" fill="#E9C2CE" />
+            <path
+              d="M52 12L54.8 21.2L64 24L54.8 26.8L52 36L49.2 26.8L40 24L49.2 21.2L52 12Z"
+              :fill="ui.isMint ? '#9ADBB6' : ui.isDark ? '#586078' : '#D4D4DC'"
+            />
+            <path
+              d="M26 42L27.6 47.4L33 49L27.6 50.6L26 56L24.4 50.6L19 49L24.4 47.4L26 42Z"
+              :fill="ui.isMint ? '#BFEBD2' : ui.isDark ? '#42475B' : '#E2E4EC'"
+            />
+            <circle
+              cx="62"
+              cy="48"
+              r="2.2"
+              :fill="ui.isMint ? '#85D1A6' : ui.isDark ? '#666E88' : '#C8CAD4'"
+            />
           </svg>
         </template>
 
@@ -180,10 +202,10 @@
               <div class="font-medium text-ink flex items-center gap-1.5">
                 <span>主题皮肤</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand-deep">
-                  {{ ui.isChristmas ? '🎄 圣诞限定' : '🌸 柔粉主题' }}
+                  {{ currentThemeBadge }}
                 </span>
               </div>
-              <div class="text-[11px] text-ink-muted truncate">云端同步多设备 · 圣诞限定星夜与全套高定素材</div>
+              <div class="text-[11px] text-ink-muted truncate">极简白 / 曜石黑 / 嫩绿清风 / 圣诞限定 · 云端同步</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
@@ -1532,7 +1554,10 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ maxHeight: '88vh', backgroundColor: ui.isChristmas ? '#181D2A' : '#FDF8FA' }"
+      :style="{
+        maxHeight: '88vh',
+        backgroundColor: ui.isChristmas ? '#181D2A' : ui.isDark ? '#11131A' : ui.isMint ? '#F3FAF5' : '#F7F7F9',
+      }"
     >
       <div class="p-5 pb-safe-sheet space-y-4">
         <div class="sheet-grabber" />
@@ -1550,49 +1575,120 @@
           v-if="ui.siteForceTheme"
           class="px-3.5 py-2.5 rounded-2xl bg-brand-soft border border-brand/20 text-[12px] text-brand-deep"
         >
-          🎁 管理员当前开启了全站节日限定皮肤，切换选项已保存，节日结束后将自动恢复你的个人偏好。
+          🎁 管理员当前开启了全站限定皮肤，切换选项已保存，活动结束后将自动恢复你的个人偏好。
         </div>
 
-        <!-- 2 Luxury Visual Theme Cards -->
-        <div class="grid grid-cols-1 gap-3">
-          <!-- Card 1: Classic Pale-Blush Rose -->
+        <!-- 4 Curated Visual Theme Cards -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <!-- Card 1: Minimal Porcelain White (Default) -->
           <button
             type="button"
-            class="relative overflow-hidden rounded-[22px] p-4 text-left transition-all pressable border-2"
-            :class="ui.userTheme === 'rose' ? 'border-[#DC99AA] shadow-[0_10px_24px_-12px_rgba(220,153,170,0.45)]' : 'border-black/5'"
-            style="background: linear-gradient(145deg, #FDF5F8 0%, #FFFFFF 55%, #FAF2EC 100%)"
-            @click="selectTheme('rose')"
+            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+            :class="ui.userTheme === 'light' ? 'border-[#18181B] shadow-[0_10px_24px_-12px_rgba(24,24,27,0.28)]' : 'border-black/10'"
+            style="background: linear-gradient(145deg, #FFFFFF 0%, #F7F7F9 60%, #EFEFF3 100%)"
+            @click="selectTheme('light')"
           >
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="text-[15.5px] font-semibold text-[#3D3236]">🌸 柔粉主题</span>
+                  <span class="text-[15px] font-semibold text-[#18181B]">☀️ 极简白</span>
                   <span
-                    v-if="ui.userTheme === 'rose'"
-                    class="px-2 py-0.5 rounded-full bg-[#DC99AA] text-white text-[10px] font-semibold"
+                    v-if="ui.userTheme === 'light'"
+                    class="px-2 py-0.5 rounded-full bg-[#18181B] text-white text-[10px] font-semibold"
                   >
                     使用中
                   </span>
+                  <span v-else class="px-1.5 py-0.5 rounded-full bg-black/5 text-[#52525B] text-[9.5px] font-medium">
+                    默认
+                  </span>
                 </div>
-                <p class="text-[11.5px] text-[#8A7B81] mt-1">晴记原版丝缎柔粉 + 轻盈玻光气泡，温柔耐看</p>
-                <div class="flex items-center gap-1.5 mt-2.5">
-                  <span class="w-4 h-4 rounded-full border border-black/10" style="background: #FDF5F8" />
-                  <span class="w-4 h-4 rounded-full" style="background: #DC99AA" />
-                  <span class="w-4 h-4 rounded-full" style="background: #F0C8D2" />
-                  <span class="w-4 h-4 rounded-full" style="background: #B08D79" />
+                <p class="text-[11px] text-[#52525B] mt-1">纯粹瓷白留白 + 极简炭黑排版，干净利落耐看</p>
+                <div class="flex items-center gap-1.5 mt-2">
+                  <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background: #F7F7F9" />
+                  <span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background: #FFFFFF" />
+                  <span class="w-3.5 h-3.5 rounded-full" style="background: #18181B" />
+                  <span class="w-3.5 h-3.5 rounded-full" style="background: #71717A" />
                 </div>
               </div>
-              <div class="w-[74px] h-[64px] rounded-2xl bg-[#FFF6F9] border border-[#F2DCE4] flex flex-col items-center justify-center shrink-0">
-                <span class="text-[22px]">🎀</span>
-                <span class="text-[9.5px] text-[#AD7485] mt-0.5 font-medium">ROSE</span>
+              <div class="w-[68px] h-[58px] rounded-2xl bg-white border border-[#E4E4E7] flex flex-col items-center justify-center shrink-0 shadow-sm">
+                <span class="text-[20px]">☀️</span>
+                <span class="text-[9px] text-[#52525B] mt-0.5 font-semibold tracking-wider">WHITE</span>
               </div>
             </div>
           </button>
 
-          <!-- Card 2: Soft-Dark Midnight Christmas Luxury Edition -->
+          <!-- Card 2: Obsidian Dark -->
           <button
             type="button"
-            class="relative overflow-hidden rounded-[22px] p-4 text-left transition-all pressable border-2"
+            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+            :class="ui.userTheme === 'dark' ? 'border-[#E4E6EE] shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]' : 'border-white/15'"
+            style="background: linear-gradient(145deg, #171A24 0%, #0E1017 65%, #1A1D28 100%)"
+            @click="selectTheme('dark')"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[15px] font-semibold text-[#F4F4F7]">🌙 曜石黑</span>
+                  <span
+                    v-if="ui.userTheme === 'dark'"
+                    class="px-2 py-0.5 rounded-full bg-white text-[#11131A] text-[10px] font-semibold"
+                  >
+                    使用中
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#A1A6B5] mt-1">深邃哑光曜石黑 + 钛灰高对比度，夜间护眼沉稳</p>
+                <div class="flex items-center gap-1.5 mt-2">
+                  <span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background: #0B0C10" />
+                  <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background: #1C202C" />
+                  <span class="w-3.5 h-3.5 rounded-full" style="background: #52586A" />
+                  <span class="w-3.5 h-3.5 rounded-full" style="background: #F4F4F7" />
+                </div>
+              </div>
+              <div class="w-[68px] h-[58px] rounded-2xl bg-[#1D202B] border border-white/15 flex flex-col items-center justify-center shrink-0">
+                <span class="text-[20px]">🌙</span>
+                <span class="text-[9px] text-[#D4D7E2] mt-0.5 font-semibold tracking-wider">DARK</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 3: Tender Mint Green -->
+          <button
+            type="button"
+            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+            :class="ui.userTheme === 'mint' ? 'border-[#3EA66F] shadow-[0_10px_24px_-12px_rgba(62,166,111,0.42)]' : 'border-[#D2ECDC]'"
+            style="background: linear-gradient(145deg, #EEF9F2 0%, #FFFFFF 58%, #E6F6EC 100%)"
+            @click="selectTheme('mint')"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[15px] font-semibold text-[#1E3328]">🌿 嫩绿清风</span>
+                  <span
+                    v-if="ui.userTheme === 'mint'"
+                    class="px-2 py-0.5 rounded-full bg-[#3EA66F] text-white text-[10px] font-semibold"
+                  >
+                    使用中
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#526E5F] mt-1">清晨露珠嫩绿 + 轻盈森系微光，清新治愈减压</p>
+                <div class="flex items-center gap-1.5 mt-2">
+                  <span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background: #F3FAF5" />
+                  <span class="w-3.5 h-3.5 rounded-full" style="background: #A8E4C0" />
+                  <span class="w-3.5 h-3.5 rounded-full" style="background: #4EB37C" />
+                  <span class="w-3.5 h-3.5 rounded-full" style="background: #2F885A" />
+                </div>
+              </div>
+              <div class="w-[68px] h-[58px] rounded-2xl bg-[#EBF8F0] border border-[#C5E8D2] flex flex-col items-center justify-center shrink-0">
+                <span class="text-[20px]">🌿</span>
+                <span class="text-[9px] text-[#2F885A] mt-0.5 font-semibold tracking-wider">MINT</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 4: Midnight Christmas Luxury Edition -->
+          <button
+            type="button"
+            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
             :class="
               ui.userTheme === 'christmas'
                 ? 'border-[#EBBF7C] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]'
@@ -1613,7 +1709,7 @@
             <div class="relative z-10 flex items-center justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="text-[15.5px] font-semibold text-[#F6EFE6]">🎄 圣诞限定</span>
+                  <span class="text-[15px] font-semibold text-[#F6EFE6]">🎄 圣诞限定</span>
                   <span
                     v-if="ui.userTheme === 'christmas'"
                     class="px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold"
@@ -1621,14 +1717,14 @@
                     使用中
                   </span>
                 </div>
-                <p class="text-[11.5px] text-[#C8C3BE] mt-1 leading-relaxed">
-                  鎏金星夜圣诞限定 · 定制高定烛光梳妆台 &amp; 礼盒油画 + 挂灯飘雪 + 圣诞限定确认函与年度海报
+                <p class="text-[11px] text-[#C8C3BE] mt-1 leading-relaxed">
+                  鎏金星夜圣诞限定 · 定制高定油画 + 挂灯飘雪 + 节日限定海报
                 </p>
-                <div class="flex items-center gap-1.5 mt-2.5">
-                  <span class="w-4 h-4 rounded-full bg-[#151923] border border-white/25" />
-                  <span class="w-4 h-4 rounded-full bg-[#DA586E]" />
-                  <span class="w-4 h-4 rounded-full bg-[#EBBF7C]" />
-                  <span class="w-4 h-4 rounded-full bg-[#6EB08A]" />
+                <div class="flex items-center gap-1.5 mt-2">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#151923] border border-white/25" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#DA586E]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#EBBF7C]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#6EB08A]" />
                 </div>
               </div>
               <!-- Twin Miniature High-Fashion Artwork Previews -->
@@ -1636,12 +1732,12 @@
                 <img
                   src="/themes/christmas/night-vanity-square.jpg"
                   alt="圣诞烛光化妆台"
-                  class="w-[54px] h-[38px] rounded-[10px] object-cover border border-[#EBBF7C]/40 shadow-md"
+                  class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
                 />
                 <img
                   src="/themes/christmas/night-gifts-square.jpg"
                   alt="圣诞红丝绒礼盒"
-                  class="w-[54px] h-[38px] rounded-[10px] object-cover border border-[#EBBF7C]/40 shadow-md"
+                  class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
                 />
               </div>
             </div>
@@ -1660,7 +1756,7 @@
           <van-switch
             :model-value="ui.snowEnabled"
             size="20px"
-            :active-color="ui.isChristmas ? '#DA586E' : '#DC99AA'"
+            :active-color="ui.isChristmas ? '#DA586E' : ui.isMint ? '#4EB37C' : ui.isDark ? '#52586A' : '#18181B'"
             @update:model-value="toggleSnow"
           />
         </div>
@@ -1755,7 +1851,7 @@ import {
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import PriceListPosterModal from '@/components/PriceListPosterModal.vue';
 import StudioAvatar from '@/components/StudioAvatar.vue';
-import type { CalendarReminder, ClientItem, Order, PackageTemplate, UserSession } from '@/types';
+import type { AppThemeId, CalendarReminder, ClientItem, Order, PackageTemplate, UserSession } from '@/types';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -1777,11 +1873,25 @@ const timeGreeting = computed(() => {
 // Theme Switcher (Backend-persisted across devices)
 const showThemeSheet = ref(false);
 
-async function selectTheme(theme: 'rose' | 'christmas') {
+const currentThemeBadge = computed(() => {
+  if (ui.activeTheme === 'christmas') return '🎄 圣诞限定';
+  if (ui.activeTheme === 'dark') return '🌙 曜石黑';
+  if (ui.activeTheme === 'mint') return '🌿 嫩绿清风';
+  return '☀️ 极简白';
+});
+
+const THEME_SWITCH_TOAST: Record<AppThemeId, string> = {
+  light: '☀️ 已切换至极简白主题',
+  dark: '🌙 已切换至曜石黑主题',
+  mint: '🌿 已切换至嫩绿清风主题',
+  christmas: '🎄 已切换至圣诞限定主题',
+};
+
+async function selectTheme(theme: AppThemeId) {
   ui.setUserTheme(theme);
   try {
     await auth.updateProfile({ theme });
-    showToast(theme === 'christmas' ? '🎄 已切换至圣诞限定主题' : '🌸 已切换至柔粉主题');
+    showToast(THEME_SWITCH_TOAST[theme]);
   } catch {
     showToast('本地已切换，云端同步稍后重试');
   }
@@ -2528,14 +2638,38 @@ async function emptyRecycleBin() {
   padding: 20px;
   background: linear-gradient(
     140deg,
-    rgba(254, 245, 248, 0.96) 0%,
-    rgba(255, 255, 255, 0.94) 52%,
-    rgba(252, 244, 239, 0.94) 100%
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(248, 248, 251, 0.96) 56%,
+    rgba(242, 243, 247, 0.94) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(228, 228, 231, 0.92);
   box-shadow:
-    0 12px 30px -16px rgba(185, 128, 146, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 12px 30px -16px rgba(24, 24, 27, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.hero-studio-card.is-dark {
+  background: linear-gradient(
+    145deg,
+    #191C26 0%,
+    #12141C 58%,
+    #1C1F2B 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 18px 36px -14px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.hero-studio-card.is-mint {
+  background: linear-gradient(
+    140deg,
+    rgba(238, 249, 242, 0.96) 0%,
+    rgba(255, 255, 255, 0.96) 54%,
+    rgba(232, 247, 238, 0.94) 100%
+  );
+  border: 1px solid rgba(196, 234, 211, 0.92);
+  box-shadow:
+    0 12px 30px -16px rgba(47, 136, 90, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 .hero-studio-card.is-christmas {
   background: linear-gradient(
@@ -2548,6 +2682,19 @@ async function emptyRecycleBin() {
   box-shadow:
     0 18px 36px -14px rgba(0, 0, 0, 0.56),
     inset 0 1px 0 rgba(255, 240, 212, 0.14);
+}
+.profile-dark .avatar-ring {
+  background: linear-gradient(135deg, #4E5468 0%, #242836 52%, #68708A 100%);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.62);
+}
+.profile-dark .icon-squircle {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #E4E6EE;
+}
+.profile-mint .avatar-ring {
+  background: linear-gradient(135deg, #98DFB5 0%, #FFFFFF 52%, #BAE8CC 100%);
+  box-shadow: 0 8px 18px -8px rgba(47, 136, 90, 0.36);
 }
 .profile-christmas .avatar-ring {
   background: linear-gradient(135deg, #EBBF7C 0%, #DA586E 52%, #2B2234 100%);
@@ -2569,20 +2716,32 @@ async function emptyRecycleBin() {
   height: 140px;
   top: -46px;
   right: -24px;
-  background: radial-gradient(circle, rgba(242, 198, 212, 0.45) 0%, rgba(242, 198, 212, 0) 70%);
+  background: radial-gradient(circle, rgba(216, 218, 226, 0.35) 0%, rgba(216, 218, 226, 0) 70%);
 }
 .hero-orb-2 {
   width: 120px;
   height: 120px;
   bottom: -48px;
   left: 16px;
-  background: radial-gradient(circle, rgba(246, 224, 206, 0.42) 0%, rgba(246, 224, 206, 0) 70%);
+  background: radial-gradient(circle, rgba(226, 228, 236, 0.30) 0%, rgba(226, 228, 236, 0) 70%);
+}
+.profile-dark .hero-orb-1 {
+  background: radial-gradient(circle, rgba(120, 128, 156, 0.18) 0%, rgba(120, 128, 156, 0) 70%);
+}
+.profile-dark .hero-orb-2 {
+  background: radial-gradient(circle, rgba(90, 96, 122, 0.14) 0%, rgba(90, 96, 122, 0) 70%);
+}
+.profile-mint .hero-orb-1 {
+  background: radial-gradient(circle, rgba(126, 216, 164, 0.36) 0%, rgba(126, 216, 164, 0) 70%);
+}
+.profile-mint .hero-orb-2 {
+  background: radial-gradient(circle, rgba(168, 232, 194, 0.34) 0%, rgba(168, 232, 194, 0) 70%);
 }
 .avatar-ring {
   padding: 3px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #F3D1DC 0%, #FFFFFF 52%, #ECD1C5 100%);
-  box-shadow: 0 8px 18px -8px rgba(188, 126, 146, 0.42);
+  background: linear-gradient(135deg, #E4E4E9 0%, #FFFFFF 52%, #D4D6DF 100%);
+  box-shadow: 0 8px 18px -8px rgba(24, 24, 27, 0.22);
 }
 .menu-row {
   @apply w-full px-2.5 py-3 rounded-[16px] flex items-center justify-between text-[14px] text-ink active:bg-brand-soft/45 transition-colors;

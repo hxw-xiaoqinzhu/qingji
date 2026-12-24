@@ -113,7 +113,11 @@
             :style="
               ui.isChristmas
                 ? 'background: linear-gradient(135deg, rgba(44, 34, 48, 0.92) 0%, rgba(28, 33, 47, 0.92) 100%);'
-                : 'background: linear-gradient(135deg, #FFF7FA 0%, #FFFFFF 100%);'
+                : ui.isDark
+                  ? 'background: linear-gradient(135deg, rgba(28, 31, 42, 0.94) 0%, rgba(21, 23, 31, 0.94) 100%);'
+                  : ui.isMint
+                    ? 'background: linear-gradient(135deg, #EEF9F2 0%, #FFFFFF 100%);'
+                    : 'background: linear-gradient(135deg, #F6F7FA 0%, #FFFFFF 100%);'
             "
           >
             <template v-if="ui.isChristmas">

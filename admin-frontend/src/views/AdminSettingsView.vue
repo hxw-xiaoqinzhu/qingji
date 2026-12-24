@@ -94,7 +94,7 @@
               <div>
                 <div class="text-xs font-semibold text-zinc-900">H5 主题皮肤 & 节日换装控制</div>
                 <div class="text-[11px] text-zinc-500 mt-0.5">
-                  当前分布：柔粉主题 {{ themeStats.rose }} 人 · 圣诞限定 {{ themeStats.christmas }} 人
+                  分布：极简白 {{ themeStats.light }} · 曜石黑 {{ themeStats.dark }} · 嫩绿 {{ themeStats.mint }} · 圣诞 {{ themeStats.christmas }}
                 </div>
               </div>
             </div>
@@ -102,7 +102,9 @@
               <div class="space-y-1">
                 <label class="block text-[11.5px] font-medium text-zinc-700">全站默认 / 节日主题</label>
                 <select v-model="config.defaultTheme" class="shadcn-input w-full">
-                  <option value="rose">🌸 柔粉主题</option>
+                  <option value="light">☀️ 极简白（默认）</option>
+                  <option value="dark">🌙 曜石黑</option>
+                  <option value="mint">🌿 嫩绿清风</option>
                   <option value="christmas">🎄 圣诞限定</option>
                 </select>
               </div>
@@ -459,10 +461,10 @@ const config = reactive({
   siteAnnouncement: '',
   maintenanceMode: false,
   maintenanceMessage: '系统正在例行升级维护中，请稍后再试',
-  defaultTheme: 'rose' as 'rose' | 'christmas',
+  defaultTheme: 'light' as 'light' | 'dark' | 'mint' | 'christmas',
   forceTheme: false,
 });
-const themeStats = reactive({ rose: 0, christmas: 0 });
+const themeStats = reactive({ light: 0, dark: 0, mint: 0, christmas: 0 });
 const loadingConfig = ref(true);
 const savingConfig = ref(false);
 const configSavedMsg = ref('');
