@@ -82,12 +82,18 @@
       <div v-else>
       <!-- Monthly Quick Insight Pills -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-3">
-        <div class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/90 flex items-center gap-1.5 text-[11px]">
+        <div
+          class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/90 flex items-center gap-1.5 text-[11px]"
+          :class="{ 'cny-cream-pill': ui.isCny }"
+        >
           <span class="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
           <span class="text-ink-secondary">本月已排</span>
           <strong class="text-ink font-semibold tabular-nums">{{ monthOrderCount }} 单</strong>
         </div>
-        <div class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/90 flex items-center gap-1.5 text-[11px]">
+        <div
+          class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/90 flex items-center gap-1.5 text-[11px]"
+          :class="{ 'cny-cream-pill': ui.isCny }"
+        >
           <span class="w-2.5 h-1 rounded-full bg-brand/45 shrink-0" />
           <span class="text-ink-secondary">好日子空档</span>
           <strong class="text-brand-deep font-semibold tabular-nums">{{ freeAuspiciousCount }} 天</strong>
@@ -95,6 +101,7 @@
         <div
           v-if="monthPendingBalance > 0"
           class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/90 flex items-center gap-1.5 text-[11px] pressable cursor-pointer"
+          :class="{ 'cny-cream-pill': ui.isCny }"
           @click="router.push('/orders?status=PENDING_BALANCE')"
         >
           <span class="text-ink-secondary">待收</span>
@@ -117,14 +124,14 @@
         />
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/plum-corner.png"
+            src="/themes/cny/plum-blossom-corner.png"
             alt=""
-            class="pointer-events-none absolute -top-1 -right-1 w-[52px] opacity-20 z-0"
+            class="pointer-events-none absolute -top-1 -right-1 w-[62px] opacity-30 z-0"
           />
           <img
-            src="/themes/cny/auspicious-cloud-corner.png"
+            src="/themes/cny/cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-3 -right-2 w-[84px] opacity-25 z-0"
+            class="pointer-events-none absolute -bottom-3 -left-2 w-[66px] opacity-25 z-0"
           />
         </template>
         <!-- Centered Weekday Header -->
@@ -281,20 +288,9 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/cny-card-festive.jpg"
+            src="/themes/cny/card-almanac.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-45"
-            style="mask-image: linear-gradient(108deg, transparent 22%, rgba(0, 0, 0, 0.9) 100%); -webkit-mask-image: linear-gradient(108deg, transparent 22%, rgba(0, 0, 0, 0.9) 100%);"
-          />
-          <img
-            src="/themes/cny/auspicious-cloud-corner.png"
-            alt=""
-            class="pointer-events-none absolute -bottom-3 -left-3 w-[88px] opacity-30 -scale-x-100"
-          />
-          <img
-            src="/themes/cny/nian-beast.png"
-            alt=""
-            class="pointer-events-none absolute -bottom-1 right-1 w-[58px] opacity-90 drop-shadow-[0_4px_10px_rgba(14,2,4,0.48)]"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <div class="relative z-10 flex items-center justify-between gap-2">
@@ -1296,14 +1292,14 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
   border-color: rgb(var(--c-ink-muted) / 0.36);
 }
 
-/* Signature Spruce-Gold Contrast for Midnight Christmas & Lacquer-Gold for CNY */
+/* Signature Spruce-Gold Contrast for Midnight Christmas & Warm Parchment-Crimson for Festive CNY */
 .is-christmas .cal-adjacent-order {
   background: linear-gradient(155deg, rgba(34, 58, 66, 0.92) 0%, rgba(25, 42, 52, 0.94) 100%);
   border-color: rgba(235, 191, 124, 0.62);
 }
 .is-cny .cal-adjacent-order {
-  background: linear-gradient(155deg, rgba(66, 28, 34, 0.94) 0%, rgba(42, 20, 24, 0.96) 100%);
-  border-color: rgba(242, 201, 125, 0.65);
+  background: linear-gradient(155deg, #FDE9DC 0%, #FCE0CE 100%);
+  border-color: rgba(224, 154, 72, 0.72);
 }
 .cal-no-callout,
 .cal-no-callout :deep(*:not(input):not(textarea)) {

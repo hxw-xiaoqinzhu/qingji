@@ -33,8 +33,12 @@
           class="pressable shrink-0 px-3.5 h-8 rounded-full text-[13px] font-medium transition-colors duration-200 flex items-center gap-1.5 shadow-none"
           :class="
             activeStatus === pill.value
-              ? 'bg-brand text-white'
-              : 'bg-white/85 text-ink-secondary'
+              ? ui.isCny
+                ? 'bg-[#F5CE7A] text-[#7A1210] font-semibold ring-1 ring-[#FFE8AE]'
+                : 'bg-brand text-white'
+              : ui.isCny
+                ? 'cny-cream-pill text-ink-secondary'
+                : 'bg-white/85 text-ink-secondary'
           "
           @click="activeStatus = pill.value"
         >
@@ -125,15 +129,9 @@
             </template>
             <template v-else-if="ui.isCny">
               <img
-                src="/themes/cny/cny-card-festive.jpg"
+                src="/themes/cny/card-almanac.jpg"
                 alt=""
-                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-35"
-                style="mask-image: linear-gradient(100deg, transparent 28%, black 100%); -webkit-mask-image: linear-gradient(100deg, transparent 28%, black 100%);"
-              />
-              <img
-                src="/themes/cny/red-lanterns.png"
-                alt=""
-                class="pointer-events-none absolute -top-1 right-16 w-[40px] opacity-45"
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
               />
             </template>
             <div class="relative z-10 min-w-0">
@@ -181,7 +179,8 @@
         <!-- Clean Background-Free Count Below Tabs (Hidden when 0 orders) -->
         <div
           v-if="orders.length > 0"
-          class="px-1 mb-3.5 text-[12.5px] font-semibold text-[#66555C] tabular-nums leading-none"
+          class="px-1 mb-3.5 text-[12.5px] font-semibold tabular-nums leading-none"
+          :class="ui.isCny ? 'cny-on-red-sub' : 'text-[#66555C]'"
         >
           共 {{ orders.length }} 场预约
         </div>
@@ -195,21 +194,35 @@
         >
           <div class="flex items-center justify-between px-1 mb-2.5">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-brand ring-4 ring-brand/15" />
-              <h2 class="text-[13px] font-semibold text-ink tabular-nums">{{ group.label }}</h2>
-              <span class="px-2 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[10px] font-medium">
+              <span
+                class="w-2 h-2 rounded-full ring-4"
+                :class="ui.isCny ? 'bg-[#F5CE7A] ring-[#F5CE7A]/30' : 'bg-brand ring-brand/15'"
+              />
+              <h2
+                class="text-[13px] font-semibold tabular-nums"
+                :class="ui.isCny ? 'cny-on-red-title' : 'text-ink'"
+              >
+                {{ group.label }}
+              </h2>
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-medium"
+                :class="ui.isCny ? 'bg-[#FFF5E2] text-[#B8161A] border border-[#EAB552]/70' : 'bg-brand-soft text-brand-deep'"
+              >
                 {{ getRelativeDayLabel(group.date) }}
               </span>
             </div>
             <span
               class="text-[11px] tabular-nums"
-              :class="ui.isCny ? 'text-ink-secondary [text-shadow:0_1px_6px_rgba(22,4,7,0.9)]' : 'text-ink-muted'"
+              :class="ui.isCny ? 'cny-on-red-sub' : 'text-ink-muted'"
             >
               {{ group.items.length }} 场
             </span>
           </div>
 
-          <div class="space-y-2.5 pl-3 border-l border-brand/15 ml-1">
+          <div
+            class="space-y-2.5 pl-3 border-l ml-1"
+            :class="ui.isCny ? 'border-[#F5CE7A]/45' : 'border-brand/15'"
+          >
             <van-swipe-cell
               v-for="(order, oIdx) in group.items"
               :key="order.id"
@@ -239,15 +252,15 @@
                 </template>
                 <template v-else-if="ui.isCny">
                   <img
-                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/cny/cny-card-festive.jpg' : '/themes/cny/cny-card-hero.jpg'"
+                    src="/themes/cny/card-almanac.jpg"
                     alt=""
-                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-25"
-                    style="mask-image: linear-gradient(100deg, transparent 38%, black 100%); -webkit-mask-image: linear-gradient(100deg, transparent 38%, black 100%);"
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
                   />
                   <img
-                    src="/themes/cny/auspicious-cloud-corner.png"
+                    v-if="(gIdx + oIdx) % 2 === 0"
+                    src="/themes/cny/chibi-nian-sticker.png"
                     alt=""
-                    class="pointer-events-none absolute -bottom-3 -right-2 w-[74px] opacity-25"
+                    class="pointer-events-none absolute -bottom-1 right-[92px] w-[62px] opacity-30"
                   />
                 </template>
                 <span
@@ -335,6 +348,12 @@
             src="/themes/christmas/night-village-banner.jpg"
             alt=""
             class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-22"
+          />
+          <img
+            v-else-if="ui.isCny"
+            src="/themes/cny/card-almanac.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-90"
           />
           <div class="relative z-10">
             <CuteEmptyState

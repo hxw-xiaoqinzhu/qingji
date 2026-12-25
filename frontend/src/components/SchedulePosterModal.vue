@@ -64,17 +64,12 @@
           <template v-else-if="ui.isCny">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[116px] overflow-hidden">
               <img
-                src="/themes/cny/fireworks-banner.jpg"
+                src="/themes/cny/theme-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-top opacity-85"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%);"
+                class="w-full h-full object-cover object-right opacity-95"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%);"
               />
             </div>
-            <img
-              src="/themes/cny/red-lanterns.png"
-              alt=""
-              class="pointer-events-none absolute top-0 right-1.5 w-[58px] opacity-90"
-            />
           </template>
 
           <div class="flex items-start justify-between mb-5 relative z-10" :class="ui.hasFestiveArt ? 'pt-9' : ''">

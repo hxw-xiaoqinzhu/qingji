@@ -47,7 +47,7 @@
           </button>
           <span
             class="text-[12px] tabular-nums"
-            :class="ui.isCny ? 'text-ink-secondary [text-shadow:0_1px_6px_rgba(22,4,7,0.92)]' : 'text-ink-muted'"
+            :class="ui.isCny ? 'cny-on-red-sub' : 'text-ink-muted'"
           >
             共 {{ packages.length }} 个套餐<template v-if="selectedPackages.length > 0"> · 已选 {{ selectedPackages.length }} 项</template>
           </span>

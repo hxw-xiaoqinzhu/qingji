@@ -798,93 +798,106 @@ html.theme-christmas {
 }
 
 /* ============================================================
- * Theme 10: 🧧 岁朝红金 (Modern Neo-Chinese Luxury New Year Edition)
+ * Theme 11: 🧧 春节限定 (Festive Imperial Red Canvas & Warm Cream-Gold Cards)
  * ============================================================ */
 html.theme-cny {
-  color-scheme: dark;
-  --c-canvas: 22 4 7;
-  --c-surface: 38 9 14;
-  --c-ink: 253 246 238;
-  --c-ink-secondary: 224 198 188;
-  --c-ink-muted: 178 148 140;
-  --c-brand: 218 42 50;
-  --c-brand-deep: 245 212 146;
-  --c-brand-light: 120 26 34;
-  --c-brand-soft: 58 16 22;
-  --c-champagne: 242 206 138;
-  --c-champagne-soft: 56 24 22;
-  --c-pine: 124 190 152;
-  --c-status-locked-text: 132 214 166;
-  --c-status-locked-bg: 24 48 38;
-  --c-status-reserved-text: 248 212 138;
-  --c-status-reserved-bg: 62 34 22;
-  --c-status-danger-text: 255 142 142;
-  --c-status-danger-bg: 72 18 24;
-  --c-status-rest-text: 196 170 166;
-  --c-status-rest-bg: 50 18 24;
-  --c-page-bg: #160407;
+  --c-canvas: 252 238 214;
+  --c-surface: 255 247 232;
+  --c-ink: 108 20 18;
+  --c-ink-secondary: 146 68 54;
+  --c-ink-muted: 166 104 86;
+  --c-brand: 214 30 34;
+  --c-brand-deep: 174 16 20;
+  --c-brand-light: 247 196 178;
+  --c-brand-soft: 253 231 220;
+  --c-champagne: 224 160 56;
+  --c-champagne-soft: 254 242 214;
+  --c-pine: 58 142 98;
+  --c-status-locked-text: 42 132 86;
+  --c-status-locked-bg: 234 248 238;
+  --c-status-reserved-text: 182 104 20;
+  --c-status-reserved-bg: 254 242 218;
+  --c-status-danger-text: 204 34 38;
+  --c-status-danger-bg: 254 234 232;
+  --c-status-rest-text: 142 104 94;
+  --c-status-rest-bg: 246 234 222;
+  --c-page-bg: #B51216;
 
-  --t-app-shadow: 0 0 70px rgba(0, 0, 0, 0.68);
-  --t-btn-bg: linear-gradient(135deg, #E23B40 0%, #BD1B24 56%, #8F1018 100%);
-  --t-btn-border: 1px solid rgba(242, 206, 138, 0.34);
-  --t-btn-shadow: 0 10px 24px -6px rgba(206, 32, 42, 0.54), inset 0 1px 0 rgba(255, 238, 194, 0.38);
-  --t-card-bg: rgba(34, 8, 13, 0.72);
-  --t-card-border: rgba(242, 206, 138, 0.18);
-  --t-card-shadow: 0 14px 36px -14px rgba(10, 1, 3, 0.64), inset 0 1px 0 rgba(255, 240, 204, 0.08);
-  --t-velvet-bg: linear-gradient(148deg, rgba(50, 11, 18, 0.88) 0%, rgba(30, 6, 11, 0.90) 60%, rgba(48, 11, 17, 0.88) 100%);
-  --t-velvet-border: rgba(242, 206, 138, 0.28);
-  --t-velvet-orb: radial-gradient(circle, rgba(242, 206, 138, 0.22) 0%, transparent 70%);
-  --t-icon-bg: rgba(54, 14, 21, 0.82);
-  --t-icon-color: #FDF6EE;
-  --t-icon-border: rgba(242, 206, 138, 0.24);
-  --t-icon-shadow: 0 4px 12px rgba(12, 1, 3, 0.42);
-  --t-icon-active-bg: rgba(82, 20, 28, 0.92);
-  --t-icon-active-color: #F5D492;
-  --t-icon-active-border: rgba(242, 206, 138, 0.48);
-  --t-input-bg: rgba(28, 6, 10, 0.84);
-  --t-input-border: rgba(242, 206, 138, 0.20);
-  --t-input-hover-border: rgba(242, 206, 138, 0.38);
-  --t-input-focus-bg: rgba(42, 10, 16, 0.92);
-  --t-input-focus-border: rgba(242, 206, 138, 0.56);
-  --t-input-focus-ring: rgba(242, 206, 138, 0.16);
-  --t-search-bg: rgba(38, 9, 14, 0.82);
-  --t-dock-bg: rgba(22, 4, 7, 0.90);
-  --t-dock-border: rgba(242, 206, 138, 0.18);
-  --t-grabber: rgba(242, 206, 138, 0.40);
-  --t-skeleton-bg: #320C12;
-  --t-skeleton-sheen: rgba(242, 206, 138, 0.14);
-  --t-dialog-confirm: #F5D492;
-  --t-popup-bg: #20060A;
-  --t-dialog-bg: #28090E;
-  --t-autofill-bg: #22060A;
-  --t-dark-card-fill: rgba(42, 10, 16, 0.82);
-  --t-dark-soft-fill: rgba(54, 14, 21, 0.82);
-  --t-dark-nested-fill: rgba(28, 6, 10, 0.86);
-  --t-legacy-bar-bg: #DA2A32;
-  --t-legacy-grad-from: #4E111A;
-  --t-legacy-grad-to: #2B080D;
-  --t-legacy-accent: #F5D492;
+  --t-app-shadow: 0 0 64px rgba(120, 8, 12, 0.36);
+  --t-btn-bg: linear-gradient(145deg, #EE2D30 0%, #C41016 62%, #9F080E 100%);
+  --t-btn-border: 1.5px solid rgba(246, 206, 122, 0.85);
+  --t-btn-shadow: 0 8px 20px -6px rgba(154, 10, 14, 0.50), inset 0 1px 0 rgba(255, 240, 198, 0.45);
+  --t-card-bg: linear-gradient(180deg, rgba(255, 250, 239, 0.97) 0%, rgba(255, 241, 217, 0.96) 100%);
+  --t-card-border: rgba(235, 182, 96, 0.92);
+  --t-card-shadow: 0 14px 30px -12px rgba(102, 6, 10, 0.42), inset 0 1px 0 rgba(255, 250, 235, 0.75);
+  --t-velvet-bg: linear-gradient(155deg, #FFFBF0 0%, #FFF4DE 55%, #FFECD0 100%);
+  --t-velvet-border: rgba(235, 182, 96, 0.92);
+  --t-velvet-orb: radial-gradient(circle, rgba(246, 196, 102, 0.30) 0%, transparent 70%);
+  --t-icon-bg: linear-gradient(180deg, #FFF9EC 0%, #FFEED4 100%);
+  --t-icon-color: #7D1715;
+  --t-icon-border: rgba(242, 194, 108, 0.94);
+  --t-icon-shadow: 0 4px 12px -2px rgba(110, 8, 12, 0.34);
+  --t-icon-active-bg: #FDE4D8;
+  --t-icon-active-color: #B8161A;
+  --t-icon-active-border: rgba(235, 182, 96, 0.95);
+  --t-input-bg: #FFFBF2;
+  --t-input-border: rgba(232, 180, 102, 0.72);
+  --t-input-hover-border: rgba(218, 152, 62, 0.85);
+  --t-input-focus-bg: #FFFFFF;
+  --t-input-focus-border: #D61E22;
+  --t-input-focus-ring: rgba(214, 30, 34, 0.14);
+  --t-search-bg: rgba(255, 248, 234, 0.96);
+  --t-dock-bg: rgba(255, 245, 228, 0.96);
+  --t-dock-border: rgba(235, 182, 96, 0.85);
+  --t-grabber: rgba(212, 152, 72, 0.42);
+  --t-skeleton-bg: #F7DFC4;
+  --t-skeleton-sheen: rgba(255, 250, 238, 0.65);
+  --t-dialog-confirm: #C8181C;
+  --t-popup-bg: #FFF7E8;
+  --t-dialog-bg: #FFF9EE;
+  --t-autofill-bg: #FFFBF2;
+  --t-legacy-soft-bg: #FDF0DE;
+  --t-legacy-bar-bg: #D61E22;
+  --t-legacy-grad-from: #FFF6E4;
+  --t-legacy-grad-to: #FDE7CA;
+  --t-legacy-border: rgba(232, 180, 102, 0.56);
+  --t-legacy-muted: #924436;
+  --t-legacy-accent: #B8181A;
 
-  --van-primary-color: #DA2A32;
-  --van-success-color: #7CBE98;
-  --van-warning-color: #F2CE8A;
-  --van-danger-color: #FF8E8E;
-  --van-text-color: #FDF6EE;
-  --van-text-color-2: #E0C6BC;
-  --van-text-color-3: #B2948C;
-  --van-background: #160407;
-  --van-background-2: #26080D;
-  --van-border-color: rgba(242, 206, 138, 0.18);
-  --van-toast-background: rgba(22, 4, 7, 0.94);
-  --van-dialog-background: #28090E;
-  --van-dialog-header-color: #FDF6EE;
-  --van-dialog-message-color: #E0C6BC;
-  --van-picker-background: #221417;
-  --van-picker-mask-color: linear-gradient(180deg, rgba(34, 20, 23, 0.92), rgba(34, 20, 23, 0.4)), linear-gradient(0deg, rgba(34, 20, 23, 0.92), rgba(34, 20, 23, 0.4));
-  --van-picker-option-text-color: #FBF3EA;
-  --van-action-sheet-item-background: #29181B;
-  --van-action-sheet-cancel-text-color: #D2BCB6;
-  --van-action-sheet-cancel-padding-color: #1A1113;
+  --van-primary-color: #D61E22;
+  --van-success-color: #2A8456;
+  --van-warning-color: #C47A18;
+  --van-danger-color: #CC2226;
+  --van-text-color: #6C1412;
+  --van-text-color-2: #924436;
+  --van-text-color-3: #A66856;
+  --van-background: #FFF7E8;
+  --van-background-2: #FFFBF2;
+  --van-border-color: rgba(232, 180, 102, 0.48);
+  --van-toast-background: rgba(108, 20, 18, 0.92);
+}
+
+/* Radiant Red-Canvas Readability Guard for Festive CNY (White-Gold Titles on Red, Deep Crimson on Cream Cards) */
+html.theme-cny body {
+  background-color: var(--c-page-bg) !important;
+}
+html.theme-cny header.nav-adaptive h1,
+html.theme-cny header.nav-adaptive .cny-header-text {
+  color: #FFF6E2 !important;
+  text-shadow: 0 1px 8px rgba(104, 4, 8, 0.48);
+}
+html.theme-cny .cny-on-red-title {
+  color: #FFF6E2 !important;
+  text-shadow: 0 1px 6px rgba(104, 4, 8, 0.45);
+}
+html.theme-cny .cny-on-red-sub {
+  color: rgba(255, 238, 208, 0.92) !important;
+  text-shadow: 0 1px 5px rgba(104, 4, 8, 0.40);
+}
+html.theme-cny .cny-cream-pill {
+  background: linear-gradient(180deg, #FFF9EC 0%, #FFEED4 100%) !important;
+  border: 1px solid rgba(242, 194, 108, 0.92) !important;
+  box-shadow: 0 4px 12px -4px rgba(104, 6, 10, 0.34);
 }
 
 .ios-top-blur-guard {

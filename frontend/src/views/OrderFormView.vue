@@ -271,15 +271,9 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/cny-card-festive.jpg"
+            src="/themes/cny/card-almanac.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-35"
-            style="mask-image: linear-gradient(100deg, transparent 28%, black 100%); -webkit-mask-image: linear-gradient(100deg, transparent 28%, black 100%);"
-          />
-          <img
-            src="/themes/cny/red-lanterns.png"
-            alt=""
-            class="pointer-events-none absolute -top-1 right-6 w-[42px] opacity-45"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
           />
         </template>
         <button
@@ -345,14 +339,14 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/plum-corner.png"
+            src="/themes/cny/plum-blossom-corner.png"
             alt=""
-            class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-30"
+            class="pointer-events-none absolute -top-1 -right-1 w-[74px] opacity-45"
           />
           <img
-            src="/themes/cny/auspicious-cloud-corner.png"
+            src="/themes/cny/cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-2 -right-2 w-[92px] opacity-25"
+            class="pointer-events-none absolute -bottom-2 -left-2 w-[82px] opacity-35"
           />
         </template>
         <div class="relative z-10 space-y-4">
@@ -532,9 +526,9 @@
           </template>
           <template v-else-if="ui.isCny">
             <img
-              src="/themes/cny/auspicious-cloud-corner.png"
+              src="/themes/cny/cloud-corner.png"
               alt=""
-              class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 w-[96px] opacity-30"
+              class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 w-[96px] opacity-35"
             />
           </template>
           <div class="relative z-10">
@@ -560,9 +554,9 @@
         />
         <img
           v-else-if="ui.isCny"
-          src="/themes/cny/auspicious-cloud-corner.png"
+          src="/themes/cny/cloud-corner.png"
           alt=""
-          class="pointer-events-none absolute -bottom-2 right-0 w-[88px] opacity-25"
+          class="pointer-events-none absolute -bottom-2 right-0 w-[86px] opacity-35 -scale-x-100"
         />
         <button
           type="button"

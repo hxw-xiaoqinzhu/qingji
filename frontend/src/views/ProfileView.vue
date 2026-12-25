@@ -103,15 +103,13 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/cny-card-hero.jpg"
+            src="/themes/cny/card-profile.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85"
-            style="mask-image: linear-gradient(96deg, transparent 10%, black 85%); -webkit-mask-image: linear-gradient(96deg, transparent 10%, black 85%);"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
-          <img
-            src="/themes/cny/auspicious-cloud-corner.png"
-            alt=""
-            class="pointer-events-none absolute -bottom-3 -right-2 w-[112px] opacity-35"
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(255, 250, 239, 0.92) 0%, rgba(255, 245, 226, 0.65) 54%, rgba(255, 245, 226, 0.04) 100%);"
           />
         </template>
         <template v-else>
@@ -180,7 +178,12 @@
               <Sparkles class="w-3 h-3 text-[#C98A9D] shrink-0" />
               <span class="truncate">{{ timeGreeting }}</span>
             </span>
-            <span class="text-[#B69BA4] shrink-0 whitespace-nowrap">轻点自定义名片</span>
+            <span
+              class="shrink-0 whitespace-nowrap"
+              :class="ui.isCny ? 'px-2 py-0.5 rounded-full bg-[#FFF7E8]/90 text-[#A84A38] border border-[#EAB552]/50 font-medium' : 'text-[#B69BA4]'"
+            >
+              轻点自定义名片
+            </span>
           </div>
         </div>
       </section>
@@ -209,14 +212,14 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/plum-corner.png"
+            src="/themes/cny/plum-blossom-corner.png"
             alt=""
-            class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-40"
+            class="pointer-events-none absolute -top-1 -right-1 w-[74px] opacity-50"
           />
           <img
-            src="/themes/cny/nian-beast.png"
+            src="/themes/cny/cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-1 right-10 w-[48px] opacity-85 drop-shadow-[0_4px_10px_rgba(14,2,4,0.48)]"
+            class="pointer-events-none absolute -bottom-2 -left-2 w-[82px] opacity-40"
           />
         </template>
         <div class="relative z-10">
@@ -235,7 +238,7 @@
                   {{ ui.themeConfig.badge }}
                 </span>
               </div>
-              <div class="text-[11px] text-ink-muted truncate">11 套精选高定配色与节日国风限定 · 云端同步</div>
+              <div class="text-[11px] text-ink-muted truncate">11 套精选高定配色与节日典藏 · 云端同步</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
@@ -319,14 +322,9 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/red-lanterns.png"
+            src="/themes/cny/card-almanac.jpg"
             alt=""
-            class="pointer-events-none absolute -top-1 right-1 w-[58px] opacity-55"
-          />
-          <img
-            src="/themes/cny/auspicious-cloud-corner.png"
-            alt=""
-            class="pointer-events-none absolute -bottom-2 -right-2 w-[96px] opacity-30"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85"
           />
         </template>
         <div class="relative z-10">
@@ -396,14 +394,14 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/firecrackers.png"
+            src="/themes/cny/plum-blossom-corner.png"
             alt=""
-            class="pointer-events-none absolute top-1 right-9 w-[32px] opacity-35"
+            class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-45"
           />
           <img
-            src="/themes/cny/auspicious-cloud-corner.png"
+            src="/themes/cny/cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-2 -right-1 w-[92px] opacity-30"
+            class="pointer-events-none absolute -bottom-2 -right-2 w-[86px] opacity-40 -scale-x-100"
           />
         </template>
         <div class="relative z-10">
@@ -1753,12 +1751,6 @@
                       >
                         使用中
                       </span>
-                      <span
-                        v-else
-                        class="px-1.5 py-0.5 rounded-full bg-[#FCEAE4] text-[#C85440] border border-[#EB7660]/30 text-[9.5px] font-semibold"
-                      >
-                        国风限定
-                      </span>
                     </div>
                     <p class="text-[11px] text-[#7C5A52] mt-1 leading-relaxed">
                       暖桃绯金工笔柿子繁花 + 绯红盘长结 + 轻柔花瓣飘落
@@ -1773,70 +1765,47 @@
                 </div>
               </button>
 
-              <!-- Festival Card 1: 🧧 Chinese New Year Imperial Red & Gold -->
+              <!-- Festival Card 1: 🧧 Chinese New Year Festive Edition (春节限定) -->
               <button
                 type="button"
                 class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
                 :class="
                   ui.userTheme === 'cny'
-                    ? 'border-[#F5CE7E] shadow-[0_14px_30px_-10px_rgba(155,18,26,0.65)]'
-                    : 'border-[#641A22]'
+                    ? 'border-[#F5CE7A] shadow-[0_14px_30px_-10px_rgba(180,16,20,0.58)]'
+                    : 'border-[#E6A652]/70'
                 "
-                style="background: #32090F"
+                style="background: #B51216"
                 @click="selectTheme('cny')"
               >
                 <img
-                  src="/themes/cny/fireworks-banner.jpg"
+                  src="/themes/cny/theme-banner.jpg"
                   alt=""
-                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-75"
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
                 />
                 <div
                   class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(100deg, rgba(36, 6, 10, 0.92) 0%, rgba(38, 7, 12, 0.72) 56%, rgba(38, 7, 12, 0.16) 100%);"
-                />
-                <img
-                  src="/themes/cny/auspicious-cloud-corner.png"
-                  alt=""
-                  class="pointer-events-none absolute -bottom-2 right-12 w-[92px] opacity-50"
+                  style="background: linear-gradient(100deg, rgba(162, 12, 16, 0.90) 0%, rgba(168, 14, 18, 0.68) 48%, rgba(168, 14, 18, 0.04) 100%);"
                 />
                 <div class="relative z-10 flex items-center justify-between gap-3">
-                  <div class="min-w-0 flex-1">
+                  <div class="min-w-0 flex-1 pr-20">
                     <div class="flex items-center gap-2">
-                      <span class="text-[15px] font-semibold text-[#FDF5EC]">🧧 岁朝红金</span>
+                      <span class="text-[15px] font-semibold text-[#FFF7E8]">🧧 春节限定</span>
                       <span
                         v-if="ui.userTheme === 'cny'"
-                        class="px-2 py-0.5 rounded-full bg-[#E02C32] text-white text-[10px] font-semibold"
+                        class="px-2 py-0.5 rounded-full bg-[#F5CE7A] text-[#7A1210] text-[10px] font-semibold"
                       >
                         使用中
                       </span>
-                      <span
-                        v-else
-                        class="px-1.5 py-0.5 rounded-full bg-[#F5CE7E]/20 text-[#F7D48A] border border-[#F5CE7E]/40 text-[9.5px] font-semibold"
-                      >
-                        春节限定
-                      </span>
                     </div>
-                    <p class="text-[11px] text-[#E6CFC8] mt-1 leading-relaxed">
-                      漫天烟花夜空 + 鞭炮红灯笼萌年兽祥云多层叠加 + 动态烟花飘落
+                    <p class="text-[11px] text-[#FCE6C2] mt-1 leading-relaxed">
+                      喜庆红金暖宣插画 + 萌年兽福字宫灯 + 大小烟花动态绽放
                     </p>
                     <div class="flex items-center gap-1.5 mt-2">
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#5A070C] border border-white/25" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#E02C32]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#F5CE7E]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#20070A] border border-white/20" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#C41418] border border-[#F5CE7A]/60" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#FFF6E4]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#EAB552]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#7A1614] border border-white/25" />
                     </div>
-                  </div>
-                  <div class="relative flex items-center gap-1 shrink-0">
-                    <img
-                      src="/themes/cny/firecrackers.png"
-                      alt="春节红鞭炮"
-                      class="w-[26px] h-[54px] object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
-                    />
-                    <img
-                      src="/themes/cny/nian-beast.png"
-                      alt="新春萌年兽"
-                      class="w-[54px] h-[54px] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.48)]"
-                    />
                   </div>
                 </div>
               </button>
@@ -1906,7 +1875,7 @@
               <span class="text-[18px]">{{ ui.isPersimmon ? '🌸' : ui.isCny ? '🏮' : '❄️' }}</span>
               <div>
                 <div class="text-[13.5px] font-medium text-ink">节日飘落氛围特效</div>
-                <div class="text-[11px] text-ink-muted">柿柿如意花瓣 / 圣诞飘雪 / 春节烟花红梅金箔，切后台自动暂停零耗电</div>
+                <div class="text-[11px] text-ink-muted">春节大小烟花 / 柿柿如意花瓣 / 圣诞飘雪，切后台自动暂停零耗电</div>
               </div>
             </div>
             <van-switch
@@ -2024,7 +1993,7 @@ const timeGreeting = computed(() => {
     return '柿柿如意 · 愿每场妆造事事顺心 🍊';
   }
   if (ui.isCny) {
-    return '岁朝红金 · 愿新年妆造红火顺遂 🧧';
+    return '春节限定 · 愿新年妆造红火顺遂 🧧';
   }
   if (ui.isChristmas) {
     return '圣诞星夜 · 愿每场妆造皆闪耀 🎄';
@@ -2811,11 +2780,11 @@ async function emptyRecycleBin() {
     inset 0 1px 0 rgba(255, 240, 212, 0.14);
 }
 .hero-studio-card.is-cny {
-  background: linear-gradient(145deg, #2C161A 0%, #1D1013 56%, #2F171A 100%);
-  border: 1px solid rgba(242, 201, 125, 0.32);
+  background: linear-gradient(155deg, #FFFBF0 0%, #FFF4DF 56%, #FFECD0 100%);
+  border: 1.5px solid rgba(235, 182, 96, 0.92);
   box-shadow:
-    0 18px 36px -14px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 232, 186, 0.16);
+    0 16px 34px -14px rgba(102, 6, 10, 0.44),
+    inset 0 1px 0 rgba(255, 250, 235, 0.80);
 }
 .hero-orb {
   position: absolute;
@@ -2861,8 +2830,8 @@ async function emptyRecycleBin() {
   box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.56);
 }
 .profile-theme-cny .avatar-ring {
-  background: linear-gradient(135deg, #F2C97D 0%, #D43B3E 52%, #33161B 100%);
-  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.62);
+  background: linear-gradient(135deg, #F5CE7A 0%, #FFF7E8 52%, #E02A2E 100%);
+  box-shadow: 0 8px 20px -6px rgba(154, 14, 18, 0.36);
 }
 .menu-row {
   @apply w-full px-2.5 py-3 rounded-[16px] flex items-center justify-between text-[14px] text-ink active:bg-brand-soft/45 transition-colors;

@@ -69,12 +69,6 @@
             alt=""
             class="pointer-events-none absolute -top-[19px] -right-[7px] w-[36px] h-[36px] object-contain drop-shadow-[0_2px_4px_rgba(140,30,50,0.28)]"
           />
-          <img
-            v-else-if="ui.isCny"
-            src="/themes/cny/lucky-bow.png"
-            alt=""
-            class="pointer-events-none absolute -top-[17px] -right-[8px] w-[36px] h-[36px] object-contain drop-shadow-[0_3px_6px_rgba(120,16,24,0.45)]"
-          />
           <IconCenterCreate :size="25" />
         </button>
       </div>
@@ -133,7 +127,7 @@ const SURFACE_MAP: Record<AppThemeId, string> = {
   forest: '#121D18',
   persimmon: '#FFF9F6',
   christmas: '#191E2B',
-  cny: '#1D060A',
+  cny: '#FFF5E4',
 };
 
 const BORDER_MAP: Record<AppThemeId, string> = {
@@ -147,7 +141,7 @@ const BORDER_MAP: Record<AppThemeId, string> = {
   forest: 'rgba(210, 180, 122, 0.20)',
   persimmon: 'rgba(242, 204, 192, 0.90)',
   christmas: 'rgba(235, 191, 124, 0.22)',
-  cny: 'rgba(242, 206, 138, 0.22)',
+  cny: 'rgba(235, 184, 96, 0.94)',
 };
 
 const surfaceFill = computed(() => SURFACE_MAP[ui.activeTheme] || '#FFFFFF');
@@ -156,8 +150,8 @@ const borderStroke = computed(() => BORDER_MAP[ui.activeTheme] || '#E6E7EC');
 const pillStyle = computed(() => {
   if (ui.isCny) {
     return {
-      background: 'rgba(242, 206, 138, 0.16)',
-      boxShadow: 'inset 0 1px 0 rgba(255, 232, 188, 0.20)',
+      background: '#FAD5CC',
+      boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.92)',
     };
   }
   if (ui.isChristmas) {
@@ -240,6 +234,15 @@ function goCreateOrder() {
 
 .tabbar-monolith.theme-persimmon {
   box-shadow: 0 -8px 24px -10px rgba(206, 110, 92, 0.16);
+}
+
+.tabbar-monolith.theme-cny {
+  box-shadow: 0 -10px 26px -10px rgba(108, 6, 10, 0.42);
+}
+
+.tabbar-monolith.theme-cny .center-create-orb {
+  border: 2px solid #F6D27F;
+  box-shadow: 0 0 0 2.5px #C21216, 0 8px 22px -4px rgba(132, 8, 12, 0.56);
 }
 
 .tabbar-monolith.is-dark-surface {

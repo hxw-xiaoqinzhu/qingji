@@ -136,15 +136,7 @@ const christmasArtSrc = computed(() => {
 });
 
 const cnyArtSrc = computed(() => {
-  switch (props.variant) {
-    case 'finance':
-    case 'packages':
-      return '/themes/cny/red-lanterns.png';
-    case 'recycle':
-      return '/themes/cny/firecrackers.png';
-    default:
-      return '/themes/cny/cny-empty.png';
-  }
+  return '/themes/cny/chibi-nian-sticker.png';
 });
 </script>
 

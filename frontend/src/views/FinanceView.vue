@@ -58,8 +58,16 @@
     <div class="scroll-pane no-scrollbar px-4 pt-2 pb-6" @scroll.passive="onPaneScroll">
       <!-- Shadowless Flat Mode Switch Capsule -->
       <div class="flex items-center justify-between mb-3">
-        <span class="text-[14px] font-semibold text-ink">{{ mode === 'all' ? '年账本统计' : '月账本统计' }}</span>
-        <div class="inline-flex bg-white/85 p-0.5 rounded-full text-[11px] font-medium">
+        <span
+          class="text-[14px] font-semibold"
+          :class="ui.isCny ? 'cny-on-red-title' : 'text-ink'"
+        >
+          {{ mode === 'all' ? '年账本统计' : '月账本统计' }}
+        </span>
+        <div
+          class="inline-flex bg-white/85 p-0.5 rounded-full text-[11px] font-medium"
+          :class="{ 'cny-cream-pill': ui.isCny }"
+        >
           <button
             type="button"
             class="px-2.5 py-1 rounded-full transition-colors"
@@ -162,20 +170,9 @@
           </template>
           <template v-else-if="ui.isCny">
             <img
-              src="/themes/cny/cny-card-festive.jpg"
+              src="/themes/cny/card-finance.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-75 z-0"
-              style="mask-image: linear-gradient(100deg, transparent 14%, black 88%); -webkit-mask-image: linear-gradient(100deg, transparent 14%, black 88%);"
-            />
-            <img
-              src="/themes/cny/auspicious-cloud-corner.png"
-              alt=""
-              class="pointer-events-none absolute -bottom-3 -right-2 w-[112px] opacity-40 z-0"
-            />
-            <img
-              src="/themes/cny/nian-beast.png"
-              alt=""
-              class="pointer-events-none absolute top-10 right-2.5 w-[60px] opacity-85 z-0 drop-shadow-[0_4px_12px_rgba(14,2,4,0.48)]"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95 z-0"
             />
           </template>
           <div class="relative z-10">
@@ -213,7 +210,10 @@
               </span>
             </div>
 
-            <div class="grid grid-cols-3 mt-5 py-3.5 px-2 rounded-2xl bg-[#FAF2F5]/85 tabular-nums divide-x divide-[#EAD8DE]/70">
+            <div
+              class="grid grid-cols-3 mt-5 py-3.5 px-2 rounded-2xl tabular-nums divide-x"
+              :class="ui.isCny ? 'bg-[#FFF9EE]/82 border border-[#EAB552]/40 divide-[#EAB552]/35' : 'bg-[#FAF2F5]/85 divide-[#EAD8DE]/70'"
+            >
               <div class="flex flex-col items-center justify-center text-center px-1 min-w-0">
                 <div class="text-[11px] text-ink-muted">已实收</div>
                 <div class="text-[15px] font-semibold text-ink mt-1 truncate max-w-full">
@@ -303,14 +303,14 @@
           </template>
           <template v-else-if="ui.isCny">
             <img
-              src="/themes/cny/red-lanterns.png"
+              src="/themes/cny/plum-blossom-corner.png"
               alt=""
-              class="pointer-events-none absolute -top-1 right-1 w-[54px] opacity-50"
+              class="pointer-events-none absolute -top-1 -right-1 w-[74px] opacity-45"
             />
             <img
-              src="/themes/cny/auspicious-cloud-corner.png"
+              src="/themes/cny/cloud-corner.png"
               alt=""
-              class="pointer-events-none absolute -bottom-3 -right-2 w-[92px] opacity-25"
+              class="pointer-events-none absolute -bottom-2 -left-2 w-[82px] opacity-35"
             />
           </template>
           <div class="relative z-10 flex items-center justify-between mb-2">
@@ -362,20 +362,9 @@
           </template>
           <template v-else-if="ui.isCny">
             <img
-              src="/themes/cny/cny-card-hero.jpg"
+              src="/themes/cny/card-almanac.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-25"
-              style="mask-image: linear-gradient(110deg, transparent 28%, black 100%); -webkit-mask-image: linear-gradient(110deg, transparent 28%, black 100%);"
-            />
-            <img
-              src="/themes/cny/plum-corner.png"
-              alt=""
-              class="pointer-events-none absolute -top-1 -right-1 w-[64px] opacity-35"
-            />
-            <img
-              src="/themes/cny/auspicious-cloud-corner.png"
-              alt=""
-              class="pointer-events-none absolute -bottom-2 -right-2 w-[96px] opacity-25"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85"
             />
           </template>
           <h2 class="relative z-10 text-[15px] font-semibold text-ink mb-2">
@@ -442,14 +431,14 @@
           </template>
           <template v-else-if="ui.isCny">
             <img
-              src="/themes/cny/firecrackers.png"
+              src="/themes/cny/plum-blossom-corner.png"
               alt=""
-              class="pointer-events-none absolute bottom-1 right-1 w-[32px] opacity-30"
+              class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-40"
             />
             <img
-              src="/themes/cny/auspicious-cloud-corner.png"
+              src="/themes/cny/cloud-corner.png"
               alt=""
-              class="pointer-events-none absolute -bottom-2 -right-2 w-[88px] opacity-25"
+              class="pointer-events-none absolute -bottom-2 -left-2 w-[80px] opacity-35"
             />
           </template>
           <div class="relative z-10 flex items-center justify-between mb-3">

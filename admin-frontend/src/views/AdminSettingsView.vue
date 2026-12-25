@@ -112,7 +112,7 @@
                   <option value="forest">🌲 暗夜松林</option>
                   <option value="persimmon">🍊 柿柿如意（暖桃绯金）</option>
                   <option value="christmas">🎄 圣诞限定</option>
-                  <option value="cny">🧧 岁朝红金（春节限定）</option>
+                  <option value="cny">🧧 春节限定</option>
                 </select>
               </div>
               <div class="flex items-center justify-between pt-3 sm:pt-4">

@@ -53,15 +53,9 @@
           </template>
           <template v-else-if="ui.isCny">
             <img
-              src="/themes/cny/cny-card-hero.jpg"
+              src="/themes/cny/card-profile.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
-              style="mask-image: linear-gradient(98deg, transparent 16%, black 88%); -webkit-mask-image: linear-gradient(98deg, transparent 16%, black 88%);"
-            />
-            <img
-              src="/themes/cny/auspicious-cloud-corner.png"
-              alt=""
-              class="pointer-events-none absolute -bottom-2 -right-2 w-[88px] opacity-30"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
             />
           </template>
           <div class="relative z-10">

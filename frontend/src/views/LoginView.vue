@@ -126,7 +126,7 @@
               ui.isPersimmon
                 ? '柿柿如意 · 暖桃绯金'
                 : ui.isCny
-                  ? '岁朝红金 · 新春限定'
+                  ? '春节限定 · 喜庆红金'
                   : ui.isChristmas
                     ? '圣诞星夜 · 冬日限定'
                     : 'QINGJI · ATELIER'
