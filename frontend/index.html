@@ -27,7 +27,14 @@
             cny: '#160407'
           };
           var darks = { dark: 1, forest: 1, christmas: 1, cny: 1 };
-          var t = localStorage.getItem('ms_active_theme') || localStorage.getItem('ms_user_theme') || 'light';
+          var hasToken = Boolean(localStorage.getItem('ms_access_token'));
+          var path = location.pathname || '/';
+          var hash = location.hash || '';
+          var isLoginPath = path === '/login' || hash.indexOf('#/login') === 0;
+          var isPublicPath = path.indexOf('/s/') === 0 || hash.indexOf('#/s/') === 0;
+          var t = (isLoginPath || (!hasToken && !isPublicPath))
+            ? 'light'
+            : (localStorage.getItem('ms_active_theme') || localStorage.getItem('ms_user_theme') || 'light');
           if (!colors[t]) t = 'light';
           var html = document.documentElement;
           html.classList.add('theme-' + t);

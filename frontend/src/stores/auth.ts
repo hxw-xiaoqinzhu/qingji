@@ -28,6 +28,7 @@ export const useAuthStore = defineStore('auth', () => {
     currentSessionId.value = null;
     localStorage.removeItem('ms_access_token');
     localStorage.removeItem('ms_refresh_token');
+    localStorage.removeItem('ms_active_theme');
   }
 
   function syncCachedAvatar(avatarUrl?: string | null) {

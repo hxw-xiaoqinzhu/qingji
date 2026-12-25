@@ -35,7 +35,42 @@ export const useUiStore = defineStore('ui', () => {
   const siteDefaultTheme = ref<AppThemeId>('light');
   const siteForceTheme = ref<boolean>(false);
 
+  // Lock Login page to clean porcelain white so unauthenticated views & login submit never flash
+  // a previously stored or newly fetched user theme until AFTER leaving /login into the main app.
+  function detectInitialLoginContext(): boolean {
+    try {
+      const path = window.location.pathname || '/';
+      const hash = window.location.hash || '';
+      const isLoginPath = path === '/login' || hash.startsWith('#/login');
+      const isPublicPath = path.startsWith('/s/') || hash.startsWith('#/s/');
+      const hasToken = Boolean(localStorage.getItem('ms_access_token'));
+      return isLoginPath || (!hasToken && !isPublicPath);
+    } catch {
+      return false;
+    }
+  }
+
+  const loginThemeLocked = ref<boolean>(detectInitialLoginContext());
+  let transitionTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function triggerSmoothThemeTransition() {
+    const html = document.documentElement;
+    html.classList.add('theme-transitioning');
+    if (transitionTimer) clearTimeout(transitionTimer);
+    transitionTimer = setTimeout(() => {
+      html.classList.remove('theme-transitioning');
+      transitionTimer = null;
+    }, 440);
+  }
+
+  function setLoginThemeLocked(locked: boolean, smooth = false) {
+    if (loginThemeLocked.value === locked) return;
+    if (smooth) triggerSmoothThemeTransition();
+    loginThemeLocked.value = locked;
+  }
+
   const activeTheme = computed<AppThemeId>(() => {
+    if (loginThemeLocked.value) return 'light';
     if (siteForceTheme.value) return siteDefaultTheme.value;
     return userTheme.value;
   });
@@ -65,10 +100,12 @@ export const useUiStore = defineStore('ui', () => {
     html.classList.toggle('theme-is-dark', cfg.isDarkSurface);
     html.dataset.theme = theme;
     html.style.backgroundColor = cfg.pageBg;
-    try {
-      localStorage.setItem('ms_active_theme', theme);
-    } catch {
-      // ignore
+    if (!loginThemeLocked.value) {
+      try {
+        localStorage.setItem('ms_active_theme', theme);
+      } catch {
+        // ignore
+      }
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
@@ -124,6 +161,7 @@ export const useUiStore = defineStore('ui', () => {
     snowEnabled,
     siteDefaultTheme,
     siteForceTheme,
+    loginThemeLocked,
     activeTheme,
     themeConfig,
     isLight,
@@ -140,6 +178,7 @@ export const useUiStore = defineStore('ui', () => {
     isDarkSurface,
     hasFestiveArt,
     selectedCalendarDate,
+    setLoginThemeLocked,
     syncThemeFromUser,
     syncSiteThemeConfig,
     setUserTheme,

@@ -409,6 +409,19 @@ onBeforeUnmount(() => {
   animation-play-state: paused !important;
 }
 
+.persimmon-stage-top,
+.persimmon-stage-blossom-l,
+.persimmon-stage-blossom-r,
+.xmas-night-horizon,
+.cny-fireworks-sky,
+.cny-stage-clouds {
+  animation: ambientArtReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes ambientArtReveal {
+  0% { opacity: 0; }
+}
+
 /* 1. ☀️ Minimal Porcelain White (Default) */
 .silk-static-base {
   position: absolute;
@@ -591,7 +604,7 @@ onBeforeUnmount(() => {
   opacity: 0.46;
   pointer-events: none;
   z-index: 1;
-  animation: lanternSway 6.2s ease-in-out infinite alternate;
+  animation: ambientArtReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards, lanternSway 6.2s ease-in-out infinite alternate;
   transform-origin: top center;
 }
 
@@ -604,7 +617,7 @@ onBeforeUnmount(() => {
   opacity: 0.58;
   pointer-events: none;
   z-index: 1;
-  animation: lanternSway 5.4s ease-in-out 0.6s infinite alternate;
+  animation: ambientArtReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards, lanternSway 5.4s ease-in-out 0.6s infinite alternate;
   transform-origin: top center;
 }
 
@@ -630,7 +643,7 @@ onBeforeUnmount(() => {
   opacity: 0.42;
   pointer-events: none;
   z-index: 1;
-  animation: lanternSway 5.5s ease-in-out infinite alternate;
+  animation: ambientArtReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards, lanternSway 5.5s ease-in-out infinite alternate;
   transform-origin: top center;
 }
 

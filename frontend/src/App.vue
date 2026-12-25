@@ -51,13 +51,15 @@
     <!-- Each page manages its own fixed header + scrollable body -->
     <div class="relative z-10 flex-1 min-h-0 w-full overflow-hidden flex flex-col">
       <router-view v-slot="{ Component }">
-        <transition name="fade-up" mode="out-in">
+        <transition name="fade-up" mode="out-in" @after-leave="onRouteAfterLeave">
           <component :is="Component" class="flex-1 min-h-0" />
         </transition>
       </router-view>
     </div>
 
-    <FloatingTabbar v-if="showTabbar" />
+    <transition name="tabbar-fade">
+      <FloatingTabbar v-if="showTabbar" />
+    </transition>
   </div>
 </template>
 
@@ -83,7 +85,40 @@ const ui = useUiStore();
 useViewportLock();
 const { hasPendingUpdate, applyUpdateNow } = useAutoUpdate();
 
-const showTabbar = computed(() => Boolean(route.meta.showTabbar));
+const showTabbar = computed(() => Boolean(route.meta.showTabbar) && !ui.loginThemeLocked);
+
+let loginUnlockFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+function onRouteAfterLeave() {
+  if (loginUnlockFallbackTimer) {
+    clearTimeout(loginUnlockFallbackTimer);
+    loginUnlockFallbackTimer = null;
+  }
+  if (route.path === '/login') {
+    ui.setLoginThemeLocked(true, true);
+  } else if (ui.loginThemeLocked) {
+    ui.setLoginThemeLocked(false, true);
+  }
+}
+
+watch(
+  () => route.path,
+  (path) => {
+    if (loginUnlockFallbackTimer) {
+      clearTimeout(loginUnlockFallbackTimer);
+      loginUnlockFallbackTimer = null;
+    }
+    if (path !== '/login' && ui.loginThemeLocked) {
+      // Safety net in case initial redirect or instant route change skips transition after-leave
+      loginUnlockFallbackTimer = setTimeout(() => {
+        if (route.path !== '/login' && ui.loginThemeLocked) {
+          ui.setLoginThemeLocked(false, true);
+        }
+        loginUnlockFallbackTimer = null;
+      }, 240);
+    }
+  }
+);
 
 const siteStatus = reactive({
   announcement: '',
@@ -218,6 +253,10 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  if (loginUnlockFallbackTimer) {
+    clearTimeout(loginUnlockFallbackTimer);
+    loginUnlockFallbackTimer = null;
+  }
   stopSessionWatch();
   window.removeEventListener('qingji:session-revoked', handleForcedLogout);
   window.removeEventListener('qingji:tokens-refreshed', onTokensRefreshed);

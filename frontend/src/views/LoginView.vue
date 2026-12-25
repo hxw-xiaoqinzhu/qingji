@@ -291,7 +291,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
+import { onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ArrowRight, Lock, User } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
@@ -311,6 +311,16 @@ const errorMsg = ref('');
 const form = reactive({
   username: '',
   password: '',
+});
+
+onMounted(() => {
+  ui.setLoginThemeLocked(true);
+});
+
+onUnmounted(() => {
+  if (route.path !== '/login') {
+    ui.setLoginThemeLocked(false, true);
+  }
 });
 
 function switchMode(target: 'login' | 'register') {

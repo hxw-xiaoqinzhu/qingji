@@ -1552,6 +1552,31 @@ html.kb-open .van-popup--bottom {
   transform: translate3d(0, -4px, 0);
 }
 
+.tabbar-fade-enter-active,
+.tabbar-fade-leave-active {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tabbar-fade-enter-from,
+.tabbar-fade-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+/* Smooth cross-fade when unlocking user's chosen theme right after leaving /login */
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning #app,
+html.theme-transitioning .ambient-silk-stage,
+html.theme-transitioning .silk-static-base,
+html.theme-transitioning .card-soft,
+html.theme-transitioning .tabbar-monolith {
+  transition:
+    background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 .skeleton-dissolve-enter-active {
   transition: opacity 120ms ease-out;
 }
