@@ -1633,15 +1633,15 @@
         </div>
 
         <div class="overflow-y-auto no-scrollbar flex-1 space-y-4 pb-2">
-          <!-- Section 1: Daily Curated Themes (Compact 2-Column Visual Grid) -->
+          <!-- Section 1: Daily Curated Themes (Unified Full-Width Equal-Size Cards) -->
           <div>
             <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">高定日常主题（8 套）</div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-2.5">
               <button
                 v-for="item in dailyThemes"
                 :key="item.id"
                 type="button"
-                class="relative overflow-hidden rounded-[18px] p-3 text-left transition-all pressable border-2 flex flex-col justify-between min-h-[104px]"
+                class="relative w-full h-[108px] overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all pressable border-2 flex flex-col justify-between"
                 :style="{
                   background: item.cardBgPreview,
                   borderColor: ui.userTheme === item.id ? item.activeBorderColor : item.cardBorderPreview,
@@ -1649,34 +1649,50 @@
                 }"
                 @click="selectTheme(item.id)"
               >
-                <div class="flex items-start justify-between gap-1.5">
-                  <div class="min-w-0">
-                    <div class="text-[13.5px] font-semibold leading-snug truncate" :style="{ color: item.cardTextColor }">
-                      {{ item.emoji }} {{ item.name }}
-                    </div>
-                  </div>
+                <!-- Subtle Sculpted Right-Side Palette Halo -->
+                <span
+                  class="pointer-events-none absolute -right-8 -top-10 w-40 h-40 rounded-full"
+                  :style="{
+                    background: item.id === 'light'
+                      ? 'radial-gradient(circle, rgba(212, 216, 228, 0.36) 0%, rgba(228, 231, 240, 0.14) 52%, transparent 72%)'
+                      : `radial-gradient(circle, ${item.swatches[1]}55 0%, ${item.swatches[2]}1A 52%, transparent 72%)`,
+                  }"
+                />
+                <span
+                  class="pointer-events-none absolute right-2 -bottom-10 w-28 h-28 rounded-full"
+                  :style="{
+                    background: item.id === 'light'
+                      ? 'radial-gradient(circle, rgba(226, 229, 238, 0.28) 0%, transparent 70%)'
+                      : `radial-gradient(circle, ${item.swatches[2]}1A 0%, transparent 70%)`,
+                  }"
+                />
+
+                <div class="relative z-10 flex items-center gap-2 pr-2">
+                  <span class="text-[15px] font-semibold leading-none truncate" :style="{ color: item.cardTextColor }">
+                    {{ item.emoji }} {{ item.name }}
+                  </span>
                   <span
                     v-if="ui.userTheme === item.id"
-                    class="shrink-0 px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold leading-none"
+                    class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold leading-none"
                     :style="{ background: item.cardPillBg, color: item.cardPillText }"
                   >
                     使用中
                   </span>
                   <span
                     v-else-if="item.id === 'light'"
-                    class="shrink-0 px-1.5 py-0.5 rounded-full text-[9.5px] font-medium leading-none"
+                    class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium leading-none"
                     style="background: rgba(24, 24, 27, 0.06); color: #52525B;"
                   >
                     默认
                   </span>
                 </div>
 
-                <p class="text-[10.5px] leading-[1.35] mt-1 line-clamp-2" :style="{ color: item.cardSubColor }">
+                <p class="relative z-10 text-[11px] leading-snug line-clamp-1 pr-2" :style="{ color: item.cardSubColor }">
                   {{ item.description }}
                 </p>
 
-                <div class="flex items-center justify-between mt-2.5">
-                  <div class="flex items-center gap-1">
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
                     <span
                       v-for="(hex, idx) in item.swatches"
                       :key="item.id + '-' + idx"
@@ -1688,7 +1704,7 @@
                     />
                   </div>
                   <span
-                    class="text-[9px] font-semibold tracking-wider px-1.5 py-0.5 rounded-md"
+                    class="text-[9.5px] font-semibold tracking-wider px-2 py-0.5 rounded-md leading-none"
                     :style="{ background: item.cardMiniBg, color: item.cardMiniText, border: `1px solid ${item.cardMiniBorder}` }"
                   >
                     {{ item.code }}
@@ -1698,14 +1714,14 @@
             </div>
           </div>
 
-          <!-- Section 2: Festival Luxury Editions (Rich Full-Width Artwork Cards) -->
+          <!-- Section 2: Festival Luxury Editions (Identical Full-Width Equal-Size Artwork Cards) -->
           <div>
             <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">节日限定典藏（含全套定制插画）</div>
             <div class="space-y-2.5">
               <!-- Festival Card 0: 🍊 Persimmon Golden-Apricot Sunrise (柿柿如意) -->
               <button
                 type="button"
-                class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+                class="relative w-full h-[108px] overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all pressable border-2 flex flex-col justify-between"
                 :class="
                   ui.userTheme === 'persimmon'
                     ? 'border-[#E86E59] shadow-[0_14px_28px_-10px_rgba(218,102,82,0.34)]'
@@ -1723,34 +1739,30 @@
                   class="pointer-events-none absolute inset-0"
                   style="background: linear-gradient(100deg, rgba(252, 229, 190, 0.80) 0%, rgba(252, 218, 194, 0.50) 46%, rgba(252, 210, 188, 0.02) 100%);"
                 />
-                <div class="relative z-10 flex items-center justify-between gap-3">
-                  <div class="min-w-0 flex-1 pr-20">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[15px] font-semibold text-[#3D241E]">🍊 柿柿如意</span>
-                      <span
-                        v-if="ui.userTheme === 'persimmon'"
-                        class="px-2 py-0.5 rounded-full bg-[#E86E59] text-white text-[10px] font-semibold"
-                      >
-                        使用中
-                      </span>
-                    </div>
-                    <p class="text-[11px] text-[#6B463C] mt-1 leading-relaxed">
-                      暖杏绯金工笔柿子繁花 + 招财金币盘长结
-                    </p>
-                    <div class="flex items-center gap-1.5 mt-2">
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#FCE5BE] border border-[#D99B58]/45" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#FCD2BC] border border-[#E86E59]/30" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#EB7660]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#D99B58]" />
-                    </div>
-                  </div>
+                <div class="relative z-10 flex items-center gap-2 pr-20">
+                  <span class="text-[15px] font-semibold leading-none text-[#3D241E]">🍊 柿柿如意</span>
+                  <span
+                    v-if="ui.userTheme === 'persimmon'"
+                    class="shrink-0 px-2 py-0.5 rounded-full bg-[#E86E59] text-white text-[10px] font-semibold leading-none"
+                  >
+                    使用中
+                  </span>
+                </div>
+                <p class="relative z-10 text-[11px] leading-snug line-clamp-1 pr-20 text-[#6B463C]">
+                  暖杏绯金工笔柿子繁花 + 招财金币盘长结
+                </p>
+                <div class="relative z-10 flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#FCE5BE] border border-[#D99B58]/45" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#FCD2BC] border border-[#E86E59]/30" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#EB7660]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#D99B58]" />
                 </div>
               </button>
 
               <!-- Festival Card 1: 🧧 Chinese New Year Festive Edition (春节限定) -->
               <button
                 type="button"
-                class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+                class="relative w-full h-[108px] overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all pressable border-2 flex flex-col justify-between"
                 :class="
                   ui.userTheme === 'cny'
                     ? 'border-[#F5CE7A] shadow-[0_14px_30px_-10px_rgba(180,16,20,0.58)]'
@@ -1768,34 +1780,30 @@
                   class="pointer-events-none absolute inset-0"
                   style="background: linear-gradient(100deg, rgba(162, 12, 16, 0.90) 0%, rgba(168, 14, 18, 0.68) 48%, rgba(168, 14, 18, 0.04) 100%);"
                 />
-                <div class="relative z-10 flex items-center justify-between gap-3">
-                  <div class="min-w-0 flex-1 pr-20">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[15px] font-semibold text-[#FFF7E8]">🧧 春节限定</span>
-                      <span
-                        v-if="ui.userTheme === 'cny'"
-                        class="px-2 py-0.5 rounded-full bg-[#F5CE7A] text-[#7A1210] text-[10px] font-semibold"
-                      >
-                        使用中
-                      </span>
-                    </div>
-                    <p class="text-[11px] text-[#FCE6C2] mt-1 leading-relaxed">
-                      喜庆红金暖宣插画 + 萌年兽福字宫灯 + 大小烟花动态绽放
-                    </p>
-                    <div class="flex items-center gap-1.5 mt-2">
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#C41418] border border-[#F5CE7A]/60" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#FFF6E4]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#EAB552]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#7A1614] border border-white/25" />
-                    </div>
-                  </div>
+                <div class="relative z-10 flex items-center gap-2 pr-20">
+                  <span class="text-[15px] font-semibold leading-none text-[#FFF7E8]">🧧 春节限定</span>
+                  <span
+                    v-if="ui.userTheme === 'cny'"
+                    class="shrink-0 px-2 py-0.5 rounded-full bg-[#F5CE7A] text-[#7A1210] text-[10px] font-semibold leading-none"
+                  >
+                    使用中
+                  </span>
+                </div>
+                <p class="relative z-10 text-[11px] leading-snug line-clamp-1 pr-20 text-[#FCE6C2]">
+                  喜庆红金暖宣插画 + 萌年兽福字宫灯 + 烟花
+                </p>
+                <div class="relative z-10 flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#C41418] border border-[#F5CE7A]/60" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#FFF6E4]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#EAB552]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#7A1614] border border-white/25" />
                 </div>
               </button>
 
               <!-- Festival Card 2: 🎄 Midnight Christmas Luxury Edition -->
               <button
                 type="button"
-                class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+                class="relative w-full h-[108px] overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all pressable border-2 flex flex-col justify-between"
                 :class="
                   ui.userTheme === 'christmas'
                     ? 'border-[#EBBF7C] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]'
@@ -1813,27 +1821,23 @@
                   class="pointer-events-none absolute inset-0"
                   style="background: linear-gradient(100deg, rgba(16, 20, 32, 0.88) 0%, rgba(18, 22, 35, 0.62) 48%, rgba(18, 22, 35, 0.04) 100%);"
                 />
-                <div class="relative z-10 flex items-center justify-between gap-3">
-                  <div class="min-w-0 flex-1 pr-20">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[15px] font-semibold text-[#F6EFE6]">🎄 圣诞限定</span>
-                      <span
-                        v-if="ui.userTheme === 'christmas'"
-                        class="px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold"
-                      >
-                        使用中
-                      </span>
-                    </div>
-                    <p class="text-[11px] text-[#DED7CF] mt-1 leading-relaxed">
-                      鎏金星夜圣诞插画 + 烛光松枝礼盒 + 飘雪
-                    </p>
-                    <div class="flex items-center gap-1.5 mt-2">
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#151923] border border-white/25" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#DA586E]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#EBBF7C]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#6EB08A]" />
-                    </div>
-                  </div>
+                <div class="relative z-10 flex items-center gap-2 pr-20">
+                  <span class="text-[15px] font-semibold leading-none text-[#F6EFE6]">🎄 圣诞限定</span>
+                  <span
+                    v-if="ui.userTheme === 'christmas'"
+                    class="shrink-0 px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold leading-none"
+                  >
+                    使用中
+                  </span>
+                </div>
+                <p class="relative z-10 text-[11px] leading-snug line-clamp-1 pr-20 text-[#DED7CF]">
+                  鎏金星夜圣诞插画 + 烛光松枝礼盒 + 飘雪
+                </p>
+                <div class="relative z-10 flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#151923] border border-white/25" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#DA586E]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#EBBF7C]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#6EB08A]" />
                 </div>
               </button>
             </div>
