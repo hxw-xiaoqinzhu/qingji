@@ -14,7 +14,7 @@ import {
   requireAdminAuth,
   signAdminToken,
 } from '../lib/adminAuth';
-import { getSystemConfig, updateSystemConfig } from '../lib/systemConfig';
+import { APP_THEME_IDS, getSystemConfig, isValidAppTheme, normalizeAppTheme, updateSystemConfig } from '../lib/systemConfig';
 import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
 import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
 
@@ -1411,7 +1411,9 @@ router.put('/appearance', async (req: AdminRequest, res: Response) => {
   try {
     const { adminTheme, adminSnowEnabled } = req.body || {};
     const updated = await updateSystemConfig({
-      ...(adminTheme === 'light' || adminTheme === 'dark' || adminTheme === 'christmas' ? { adminTheme } : {}),
+      ...(adminTheme === 'light' || adminTheme === 'dark' || adminTheme === 'christmas' || adminTheme === 'cny'
+        ? { adminTheme }
+        : {}),
       ...(typeof adminSnowEnabled === 'boolean' ? { adminSnowEnabled } : {}),
     });
     res.json({
@@ -1429,12 +1431,10 @@ router.get('/config', async (_req: AdminRequest, res: Response) => {
     getSystemConfig(),
     prisma.user.groupBy({ by: ['theme'], _count: { _all: true } }),
   ]);
-  const themeStats = { light: 0, dark: 0, mint: 0, christmas: 0 };
+  const themeStats = Object.fromEntries(APP_THEME_IDS.map((k) => [k, 0])) as Record<string, number>;
   for (const g of themeGroups) {
-    if (g.theme === 'christmas') themeStats.christmas += g._count._all;
-    else if (g.theme === 'dark') themeStats.dark += g._count._all;
-    else if (g.theme === 'mint') themeStats.mint += g._count._all;
-    else themeStats.light += g._count._all;
+    const normalized = normalizeAppTheme(g.theme);
+    themeStats[normalized] = (themeStats[normalized] || 0) + g._count._all;
   }
   res.json({ config, themeStats });
 });
@@ -1460,9 +1460,7 @@ router.put('/config', async (req: AdminRequest, res: Response) => {
       ...(typeof siteAnnouncement === 'string' ? { siteAnnouncement } : {}),
       ...(typeof maintenanceMode === 'boolean' ? { maintenanceMode } : {}),
       ...(typeof maintenanceMessage === 'string' ? { maintenanceMessage } : {}),
-      ...(defaultTheme === 'light' || defaultTheme === 'dark' || defaultTheme === 'mint' || defaultTheme === 'christmas'
-        ? { defaultTheme }
-        : {}),
+      ...(isValidAppTheme(defaultTheme) ? { defaultTheme } : {}),
       ...(typeof forceTheme === 'boolean' ? { forceTheme } : {}),
     });
 

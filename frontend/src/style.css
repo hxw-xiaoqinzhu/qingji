@@ -14,7 +14,9 @@
   /* Unified Font Stack */
   --app-font: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
 
-  /* Dynamic Theme RGB Tokens (Default: Minimal Porcelain White 极简白) */
+  /* ============================================================
+   * Theme 1 (Default): ☀️ 极简白 (Minimal Porcelain White)
+   * ============================================================ */
   --c-canvas: 247 247 249;
   --c-surface: 255 255 255;
   --c-ink: 24 24 27;
@@ -37,6 +39,50 @@
   --c-status-rest-bg: 242 243 246;
   --c-page-bg: #F7F7F9;
 
+  /* Token-Driven Component Surface Variables */
+  --t-app-shadow: 0 0 60px rgba(24, 24, 27, 0.08);
+  --t-btn-bg: linear-gradient(135deg, #27272A 0%, #18181B 100%);
+  --t-btn-border: none;
+  --t-btn-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.34);
+  --t-card-bg: rgba(255, 255, 255, 0.90);
+  --t-card-border: rgba(228, 228, 231, 0.88);
+  --t-card-shadow: 0 8px 24px -8px rgba(24, 24, 27, 0.06), 0 2px 6px -1px rgba(24, 24, 27, 0.03);
+  --t-velvet-bg: linear-gradient(145deg, #FFFFFF 0%, #F7F7FA 58%, #F1F2F6 100%);
+  --t-velvet-border: #E4E4E7;
+  --t-velvet-orb: radial-gradient(circle, rgba(228, 228, 236, 0.45) 0%, transparent 70%);
+  --t-icon-bg: #FFFFFF;
+  --t-icon-color: #18181B;
+  --t-icon-border: rgba(24, 24, 27, 0.09);
+  --t-icon-shadow: 0 2px 6px rgba(24, 24, 27, 0.05);
+  --t-icon-active-bg: #F1F2F5;
+  --t-icon-active-color: #18181B;
+  --t-icon-active-border: rgba(24, 24, 27, 0.24);
+  --t-input-bg: #FAFAFB;
+  --t-input-border: #E4E4E7;
+  --t-input-hover-border: #D4D4D8;
+  --t-input-focus-bg: #FFFFFF;
+  --t-input-focus-border: #71717A;
+  --t-input-focus-ring: rgba(24, 24, 27, 0.08);
+  --t-search-bg: rgba(255, 255, 255, 0.94);
+  --t-dock-bg: rgba(255, 255, 255, 0.96);
+  --t-dock-border: rgba(24, 24, 27, 0.08);
+  --t-grabber: rgba(113, 113, 122, 0.28);
+  --t-skeleton-bg: #ECEEF2;
+  --t-skeleton-sheen: rgba(255, 255, 255, 0.72);
+  --t-dialog-confirm: #18181B;
+  --t-popup-bg: #FFFFFF;
+  --t-dialog-bg: #FFFFFF;
+  --t-autofill-bg: #FFFFFF;
+
+  /* Legacy-Hex Neutralization Tokens (Light Surface Themes) */
+  --t-legacy-soft-bg: #F2F3F6;
+  --t-legacy-bar-bg: #27272A;
+  --t-legacy-grad-from: #F3F4F7;
+  --t-legacy-grad-to: #E8EAEF;
+  --t-legacy-border: #E6E7EC;
+  --t-legacy-muted: #63636D;
+  --t-legacy-accent: #27272A;
+
   /* Vant 4 Minimal White Overrides */
   --van-base-font: var(--app-font);
   --van-price-font: var(--app-font);
@@ -56,13 +102,12 @@
   --van-popup-round-radius: 28px;
   --van-dialog-radius: 24px;
   --van-button-round-radius: 999px;
-  --van-toast-background: rgba(24, 24, 27, 0.9);
+  --van-toast-background: rgba(24, 24, 27, 0.90);
   --van-toast-radius: 999px;
 }
 
 /* ============================================================
- * Fresh Tender-Mint Theme (🌿 嫩绿清风)
- * Airy Dew-Mint Canvas · Crisp White Cards · Tender Botanical Leaf-Green Accents
+ * Theme 2: 🌿 嫩绿清风 (Fresh Tender-Mint)
  * ============================================================ */
 html.theme-mint {
   --c-canvas: 243 250 245;
@@ -87,6 +132,38 @@ html.theme-mint {
   --c-status-rest-bg: 238 245 241;
   --c-page-bg: #F3FAF5;
 
+  --t-app-shadow: 0 0 60px rgba(47, 136, 90, 0.10);
+  --t-btn-bg: linear-gradient(135deg, #5CC48C 0%, #3EA66F 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(62, 166, 111, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --t-card-bg: rgba(255, 255, 255, 0.88);
+  --t-card-border: rgba(206, 236, 218, 0.85);
+  --t-card-shadow: 0 8px 24px -8px rgba(47, 136, 90, 0.08), 0 2px 6px -1px rgba(47, 136, 90, 0.03);
+  --t-velvet-bg: linear-gradient(145deg, #EEF9F2 0%, #FFFFFF 58%, #F4FBF6 100%);
+  --t-velvet-border: #D2EEDD;
+  --t-velvet-orb: radial-gradient(circle, rgba(132, 214, 168, 0.30) 0%, transparent 70%);
+  --t-icon-color: #1E3328;
+  --t-icon-border: rgba(78, 179, 124, 0.16);
+  --t-icon-shadow: 0 2px 6px rgba(47, 136, 90, 0.06);
+  --t-icon-active-bg: #EAF7EF;
+  --t-icon-active-color: #2F885A;
+  --t-icon-active-border: rgba(78, 179, 124, 0.38);
+  --t-input-bg: #F9FDFA;
+  --t-input-border: #D5ECDE;
+  --t-input-hover-border: #BBE2CB;
+  --t-input-focus-border: #62C38E;
+  --t-input-focus-ring: rgba(78, 179, 124, 0.14);
+  --t-dock-bg: rgba(246, 252, 248, 0.96);
+  --t-dock-border: rgba(78, 179, 124, 0.14);
+  --t-skeleton-bg: #E4F2E9;
+  --t-dialog-confirm: #2F885A;
+  --t-legacy-soft-bg: #EAF7EF;
+  --t-legacy-bar-bg: #4EB37C;
+  --t-legacy-grad-from: #E8F7EE;
+  --t-legacy-grad-to: #D4EEDD;
+  --t-legacy-border: #D6ECDF;
+  --t-legacy-muted: #526E5F;
+  --t-legacy-accent: #2F885A;
+
   --van-primary-color: #4EB37C;
   --van-success-color: #2F885A;
   --van-warning-color: #A2742C;
@@ -95,14 +172,292 @@ html.theme-mint {
   --van-text-color-2: #526E5F;
   --van-text-color-3: #8AA495;
   --van-background: #F3FAF5;
-  --van-background-2: #FFFFFF;
   --van-border-color: rgba(78, 179, 124, 0.14);
-  --van-toast-background: rgba(24, 46, 35, 0.9);
+  --van-toast-background: rgba(24, 46, 35, 0.90);
 }
 
 /* ============================================================
- * Obsidian Dark Theme (🌙 曜石黑)
- * Sleek Matte Charcoal · Titanium Graphite Accents · Crisp Monochrome Contrast
+ * Theme 3: ☕ 燕麦拿铁 (Creamy Oatmeal Latte)
+ * ============================================================ */
+html.theme-oatmeal {
+  --c-canvas: 248 244 238;
+  --c-surface: 255 255 255;
+  --c-ink: 51 40 30;
+  --c-ink-secondary: 117 98 82;
+  --c-ink-muted: 166 149 134;
+  --c-brand: 142 107 75;
+  --c-brand-deep: 112 80 52;
+  --c-brand-light: 224 206 186;
+  --c-brand-soft: 244 237 228;
+  --c-champagne: 164 134 98;
+  --c-champagne-soft: 248 242 234;
+  --c-pine: 78 134 98;
+  --c-status-locked-text: 62 126 88;
+  --c-status-locked-bg: 235 245 239;
+  --c-status-reserved-text: 164 108 42;
+  --c-status-reserved-bg: 252 243 230;
+  --c-status-danger-text: 186 72 76;
+  --c-status-danger-bg: 252 239 240;
+  --c-status-rest-text: 136 121 108;
+  --c-status-rest-bg: 242 237 231;
+  --c-page-bg: #F8F4EE;
+
+  --t-app-shadow: 0 0 60px rgba(112, 80, 52, 0.10);
+  --t-btn-bg: linear-gradient(135deg, #A37E5B 0%, #836041 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(131, 96, 65, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --t-card-bg: rgba(255, 255, 255, 0.88);
+  --t-card-border: rgba(230, 217, 201, 0.88);
+  --t-card-shadow: 0 8px 24px -8px rgba(112, 80, 52, 0.08), 0 2px 6px -1px rgba(112, 80, 52, 0.03);
+  --t-velvet-bg: linear-gradient(145deg, #FAF5EE 0%, #FFFFFF 58%, #F3ECE2 100%);
+  --t-velvet-border: #E5D7C6;
+  --t-velvet-orb: radial-gradient(circle, rgba(212, 186, 156, 0.32) 0%, transparent 70%);
+  --t-icon-color: #33281E;
+  --t-icon-border: rgba(142, 107, 75, 0.16);
+  --t-icon-shadow: 0 2px 6px rgba(112, 80, 52, 0.06);
+  --t-icon-active-bg: #F4EDE4;
+  --t-icon-active-color: #705034;
+  --t-icon-active-border: rgba(142, 107, 75, 0.38);
+  --t-input-bg: #FCF9F5;
+  --t-input-border: #E6D9C9;
+  --t-input-hover-border: #D6C3AE;
+  --t-input-focus-border: #A37E5B;
+  --t-input-focus-ring: rgba(142, 107, 75, 0.14);
+  --t-dock-bg: rgba(250, 247, 242, 0.96);
+  --t-dock-border: rgba(142, 107, 75, 0.14);
+  --t-skeleton-bg: #EFE7DC;
+  --t-dialog-confirm: #755438;
+  --t-legacy-soft-bg: #F4EDE4;
+  --t-legacy-bar-bg: #8E6B4B;
+  --t-legacy-grad-from: #F4ECE2;
+  --t-legacy-grad-to: #E6D8C7;
+  --t-legacy-border: #E6D9C9;
+  --t-legacy-muted: #756252;
+  --t-legacy-accent: #705034;
+
+  --van-primary-color: #8E6B4B;
+  --van-success-color: #3E7E58;
+  --van-warning-color: #A46C2A;
+  --van-danger-color: #BA484C;
+  --van-text-color: #33281E;
+  --van-text-color-2: #756252;
+  --van-text-color-3: #A69586;
+  --van-background: #F8F4EE;
+  --van-border-color: rgba(142, 107, 75, 0.14);
+  --van-toast-background: rgba(51, 40, 30, 0.90);
+}
+
+/* ============================================================
+ * Theme 4: 🌊 海盐晴蓝 (Sea-Salt Mist Blue)
+ * ============================================================ */
+html.theme-ocean {
+  --c-canvas: 242 247 252;
+  --c-surface: 255 255 255;
+  --c-ink: 30 46 62;
+  --c-ink-secondary: 86 109 130;
+  --c-ink-muted: 140 163 184;
+  --c-brand: 75 124 168;
+  --c-brand-deep: 51 94 134;
+  --c-brand-light: 192 218 240;
+  --c-brand-soft: 232 242 250;
+  --c-champagne: 118 142 164;
+  --c-champagne-soft: 238 245 251;
+  --c-pine: 46 138 112;
+  --c-status-locked-text: 42 130 98;
+  --c-status-locked-bg: 232 246 241;
+  --c-status-reserved-text: 166 112 36;
+  --c-status-reserved-bg: 253 245 232;
+  --c-status-danger-text: 196 68 82;
+  --c-status-danger-bg: 253 238 240;
+  --c-status-rest-text: 112 132 150;
+  --c-status-rest-bg: 236 242 248;
+  --c-page-bg: #F2F7FC;
+
+  --t-app-shadow: 0 0 60px rgba(51, 94, 134, 0.10);
+  --t-btn-bg: linear-gradient(135deg, #6293BF 0%, #3E6E9A 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(62, 110, 154, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --t-card-bg: rgba(255, 255, 255, 0.88);
+  --t-card-border: rgba(204, 224, 242, 0.88);
+  --t-card-shadow: 0 8px 24px -8px rgba(51, 94, 134, 0.08), 0 2px 6px -1px rgba(51, 94, 134, 0.03);
+  --t-velvet-bg: linear-gradient(145deg, #EEF6FD 0%, #FFFFFF 58%, #E7F2FA 100%);
+  --t-velvet-border: #CCE0F2;
+  --t-velvet-orb: radial-gradient(circle, rgba(144, 188, 226, 0.30) 0%, transparent 70%);
+  --t-icon-color: #1E2E3E;
+  --t-icon-border: rgba(75, 124, 168, 0.16);
+  --t-icon-shadow: 0 2px 6px rgba(51, 94, 134, 0.06);
+  --t-icon-active-bg: #E8F2FA;
+  --t-icon-active-color: #335E86;
+  --t-icon-active-border: rgba(75, 124, 168, 0.38);
+  --t-input-bg: #F7FBFE;
+  --t-input-border: #CFE2F2;
+  --t-input-hover-border: #B5D2EB;
+  --t-input-focus-border: #6293BF;
+  --t-input-focus-ring: rgba(75, 124, 168, 0.14);
+  --t-dock-bg: rgba(245, 250, 254, 0.96);
+  --t-dock-border: rgba(75, 124, 168, 0.14);
+  --t-skeleton-bg: #E3EEF8;
+  --t-dialog-confirm: #335E86;
+  --t-legacy-soft-bg: #E8F2FA;
+  --t-legacy-bar-bg: #4B7CA8;
+  --t-legacy-grad-from: #E8F2FA;
+  --t-legacy-grad-to: #D1E4F4;
+  --t-legacy-border: #CFE2F2;
+  --t-legacy-muted: #566D82;
+  --t-legacy-accent: #335E86;
+
+  --van-primary-color: #4B7CA8;
+  --van-success-color: #2A8262;
+  --van-warning-color: #A67024;
+  --van-danger-color: #C44452;
+  --van-text-color: #1E2E3E;
+  --van-text-color-2: #566D82;
+  --van-text-color-3: #8CA3B8;
+  --van-background: #F2F7FC;
+  --van-border-color: rgba(75, 124, 168, 0.14);
+  --van-toast-background: rgba(24, 40, 58, 0.90);
+}
+
+/* ============================================================
+ * Theme 5: 🪻 烟雾芋紫 (Smoky Muted Lavender)
+ * ============================================================ */
+html.theme-lavender {
+  --c-canvas: 246 244 251;
+  --c-surface: 255 255 255;
+  --c-ink: 43 37 56;
+  --c-ink-secondary: 103 94 123;
+  --c-ink-muted: 155 145 176;
+  --c-brand: 124 107 168;
+  --c-brand-deep: 93 75 140;
+  --c-brand-light: 214 204 236;
+  --c-brand-soft: 239 234 248;
+  --c-champagne: 146 130 162;
+  --c-champagne-soft: 244 240 250;
+  --c-pine: 68 138 110;
+  --c-status-locked-text: 52 132 98;
+  --c-status-locked-bg: 234 246 241;
+  --c-status-reserved-text: 164 110 38;
+  --c-status-reserved-bg: 253 245 232;
+  --c-status-danger-text: 194 68 88;
+  --c-status-danger-bg: 253 238 242;
+  --c-status-rest-text: 126 118 144;
+  --c-status-rest-bg: 240 237 246;
+  --c-page-bg: #F6F4FB;
+
+  --t-app-shadow: 0 0 60px rgba(93, 75, 140, 0.10);
+  --t-btn-bg: linear-gradient(135deg, #9180BE 0%, #6D5B9A 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(109, 91, 154, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --t-card-bg: rgba(255, 255, 255, 0.88);
+  --t-card-border: rgba(220, 211, 238, 0.88);
+  --t-card-shadow: 0 8px 24px -8px rgba(93, 75, 140, 0.08), 0 2px 6px -1px rgba(93, 75, 140, 0.03);
+  --t-velvet-bg: linear-gradient(145deg, #F3EFFB 0%, #FFFFFF 58%, #ECE6F7 100%);
+  --t-velvet-border: #DBD1EE;
+  --t-velvet-orb: radial-gradient(circle, rgba(180, 166, 218, 0.32) 0%, transparent 70%);
+  --t-icon-color: #2B2538;
+  --t-icon-border: rgba(124, 107, 168, 0.16);
+  --t-icon-shadow: 0 2px 6px rgba(93, 75, 140, 0.06);
+  --t-icon-active-bg: #EFEAF8;
+  --t-icon-active-color: #5D4B8C;
+  --t-icon-active-border: rgba(124, 107, 168, 0.38);
+  --t-input-bg: #FAF8FD;
+  --t-input-border: #DDD4EE;
+  --t-input-hover-border: #C8BAE4;
+  --t-input-focus-border: #9180BE;
+  --t-input-focus-ring: rgba(124, 107, 168, 0.14);
+  --t-dock-bg: rgba(248, 246, 253, 0.96);
+  --t-dock-border: rgba(124, 107, 168, 0.14);
+  --t-skeleton-bg: #EAE4F5;
+  --t-dialog-confirm: #5D4B8C;
+  --t-legacy-soft-bg: #EFEAF8;
+  --t-legacy-bar-bg: #7C6BA8;
+  --t-legacy-grad-from: #EFEAF8;
+  --t-legacy-grad-to: #DDD4F0;
+  --t-legacy-border: #DDD4EE;
+  --t-legacy-muted: #675E7B;
+  --t-legacy-accent: #5D4B8C;
+
+  --van-primary-color: #7C6BA8;
+  --van-success-color: #348462;
+  --van-warning-color: #A46E26;
+  --van-danger-color: #C24458;
+  --van-text-color: #2B2538;
+  --van-text-color-2: #675E7B;
+  --van-text-color-3: #9B91B0;
+  --van-background: #F6F4FB;
+  --van-border-color: rgba(124, 107, 168, 0.14);
+  --van-toast-background: rgba(43, 37, 56, 0.90);
+}
+
+/* ============================================================
+ * Theme 6: 🧈 日系黄油 (Butter Cream Yellow)
+ * ============================================================ */
+html.theme-butter {
+  --c-canvas: 251 249 240;
+  --c-surface: 255 255 255;
+  --c-ink: 51 43 31;
+  --c-ink-secondary: 120 104 77;
+  --c-ink-muted: 168 151 121;
+  --c-brand: 199 142 46;
+  --c-brand-deep: 154 105 25;
+  --c-brand-light: 242 222 168;
+  --c-brand-soft: 250 241 216;
+  --c-champagne: 176 136 68;
+  --c-champagne-soft: 252 246 226;
+  --c-pine: 74 138 94;
+  --c-status-locked-text: 56 128 84;
+  --c-status-locked-bg: 236 246 239;
+  --c-status-reserved-text: 166 106 24;
+  --c-status-reserved-bg: 253 243 222;
+  --c-status-danger-text: 196 68 72;
+  --c-status-danger-bg: 253 238 238;
+  --c-status-rest-text: 138 124 100;
+  --c-status-rest-bg: 245 241 228;
+  --c-page-bg: #FBF9F0;
+
+  --t-app-shadow: 0 0 60px rgba(154, 105, 25, 0.10);
+  --t-btn-bg: linear-gradient(135deg, #D9A140 0%, #B87F22 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(184, 127, 34, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --t-card-bg: rgba(255, 255, 255, 0.90);
+  --t-card-border: rgba(238, 222, 178, 0.88);
+  --t-card-shadow: 0 8px 24px -8px rgba(154, 105, 25, 0.08), 0 2px 6px -1px rgba(154, 105, 25, 0.03);
+  --t-velvet-bg: linear-gradient(145deg, #FDF8E9 0%, #FFFFFF 58%, #F8F0D8 100%);
+  --t-velvet-border: #ECD9A6;
+  --t-velvet-orb: radial-gradient(circle, rgba(242, 206, 122, 0.34) 0%, transparent 70%);
+  --t-icon-color: #332B1F;
+  --t-icon-border: rgba(199, 142, 46, 0.18);
+  --t-icon-shadow: 0 2px 6px rgba(154, 105, 25, 0.06);
+  --t-icon-active-bg: #FAF1D8;
+  --t-icon-active-color: #9A6919;
+  --t-icon-active-border: rgba(199, 142, 46, 0.40);
+  --t-input-bg: #FEFCF6;
+  --t-input-border: #EDE0BA;
+  --t-input-hover-border: #E0CC94;
+  --t-input-focus-border: #D49D3D;
+  --t-input-focus-ring: rgba(199, 142, 46, 0.15);
+  --t-dock-bg: rgba(253, 251, 244, 0.96);
+  --t-dock-border: rgba(199, 142, 46, 0.16);
+  --t-skeleton-bg: #F3EBD3;
+  --t-dialog-confirm: #9A6919;
+  --t-legacy-soft-bg: #FAF1D8;
+  --t-legacy-bar-bg: #C78E2E;
+  --t-legacy-grad-from: #FAF0D5;
+  --t-legacy-grad-to: #EFE0B6;
+  --t-legacy-border: #EDE0BA;
+  --t-legacy-muted: #78684D;
+  --t-legacy-accent: #9A6919;
+
+  --van-primary-color: #C78E2E;
+  --van-success-color: #388054;
+  --van-warning-color: #A66A18;
+  --van-danger-color: #C44448;
+  --van-text-color: #332B1F;
+  --van-text-color-2: #78684D;
+  --van-text-color-3: #A89779;
+  --van-background: #FBF9F0;
+  --van-border-color: rgba(199, 142, 46, 0.16);
+  --van-toast-background: rgba(51, 43, 31, 0.90);
+}
+
+/* ============================================================
+ * Theme 7: 🌙 曜石黑 (Obsidian Dark)
  * ============================================================ */
 html.theme-dark {
   color-scheme: dark;
@@ -128,6 +483,47 @@ html.theme-dark {
   --c-status-rest-bg: 32 35 46;
   --c-page-bg: #0B0C10;
 
+  --t-app-shadow: 0 0 70px rgba(0, 0, 0, 0.58);
+  --t-btn-bg: linear-gradient(135deg, #4B5063 0%, #323645 100%);
+  --t-btn-border: 1px solid rgba(255, 255, 255, 0.16);
+  --t-btn-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --t-card-bg: rgba(21, 23, 31, 0.88);
+  --t-card-border: rgba(255, 255, 255, 0.09);
+  --t-card-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --t-velvet-bg: linear-gradient(148deg, #191C26 0%, #12141C 60%, #1B1E29 100%);
+  --t-velvet-border: rgba(255, 255, 255, 0.12);
+  --t-velvet-orb: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+  --t-icon-bg: rgba(28, 31, 42, 0.92);
+  --t-icon-color: #F4F4F7;
+  --t-icon-border: rgba(255, 255, 255, 0.12);
+  --t-icon-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+  --t-icon-active-bg: rgba(54, 58, 76, 0.96);
+  --t-icon-active-color: #FFFFFF;
+  --t-icon-active-border: rgba(255, 255, 255, 0.28);
+  --t-input-bg: #13151D;
+  --t-input-border: rgba(255, 255, 255, 0.12);
+  --t-input-hover-border: rgba(255, 255, 255, 0.22);
+  --t-input-focus-bg: #181B25;
+  --t-input-focus-border: rgba(255, 255, 255, 0.36);
+  --t-input-focus-ring: rgba(255, 255, 255, 0.08);
+  --t-search-bg: rgba(22, 25, 34, 0.92);
+  --t-dock-bg: rgba(11, 12, 16, 0.94);
+  --t-dock-border: rgba(255, 255, 255, 0.10);
+  --t-grabber: rgba(255, 255, 255, 0.24);
+  --t-skeleton-bg: #1E212D;
+  --t-skeleton-sheen: rgba(255, 255, 255, 0.09);
+  --t-dialog-confirm: #E6E9F2;
+  --t-popup-bg: #15171F;
+  --t-dialog-bg: #181B26;
+  --t-autofill-bg: #141720;
+  --t-dark-card-fill: rgba(26, 29, 40, 0.90);
+  --t-dark-soft-fill: rgba(36, 40, 54, 0.88);
+  --t-dark-nested-fill: rgba(20, 23, 32, 0.94);
+  --t-legacy-bar-bg: #52586A;
+  --t-legacy-grad-from: #222634;
+  --t-legacy-grad-to: #191C26;
+  --t-legacy-accent: #E4E6EE;
+
   --van-primary-color: #52586A;
   --van-success-color: #5EBA8A;
   --van-warning-color: #F0C272;
@@ -137,7 +533,7 @@ html.theme-dark {
   --van-text-color-3: #707688;
   --van-background: #0B0C10;
   --van-background-2: #15171F;
-  --van-border-color: rgba(255, 255, 255, 0.1);
+  --van-border-color: rgba(255, 255, 255, 0.10);
   --van-toast-background: rgba(22, 24, 34, 0.95);
   --van-dialog-background: #171A24;
   --van-dialog-header-color: #F4F4F7;
@@ -151,8 +547,97 @@ html.theme-dark {
 }
 
 /* ============================================================
- * Luxury Midnight Christmas Theme (🎄 圣诞限定)
- * Velvety Smoked Charcoal · Glowing Champagne Gold · Crimson Velvet · Frosted Spruce
+ * Theme 8: 🌲 暗夜松林 (Deep Pine Velvet & Champagne Gold)
+ * ============================================================ */
+html.theme-forest {
+  color-scheme: dark;
+  --c-canvas: 14 22 19;
+  --c-surface: 22 34 29;
+  --c-ink: 242 245 240;
+  --c-ink-secondary: 166 188 177;
+  --c-ink-muted: 120 144 133;
+  --c-brand: 58 125 94;
+  --c-brand-deep: 210 180 122;
+  --c-brand-light: 44 82 64;
+  --c-brand-soft: 28 46 38;
+  --c-champagne: 210 180 122;
+  --c-champagne-soft: 34 44 36;
+  --c-pine: 108 186 146;
+  --c-status-locked-text: 120 206 160;
+  --c-status-locked-bg: 24 52 39;
+  --c-status-reserved-text: 234 198 128;
+  --c-status-reserved-bg: 48 44 28;
+  --c-status-danger-text: 244 128 140;
+  --c-status-danger-bg: 56 28 34;
+  --c-status-rest-text: 150 174 162;
+  --c-status-rest-bg: 28 42 36;
+  --c-page-bg: #0E1613;
+
+  --t-app-shadow: 0 0 70px rgba(0, 0, 0, 0.58);
+  --t-btn-bg: linear-gradient(135deg, #438F6B 0%, #2C674B 100%);
+  --t-btn-border: 1px solid rgba(210, 180, 122, 0.28);
+  --t-btn-shadow: 0 8px 20px -6px rgba(18, 48, 34, 0.58), inset 0 1px 0 rgba(236, 214, 168, 0.24);
+  --t-card-bg: rgba(22, 34, 29, 0.88);
+  --t-card-border: rgba(210, 180, 122, 0.16);
+  --t-card-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(232, 210, 164, 0.06);
+  --t-velvet-bg: linear-gradient(148deg, #192A23 0%, #121E19 60%, #1E2E24 100%);
+  --t-velvet-border: rgba(210, 180, 122, 0.24);
+  --t-velvet-orb: radial-gradient(circle, rgba(210, 180, 122, 0.18) 0%, transparent 70%);
+  --t-icon-bg: rgba(28, 44, 37, 0.92);
+  --t-icon-color: #F2F5F0;
+  --t-icon-border: rgba(210, 180, 122, 0.20);
+  --t-icon-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --t-icon-active-bg: rgba(42, 68, 56, 0.96);
+  --t-icon-active-color: #E2C996;
+  --t-icon-active-border: rgba(210, 180, 122, 0.42);
+  --t-input-bg: #111C18;
+  --t-input-border: rgba(210, 180, 122, 0.18);
+  --t-input-hover-border: rgba(210, 180, 122, 0.32);
+  --t-input-focus-bg: #172620;
+  --t-input-focus-border: rgba(210, 180, 122, 0.52);
+  --t-input-focus-ring: rgba(210, 180, 122, 0.14);
+  --t-search-bg: rgba(22, 34, 29, 0.92);
+  --t-dock-bg: rgba(14, 22, 19, 0.94);
+  --t-dock-border: rgba(210, 180, 122, 0.16);
+  --t-grabber: rgba(210, 180, 122, 0.34);
+  --t-skeleton-bg: #1D2E27;
+  --t-skeleton-sheen: rgba(210, 180, 122, 0.12);
+  --t-dialog-confirm: #E2C996;
+  --t-popup-bg: #14201B;
+  --t-dialog-bg: #17251F;
+  --t-autofill-bg: #121D18;
+  --t-dark-card-fill: rgba(25, 39, 33, 0.90);
+  --t-dark-soft-fill: rgba(34, 52, 44, 0.88);
+  --t-dark-nested-fill: rgba(18, 29, 24, 0.94);
+  --t-legacy-bar-bg: #3A7D5E;
+  --t-legacy-grad-from: #1F352B;
+  --t-legacy-grad-to: #15241E;
+  --t-legacy-accent: #E2C996;
+
+  --van-primary-color: #3A7D5E;
+  --van-success-color: #6CBA92;
+  --van-warning-color: #D2B47A;
+  --van-danger-color: #F4808C;
+  --van-text-color: #F2F5F0;
+  --van-text-color-2: #A6BCB1;
+  --van-text-color-3: #789085;
+  --van-background: #0E1613;
+  --van-background-2: #16221D;
+  --van-border-color: rgba(210, 180, 122, 0.16);
+  --van-toast-background: rgba(12, 20, 17, 0.95);
+  --van-dialog-background: #17251F;
+  --van-dialog-header-color: #F2F5F0;
+  --van-dialog-message-color: #A6BCB1;
+  --van-picker-background: #14201B;
+  --van-picker-mask-color: linear-gradient(180deg, rgba(20, 32, 27, 0.92), rgba(20, 32, 27, 0.4)), linear-gradient(0deg, rgba(20, 32, 27, 0.92), rgba(20, 32, 27, 0.4));
+  --van-picker-option-text-color: #F2F5F0;
+  --van-action-sheet-item-background: #17251F;
+  --van-action-sheet-cancel-text-color: #A6BCB1;
+  --van-action-sheet-cancel-padding-color: #0E1613;
+}
+
+/* ============================================================
+ * Theme 9: 🎄 圣诞限定 (Midnight Christmas Luxury Edition)
  * ============================================================ */
 html.theme-christmas {
   color-scheme: dark;
@@ -178,6 +663,47 @@ html.theme-christmas {
   --c-status-rest-bg: 36 42 56;
   --c-page-bg: #151923;
 
+  --t-app-shadow: 0 0 70px rgba(0, 0, 0, 0.58);
+  --t-btn-bg: linear-gradient(135deg, #E25B72 0%, #C23850 58%, #9D243A 100%);
+  --t-btn-border: none;
+  --t-btn-shadow: 0 8px 20px -6px rgba(218, 72, 98, 0.52), inset 0 1px 0 rgba(255, 232, 198, 0.35);
+  --t-card-bg: rgba(30, 36, 51, 0.84);
+  --t-card-border: rgba(235, 191, 124, 0.16);
+  --t-card-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 244, 224, 0.08);
+  --t-velvet-bg: linear-gradient(148deg, #1E2434 0%, #171C28 58%, #211D2B 100%);
+  --t-velvet-border: rgba(235, 191, 124, 0.24);
+  --t-velvet-orb: radial-gradient(circle, rgba(235, 191, 124, 0.22) 0%, transparent 70%);
+  --t-icon-bg: rgba(36, 43, 60, 0.90);
+  --t-icon-color: #F3EAE0;
+  --t-icon-border: rgba(235, 191, 124, 0.20);
+  --t-icon-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --t-icon-active-bg: rgba(58, 42, 52, 0.94);
+  --t-icon-active-color: #F0C686;
+  --t-icon-active-border: rgba(235, 191, 124, 0.42);
+  --t-input-bg: #181D29;
+  --t-input-border: rgba(235, 191, 124, 0.20);
+  --t-input-hover-border: rgba(235, 191, 124, 0.36);
+  --t-input-focus-bg: #1F2536;
+  --t-input-focus-border: rgba(235, 191, 124, 0.55);
+  --t-input-focus-ring: rgba(235, 191, 124, 0.14);
+  --t-search-bg: rgba(30, 36, 51, 0.90);
+  --t-dock-bg: rgba(21, 25, 35, 0.94);
+  --t-dock-border: rgba(235, 191, 124, 0.16);
+  --t-grabber: rgba(235, 191, 124, 0.35);
+  --t-skeleton-bg: #252C3E;
+  --t-skeleton-sheen: rgba(235, 191, 124, 0.12);
+  --t-dialog-confirm: #F0C686;
+  --t-popup-bg: #1B202E;
+  --t-dialog-bg: #1E2433;
+  --t-autofill-bg: #181D29;
+  --t-dark-card-fill: rgba(34, 40, 56, 0.88);
+  --t-dark-soft-fill: rgba(44, 50, 70, 0.86);
+  --t-dark-nested-fill: rgba(24, 29, 42, 0.92);
+  --t-legacy-bar-bg: #DA586E;
+  --t-legacy-grad-from: #38283B;
+  --t-legacy-grad-to: #262235;
+  --t-legacy-accent: #F0C686;
+
   --van-primary-color: #DA586E;
   --van-success-color: #6EB08A;
   --van-warning-color: #EBBF7C;
@@ -187,7 +713,7 @@ html.theme-christmas {
   --van-text-color-3: #868EA2;
   --van-background: #151923;
   --van-background-2: #1E2433;
-  --van-border-color: rgba(235, 191, 124, 0.14);
+  --van-border-color: rgba(235, 191, 124, 0.16);
   --van-toast-background: rgba(16, 19, 28, 0.94);
   --van-dialog-background: #1E2433;
   --van-dialog-header-color: #F5EFE8;
@@ -200,6 +726,96 @@ html.theme-christmas {
   --van-action-sheet-cancel-padding-color: #141822;
 }
 
+/* ============================================================
+ * Theme 10: 🧧 岁朝红金 (Imperial Chinese New Year Edition)
+ * ============================================================ */
+html.theme-cny {
+  color-scheme: dark;
+  --c-canvas: 26 17 19;
+  --c-surface: 39 24 27;
+  --c-ink: 251 243 234;
+  --c-ink-secondary: 210 188 182;
+  --c-ink-muted: 162 138 133;
+  --c-brand: 212 59 62;
+  --c-brand-deep: 244 207 135;
+  --c-brand-light: 108 36 40;
+  --c-brand-soft: 54 27 31;
+  --c-champagne: 242 201 125;
+  --c-champagne-soft: 52 34 28;
+  --c-pine: 122 184 148;
+  --c-status-locked-text: 128 208 162;
+  --c-status-locked-bg: 28 50 40;
+  --c-status-reserved-text: 245 204 128;
+  --c-status-reserved-bg: 56 40 26;
+  --c-status-danger-text: 255 134 136;
+  --c-status-danger-bg: 66 26 30;
+  --c-status-rest-text: 186 164 162;
+  --c-status-rest-bg: 46 30 34;
+  --c-page-bg: #1A1113;
+
+  --t-app-shadow: 0 0 70px rgba(0, 0, 0, 0.62);
+  --t-btn-bg: linear-gradient(135deg, #E24A48 0%, #C22A2E 58%, #95181F 100%);
+  --t-btn-border: 1px solid rgba(242, 201, 125, 0.28);
+  --t-btn-shadow: 0 8px 20px -6px rgba(212, 59, 62, 0.56), inset 0 1px 0 rgba(255, 232, 184, 0.36);
+  --t-card-bg: rgba(39, 24, 27, 0.86);
+  --t-card-border: rgba(242, 201, 125, 0.18);
+  --t-card-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 238, 198, 0.08);
+  --t-velvet-bg: linear-gradient(148deg, #2D181C 0%, #1F1215 58%, #2E191B 100%);
+  --t-velvet-border: rgba(242, 201, 125, 0.28);
+  --t-velvet-orb: radial-gradient(circle, rgba(242, 201, 125, 0.24) 0%, transparent 70%);
+  --t-icon-bg: rgba(50, 29, 33, 0.92);
+  --t-icon-color: #FBF3EA;
+  --t-icon-border: rgba(242, 201, 125, 0.24);
+  --t-icon-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+  --t-icon-active-bg: rgba(74, 34, 38, 0.96);
+  --t-icon-active-color: #F4CF87;
+  --t-icon-active-border: rgba(242, 201, 125, 0.48);
+  --t-input-bg: #221417;
+  --t-input-border: rgba(242, 201, 125, 0.22);
+  --t-input-hover-border: rgba(242, 201, 125, 0.38);
+  --t-input-focus-bg: #2C191D;
+  --t-input-focus-border: rgba(242, 201, 125, 0.58);
+  --t-input-focus-ring: rgba(242, 201, 125, 0.16);
+  --t-search-bg: rgba(42, 25, 29, 0.92);
+  --t-dock-bg: rgba(26, 17, 19, 0.95);
+  --t-dock-border: rgba(242, 201, 125, 0.18);
+  --t-grabber: rgba(242, 201, 125, 0.38);
+  --t-skeleton-bg: #342024;
+  --t-skeleton-sheen: rgba(242, 201, 125, 0.14);
+  --t-dialog-confirm: #F4CF87;
+  --t-popup-bg: #221417;
+  --t-dialog-bg: #29181B;
+  --t-autofill-bg: #221417;
+  --t-dark-card-fill: rgba(44, 26, 30, 0.90);
+  --t-dark-soft-fill: rgba(56, 32, 37, 0.88);
+  --t-dark-nested-fill: rgba(31, 19, 22, 0.94);
+  --t-legacy-bar-bg: #D43B3E;
+  --t-legacy-grad-from: #4A2026;
+  --t-legacy-grad-to: #2E171B;
+  --t-legacy-accent: #F4CF87;
+
+  --van-primary-color: #D43B3E;
+  --van-success-color: #7AB894;
+  --van-warning-color: #F2C97D;
+  --van-danger-color: #FF8688;
+  --van-text-color: #FBF3EA;
+  --van-text-color-2: #D2BCB6;
+  --van-text-color-3: #A28A85;
+  --van-background: #1A1113;
+  --van-background-2: #27181B;
+  --van-border-color: rgba(242, 201, 125, 0.18);
+  --van-toast-background: rgba(22, 12, 14, 0.95);
+  --van-dialog-background: #29181B;
+  --van-dialog-header-color: #FBF3EA;
+  --van-dialog-message-color: #D2BCB6;
+  --van-picker-background: #221417;
+  --van-picker-mask-color: linear-gradient(180deg, rgba(34, 20, 23, 0.92), rgba(34, 20, 23, 0.4)), linear-gradient(0deg, rgba(34, 20, 23, 0.92), rgba(34, 20, 23, 0.4));
+  --van-picker-option-text-color: #FBF3EA;
+  --van-action-sheet-item-background: #29181B;
+  --van-action-sheet-cancel-text-color: #D2BCB6;
+  --van-action-sheet-cancel-padding-color: #1A1113;
+}
+
 .ios-top-blur-guard {
   display: none;
 }
@@ -210,18 +826,10 @@ html.theme-christmas {
     --nav-top-gap: 14px;
   }
 
-  /* Dynamic Island iPhones (safe-area-inset-top >= 54px) need slightly more top clearance below the island */
   html.is-dynamic-island {
     --nav-top-gap: 20px;
   }
 
-  /*
-   * iOS 26/27 Standalone PWA Liquid Glass / Dynamic Island Top Shadow Fix:
-   * A genuine opaque fixed bar spanning exact `env(safe-area-inset-top)` (0px in non-translucent mode,
-   * 47px on Notch, 59–62px on Dynamic Island) in exact `#FDF5F8` tells WebKit's ScrollEdgeEffect engine
-   * that the app renders its own status bar surface, suppressing the automatic top shadow/blur overlay
-   * while blending 100% seamlessly into `.silk-top-veil` (at rest) and `useScrollHeader` (when scrolled).
-   */
   .ios-top-blur-guard {
     display: block;
     position: fixed;
@@ -263,7 +871,6 @@ html.theme-christmas {
     font-family: var(--app-font);
   }
 
-  /* Fullscreen edge-to-edge lock: 100vh in iOS Standalone PWA hits exact physical bottom (0px gap, 0px overflow) */
   #app {
     position: fixed;
     top: 0;
@@ -277,7 +884,7 @@ html.theme-christmas {
     flex-direction: column;
     overflow: hidden;
     background-color: var(--c-page-bg, #F7F7F9);
-    box-shadow: 0 0 60px rgba(24, 24, 27, 0.08);
+    box-shadow: var(--t-app-shadow);
   }
 
   input,
@@ -298,7 +905,6 @@ html.theme-christmas {
     opacity: 1;
   }
 
-  /* Remove ugly native browser spin buttons on number inputs & cancel icons on search inputs */
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -315,12 +921,11 @@ html.theme-christmas {
     display: none;
   }
 
-  /* Prevent jarring WebKit yellow/blue autofill tint */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
     -webkit-text-fill-color: rgb(var(--c-ink)) !important;
-    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--t-autofill-bg) inset !important;
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -346,12 +951,10 @@ html.theme-christmas {
   font-variant-numeric: tabular-nums;
 }
 
-/* Transparent pass-through so Global AmbientSilkBackground shines across every page */
 .silk-mesh-bg {
   background: transparent;
 }
 
-/* Top Navigation Bar: Transparent at rest -> Smoothly fades to full UI pink on scroll */
 .nav-adaptive {
   flex-shrink: 0;
   padding-top: calc(var(--safe-top) + var(--nav-top-gap, 10px));
@@ -359,20 +962,22 @@ html.theme-christmas {
   transition: box-shadow 180ms var(--ios-ease);
 }
 
-/* Clean Standalone Circular Icon Button (Unified 34x34px matching Month Switcher buttons) */
+/* ============================================================
+ * Unified Token-Driven Core Controls (Zero per-theme duplication!)
+ * ============================================================ */
 .icon-btn-white,
 .ios27-icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 9999px;
-  background: #FFFFFF;
-  color: #18181B;
+  background: var(--t-icon-bg);
+  color: var(--t-icon-color);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(24, 24, 27, 0.09);
-  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.05);
+  border: 1px solid var(--t-icon-border);
+  box-shadow: var(--t-icon-shadow);
   transition:
     transform 150ms var(--ios-ease),
     background-color 150ms var(--ios-ease),
@@ -381,17 +986,16 @@ html.theme-christmas {
 .icon-btn-white:active,
 .ios27-icon-btn:active {
   transform: scale(0.90);
-  background: #F4F4F6;
-  color: #18181B;
+  background: var(--t-icon-active-bg);
+  color: var(--t-icon-active-color);
 }
 .icon-btn-white.is-active,
 .ios27-icon-btn.is-active {
-  color: #18181B;
-  background: #F1F2F5;
-  border-color: rgba(24, 24, 27, 0.24);
+  color: var(--t-icon-active-color);
+  background: var(--t-icon-active-bg);
+  border-color: var(--t-icon-active-border);
 }
 
-/* Unified Pill / Primary CTA Button */
 .btn-unified {
   height: 40px;
   padding-left: 16px;
@@ -409,500 +1013,231 @@ html.theme-christmas {
   transform: scale(0.96);
 }
 
-/* Clean White Secondary Pill Button */
 .btn-glass {
-  background: #FFFFFF;
-  color: #18181B;
-  border: 1px solid rgba(24, 24, 27, 0.10);
-  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.04);
+  background: var(--t-icon-bg);
+  color: var(--t-icon-color);
+  border: 1px solid var(--t-icon-border);
+  box-shadow: var(--t-icon-shadow);
 }
 
-/* Primary Action Button (.btn-rose class name retained for full component compatibility) */
-/* Default: Minimal White -> Crisp Charcoal Obsidian Pill */
 .btn-rose {
-  background: linear-gradient(135deg, #27272A 0%, #18181B 100%);
+  background: var(--t-btn-bg);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.34);
+  border: var(--t-btn-border);
+  box-shadow: var(--t-btn-shadow);
 }
 
-/* 🌿 Mint Theme Surface & Control Overrides */
-html.theme-mint #app {
-  box-shadow: 0 0 60px rgba(47, 136, 90, 0.10);
+.card-soft {
+  background: var(--t-card-bg);
+  border: 1px solid var(--t-card-border);
+  border-radius: 22px;
+  box-shadow: var(--t-card-shadow);
 }
-html.theme-mint .btn-rose {
-  background: linear-gradient(135deg, #5CC48C 0%, #3EA66F 100%);
-  color: #FFFFFF;
-  box-shadow:
-    0 8px 20px -6px rgba(62, 166, 111, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26);
-}
-html.theme-mint .icon-btn-white,
-html.theme-mint .ios27-icon-btn {
-  background: #FFFFFF;
-  color: #1E3328;
-  border: 1px solid rgba(78, 179, 124, 0.16);
-  box-shadow: 0 2px 6px rgba(47, 136, 90, 0.06);
-}
-html.theme-mint .icon-btn-white:active,
-html.theme-mint .ios27-icon-btn:active {
-  background: #EAF7EF;
-  color: #2F885A;
-}
-html.theme-mint .icon-btn-white.is-active,
-html.theme-mint .ios27-icon-btn.is-active {
-  color: #2F885A;
-  background: #EAF7EF;
-  border-color: rgba(78, 179, 124, 0.38);
-}
-html.theme-mint .btn-glass {
-  background: #FFFFFF;
-  color: #1E3328;
-  border: 1px solid rgba(78, 179, 124, 0.16);
-  box-shadow: 0 2px 6px rgba(47, 136, 90, 0.05);
-}
-html.theme-mint .card-soft {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(206, 236, 218, 0.85);
-  box-shadow:
-    0 8px 24px -8px rgba(47, 136, 90, 0.08),
-    0 2px 6px -1px rgba(47, 136, 90, 0.03);
-}
-html.theme-mint .card-velvet {
-  background: linear-gradient(145deg, #EEF9F2 0%, #FFFFFF 58%, #F4FBF6 100%);
-  border: 1px solid #D2EEDD;
-  color: #1E3328;
-  box-shadow: 0 8px 24px -8px rgba(47, 136, 90, 0.09);
-}
-html.theme-mint .card-velvet::before {
-  background: radial-gradient(circle, rgba(132, 214, 168, 0.30) 0%, transparent 70%);
-}
-html.theme-mint .input-silk,
-html.theme-mint .input-affix-wrap {
-  background: #F9FDFA;
-  border-color: #D5ECDE;
-  color: #1E3328;
-}
-html.theme-mint .input-silk:hover {
-  border-color: #BBE2CB;
-}
-html.theme-mint .input-silk:focus,
-html.theme-mint .input-silk:focus-within,
-html.theme-mint .input-affix-wrap:focus-within {
-  background: #FFFFFF;
-  border-color: #62C38E;
-  box-shadow: 0 0 0 3px rgba(78, 179, 124, 0.14);
-}
-html.theme-mint .input-search-pill {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: #D5ECDE;
-  color: #1E3328;
-}
-html.theme-mint .input-search-pill:focus {
-  background: #FFFFFF;
-  border-color: #62C38E;
-  box-shadow: 0 0 0 3.5px rgba(78, 179, 124, 0.14);
-}
-html.theme-mint .dock-glass-bar {
-  background: rgba(246, 252, 248, 0.96);
-  border-top: 1px solid rgba(78, 179, 124, 0.14);
-}
-html.theme-mint .skeleton-box {
-  background-color: #E4F2E9;
-}
-html.theme-mint .van-dialog__confirm {
-  color: #2F885A !important;
+html.theme-is-dark .card-soft {
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
 }
 
-/* ☀️ Light Mode Legacy-Hex Neutralization Bridge (ensures ZERO leftover pink anywhere in 极简白) */
-html.theme-light .van-dialog__confirm {
-  color: #18181B !important;
+.card-velvet {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--t-velvet-bg);
+  border: 1px solid var(--t-velvet-border);
+  color: rgb(var(--c-ink));
+  box-shadow: var(--t-card-shadow);
 }
-html.theme-light .bg-\[\#FAF0F3\],
-html.theme-light .bg-\[\#FAF2F5\],
-html.theme-light .bg-\[\#FAF2F5\]\/85,
-html.theme-light .bg-\[\#FAF2F5\]\/80,
-html.theme-light .bg-\[\#FAF4F6\],
-html.theme-light .bg-\[\#FAF5F7\],
-html.theme-light .bg-\[\#F8EAEF\],
-html.theme-light .bg-\[\#F8E7EE\],
-html.theme-light .bg-\[\#FCFAFB\],
-html.theme-light .bg-\[\#FCF7F9\],
-html.theme-light .bg-\[\#FCF8F9\],
-html.theme-light .bg-\[\#FDF8FA\],
-html.theme-light .bg-\[\#FDF5F8\],
-html.theme-light .bg-\[\#F5F2F4\],
-html.theme-light .bg-\[\#F6F3F4\],
-html.theme-light .bg-\[\#EFE0E5\],
-html.theme-light .bg-\[\#ECE0E5\],
-html.theme-light .bg-\[\#F3EEF0\] {
-  background-color: #F2F3F6 !important;
-}
-html.theme-light .bg-\[\#F0CDD7\],
-html.theme-light .bg-\[\#ECC8D2\] {
-  background-color: #27272A !important;
-}
-html.theme-light .from-\[\#FBF0F4\],
-html.theme-light .from-\[\#FBF2F5\],
-html.theme-light .from-\[\#FAF1F4\] {
-  --tw-gradient-from: #F3F4F7 var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgb(243 244 247 / 0) var(--tw-gradient-to-position) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
-}
-html.theme-light .to-\[\#F6E4EA\],
-html.theme-light .to-\[\#F7E8EC\],
-html.theme-light .to-\[\#F5E6EB\] {
-  --tw-gradient-to: #E8EAEF var(--tw-gradient-to-position) !important;
-}
-html.theme-light .border-\[\#F1E1E7\]\/75,
-html.theme-light .border-\[\#F4ECEF\],
-html.theme-light .border-\[\#F4EAEF\],
-html.theme-light .border-\[\#F4E8EC\],
-html.theme-light .border-\[\#F2E2E8\],
-html.theme-light .border-\[\#F3E6EB\],
-html.theme-light .border-\[\#EFE2E6\],
-html.theme-light .border-\[\#EFE1E7\],
-html.theme-light .border-\[\#EFE3E8\]\/80,
-html.theme-light .border-\[\#F0DCE3\],
-html.theme-light .border-\[\#F0DFE5\],
-html.theme-light .border-\[\#F2DCE4\],
-html.theme-light .border-\[\#DEC8D0\],
-html.theme-light .border-\[\#E2CCD4\],
-html.theme-light .border-\[\#E5CED6\],
-html.theme-light .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
-html.theme-light .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #E6E7EC !important;
-}
-html.theme-light .text-\[\#7D636D\],
-html.theme-light .text-\[\#8E7B82\],
-html.theme-light .text-\[\#8C7E84\],
-html.theme-light .text-\[\#A69A9F\],
-html.theme-light .text-\[\#AD97A0\],
-html.theme-light .text-\[\#66555C\],
-html.theme-light .text-\[\#9A7481\],
-html.theme-light .text-\[\#9B7380\],
-html.theme-light .text-\[\#9B7280\],
-html.theme-light .text-\[\#B69BA4\] {
-  color: #63636D !important;
-}
-html.theme-light .text-\[\#AD7485\],
-html.theme-light .text-\[\#A46B7D\],
-html.theme-light .text-\[\#A86E7E\],
-html.theme-light .text-\[\#B07283\],
-html.theme-light .text-\[\#C28D9D\],
-html.theme-light .text-\[\#9A5B6E\],
-html.theme-light .text-\[\#B8637D\],
-html.theme-light .text-\[\#C98A9D\] {
-  color: #27272A !important;
+.card-velvet::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -20%;
+  width: 210px;
+  height: 210px;
+  border-radius: 999px;
+  background: var(--t-velvet-orb);
+  pointer-events: none;
 }
 
-/* 🌿 Mint Mode Legacy-Hex Neutralization Bridge (ensures ZERO leftover pink anywhere in 嫩绿清风) */
-html.theme-mint .bg-\[\#FAF0F3\],
-html.theme-mint .bg-\[\#FAF2F5\],
-html.theme-mint .bg-\[\#FAF2F5\]\/85,
-html.theme-mint .bg-\[\#FAF2F5\]\/80,
-html.theme-mint .bg-\[\#FAF4F6\],
-html.theme-mint .bg-\[\#FAF5F7\],
-html.theme-mint .bg-\[\#F8EAEF\],
-html.theme-mint .bg-\[\#F8E7EE\],
-html.theme-mint .bg-\[\#FCFAFB\],
-html.theme-mint .bg-\[\#FCF7F9\],
-html.theme-mint .bg-\[\#FCF8F9\],
-html.theme-mint .bg-\[\#FDF8FA\],
-html.theme-mint .bg-\[\#FDF5F8\],
-html.theme-mint .bg-\[\#F5F2F4\],
-html.theme-mint .bg-\[\#F6F3F4\],
-html.theme-mint .bg-\[\#EFE0E5\],
-html.theme-mint .bg-\[\#ECE0E5\],
-html.theme-mint .bg-\[\#F3EEF0\] {
-  background-color: #EAF7EF !important;
+.input-silk {
+  background: var(--t-input-bg);
+  border: 1px solid var(--t-input-border);
+  border-radius: 11px;
+  color: rgb(var(--c-ink));
+  font-size: 14px;
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.02);
+  transition:
+    border-color 200ms var(--ios-ease),
+    background-color 200ms var(--ios-ease),
+    box-shadow 200ms var(--ios-ease);
 }
-html.theme-mint .bg-\[\#F0CDD7\],
-html.theme-mint .bg-\[\#ECC8D2\] {
-  background-color: #4EB37C !important;
+.input-silk:hover {
+  border-color: var(--t-input-hover-border);
 }
-html.theme-mint .from-\[\#FBF0F4\],
-html.theme-mint .from-\[\#FBF2F5\],
-html.theme-mint .from-\[\#FAF1F4\] {
-  --tw-gradient-from: #E8F7EE var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgb(232 247 238 / 0) var(--tw-gradient-to-position) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+.input-silk:focus,
+.input-silk:focus-within {
+  outline: none;
+  background: var(--t-input-focus-bg);
+  border-color: var(--t-input-focus-border);
+  box-shadow: 0 0 0 3px var(--t-input-focus-ring);
 }
-html.theme-mint .to-\[\#F6E4EA\],
-html.theme-mint .to-\[\#F7E8EC\],
-html.theme-mint .to-\[\#F5E6EB\] {
-  --tw-gradient-to: #D4EEDD var(--tw-gradient-to-position) !important;
+
+.input-search-pill {
+  background: var(--t-search-bg);
+  border: 1px solid var(--t-input-border);
+  border-radius: 9999px;
+  color: rgb(var(--c-ink));
+  font-size: 13.5px;
+  box-shadow: 0 2px 10px -3px rgba(0, 0, 0, 0.06);
+  transition:
+    border-color 200ms var(--ios-ease),
+    background-color 200ms var(--ios-ease),
+    box-shadow 200ms var(--ios-ease);
 }
-html.theme-mint .border-\[\#F1E1E7\]\/75,
-html.theme-mint .border-\[\#F4ECEF\],
-html.theme-mint .border-\[\#F4EAEF\],
-html.theme-mint .border-\[\#F4E8EC\],
-html.theme-mint .border-\[\#F2E2E8\],
-html.theme-mint .border-\[\#F3E6EB\],
-html.theme-mint .border-\[\#EFE2E6\],
-html.theme-mint .border-\[\#EFE1E7\],
-html.theme-mint .border-\[\#EFE3E8\]\/80,
-html.theme-mint .border-\[\#F0DCE3\],
-html.theme-mint .border-\[\#F0DFE5\],
-html.theme-mint .border-\[\#F2DCE4\],
-html.theme-mint .border-\[\#DEC8D0\],
-html.theme-mint .border-\[\#E2CCD4\],
-html.theme-mint .border-\[\#E5CED6\],
-html.theme-mint .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
-html.theme-mint .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #D6ECDF !important;
+.input-search-pill:focus {
+  outline: none;
+  background: var(--t-input-focus-bg);
+  border-color: var(--t-input-focus-border);
+  box-shadow: 0 0 0 3.5px var(--t-input-focus-ring);
 }
-html.theme-mint .text-\[\#7D636D\],
-html.theme-mint .text-\[\#8E7B82\],
-html.theme-mint .text-\[\#8C7E84\],
-html.theme-mint .text-\[\#A69A9F\],
-html.theme-mint .text-\[\#AD97A0\],
-html.theme-mint .text-\[\#66555C\],
-html.theme-mint .text-\[\#9A7481\],
-html.theme-mint .text-\[\#9B7380\],
-html.theme-mint .text-\[\#9B7280\],
-html.theme-mint .text-\[\#B69BA4\] {
-  color: #526E5F !important;
+
+.input-affix-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--t-input-bg);
+  border: 1px solid var(--t-input-border);
+  border-radius: 11px;
+  padding: 0 12px;
+  height: 42px;
+  transition:
+    border-color 200ms var(--ios-ease),
+    background-color 200ms var(--ios-ease),
+    box-shadow 200ms var(--ios-ease);
 }
-html.theme-mint .text-\[\#AD7485\],
-html.theme-mint .text-\[\#A46B7D\],
-html.theme-mint .text-\[\#A86E7E\],
-html.theme-mint .text-\[\#B07283\],
-html.theme-mint .text-\[\#C28D9D\],
-html.theme-mint .text-\[\#9A5B6E\],
-html.theme-mint .text-\[\#B8637D\],
-html.theme-mint .text-\[\#C98A9D\] {
-  color: #2F885A !important;
+.input-affix-wrap:focus-within {
+  background: var(--t-input-focus-bg);
+  border-color: var(--t-input-focus-border);
+  box-shadow: 0 0 0 3px var(--t-input-focus-ring);
+}
+.input-affix-wrap > input {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  outline: none;
+}
+.input-affix-unit {
+  font-size: 12.5px;
+  color: rgb(var(--c-ink-muted));
+  font-weight: 500;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.van-dialog__confirm {
+  color: var(--t-dialog-confirm) !important;
 }
 
 /* ============================================================
- * Shared Dark-Surface Overrides (Covers BOTH 🌙 Obsidian Dark & 🎄 Midnight Christmas)
+ * Universal Light-Surface Legacy-Hex Neutralization Bridge
+ * (Covers ALL 6 Light Themes: light, mint, oatmeal, ocean, lavender, butter)
+ * Ensures ZERO old pink hexes ever leak on ANY page!
  * ============================================================ */
-html.theme-is-dark body,
-html.theme-is-dark #app {
-  color: rgb(var(--c-ink));
-  box-shadow: 0 0 70px rgba(0, 0, 0, 0.58);
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FAF0F3\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FAF2F5\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FAF2F5\]\/85,
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FAF2F5\]\/80,
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FAF4F6\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FAF5F7\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#F8EAEF\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#F8E7EE\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FCFAFB\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FCF7F9\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FCF8F9\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FDF8FA\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#FDF5F8\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#F5F2F4\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#F6F3F4\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#EFE0E5\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#ECE0E5\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#F3EEF0\] {
+  background-color: var(--t-legacy-soft-bg) !important;
 }
-html.theme-is-dark input,
-html.theme-is-dark textarea,
-html.theme-is-dark select {
-  color: rgb(var(--c-ink));
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#F0CDD7\],
+html:not(.theme-is-dark):not(.admin-mode) .bg-\[\#ECC8D2\] {
+  background-color: var(--t-legacy-bar-bg) !important;
 }
-html.theme-is-dark input::placeholder,
-html.theme-is-dark textarea::placeholder {
-  color: #787E92;
+html:not(.theme-is-dark):not(.admin-mode) .from-\[\#FBF0F4\],
+html:not(.theme-is-dark):not(.admin-mode) .from-\[\#FBF2F5\],
+html:not(.theme-is-dark):not(.admin-mode) .from-\[\#FAF1F4\] {
+  --tw-gradient-from: var(--t-legacy-grad-from) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: transparent var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
-html.theme-is-dark input:-webkit-autofill,
-html.theme-is-dark input:-webkit-autofill:hover,
-html.theme-is-dark input:-webkit-autofill:focus {
-  -webkit-text-fill-color: rgb(var(--c-ink)) !important;
-  -webkit-box-shadow: 0 0 0 1000px #161822 inset !important;
+html:not(.theme-is-dark):not(.admin-mode) .to-\[\#F6E4EA\],
+html:not(.theme-is-dark):not(.admin-mode) .to-\[\#F7E8EC\],
+html:not(.theme-is-dark):not(.admin-mode) .to-\[\#F5E6EB\] {
+  --tw-gradient-to: var(--t-legacy-grad-to) var(--tw-gradient-to-position) !important;
 }
-
-/* 🌙 Obsidian Dark Specific Surfaces */
-html.theme-dark .btn-rose {
-  background: linear-gradient(135deg, #4B5063 0%, #323645 100%);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 8px 20px -6px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F1E1E7\]\/75,
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F4ECEF\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F4EAEF\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F4E8EC\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F2E2E8\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F3E6EB\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#EFE2E6\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#EFE1E7\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#EFE3E8\]\/80,
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F0DCE3\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F0DFE5\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#F2DCE4\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#DEC8D0\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#E2CCD4\],
+html:not(.theme-is-dark):not(.admin-mode) .border-\[\#E5CED6\],
+html:not(.theme-is-dark):not(.admin-mode) .divide-\[\#F6EEF1\] > :not([hidden]) ~ :not([hidden]),
+html:not(.theme-is-dark):not(.admin-mode) .divide-\[\#EAD8DE\]\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--t-legacy-border) !important;
 }
-html.theme-dark .card-soft {
-  background: rgba(21, 23, 31, 0.88);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    0 14px 32px -12px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#7D636D\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#8E7B82\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#8C7E84\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#A69A9F\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#AD97A0\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#66555C\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#9A7481\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#9B7380\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#9B7280\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#B69BA4\] {
+  color: var(--t-legacy-muted) !important;
 }
-html.theme-dark .card-velvet {
-  background: linear-gradient(148deg, #191C26 0%, #12141C 60%, #1B1E29 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #F4F4F7;
-  box-shadow:
-    0 16px 36px -14px rgba(0, 0, 0, 0.60),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-html.theme-dark .card-velvet::before {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
-}
-html.theme-dark .icon-btn-white,
-html.theme-dark .ios27-icon-btn {
-  background: rgba(28, 31, 42, 0.92);
-  color: #F4F4F7;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
-}
-html.theme-dark .icon-btn-white:active,
-html.theme-dark .ios27-icon-btn:active {
-  background: rgba(42, 46, 62, 0.95);
-  color: #FFFFFF;
-}
-html.theme-dark .icon-btn-white.is-active,
-html.theme-dark .ios27-icon-btn.is-active {
-  color: #FFFFFF;
-  background: rgba(54, 58, 76, 0.96);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-html.theme-dark .btn-glass {
-  background: rgba(28, 31, 42, 0.90);
-  color: #F4F4F7;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30);
-}
-html.theme-dark .input-silk,
-html.theme-dark .input-affix-wrap {
-  background: #13151D;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #F4F4F7;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-html.theme-dark .input-silk:focus,
-html.theme-dark .input-silk:focus-within,
-html.theme-dark .input-affix-wrap:focus-within {
-  background: #181B25;
-  border-color: rgba(255, 255, 255, 0.36);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
-}
-html.theme-dark .input-search-pill {
-  background: rgba(22, 25, 34, 0.92);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #F4F4F7;
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.38);
-}
-html.theme-dark .input-search-pill:focus {
-  background: #1B1E2A;
-  border-color: rgba(255, 255, 255, 0.36);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
-}
-html.theme-dark .dock-glass-bar {
-  background: rgba(11, 12, 16, 0.94);
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
-}
-html.theme-dark .sheet-grabber {
-  background: rgba(255, 255, 255, 0.24);
-}
-html.theme-dark .skeleton-box {
-  background-color: #1E212D;
-}
-html.theme-dark .skeleton-box::after {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0) 100%);
-}
-html.theme-dark .van-dialog__confirm {
-  color: #E6E9F2 !important;
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#AD7485\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#A46B7D\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#A86E7E\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#B07283\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#C28D9D\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#9A5B6E\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#B8637D\],
+html:not(.theme-is-dark):not(.admin-mode) .text-\[\#C98A9D\] {
+  color: var(--t-legacy-accent) !important;
 }
 
-/* 🎄 Christmas Specific Surfaces (Layered on top of html.theme-is-dark) */
-html.theme-christmas .btn-rose {
-  background: linear-gradient(135deg, #E25B72 0%, #C23850 58%, #9D243A 100%);
-  box-shadow:
-    0 8px 20px -6px rgba(218, 72, 98, 0.52),
-    inset 0 1px 0 rgba(255, 232, 198, 0.35);
-}
-html.theme-christmas input,
-html.theme-christmas textarea,
-html.theme-christmas select {
-  caret-color: #EBBF7C;
-}
-html.theme-christmas .card-soft {
-  background: rgba(30, 36, 51, 0.84);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(235, 191, 124, 0.16);
-  box-shadow:
-    0 14px 32px -12px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 244, 224, 0.08);
-}
-html.theme-christmas .card-velvet {
-  background: linear-gradient(148deg, #1E2434 0%, #171C28 58%, #211D2B 100%);
-  border: 1px solid rgba(235, 191, 124, 0.24);
-  color: #F5EFE8;
-  box-shadow:
-    0 16px 36px -14px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 238, 204, 0.12);
-}
-html.theme-christmas .card-velvet::before {
-  background: radial-gradient(circle, rgba(235, 191, 124, 0.22) 0%, transparent 70%);
-}
-html.theme-christmas .icon-btn-white,
-html.theme-christmas .ios27-icon-btn {
-  background: rgba(36, 43, 60, 0.9);
-  color: #F3EAE0;
-  border: 1px solid rgba(235, 191, 124, 0.2);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-}
-html.theme-christmas .icon-btn-white:active,
-html.theme-christmas .ios27-icon-btn:active {
-  background: rgba(54, 42, 58, 0.95);
-  color: #F0C686;
-}
-html.theme-christmas .icon-btn-white.is-active,
-html.theme-christmas .ios27-icon-btn.is-active {
-  color: #F0C686;
-  background: rgba(58, 42, 52, 0.94);
-  border-color: rgba(235, 191, 124, 0.42);
-}
-html.theme-christmas .btn-glass {
-  background: rgba(36, 43, 60, 0.88);
-  color: #F5EFE8;
-  border: 1px solid rgba(235, 191, 124, 0.2);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
-}
-html.theme-christmas .input-silk,
-html.theme-christmas .input-affix-wrap {
-  background: #181D29;
-  border-color: rgba(235, 191, 124, 0.2);
-  color: #F5EFE8;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-html.theme-christmas .input-silk:focus,
-html.theme-christmas .input-silk:focus-within,
-html.theme-christmas .input-affix-wrap:focus-within {
-  background: #1F2536;
-  border-color: rgba(235, 191, 124, 0.55);
-  box-shadow: 0 0 0 3px rgba(235, 191, 124, 0.14);
-}
-html.theme-christmas .input-search-pill {
-  background: rgba(30, 36, 51, 0.9);
-  border-color: rgba(235, 191, 124, 0.18);
-  color: #F5EFE8;
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.32);
-}
-html.theme-christmas .input-search-pill:focus {
-  background: #232A3C;
-  border-color: rgba(235, 191, 124, 0.52);
-  box-shadow: 0 0 0 3px rgba(235, 191, 124, 0.14);
-}
-html.theme-christmas .dock-glass-bar {
-  background: rgba(21, 25, 35, 0.94);
-  border-top: 1px solid rgba(235, 191, 124, 0.16);
-}
-html.theme-christmas .sheet-grabber {
-  background: rgba(235, 191, 124, 0.35);
-}
-html.theme-christmas .skeleton-box {
-  background-color: #252C3E;
-}
-html.theme-christmas .skeleton-box::after {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(235, 191, 124, 0.12) 50%, rgba(255, 255, 255, 0) 100%);
-}
-html.theme-christmas .van-dialog__confirm {
-  color: #F0C686 !important;
-}
-
-/* Shared Dark Compatibility Bridge (Covers BOTH 🌙 Obsidian Dark & 🎄 Midnight Christmas) */
+/* ============================================================
+ * Universal Dark-Surface Compatibility Bridge
+ * (Covers ALL 4 Dark Themes: dark, forest, christmas, cny)
+ * ============================================================ */
 html.theme-is-dark select option {
-  background-color: #171A24;
+  background-color: var(--t-popup-bg);
   color: rgb(var(--c-ink));
 }
 html.theme-is-dark .van-popup {
-  background-color: #171A24 !important;
+  background-color: var(--t-popup-bg) !important;
   color: rgb(var(--c-ink));
   border-top: 1px solid var(--van-border-color);
 }
 html.theme-is-dark .van-dialog {
-  background-color: #181B26 !important;
+  background-color: var(--t-dialog-bg) !important;
   border: 1px solid var(--van-border-color);
 }
 html.theme-is-dark .van-dialog__header {
@@ -913,7 +1248,7 @@ html.theme-is-dark .van-dialog__message {
 }
 html.theme-is-dark .van-dialog__cancel,
 html.theme-is-dark .van-dialog__confirm {
-  background-color: #181B26 !important;
+  background-color: var(--t-dialog-bg) !important;
 }
 html.theme-is-dark .van-dialog__cancel {
   color: rgb(var(--c-ink-secondary)) !important;
@@ -932,7 +1267,7 @@ html.theme-is-dark .van-overlay {
 html.theme-is-dark .\!bg-white,
 html.theme-is-dark .input-silk.\!bg-white,
 html.theme-is-dark .input-affix-wrap.\!bg-white {
-  background-color: #141720 !important;
+  background-color: var(--t-input-bg) !important;
 }
 html.theme-is-dark .bg-white,
 html.theme-is-dark .bg-white\/95,
@@ -941,7 +1276,7 @@ html.theme-is-dark .bg-white\/90,
 html.theme-is-dark .bg-white\/85,
 html.theme-is-dark .bg-white\/80,
 html.theme-is-dark .bg-white\/55 {
-  background-color: rgba(26, 29, 40, 0.90) !important;
+  background-color: var(--t-dark-card-fill) !important;
 }
 html.theme-is-dark .bg-\[\#FAF0F3\],
 html.theme-is-dark .bg-\[\#FAF2F5\],
@@ -970,51 +1305,34 @@ html.theme-is-dark .bg-\[\#FBF1E3\],
 html.theme-is-dark .bg-\[\#F3EEF0\],
 html.theme-is-dark .bg-\[\#FEF3C7\],
 html.theme-is-dark .bg-zinc-100 {
-  background-color: rgba(36, 40, 54, 0.88) !important;
+  background-color: var(--t-dark-soft-fill) !important;
 }
-/* Nested cards inside dark sheets/trays get subtle elevation contrast */
 html.theme-is-dark .bg-\[\#FAF5F7\] .bg-white {
-  background-color: rgba(20, 23, 32, 0.94) !important;
+  background-color: var(--t-dark-nested-fill) !important;
   border: 1px solid var(--van-border-color);
 }
 html.theme-is-dark .bg-\[\#EBE5E8\],
 html.theme-is-dark .bg-\[\#EDE6E9\] {
-  background-color: #4A5064 !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
 }
-html.theme-dark .bg-\[\#F0CDD7\],
-html.theme-dark .bg-\[\#ECC8D2\] {
-  background-color: #52586A !important;
-}
-html.theme-christmas .bg-\[\#F0CDD7\],
-html.theme-christmas .bg-\[\#ECC8D2\] {
-  background-color: #DA586E !important;
+html.theme-is-dark .bg-\[\#F0CDD7\],
+html.theme-is-dark .bg-\[\#ECC8D2\] {
+  background-color: var(--t-legacy-bar-bg) !important;
 }
 html.theme-is-dark .bg-\[\#EFE0D5\] {
   background-color: #EBBF7C !important;
 }
-html.theme-dark .from-\[\#FBF0F4\],
-html.theme-dark .from-\[\#FBF2F5\],
-html.theme-dark .from-\[\#FAF1F4\] {
-  --tw-gradient-from: #222634 var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgb(34 38 52 / 0) var(--tw-gradient-to-position) !important;
+html.theme-is-dark .from-\[\#FBF0F4\],
+html.theme-is-dark .from-\[\#FBF2F5\],
+html.theme-is-dark .from-\[\#FAF1F4\] {
+  --tw-gradient-from: var(--t-legacy-grad-from) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: transparent var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
-html.theme-dark .to-\[\#F6E4EA\],
-html.theme-dark .to-\[\#F7E8EC\],
-html.theme-dark .to-\[\#F5E6EB\] {
-  --tw-gradient-to: #191C26 var(--tw-gradient-to-position) !important;
-}
-html.theme-christmas .from-\[\#FBF0F4\],
-html.theme-christmas .from-\[\#FBF2F5\],
-html.theme-christmas .from-\[\#FAF1F4\] {
-  --tw-gradient-from: #38283B var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgb(56 40 59 / 0) var(--tw-gradient-to-position) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
-}
-html.theme-christmas .to-\[\#F6E4EA\],
-html.theme-christmas .to-\[\#F7E8EC\],
-html.theme-christmas .to-\[\#F5E6EB\] {
-  --tw-gradient-to: #262235 var(--tw-gradient-to-position) !important;
+html.theme-is-dark .to-\[\#F6E4EA\],
+html.theme-is-dark .to-\[\#F7E8EC\],
+html.theme-is-dark .to-\[\#F5E6EB\] {
+  --tw-gradient-to: var(--t-legacy-grad-to) var(--tw-gradient-to-position) !important;
 }
 html.theme-is-dark .border-white\/95,
 html.theme-is-dark .border-\[\#F1E1E7\]\/75,
@@ -1047,27 +1365,17 @@ html.theme-is-dark .text-\[\#9B7380\],
 html.theme-is-dark .text-\[\#9B7280\],
 html.theme-is-dark .text-\[\#B69BA4\],
 html.theme-is-dark .text-zinc-500 {
-  color: #A8AEB9 !important;
+  color: rgb(var(--c-ink-secondary)) !important;
 }
-html.theme-dark .text-\[\#AD7485\],
-html.theme-dark .text-\[\#A46B7D\],
-html.theme-dark .text-\[\#A86E7E\],
-html.theme-dark .text-\[\#B07283\],
-html.theme-dark .text-\[\#C28D9D\],
-html.theme-dark .text-\[\#9A5B6E\],
-html.theme-dark .text-\[\#B8637D\],
-html.theme-dark .text-\[\#C98A9D\] {
-  color: #E4E6EE !important;
-}
-html.theme-christmas .text-\[\#AD7485\],
-html.theme-christmas .text-\[\#A46B7D\],
-html.theme-christmas .text-\[\#A86E7E\],
-html.theme-christmas .text-\[\#B07283\],
-html.theme-christmas .text-\[\#C28D9D\],
-html.theme-christmas .text-\[\#9A5B6E\],
-html.theme-christmas .text-\[\#B8637D\],
-html.theme-christmas .text-\[\#C98A9D\] {
-  color: #F0C686 !important;
+html.theme-is-dark .text-\[\#AD7485\],
+html.theme-is-dark .text-\[\#A46B7D\],
+html.theme-is-dark .text-\[\#A86E7E\],
+html.theme-is-dark .text-\[\#B07283\],
+html.theme-is-dark .text-\[\#C28D9D\],
+html.theme-is-dark .text-\[\#9A5B6E\],
+html.theme-is-dark .text-\[\#B8637D\],
+html.theme-is-dark .text-\[\#C98A9D\] {
+  color: var(--t-legacy-accent) !important;
 }
 html.theme-is-dark .text-\[\#AA8B77\],
 html.theme-is-dark .text-\[\#BA6642\],
@@ -1087,7 +1395,6 @@ html.theme-is-dark .text-\[\#5B9BD5\] {
 html.theme-is-dark .text-\[\#E5484D\] {
   color: #FF7B89 !important;
 }
-/* Restore explicit white text inside bright badges/buttons */
 html.theme-is-dark .text-white {
   color: #FFFFFF !important;
 }
@@ -1102,7 +1409,6 @@ html.theme-is-dark .text-white {
   overscroll-behavior-y: contain;
 }
 
-/* Smooth inner scroll room when soft keyboard overlays bottom of screen (page shell never moves) */
 html.kb-open .scroll-pane {
   padding-bottom: calc(28px + var(--kb-height, 0px)) !important;
 }
@@ -1111,14 +1417,13 @@ html.kb-open .van-popup--bottom {
   padding-bottom: var(--kb-height, 0px);
 }
 
-/* Docked Bottom Navigation / Sticky Footer Bar (Flush right down to physical bottom) */
 .dock-glass-bar {
   position: relative;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--t-dock-bg);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-top: 1px solid rgba(24, 24, 27, 0.08);
+  border-top: 1px solid var(--t-dock-border);
   padding-bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) * 0.55));
   z-index: 30;
 }
@@ -1130,126 +1435,6 @@ html.kb-open .van-popup--bottom {
   padding-bottom: max(18px, calc(var(--safe-bottom) + 8px)) !important;
 }
 
-/* Pearl Surface Card */
-.card-soft {
-  background: rgba(255, 255, 255, 0.90);
-  border: 1px solid rgba(228, 228, 231, 0.88);
-  border-radius: 22px;
-  box-shadow:
-    0 8px 24px -8px rgba(24, 24, 27, 0.06),
-    0 2px 6px -1px rgba(24, 24, 27, 0.03);
-}
-
-/* Soft Pearl-Silver Hero Card (Finance & Highlights) */
-.card-velvet {
-  position: relative;
-  overflow: hidden;
-  border-radius: 24px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #F7F7FA 58%, #F1F2F6 100%);
-  border: 1px solid #E4E4E7;
-  color: #18181B;
-  box-shadow: 0 8px 24px -8px rgba(24, 24, 27, 0.06);
-}
-.card-velvet::before {
-  content: '';
-  position: absolute;
-  top: -40%;
-  right: -20%;
-  width: 210px;
-  height: 210px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(228, 228, 236, 0.45) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-/* Refined Porcelain Input System */
-.input-silk {
-  background: #FAFAFB;
-  border: 1px solid #E4E4E7;
-  border-radius: 11px;
-  color: #18181B;
-  font-size: 14px;
-  box-shadow: inset 0 1px 1.5px rgba(24, 24, 27, 0.02);
-  transition:
-    border-color 200ms var(--ios-ease),
-    background-color 200ms var(--ios-ease),
-    box-shadow 200ms var(--ios-ease);
-}
-.input-silk:hover {
-  border-color: #D4D4D8;
-}
-.input-silk:focus,
-.input-silk:focus-within {
-  outline: none;
-  background: #FFFFFF;
-  border-color: #71717A;
-  box-shadow:
-    0 0 0 3px rgba(24, 24, 27, 0.08),
-    0 2px 8px rgba(24, 24, 27, 0.04);
-}
-
-/* Search Pill Input in Adaptive Headers */
-.input-search-pill {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #E4E4E7;
-  border-radius: 9999px;
-  color: #18181B;
-  font-size: 13.5px;
-  box-shadow: 0 2px 10px -3px rgba(24, 24, 27, 0.05);
-  transition:
-    border-color 200ms var(--ios-ease),
-    background-color 200ms var(--ios-ease),
-    box-shadow 200ms var(--ios-ease);
-}
-.input-search-pill:focus {
-  outline: none;
-  background: #FFFFFF;
-  border-color: #71717A;
-  box-shadow:
-    0 0 0 3.5px rgba(24, 24, 27, 0.08),
-    0 3px 10px -2px rgba(24, 24, 27, 0.06);
-}
-
-/* Composite Input Wrapper with Prefix/Suffix Unit (e.g., ¥ or 分钟) */
-.input-affix-wrap {
-  display: flex;
-  align-items: center;
-  background: #FAFAFB;
-  border: 1px solid #E4E4E7;
-  border-radius: 11px;
-  padding: 0 12px;
-  height: 42px;
-  box-shadow: inset 0 1px 1.5px rgba(24, 24, 27, 0.02);
-  transition:
-    border-color 200ms var(--ios-ease),
-    background-color 200ms var(--ios-ease),
-    box-shadow 200ms var(--ios-ease);
-}
-.input-affix-wrap:focus-within {
-  background: #FFFFFF;
-  border-color: #71717A;
-  box-shadow:
-    0 0 0 3px rgba(24, 24, 27, 0.08),
-    0 2px 8px rgba(24, 24, 27, 0.04);
-}
-.input-affix-wrap > input {
-  flex: 1 1 0%;
-  min-width: 0;
-  height: 100%;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  outline: none;
-}
-.input-affix-unit {
-  font-size: 12.5px;
-  color: rgb(var(--c-ink-muted));
-  font-weight: 500;
-  flex-shrink: 0;
-  user-select: none;
-}
-
-/* Remove `will-change: transform` from generic `.pressable` so lists & 126 calendar cells don't allocate excess GPU textures */
 .pressable {
   transition: transform 160ms var(--ios-ease), opacity 160ms var(--ios-ease);
 }
@@ -1261,15 +1446,9 @@ html.kb-open .van-popup--bottom {
   animation: springPop 260ms var(--spring-ease);
 }
 @keyframes springPop {
-  0% {
-    transform: scale(0.90);
-  }
-  60% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(0.90); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
 }
 
 .stagger-item {
@@ -1277,21 +1456,15 @@ html.kb-open .van-popup--bottom {
   animation-delay: calc(var(--stagger, 0) * 28ms);
 }
 @keyframes cardCascade {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .sheet-grabber {
   width: 38px;
   height: 4px;
   border-radius: 999px;
-  background: rgba(113, 113, 122, 0.28);
+  background: var(--t-grabber);
   margin: 0 auto 14px;
 }
 
@@ -1308,7 +1481,6 @@ html.kb-open .van-popup--bottom {
   transform: translate3d(0, -4px, 0);
 }
 
-/* Zero-Flash Overlay Dissolve: Skeleton sits 1:1 on top and gently fades out without any blank frame */
 .skeleton-dissolve-enter-active {
   transition: opacity 120ms ease-out;
 }
@@ -1333,7 +1505,7 @@ html.kb-open .van-popup--bottom {
 .skeleton-box {
   position: relative;
   overflow: hidden;
-  background-color: #ECEEF2;
+  background-color: var(--t-skeleton-bg);
   border-radius: 14px;
 }
 .skeleton-box::after {
@@ -1344,16 +1516,14 @@ html.kb-open .van-popup--bottom {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.72) 50%,
+    var(--t-skeleton-sheen) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   animation: shimmer 1.45s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 @keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
+  100% { transform: translateX(100%); }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -1366,7 +1536,6 @@ html.kb-open .van-popup--bottom {
 
 /* ============================================================
  * Super Admin Console (/admin/*) — Desktop shadcn/ui Mode
- * Completely isolated from mobile H5/PWA layout & pink theme
  * ============================================================ */
 html.admin-mode,
 html.admin-mode body {

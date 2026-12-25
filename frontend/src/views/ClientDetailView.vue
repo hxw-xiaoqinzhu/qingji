@@ -51,11 +51,22 @@
               style="background: linear-gradient(96deg, rgba(23,28,40,0.96) 0%, rgba(23,28,40,0.84) 58%, rgba(23,28,40,0.32) 100%);"
             />
           </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/night-vanity-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-42"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(96deg, rgba(31,17,20,0.96) 0%, rgba(31,17,20,0.84) 58%, rgba(31,17,20,0.30) 100%);"
+            />
+          </template>
           <div class="relative z-10">
             <div class="flex items-center gap-3.5">
               <div
                 class="w-14 h-14 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center text-[22px] font-semibold shrink-0 border-2 shadow-sm"
-                :class="ui.isChristmas ? 'border-[#EBBF7C]/45' : 'border-white'"
+                :class="ui.isDarkSurface ? 'border-brand-deep/40' : 'border-white'"
               >
                 {{ client.name.slice(0, 1) }}
               </div>

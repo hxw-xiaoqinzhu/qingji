@@ -4,10 +4,7 @@
     position="bottom"
     round
     teleport="body"
-    :style="{
-      maxHeight: '94vh',
-      backgroundColor: posterTheme === 'christmas' ? '#161B26' : posterTheme === 'dark' ? '#11131A' : posterTheme === 'mint' ? '#F3FAF5' : '#F7F7F9',
-    }"
+    :style="{ maxHeight: '94vh', backgroundColor: activePosterCfg.popupBg }"
     @update:show="emit('update:show', $event)"
   >
     <div class="p-5 pb-safe-sheet flex flex-col max-h-[92vh]">
@@ -24,40 +21,26 @@
 
       <!-- Compact Controls: Theme Style + Hide Revenue Toggle -->
       <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
-        <div class="inline-flex bg-white p-0.5 rounded-full text-[11px] border border-brand/15">
+        <div class="inline-flex bg-white p-0.5 rounded-full text-[11px] border border-brand/15 overflow-x-auto no-scrollbar">
           <button
+            v-for="tab in quickPosterTabs"
+            :key="tab.id"
             type="button"
-            class="px-2.5 py-1 rounded-full font-medium transition-colors"
-            :class="posterTheme === 'light' ? 'bg-[#18181B] text-white' : 'text-ink-secondary'"
-            @click="switchPosterTheme('light')"
+            class="px-2.5 py-1 rounded-full font-medium transition-colors whitespace-nowrap"
+            :class="posterTheme === tab.id ? 'btn-rose text-white' : 'text-ink-secondary'"
+            @click="switchPosterTheme(tab.id)"
           >
-            ☀️ 极简白
-          </button>
-          <button
-            type="button"
-            class="px-2.5 py-1 rounded-full font-medium transition-colors"
-            :class="posterTheme === 'mint' ? 'bg-[#3EA66F] text-white' : 'text-ink-secondary'"
-            @click="switchPosterTheme('mint')"
-          >
-            🌿 嫩绿
-          </button>
-          <button
-            type="button"
-            class="px-2.5 py-1 rounded-full font-medium transition-colors"
-            :class="posterTheme === 'christmas' ? 'bg-[#C64C60] text-white' : 'text-ink-secondary'"
-            @click="switchPosterTheme('christmas')"
-          >
-            🎄 圣诞
+            {{ tab.label }}
           </button>
         </div>
 
         <button
           type="button"
-          class="px-3 py-1.5 rounded-full text-[11.5px] font-medium border transition-colors"
+          class="px-3 py-1.5 rounded-full text-[11px] font-medium border transition-colors shrink-0"
           :class="hideMoney ? 'bg-brand-soft border-brand/30 text-brand-deep' : 'bg-white border-brand/15 text-ink-secondary'"
           @click="toggleHideMoney"
         >
-          {{ hideMoney ? '🙈 已隐藏金额' : '👁 显示金额' }}
+          {{ hideMoney ? '🙈 隐藏金额' : '👁 显示金额' }}
         </button>
       </div>
 
@@ -80,17 +63,9 @@
           v-else-if="recap"
           ref="posterEl"
           class="relative overflow-hidden rounded-[26px] p-5"
-          :style="
-            posterTheme === 'christmas'
-              ? 'background: linear-gradient(168deg, #171C28 0%, #1C2232 52%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); color: #F5EFE8;'
-              : posterTheme === 'dark'
-                ? 'background: linear-gradient(168deg, #13151D 0%, #191C26 52%, #0F1118 100%); border: 1.5px solid rgba(255, 255, 255, 0.14); color: #F4F4F7;'
-                : posterTheme === 'mint'
-                  ? 'background: linear-gradient(168deg, #EEF9F2 0%, #FFFFFF 48%, #E7F6ED 100%); border: 1.5px solid #C8EAD5; color: #1E3328;'
-                  : 'background: linear-gradient(168deg, #FFFFFF 0%, #FAFAFC 48%, #F2F3F7 100%); border: 1.5px solid #E4E4E7; color: #18181B;'
-          "
+          :style="activePosterCfg.recapOuterStyle"
         >
-          <!-- Christmas Luxury Midnight Scenic Header Banner (Zero text overlap) -->
+          <!-- Christmas Luxury Midnight Scenic Header Banner -->
           <template v-if="posterTheme === 'christmas'">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[126px] overflow-hidden">
               <img
@@ -109,24 +84,34 @@
               class="pointer-events-none absolute top-1 right-3 w-[48px] opacity-90"
             />
           </template>
-          <template v-else>
-            <div
-              class="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full"
-              style="background: radial-gradient(circle, rgba(244, 198, 214, 0.42) 0%, transparent 72%)"
-            />
-            <div
-              class="pointer-events-none absolute -bottom-16 -left-12 w-48 h-48 rounded-full"
-              style="background: radial-gradient(circle, rgba(242, 214, 194, 0.42) 0%, transparent 72%)"
+
+          <!-- CNY Luxury Courtyard Lantern Scenic Header Banner -->
+          <template v-else-if="posterTheme === 'cny'">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[126px] overflow-hidden">
+              <img
+                src="/themes/cny/night-courtyard-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-top opacity-90"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(26,17,19,0.16) 0%, rgba(33,19,22,0.70) 64%, #211316 100%);"
+              />
+            </div>
+            <img
+              src="/themes/cny/palace-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-3 w-[46px] opacity-94"
             />
           </template>
 
-          <div class="relative z-10" :class="posterTheme === 'christmas' ? 'pt-14' : 'pt-1'">
+          <div class="relative z-10" :class="activePosterCfg.hasFestiveArt ? 'pt-14' : 'pt-1'">
             <!-- Header Identity -->
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div
                   class="text-[10px] font-bold tracking-[0.28em] uppercase"
-                  :style="{ color: posterTheme === 'christmas' ? '#EBBF7C' : posterTheme === 'mint' ? '#2F885A' : posterTheme === 'dark' ? '#A8B0C4' : '#52525B' }"
+                  :style="{ color: activePosterCfg.recapAccentHex }"
                 >
                   {{ year }} ANNUAL ATELIER RECAP
                 </div>
@@ -134,46 +119,29 @@
               </div>
               <span
                 class="px-3 py-1 rounded-full text-[11px] font-semibold shrink-0"
-                :style="
-                  posterTheme === 'christmas'
-                    ? 'background: rgba(218, 88, 110, 0.2); color: #F5CE93; border: 1px solid rgba(235, 191, 124, 0.35);'
-                    : posterTheme === 'mint'
-                      ? 'background: #EAF7EF; color: #2F885A; border: 1px solid #C5E8D2;'
-                      : posterTheme === 'dark'
-                        ? 'background: rgba(255,255,255,0.08); color: #E4E6EE; border: 1px solid rgba(255,255,255,0.14);'
-                        : 'background: #F2F3F6; color: #18181B; border: 1px solid #E4E4E7;'
-                "
+                :style="activePosterCfg.recapPillStyle"
               >
-                {{ posterTheme === 'christmas' ? '🎄 圣诞星夜典藏' : posterTheme === 'mint' ? '🌿 嫩绿手账' : '✨ 年度手账' }}
+                {{
+                  posterTheme === 'cny'
+                    ? '🧧 岁朝红金典藏'
+                    : posterTheme === 'christmas'
+                      ? '🎄 圣诞星夜典藏'
+                      : `${activePosterCfg.emoji} 年度手账`
+                }}
               </span>
             </div>
 
             <!-- Persona Keyword Badge -->
             <div
               class="mt-4 rounded-[20px] p-4 flex items-center justify-between gap-3"
-              :style="
-                posterTheme === 'christmas'
-                  ? 'background: linear-gradient(135deg, rgba(34,40,56,0.92), rgba(26,31,45,0.88)); border: 1px solid rgba(235, 191, 124, 0.26);'
-                  : 'background: rgba(255,255,255,0.9); border: 1px solid #F3E0E7;'
-              "
+              :style="activePosterCfg.recapInnerCardStyle"
             >
               <div class="min-w-0 flex-1">
-                <div
-                  class="text-[11px]"
-                  :style="{ color: posterTheme === 'christmas' ? '#9FA8BE' : '#8E737B' }"
-                >
-                  {{ year }} 年度化妆师关键词
-                </div>
-                <div
-                  class="text-[20px] font-bold mt-1"
-                  :style="{ color: posterTheme === 'christmas' ? '#F3CB8B' : '#A6667A' }"
-                >
+                <div class="text-[11px] opacity-70">{{ year }} 年度化妆师关键词</div>
+                <div class="text-[20px] font-bold mt-1" :style="{ color: activePosterCfg.recapAccentHex }">
                   「{{ recap.personaTag }}」
                 </div>
-                <p
-                  class="text-[12px] mt-1 leading-relaxed"
-                  :style="{ color: posterTheme === 'christmas' ? '#C7CBD8' : '#7D666E' }"
-                >
+                <p class="text-[12px] mt-1 leading-relaxed opacity-80">
                   {{ recap.personaDesc }}
                 </p>
               </div>
@@ -184,96 +152,65 @@
                   class="w-full h-full rounded-2xl object-cover border border-[#EBBF7C]/40 shadow-lg"
                 />
               </div>
+              <div v-else-if="posterTheme === 'cny'" class="relative w-[68px] h-[68px] shrink-0">
+                <img
+                  src="/themes/cny/night-gifts-square.jpg"
+                  alt=""
+                  class="w-full h-full rounded-2xl object-cover border border-[#F2C97D]/45 shadow-lg"
+                />
+              </div>
             </div>
 
             <!-- 4 Core KPI Tiles -->
             <div class="grid grid-cols-2 gap-2.5 mt-3.5 tabular-nums">
-              <div
-                class="rounded-[18px] p-3.5"
-                :style="
-                  posterTheme === 'christmas'
-                    ? 'background: rgba(31,37,52,0.88); border: 1px solid rgba(235,191,124,0.16);'
-                    : 'background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.04);'
-                "
-              >
-                <div class="text-[11px]" :style="{ color: posterTheme === 'christmas' ? '#9BA4BB' : '#8F7A81' }">全年服务妆造</div>
+              <div class="rounded-[18px] p-3.5" :style="activePosterCfg.recapInnerCardStyle">
+                <div class="text-[11px] opacity-70">全年服务妆造</div>
                 <div class="text-[24px] font-bold mt-1 leading-none">
                   {{ recap.totalOrders }}
-                  <span class="text-[12px] font-medium" :style="{ color: posterTheme === 'christmas' ? '#9BA4BB' : '#8F7A81' }">单</span>
+                  <span class="text-[12px] font-medium opacity-70">单</span>
                 </div>
-                <div class="text-[11px] mt-1.5" :style="{ color: posterTheme === 'christmas' ? '#8E97AE' : '#A28D94' }">
+                <div class="text-[11px] mt-1.5 opacity-65">
                   陪伴 {{ recap.uniqueClients }} 位新娘 · 出妆 {{ recap.workDays }} 天
                 </div>
               </div>
 
-              <div
-                class="rounded-[18px] p-3.5"
-                :style="
-                  posterTheme === 'christmas'
-                    ? 'background: rgba(31,37,52,0.88); border: 1px solid rgba(235,191,124,0.16);'
-                    : 'background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.04);'
-                "
-              >
-                <div class="text-[11px]" :style="{ color: posterTheme === 'christmas' ? '#9BA4BB' : '#8F7A81' }">年度总营收</div>
+              <div class="rounded-[18px] p-3.5" :style="activePosterCfg.recapInnerCardStyle">
+                <div class="text-[11px] opacity-70">年度总营收</div>
                 <div
                   class="text-[22px] font-bold mt-1 leading-none truncate"
-                  :style="{ color: posterTheme === 'christmas' ? '#F3CB8B' : '#A86679' }"
+                  :style="{ color: activePosterCfg.recapAccentHex }"
                 >
                   {{ hideMoney ? '¥****' : `¥${Math.round(recap.totalRevenue).toLocaleString('zh-CN')}` }}
                 </div>
-                <div class="text-[11px] mt-1.5" :style="{ color: posterTheme === 'christmas' ? '#8E97AE' : '#A28D94' }">
+                <div class="text-[11px] mt-1.5 opacity-65">
                   实收 {{ hideMoney ? '¥****' : `¥${Math.round(recap.receivedAmount).toLocaleString('zh-CN')}` }}
                 </div>
               </div>
 
-              <div
-                class="rounded-[18px] p-3.5"
-                :style="
-                  posterTheme === 'christmas'
-                    ? 'background: rgba(31,37,52,0.88); border: 1px solid rgba(235,191,124,0.16);'
-                    : 'background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.04);'
-                "
-              >
-                <div class="text-[11px]" :style="{ color: posterTheme === 'christmas' ? '#9BA4BB' : '#8F7A81' }">全年最忙高峰月</div>
+              <div class="rounded-[18px] p-3.5" :style="activePosterCfg.recapInnerCardStyle">
+                <div class="text-[11px] opacity-70">全年最忙高峰月</div>
                 <div class="text-[22px] font-bold mt-1 leading-none">
                   {{ recap.busiestMonth ? `${recap.busiestMonth.month}月` : '--' }}
                 </div>
-                <div class="text-[11px] mt-1.5" :style="{ color: posterTheme === 'christmas' ? '#8E97AE' : '#A28D94' }">
+                <div class="text-[11px] mt-1.5 opacity-65">
                   {{ recap.busiestMonth ? `单月完成 ${recap.busiestMonth.count} 场妆造` : '蓄力启航中' }}
                 </div>
               </div>
 
-              <div
-                class="rounded-[18px] p-3.5"
-                :style="
-                  posterTheme === 'christmas'
-                    ? 'background: rgba(31,37,52,0.88); border: 1px solid rgba(235,191,124,0.16);'
-                    : 'background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.04);'
-                "
-              >
-                <div class="text-[11px]" :style="{ color: posterTheme === 'christmas' ? '#9BA4BB' : '#8F7A81' }">最早星光出妆</div>
+              <div class="rounded-[18px] p-3.5" :style="activePosterCfg.recapInnerCardStyle">
+                <div class="text-[11px] opacity-70">最早星光出妆</div>
                 <div class="text-[22px] font-bold mt-1 leading-none">
                   {{ recap.earliestStartTime || '--:--' }}
                 </div>
-                <div class="text-[11px] mt-1.5 truncate" :style="{ color: posterTheme === 'christmas' ? '#8E97AE' : '#A28D94' }">
+                <div class="text-[11px] mt-1.5 truncate opacity-65">
                   {{ recap.topServiceType ? `王牌：${recap.topServiceType.name}` : '用心雕琢每场妆容' }}
                 </div>
               </div>
             </div>
 
             <!-- 12-Month Rhythm Mini Spark Bars -->
-            <div
-              class="mt-3.5 rounded-[18px] p-3.5"
-              :style="
-                posterTheme === 'christmas'
-                  ? 'background: rgba(31,37,52,0.86); border: 1px solid rgba(235,191,124,0.16);'
-                  : 'background: rgba(255,255,255,0.88); border: 1px solid rgba(0,0,0,0.04);'
-              "
-            >
-              <div
-                class="flex items-center justify-between text-[11px] mb-2.5"
-                :style="{ color: posterTheme === 'christmas' ? '#A8B0C4' : '#8E7880' }"
-              >
+            <div class="mt-3.5 rounded-[18px] p-3.5" :style="activePosterCfg.recapInnerCardStyle">
+              <div class="flex items-center justify-between text-[11px] mb-2.5 opacity-75">
                 <span>12 个月出妆足迹</span>
                 <span v-if="recap.topLocation" class="truncate max-w-[160px]">最常赴约：{{ recap.topLocation }}</span>
               </div>
@@ -289,34 +226,21 @@
                       height: `${Math.max(5, Math.round((m.count / maxMonthCount) * 38))}px`,
                       background:
                         m.count > 0
-                          ? posterTheme === 'christmas'
-                            ? 'linear-gradient(180deg, #F0C686 0%, #DA586E 100%)'
-                            : 'linear-gradient(180deg, #DC99AA 0%, #F0C8D2 100%)'
-                          : posterTheme === 'christmas'
-                            ? 'rgba(235, 191, 124, 0.16)'
-                            : 'rgba(200,180,186,0.22)',
+                          ? activePosterCfg.recapBarGrad
+                          : activePosterCfg.isDarkSurface
+                            ? 'rgba(255, 255, 255, 0.12)'
+                            : 'rgba(0, 0, 0, 0.08)',
                     }"
                   />
-                  <span
-                    class="text-[9px] tabular-nums"
-                    :style="{ color: posterTheme === 'christmas' ? '#8E97AE' : '#9F8B92' }"
-                  >
-                    {{ m.month }}
-                  </span>
+                  <span class="text-[9px] tabular-nums opacity-65">{{ m.month }}</span>
                 </div>
               </div>
             </div>
 
             <!-- Footer -->
-            <div
-              class="mt-4 pt-3 flex items-center justify-between text-[10.5px]"
-              :style="{
-                color: posterTheme === 'christmas' ? '#A3ABC0' : '#9A848C',
-                borderTop: posterTheme === 'christmas' ? '1px dashed rgba(235,191,124,0.28)' : '1px dashed rgba(190,145,155,0.35)',
-              }"
-            >
-              <span>晴记 · 化妆师专属手账</span>
-              <span>{{ posterTheme === 'christmas' ? 'Merry Christmas & Happy New Year ❄' : '新的一年，继续闪闪发光 ✨' }}</span>
+            <div class="mt-4 pt-3 flex items-center justify-between text-[10.5px] opacity-70">
+              <span>由「晴记」生成 · 记录每一场双向奔赴</span>
+              <span class="font-semibold">{{ year }}</span>
             </div>
           </div>
         </div>
@@ -324,30 +248,25 @@
 
       <!-- Bottom Action Buttons -->
       <div class="pt-3 flex gap-2.5 shrink-0">
-        <button
-          v-if="generatedUrl"
-          type="button"
-          class="btn-unified btn-glass flex-1"
-          @click="generatedUrl = ''"
-        >
-          切换风格 / 隐藏金额
+        <button v-if="generatedUrl" type="button" class="btn-unified btn-glass flex-1" @click="generatedUrl = ''">
+          重新调整
         </button>
         <button
           v-if="!generatedUrl"
           type="button"
-          class="btn-unified btn-rose flex-1"
-          :disabled="generating || loading || !recap"
+          :disabled="generating || !recap"
+          class="btn-unified btn-rose flex-1 text-white disabled:opacity-60"
           @click="generatePoster"
         >
-          {{ generating ? '正在精绘高清长图...' : '生成高清年度复盘图' }}
+          {{ generating ? '渲染高清海报中...' : '生成高清分享长图' }}
         </button>
         <a
           v-else
           :href="generatedUrl"
-          :download="`晴记-${year}年度复盘手账.png`"
-          class="btn-unified btn-rose flex-1"
+          :download="`晴记-${year}年度化妆师复盘.png`"
+          class="btn-unified btn-rose flex-1 text-white text-center"
         >
-          保存高清图片
+          保存至相册
         </a>
       </div>
     </div>
@@ -361,7 +280,24 @@ import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
-import type { AnnualRecapData, AppThemeId } from '@/types';
+import { THEME_MAP, type AppThemeId } from '@/theme/themes';
+
+interface AnnualRecapData {
+  year: number;
+  studioName: string;
+  totalOrders: number;
+  uniqueClients: number;
+  workDays: number;
+  totalRevenue: number;
+  receivedAmount: number;
+  earliestStartTime: string | null;
+  topServiceType: { name: string; count: number } | null;
+  topLocation: string | null;
+  busiestMonth: { month: number; count: number } | null;
+  personaTag: string;
+  personaDesc: string;
+  monthlyBreakdown: Array<{ month: number; count: number; revenue: number }>;
+}
 
 const props = defineProps<{
   show: boolean;
@@ -378,8 +314,26 @@ const generating = ref(false);
 const recap = ref<AnnualRecapData | null>(null);
 const generatedUrl = ref('');
 const posterEl = ref<HTMLElement | null>(null);
-const posterTheme = ref<AppThemeId>('christmas');
+const posterTheme = ref<AppThemeId>('light');
 const hideMoney = ref(false);
+
+const activePosterCfg = computed(() => THEME_MAP[posterTheme.value] || THEME_MAP.light);
+
+const quickPosterTabs = computed(() => {
+  const base: Array<{ id: AppThemeId; label: string }> = [
+    { id: ui.activeTheme, label: `${ui.themeConfig.emoji} 当前` },
+    { id: 'cny', label: '🧧 春节' },
+    { id: 'christmas', label: '🎄 圣诞' },
+    { id: 'oatmeal', label: '☕ 燕麦' },
+    { id: 'light', label: '☀️ 极简白' },
+  ];
+  const seen = new Set<AppThemeId>();
+  return base.filter((t) => {
+    if (seen.has(t.id)) return false;
+    seen.add(t.id);
+    return true;
+  }).slice(0, 4);
+});
 
 const maxMonthCount = computed(() => {
   if (!recap.value?.monthlyBreakdown?.length) return 1;

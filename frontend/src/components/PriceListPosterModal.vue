@@ -4,7 +4,7 @@
     teleport="body"
     position="bottom"
     round
-    :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.94)', backgroundColor: '#FDF8FA' }"
+    :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.94)', backgroundColor: ui.themeConfig.popupBg }"
     @update:show="emit('update:show', $event)"
   >
     <div class="p-5 pb-safe-sheet flex flex-col" style="max-height: calc(var(--app-height, 100vh) * 0.94)">
@@ -464,165 +464,8 @@ async function renderPoster() {
     ctx.scale(DPR, DPR);
 
     const isXmas = ui.isChristmas;
-    const pal = isXmas
-      ? {
-          outerStops: ['#121622', '#171C2A', '#1B2030', '#141824'] as const,
-          glow1: ['rgba(218, 88, 110, 0.28)', 'rgba(218, 88, 110, 0)'] as const,
-          glow2: ['rgba(235, 191, 124, 0.24)', 'rgba(235, 191, 124, 0)'] as const,
-          cardShadow: 'rgba(0, 0, 0, 0.5)',
-          cardFill: 'rgba(26, 32, 46, 0.96)',
-          cardStroke: 'rgba(235, 191, 124, 0.34)',
-          topPillBg: 'rgba(218, 88, 110, 0.2)',
-          topPillText: '#F0C686',
-          titleText: '#F6EFE6',
-          bioText: '#B8BDCC',
-          dashLine: 'rgba(235, 191, 124, 0.24)',
-          secGrad: ['rgba(218, 88, 110, 0.22)', 'rgba(235, 191, 124, 0.16)'] as const,
-          secText: '#F0C686',
-          sigText: '#8E97AE',
-          itemGrad: ['#22283A', '#1C2232'] as const,
-          itemStroke: 'rgba(235, 191, 124, 0.18)',
-          itemName: '#F6EFE6',
-          durBg: '#161B28',
-          durStroke: 'rgba(235, 191, 124, 0.28)',
-          durText: '#EBBF7C',
-          priceText: '#F0C686',
-          descText: '#AEB5C9',
-          addonDash: 'rgba(235, 191, 124, 0.16)',
-          addonHeading: '#EBBF7C',
-          addonName: '#D5D9E6',
-          addonPrice: '#F48A9D',
-          subLabel: '#B8BDCC',
-          subPrice: '#F0C686',
-          totalGrad: ['rgba(196, 58, 82, 0.28)', 'rgba(235, 191, 124, 0.18)'] as const,
-          totalStroke: 'rgba(235, 191, 124, 0.36)',
-          totalLabel: '#F6EFE6',
-          totalSub: '#C9CEDD',
-          grandPrice: '#F4CE90',
-          footTitle: '#F0C686',
-          footSub: '#9EA6BC',
-          footPillBg: 'rgba(235, 191, 124, 0.16)',
-          footPillText: '#F0C686',
-        }
-      : ui.isDark
-        ? {
-            outerStops: ['#0B0C10', '#12141C', '#161923', '#0D0F15'] as const,
-            glow1: ['rgba(148, 156, 184, 0.16)', 'rgba(148, 156, 184, 0)'] as const,
-            glow2: ['rgba(100, 108, 136, 0.12)', 'rgba(100, 108, 136, 0)'] as const,
-            cardShadow: 'rgba(0, 0, 0, 0.58)',
-            cardFill: 'rgba(21, 23, 31, 0.96)',
-            cardStroke: 'rgba(255, 255, 255, 0.14)',
-            topPillBg: 'rgba(255, 255, 255, 0.08)',
-            topPillText: '#E4E6EE',
-            titleText: '#F4F4F7',
-            bioText: '#A1A6B5',
-            dashLine: 'rgba(255, 255, 255, 0.14)',
-            secGrad: ['#232736', '#1B1E2A'] as const,
-            secText: '#E4E6EE',
-            sigText: '#787E92',
-            itemGrad: ['#1A1D28', '#151822'] as const,
-            itemStroke: 'rgba(255, 255, 255, 0.10)',
-            itemName: '#F4F4F7',
-            durBg: '#232736',
-            durStroke: 'rgba(255, 255, 255, 0.12)',
-            durText: '#B8BECD',
-            priceText: '#F4F4F7',
-            descText: '#A1A6B5',
-            addonDash: 'rgba(255, 255, 255, 0.10)',
-            addonHeading: '#B8BECD',
-            addonName: '#D4D7E2',
-            addonPrice: '#E4E6EE',
-            subLabel: '#A1A6B5',
-            subPrice: '#E4E6EE',
-            totalGrad: ['#262A38', '#1C1F2B'] as const,
-            totalStroke: 'rgba(255, 255, 255, 0.16)',
-            totalLabel: '#F4F4F7',
-            totalSub: '#A1A6B5',
-            grandPrice: '#FFFFFF',
-            footTitle: '#D4D7E2',
-            footSub: '#787E92',
-            footPillBg: 'rgba(255, 255, 255, 0.08)',
-            footPillText: '#E4E6EE',
-          }
-        : ui.isMint
-          ? {
-              outerStops: ['#E5F6EC', '#F3FAF5', '#FFFFFF', '#E9F7EF'] as const,
-              glow1: ['rgba(126, 216, 164, 0.34)', 'rgba(126, 216, 164, 0)'] as const,
-              glow2: ['rgba(168, 232, 194, 0.30)', 'rgba(168, 232, 194, 0)'] as const,
-              cardShadow: 'rgba(47, 136, 90, 0.12)',
-              cardFill: 'rgba(255, 255, 255, 0.96)',
-              cardStroke: '#C8EAD5',
-              topPillBg: '#EAF7EF',
-              topPillText: '#2F885A',
-              titleText: '#1E3328',
-              bioText: '#526E5F',
-              dashLine: '#D4ECDD',
-              secGrad: ['#E6F6EC', '#F0FAF4'] as const,
-              secText: '#2F885A',
-              sigText: '#8AA495',
-              itemGrad: ['#F4FBF6', '#FFFFFF'] as const,
-              itemStroke: '#D5ECDE',
-              itemName: '#1E3328',
-              durBg: '#FFFFFF',
-              durStroke: '#CBEBD8',
-              durText: '#3A7D58',
-              priceText: '#2F885A',
-              descText: '#526E5F',
-              addonDash: '#D5ECDE',
-              addonHeading: '#3A7D58',
-              addonName: '#2E4D3C',
-              addonPrice: '#2F885A',
-              subLabel: '#526E5F',
-              subPrice: '#2F885A',
-              totalGrad: ['#E4F5EB', '#EEF9F2'] as const,
-              totalStroke: '#BFE6CE',
-              totalLabel: '#1E3328',
-              totalSub: '#526E5F',
-              grandPrice: '#227249',
-              footTitle: '#2F885A',
-              footSub: '#7A9987',
-              footPillBg: '#EAF7EF',
-              footPillText: '#2F885A',
-            }
-          : {
-              outerStops: ['#F1F2F6', '#F7F7F9', '#FFFFFF', '#F3F4F7'] as const,
-              glow1: ['rgba(200, 204, 214, 0.34)', 'rgba(200, 204, 214, 0)'] as const,
-              glow2: ['rgba(220, 222, 230, 0.30)', 'rgba(220, 222, 230, 0)'] as const,
-              cardShadow: 'rgba(24, 24, 27, 0.08)',
-              cardFill: 'rgba(255, 255, 255, 0.98)',
-              cardStroke: '#E4E4E7',
-              topPillBg: '#F2F3F6',
-              topPillText: '#27272A',
-              titleText: '#18181B',
-              bioText: '#52525B',
-              dashLine: '#E4E4E7',
-              secGrad: ['#F2F3F6', '#F8F8FA'] as const,
-              secText: '#18181B',
-              sigText: '#A1A1AA',
-              itemGrad: ['#FAFAFB', '#FFFFFF'] as const,
-              itemStroke: '#E4E4E7',
-              itemName: '#18181B',
-              durBg: '#FFFFFF',
-              durStroke: '#E4E4E7',
-              durText: '#52525B',
-              priceText: '#18181B',
-              descText: '#52525B',
-              addonDash: '#E4E4E7',
-              addonHeading: '#52525B',
-              addonName: '#27272A',
-              addonPrice: '#18181B',
-              subLabel: '#52525B',
-              subPrice: '#18181B',
-              totalGrad: ['#F2F3F6', '#F7F7F9'] as const,
-              totalStroke: '#D4D4D8',
-              totalLabel: '#18181B',
-              totalSub: '#52525B',
-              grandPrice: '#18181B',
-              footTitle: '#27272A',
-              footSub: '#71717A',
-              footPillBg: '#F2F3F6',
-              footPillText: '#27272A',
-            };
+    const isCny = ui.isCny;
+    const pal = ui.themeConfig.poster;
 
     // 1. Gradient Outer Canvas
     const outerBg = ctx.createLinearGradient(0, 0, W, totalH);
@@ -665,7 +508,11 @@ async function renderPoster() {
 
     // 3. Top Pill: BRIDAL MAKEUP MENU (100% Symmetric Left/Right & Top/Bottom!)
     ctx.font = `600 10.5px ${FONT_STACK}`;
-    const topLabel = isXmas ? 'CHRISTMAS MAKEUP MENU' : 'BRIDAL MAKEUP MENU';
+    const topLabel = isCny
+      ? 'NEW YEAR MAKEUP MENU'
+      : isXmas
+        ? 'CHRISTMAS MAKEUP MENU'
+        : 'BRIDAL MAKEUP MENU';
     const topLabelW = measureInkWidth(ctx, topLabel);
     const starR = 3.6;
     const starGap = 7;

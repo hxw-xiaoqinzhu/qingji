@@ -69,15 +69,7 @@
         <!-- Bridal Vanity Hero Card -->
         <section
           class="card-soft p-5 relative overflow-hidden stagger-item"
-          :style="
-            ui.isChristmas
-              ? 'background: linear-gradient(155deg, rgba(35,41,58,0.96) 0%, rgba(23,28,40,0.96) 62%)'
-              : ui.isDark
-                ? 'background: linear-gradient(155deg, rgba(26,29,40,0.96) 0%, rgba(18,20,28,0.96) 62%)'
-                : ui.isMint
-                  ? 'background: linear-gradient(160deg, rgba(235,248,240,0.96) 0%, rgba(255,255,255,0.96) 52%)'
-                  : 'background: linear-gradient(160deg, rgba(246,247,250,0.96) 0%, rgba(255,255,255,0.98) 52%)'
-          "
+          :style="ui.themeConfig.orderHeroStyle"
         >
           <template v-if="ui.isChristmas">
             <img
@@ -88,6 +80,17 @@
             <div
               class="pointer-events-none absolute inset-0"
               style="background: linear-gradient(96deg, rgba(23,28,40,0.96) 0%, rgba(23,28,40,0.82) 56%, rgba(23,28,40,0.28) 100%);"
+            />
+          </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/night-vanity-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-42"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(96deg, rgba(31,17,20,0.96) 0%, rgba(31,17,20,0.82) 56%, rgba(31,17,20,0.26) 100%);"
             />
           </template>
           <div class="relative z-10 flex items-start justify-between">
@@ -148,15 +151,7 @@
             <div class="relative grid grid-cols-3 gap-2 text-center">
               <div
                 class="absolute top-3.5 left-[18%] right-[18%] h-[2px] pointer-events-none"
-                :style="
-                  ui.isChristmas
-                    ? 'background: linear-gradient(90deg, rgba(235,191,124,0.25) 0%, #DA586E 100%)'
-                    : ui.isDark
-                      ? 'background: linear-gradient(90deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.45) 100%)'
-                      : ui.isMint
-                        ? 'background: linear-gradient(90deg, #D5F0E0 0%, #4EB37C 100%)'
-                        : 'background: linear-gradient(90deg, #E4E4E7 0%, #27272A 100%)'
-                "
+                :style="ui.themeConfig.timelineGrad"
               />
 
               <div class="relative z-10 flex flex-col items-center">
@@ -236,13 +231,7 @@
             <div
               class="h-full rounded-full transition-transform duration-500 ease-ios origin-left"
               :style="{
-                background: ui.isChristmas
-                  ? 'linear-gradient(90deg, #DA586E 0%, #EBBF7C 100%)'
-                  : ui.isDark
-                    ? 'linear-gradient(90deg, #6A7188 0%, #E4E6EE 100%)'
-                    : ui.isMint
-                      ? 'linear-gradient(90deg, #7CD4A2 0%, #3EA66F 100%)'
-                      : 'linear-gradient(90deg, #52525B 0%, #18181B 100%)',
+                background: ui.themeConfig.progressGrad,
                 transform: `scaleX(${paidRatio / 100})`,
               }"
             />
@@ -262,7 +251,7 @@
           </div>
           <div
             class="pt-2.5 mt-2 flex justify-between font-semibold"
-            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.22)' : '1px dashed #F2DCE4' }"
+            :style="{ borderTop: ui.themeConfig.dashedBorder }"
           >
             <span class="text-ink">订单总额</span>
             <span class="text-ink text-[17px]">{{ ui.formatMoney(order.totalAmount) }}</span>
@@ -554,7 +543,14 @@ async function copyWechatReminder() {
   if (tpl) {
     lines.push('', '📋 妆前小贴士：', tpl);
   }
-  lines.push('', ui.isChristmas ? '祝您圣诞快乐，期待为您打造最闪耀的妆容 🎄✨' : '期待相见，祝您拥有最闪耀的一天 ✨');
+  lines.push(
+    '',
+    ui.isCny
+      ? '祝您新春大吉、红红火火，期待为您打造最惊艳的妆容 🧧✨'
+      : ui.isChristmas
+        ? '祝您圣诞快乐，期待为您打造最闪耀的妆容 🎄✨'
+        : '期待相见，祝您拥有最闪耀的一天 ✨'
+  );
   const msg = lines.join('\n');
 
   try {

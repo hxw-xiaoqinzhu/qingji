@@ -2,22 +2,16 @@ import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 import { useStorage } from '@vueuse/core';
 import dayjs from 'dayjs';
-import type { AppThemeId } from '@/types';
+import {
+  APP_THEME_IDS,
+  THEME_MAP,
+  isValidAppTheme,
+  normalizeAppTheme,
+  type AppThemeId,
+  type ThemeConfig,
+} from '@/theme/themes';
 
-const THEME_META_COLOR: Record<AppThemeId, string> = {
-  light: '#F7F7F9',
-  dark: '#0B0C10',
-  mint: '#F3FAF5',
-  christmas: '#151923',
-};
-
-export function normalizeTheme(raw?: string | null): AppThemeId {
-  if (raw === 'light' || raw === 'dark' || raw === 'mint' || raw === 'christmas') {
-    return raw;
-  }
-  // Legacy 'rose' or unset defaults to clean white theme ('light')
-  return 'light';
-}
+export { normalizeAppTheme as normalizeTheme };
 
 export const useUiStore = defineStore('ui', () => {
   const privacyMode = useStorage('ms_privacy_mode', false);
@@ -25,15 +19,15 @@ export const useUiStore = defineStore('ui', () => {
   const snowEnabled = useStorage<boolean>('ms_snow_enabled', true);
   const selectedCalendarDate = ref(dayjs().format('YYYY-MM-DD'));
 
-  // Normalize legacy 'rose' -> 'light' without ever disturbing 'christmas', 'dark', 'mint', or 'light'
-  if (rawStored.value !== 'light' && rawStored.value !== 'dark' && rawStored.value !== 'mint' && rawStored.value !== 'christmas') {
+  // Normalize legacy 'rose' -> 'light' without ever disturbing any valid selected theme
+  if (!isValidAppTheme(rawStored.value)) {
     rawStored.value = 'light';
   }
 
   const userTheme = computed<AppThemeId>({
-    get: () => normalizeTheme(rawStored.value),
+    get: () => normalizeAppTheme(rawStored.value),
     set: (val: AppThemeId) => {
-      rawStored.value = normalizeTheme(val);
+      rawStored.value = normalizeAppTheme(val);
     },
   });
 
@@ -46,20 +40,30 @@ export const useUiStore = defineStore('ui', () => {
     return userTheme.value;
   });
 
+  const themeConfig = computed<ThemeConfig>(() => THEME_MAP[activeTheme.value] || THEME_MAP.light);
+
   const isLight = computed(() => activeTheme.value === 'light');
   const isDark = computed(() => activeTheme.value === 'dark');
   const isMint = computed(() => activeTheme.value === 'mint');
+  const isOatmeal = computed(() => activeTheme.value === 'oatmeal');
+  const isOcean = computed(() => activeTheme.value === 'ocean');
+  const isLavender = computed(() => activeTheme.value === 'lavender');
+  const isButter = computed(() => activeTheme.value === 'butter');
+  const isForest = computed(() => activeTheme.value === 'forest');
   const isChristmas = computed(() => activeTheme.value === 'christmas');
-  const isDarkSurface = computed(() => activeTheme.value === 'dark' || activeTheme.value === 'christmas');
+  const isCny = computed(() => activeTheme.value === 'cny');
+  const isDarkSurface = computed(() => themeConfig.value.isDarkSurface);
+  const hasFestiveArt = computed(() => themeConfig.value.hasFestiveArt);
 
   function applyThemeToDocument(theme: AppThemeId) {
     const html = document.documentElement;
-    html.classList.toggle('theme-light', theme === 'light');
-    html.classList.toggle('theme-dark', theme === 'dark');
-    html.classList.toggle('theme-mint', theme === 'mint');
-    html.classList.toggle('theme-christmas', theme === 'christmas');
-    html.classList.toggle('theme-is-dark', theme === 'dark' || theme === 'christmas');
-    html.style.backgroundColor = THEME_META_COLOR[theme];
+    for (const id of APP_THEME_IDS) {
+      html.classList.toggle(`theme-${id}`, theme === id);
+    }
+    const cfg = THEME_MAP[theme] || THEME_MAP.light;
+    html.classList.toggle('theme-is-dark', cfg.isDarkSurface);
+    html.dataset.theme = theme;
+    html.style.backgroundColor = cfg.pageBg;
     try {
       localStorage.setItem('ms_active_theme', theme);
     } catch {
@@ -67,7 +71,7 @@ export const useUiStore = defineStore('ui', () => {
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', THEME_META_COLOR[theme]);
+      meta.setAttribute('content', cfg.pageBg);
     }
   }
 
@@ -80,7 +84,7 @@ export const useUiStore = defineStore('ui', () => {
   );
 
   function syncThemeFromUser(theme?: string | null, snow?: boolean | null) {
-    if (theme === 'light' || theme === 'dark' || theme === 'mint' || theme === 'christmas') {
+    if (isValidAppTheme(theme)) {
       userTheme.value = theme;
     } else if (theme === 'rose') {
       userTheme.value = 'light';
@@ -91,12 +95,12 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   function syncSiteThemeConfig(defaultTheme?: string | null, forceTheme?: boolean) {
-    siteDefaultTheme.value = normalizeTheme(defaultTheme);
+    siteDefaultTheme.value = normalizeAppTheme(defaultTheme);
     siteForceTheme.value = Boolean(forceTheme);
   }
 
   function setUserTheme(theme: AppThemeId) {
-    userTheme.value = normalizeTheme(theme);
+    userTheme.value = normalizeAppTheme(theme);
   }
 
   function setSnowEnabled(val: boolean) {
@@ -120,11 +124,19 @@ export const useUiStore = defineStore('ui', () => {
     siteDefaultTheme,
     siteForceTheme,
     activeTheme,
+    themeConfig,
     isLight,
     isDark,
     isMint,
+    isOatmeal,
+    isOcean,
+    isLavender,
+    isButter,
+    isForest,
     isChristmas,
+    isCny,
     isDarkSurface,
+    hasFestiveArt,
     selectedCalendarDate,
     syncThemeFromUser,
     syncSiteThemeConfig,

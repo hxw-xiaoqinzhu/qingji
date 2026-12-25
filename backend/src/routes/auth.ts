@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
-import { getSystemConfig } from '../lib/systemConfig';
+import { getSystemConfig, isValidAppTheme, normalizeAppTheme } from '../lib/systemConfig';
 import { resolveIpLocation } from '../lib/ipGeo';
 import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
 import {
@@ -122,10 +122,7 @@ function sanitizeUser(user: any) {
     calendarToken: user.calendarToken || null,
     shortcutToken: user.shortcutToken || null,
     allowBookingInquiry: user.allowBookingInquiry !== false,
-    theme:
-      user.theme === 'christmas' || user.theme === 'dark' || user.theme === 'mint' || user.theme === 'light'
-        ? user.theme
-        : 'light',
+    theme: normalizeAppTheme(user.theme),
     snowEnabled: user.snowEnabled !== false,
     createdAt: user.createdAt,
   };
@@ -448,7 +445,7 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     }
     if (typeof noticeTemplate === 'string') data.noticeTemplate = noticeTemplate.slice(0, 2000);
     if (typeof allowBookingInquiry === 'boolean') data.allowBookingInquiry = allowBookingInquiry;
-    if (theme === 'light' || theme === 'dark' || theme === 'mint' || theme === 'christmas') data.theme = theme;
+    if (isValidAppTheme(theme)) data.theme = theme;
     if (typeof snowEnabled === 'boolean') data.snowEnabled = snowEnabled;
     if (Array.isArray(checklistTemplate)) {
       const cleanList = checklistTemplate

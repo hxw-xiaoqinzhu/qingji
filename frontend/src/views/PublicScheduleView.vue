@@ -19,15 +19,7 @@
       <div class="max-w-[440px] mx-auto">
         <div
           class="card-soft p-6 relative overflow-hidden stagger-item"
-          :style="
-            ui.isChristmas
-              ? 'background: linear-gradient(168deg, #181D2B 0%, #1F2536 52%, #151923 100%); border: 1px solid rgba(235, 191, 124, 0.28);'
-              : ui.isDark
-                ? 'background: linear-gradient(168deg, #151822 0%, #1B1E2A 52%, #11131A 100%); border: 1px solid rgba(255, 255, 255, 0.12);'
-                : ui.isMint
-                  ? 'background: linear-gradient(165deg, #EEF9F2 0%, #FFFFFF 44%, #F3FBF6 100%); border: 1px solid #CEEBD9;'
-                  : 'background: linear-gradient(165deg, #FFFFFF 0%, #FAFAFC 44%, #F4F5F8 100%); border: 1px solid #E4E4E7;'
-          "
+          :style="ui.themeConfig.publicCardStyle"
         >
           <template v-if="ui.isChristmas">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[108px] overflow-hidden">
@@ -47,13 +39,31 @@
               class="pointer-events-none absolute top-1 right-2.5 w-[44px] opacity-90"
             />
           </template>
-          <div class="flex items-start justify-between gap-2 mb-5 relative z-10" :class="ui.isChristmas ? 'pt-10' : ''">
+          <template v-else-if="ui.isCny">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[108px] overflow-hidden">
+              <img
+                src="/themes/cny/night-courtyard-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-top opacity-80"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(26,17,19,0.14) 0%, rgba(33,19,22,0.74) 66%, #211316 100%);"
+              />
+            </div>
+            <img
+              src="/themes/cny/palace-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-92"
+            />
+          </template>
+          <div class="flex items-start justify-between gap-2 mb-5 relative z-10" :class="ui.hasFestiveArt ? 'pt-10' : ''">
             <div class="min-w-0">
               <p
                 class="text-[10px] uppercase tracking-[0.22em] font-semibold"
-                :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+                :class="ui.isDarkSurface ? 'text-brand-deep' : 'text-brand'"
               >
-                {{ ui.isChristmas ? '🎄 CHRISTMAS SCHEDULE' : 'MAKEUP SCHEDULE' }}
+                {{ ui.isCny ? '🧧 NEW YEAR SCHEDULE' : ui.isChristmas ? '🎄 CHRISTMAS SCHEDULE' : 'MAKEUP SCHEDULE' }}
               </p>
               <h2 class="text-[21px] font-semibold text-ink mt-1 truncate">{{ studioName || '档期查询' }}</h2>
               <p class="text-[12px] text-ink-secondary mt-0.5">实时可约档期 · 客户隐私已严格保护</p>
@@ -94,14 +104,12 @@
               class="h-12 rounded-[14px] flex flex-col items-center justify-center tabular-nums transition-all"
               :class="[
                 item.status === 'BUSY'
-                  ? ui.isChristmas
-                    ? 'bg-[#C43C54]/28 text-[#F59AAA] border border-[#DA586E]/35'
+                  ? ui.isDarkSurface
+                    ? 'bg-brand/25 text-brand-deep border border-brand/40'
                     : 'bg-brand-soft text-brand-deep'
                   : selectedDate === item.date
                     ? 'bg-brand text-white shadow-sm'
-                    : ui.isChristmas
-                      ? 'bg-[#232A3C] text-ink border border-[#EBBF7C]/15'
-                      : 'bg-white text-ink border border-brand/10',
+                    : 'bg-white text-ink border border-brand/15',
                 item.status === 'AVAILABLE' && allowBookingInquiry ? 'cursor-pointer active:scale-95' : '',
               ]"
               @click="onSelectDate(item)"
@@ -116,7 +124,7 @@
 
           <div
             class="mt-6 pt-4 flex items-center justify-between text-[12px] text-ink-muted"
-            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #F2DCE4' }"
+            :style="{ borderTop: ui.themeConfig.dashedBorder }"
           >
             <div class="flex items-center gap-3.5">
               <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-white border border-brand inline-block" />可约</span>

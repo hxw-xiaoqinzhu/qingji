@@ -6,7 +6,7 @@
     round
     :style="{
       maxHeight: 'calc(var(--app-height, 100vh) * 0.92)',
-      backgroundColor: ui.isChristmas ? '#181D2A' : ui.isDark ? '#11131A' : ui.isMint ? '#F3FAF5' : '#F7F7F9',
+      backgroundColor: ui.themeConfig.popupBg,
     }"
     @update:show="emit('update:show', $event)"
   >
@@ -30,15 +30,7 @@
         <div
           ref="cardRef"
           class="w-full max-w-[344px] rounded-[26px] p-6 relative overflow-hidden"
-          :style="
-            ui.isChristmas
-              ? 'background: linear-gradient(170deg, #171C28 0%, #1F2536 48%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);'
-              : ui.isDark
-                ? 'background: linear-gradient(170deg, #151822 0%, #1B1E2A 48%, #11131A 100%); border: 1.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);'
-                : ui.isMint
-                  ? 'background: linear-gradient(170deg, #EEF9F2 0%, #FFFFFF 38%, #E8F7EE 100%); border: 1px solid #C8EAD5; box-shadow: 0 12px 32px rgba(47, 136, 90, 0.12);'
-                  : 'background: linear-gradient(170deg, #FFFFFF 0%, #FAFAFC 40%, #F2F3F7 100%); border: 1px solid #E4E4E7; box-shadow: 0 12px 32px rgba(24, 24, 27, 0.08);'
-          "
+          :style="ui.themeConfig.posterCardStyle"
         >
           <template v-if="ui.isChristmas">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[102px] overflow-hidden">
@@ -58,25 +50,41 @@
               class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-90"
             />
           </template>
+          <template v-else-if="ui.isCny">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[102px] overflow-hidden">
+              <img
+                src="/themes/cny/night-courtyard-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-top opacity-85"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(26,17,19,0.14) 0%, rgba(33,19,22,0.72) 66%, #211316 100%);"
+              />
+            </div>
+            <img
+              src="/themes/cny/palace-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[40px] opacity-92"
+            />
+          </template>
 
           <div
             class="text-center pb-4 relative z-10"
-            :class="ui.isChristmas ? 'pt-10' : ''"
-            :style="{
-              borderBottom: ui.isChristmas
-                ? '1px dashed rgba(235,191,124,0.28)'
-                : ui.isDark
-                  ? '1px dashed rgba(255,255,255,0.14)'
-                  : ui.isMint
-                    ? '1px dashed #CBEBD8'
-                    : '1px dashed #E4E4E7',
-            }"
+            :class="ui.hasFestiveArt ? 'pt-10' : ''"
+            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
           >
             <p
               class="text-[10px] uppercase tracking-[0.26em] font-semibold"
-              :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+              :class="ui.isDarkSurface ? 'text-brand-deep' : 'text-brand'"
             >
-              {{ ui.isChristmas ? '🎄 CHRISTMAS BRIDAL RESERVATION' : 'BRIDAL RESERVATION' }}
+              {{
+                ui.isCny
+                  ? '🧧 NEW YEAR BRIDAL RESERVATION'
+                  : ui.isChristmas
+                    ? '🎄 CHRISTMAS BRIDAL RESERVATION'
+                    : 'BRIDAL RESERVATION'
+              }}
             </p>
             <h2 class="text-[20px] font-semibold text-ink mt-1.5">{{ studioName }}</h2>
             <p class="text-[11px] text-ink-secondary mt-1">♥ 您的重要时刻 · 专属妆造档期已锁定 ♥</p>
@@ -108,12 +116,7 @@
           </div>
 
           <div
-            class="mt-4 rounded-2xl p-3.5 space-y-2 text-[13px] tabular-nums relative z-10"
-            :style="
-              ui.isChristmas
-                ? 'background: rgba(36, 43, 62, 0.88); border: 1px solid rgba(235, 191, 124, 0.18);'
-                : 'background: rgba(253, 238, 243, 0.65)'
-            "
+            class="mt-4 rounded-2xl p-3.5 space-y-2 text-[13px] tabular-nums relative z-10 bg-brand-soft border border-brand/15"
           >
             <div class="flex justify-between">
               <span class="text-ink-secondary">套餐总额</span>
@@ -218,7 +221,7 @@ async function generateImage() {
     const canvas = await html2canvas(cardRef.value, {
       scale: 3,
       useCORS: true,
-      backgroundColor: ui.isChristmas ? '#171C28' : '#FFF8FA',
+      backgroundColor: ui.themeConfig.pageBg,
     });
     const url = canvas.toDataURL('image/png');
     generatedUrl.value = url;

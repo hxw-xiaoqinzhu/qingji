@@ -110,15 +110,7 @@
           <div
             v-if="tomorrowOrders.length > 0"
             class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 relative overflow-hidden"
-            :style="
-              ui.isChristmas
-                ? 'background: linear-gradient(135deg, rgba(44, 34, 48, 0.92) 0%, rgba(28, 33, 47, 0.92) 100%);'
-                : ui.isDark
-                  ? 'background: linear-gradient(135deg, rgba(28, 31, 42, 0.94) 0%, rgba(21, 23, 31, 0.94) 100%);'
-                  : ui.isMint
-                    ? 'background: linear-gradient(135deg, #EEF9F2 0%, #FFFFFF 100%);'
-                    : 'background: linear-gradient(135deg, #F6F7FA 0%, #FFFFFF 100%);'
-            "
+            :style="ui.themeConfig.highlightCardStyle"
           >
             <template v-if="ui.isChristmas">
               <img
@@ -129,6 +121,17 @@
               <div
                 class="pointer-events-none absolute inset-0"
                 style="background: linear-gradient(96deg, rgba(27, 30, 44, 0.94) 0%, rgba(27, 30, 44, 0.84) 64%, rgba(27, 30, 44, 0.42) 100%);"
+              />
+            </template>
+            <template v-else-if="ui.isCny">
+              <img
+                src="/themes/cny/night-courtyard-banner.jpg"
+                alt=""
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-[0.26]"
+              />
+              <div
+                class="pointer-events-none absolute inset-0"
+                style="background: linear-gradient(96deg, rgba(34, 18, 22, 0.94) 0%, rgba(34, 18, 22, 0.82) 64%, rgba(34, 18, 22, 0.38) 100%);"
               />
             </template>
             <div class="relative z-10 min-w-0">
@@ -150,8 +153,8 @@
             v-if="overdueBalanceOrders.length > 0"
             class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2"
             :style="
-              ui.isChristmas
-                ? 'background: linear-gradient(135deg, rgba(50, 42, 32, 0.92) 0%, rgba(28, 33, 47, 0.92) 100%);'
+              ui.isDarkSurface
+                ? 'background: linear-gradient(135deg, rgba(54, 40, 28, 0.92) 0%, rgba(28, 26, 34, 0.92) 100%);'
                 : 'background: linear-gradient(135deg, #FFFBF5 0%, #FFFFFF 100%);'
             "
           >
@@ -218,6 +221,17 @@
                   <div
                     class="pointer-events-none absolute inset-0"
                     style="background: linear-gradient(96deg, rgba(26, 31, 45, 0.96) 0%, rgba(26, 31, 45, 0.88) 56%, rgba(26, 31, 45, 0.56) 100%);"
+                  />
+                </template>
+                <template v-else-if="ui.isCny">
+                  <img
+                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/cny/night-vanity-hero.jpg' : '/themes/cny/night-gifts-hero.jpg'"
+                    alt=""
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-30"
+                  />
+                  <div
+                    class="pointer-events-none absolute inset-0"
+                    style="background: linear-gradient(96deg, rgba(34, 19, 22, 0.96) 0%, rgba(34, 19, 22, 0.86) 56%, rgba(34, 19, 22, 0.52) 100%);"
                   />
                 </template>
                 <span

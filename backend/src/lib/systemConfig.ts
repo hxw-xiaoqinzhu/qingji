@@ -1,11 +1,29 @@
 import { prisma } from './prisma';
 
-export type AppThemeId = 'light' | 'dark' | 'mint' | 'christmas';
-export type AdminThemeId = 'light' | 'dark' | 'christmas';
+export const APP_THEME_IDS = [
+  'light',
+  'dark',
+  'mint',
+  'oatmeal',
+  'ocean',
+  'lavender',
+  'butter',
+  'forest',
+  'christmas',
+  'cny',
+] as const;
+export type AppThemeId = (typeof APP_THEME_IDS)[number];
+export type AdminThemeId = 'light' | 'dark' | 'christmas' | 'cny';
+
+const APP_THEME_SET = new Set<string>(APP_THEME_IDS);
+
+export function isValidAppTheme(raw?: unknown): raw is AppThemeId {
+  return typeof raw === 'string' && APP_THEME_SET.has(raw);
+}
 
 export function normalizeAppTheme(raw?: string | null): AppThemeId {
-  if (raw === 'dark' || raw === 'mint' || raw === 'christmas' || raw === 'light') {
-    return raw;
+  if (raw && APP_THEME_SET.has(raw)) {
+    return raw as AppThemeId;
   }
   return 'light';
 }
@@ -80,7 +98,10 @@ export async function getSystemConfig(): Promise<AppSystemConfig> {
       maintenanceMessage: maintMsgRaw?.trim() || DEFAULT_CONFIG.maintenanceMessage,
       defaultTheme: normalizeAppTheme(defaultThemeRaw),
       forceTheme: forceThemeRaw === 'true',
-      adminTheme: adminThemeRaw === 'dark' || adminThemeRaw === 'christmas' ? adminThemeRaw : 'light',
+      adminTheme:
+        adminThemeRaw === 'dark' || adminThemeRaw === 'christmas' || adminThemeRaw === 'cny'
+          ? adminThemeRaw
+          : 'light',
       adminSnowEnabled: adminSnowRaw !== 'false',
     };
 
@@ -116,18 +137,18 @@ export async function updateSystemConfig(patch: Partial<AppSystemConfig>): Promi
   if (typeof patch.maintenanceMessage === 'string') {
     entries.push(['maintenanceMessage', patch.maintenanceMessage.trim().slice(0, 200) || DEFAULT_CONFIG.maintenanceMessage]);
   }
-  if (
-    patch.defaultTheme === 'light' ||
-    patch.defaultTheme === 'dark' ||
-    patch.defaultTheme === 'mint' ||
-    patch.defaultTheme === 'christmas'
-  ) {
+  if (isValidAppTheme(patch.defaultTheme)) {
     entries.push(['defaultTheme', patch.defaultTheme]);
   }
   if (typeof patch.forceTheme === 'boolean') {
     entries.push(['forceTheme', String(patch.forceTheme)]);
   }
-  if (patch.adminTheme === 'light' || patch.adminTheme === 'dark' || patch.adminTheme === 'christmas') {
+  if (
+    patch.adminTheme === 'light' ||
+    patch.adminTheme === 'dark' ||
+    patch.adminTheme === 'christmas' ||
+    patch.adminTheme === 'cny'
+  ) {
     entries.push(['adminTheme', patch.adminTheme]);
   }
   if (typeof patch.adminSnowEnabled === 'boolean') {

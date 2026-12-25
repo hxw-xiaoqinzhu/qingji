@@ -30,11 +30,7 @@
           v-else
           ref="cardEl"
           class="relative overflow-hidden rounded-[22px] p-5 text-ink"
-          :style="
-            ui.isChristmas
-              ? 'background: linear-gradient(165deg, #171C28 0%, #1E2434 52%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34);'
-              : 'background: linear-gradient(165deg, #FFF5F8 0%, #FFFFFF 45%, #FDF8F4 100%); border: 1px solid #F2DCE4;'
-          "
+          :style="ui.themeConfig.posterCardStyle"
         >
           <template v-if="ui.isChristmas">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[106px] overflow-hidden">
@@ -54,17 +50,41 @@
               class="pointer-events-none absolute top-1 right-2.5 w-[44px] opacity-90"
             />
           </template>
+          <template v-else-if="ui.isCny">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[106px] overflow-hidden">
+              <img
+                src="/themes/cny/night-courtyard-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-top opacity-88"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(26,17,19,0.12) 0%, rgba(33,19,22,0.68) 65%, #211316 100%);"
+              />
+            </div>
+            <img
+              src="/themes/cny/palace-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-92"
+            />
+          </template>
           <div
             class="relative z-10 flex items-start justify-between pb-4"
-            :class="ui.isChristmas ? 'pt-12' : ''"
-            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.28)' : '1px dashed #EED4DD' }"
+            :class="ui.hasFestiveArt ? 'pt-12' : ''"
+            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
           >
             <div>
               <div
                 class="text-[10px] tracking-[0.22em] uppercase font-semibold"
-                :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+                :class="ui.isDarkSurface ? 'text-brand-deep' : 'text-brand'"
               >
-                {{ ui.isChristmas ? '🎄 CHRISTMAS EDITION · CONFIRMATION' : 'BOOKING CONFIRMATION' }}
+                {{
+                  ui.isCny
+                    ? '🧧 NEW YEAR EDITION · CONFIRMATION'
+                    : ui.isChristmas
+                      ? '🎄 CHRISTMAS EDITION · CONFIRMATION'
+                      : 'BOOKING CONFIRMATION'
+                }}
               </div>
               <div class="text-[18px] font-semibold text-ink mt-1">{{ studioName || '晴记化妆室' }}</div>
               <div class="text-[11px] text-ink-muted mt-0.5">档期确认与收款凭证</div>
@@ -76,7 +96,7 @@
 
           <div
             class="py-4 space-y-2.5 text-[13px]"
-            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #EED4DD' }"
+            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
           >
             <div class="flex justify-between gap-2">
               <span class="text-ink-muted shrink-0">客户姓名</span>
@@ -106,7 +126,7 @@
           <div
             v-if="order.extraItems && order.extraItems.length > 0"
             class="py-3.5 space-y-1.5 text-[12.5px]"
-            :style="{ borderBottom: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #EED4DD' }"
+            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
           >
             <div class="text-[11px] font-semibold text-ink-muted mb-1">加项明细</div>
             <div v-for="item in order.extraItems" :key="item.id || item.name" class="flex justify-between">
@@ -116,7 +136,7 @@
           </div>
 
           <!-- Financial Summary -->
-          <div class="py-4 grid grid-cols-3 gap-2 text-center rounded-2xl bg-[#FDF5F8] mt-3.5 px-2">
+          <div class="py-4 grid grid-cols-3 gap-2 text-center rounded-2xl bg-brand-soft mt-3.5 px-2">
             <div>
               <div class="text-[10.5px] text-ink-muted">合同总价</div>
               <div class="text-[15px] font-bold tabular-nums mt-0.5">¥{{ Number(order.totalAmount || 0).toFixed(0) }}</div>
@@ -134,7 +154,7 @@
           <div
             v-if="noticeTemplate"
             class="mt-4 pt-3.5 text-[11.5px] text-ink-secondary leading-relaxed whitespace-pre-line"
-            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #EED4DD' }"
+            :style="{ borderTop: ui.themeConfig.dashedBorder }"
           >
             <div class="text-[11px] font-semibold text-brand-deep mb-1">✨ 妆前温馨提示</div>
             {{ noticeTemplate }}
@@ -210,7 +230,7 @@ async function generateImage() {
     const canvas = await html2canvas(cardEl.value, {
       scale: 2.5,
       useCORS: true,
-      backgroundColor: ui.isChristmas ? '#171C28' : '#FFF5F8',
+      backgroundColor: ui.themeConfig.pageBg,
     });
     generatedUrl.value = canvas.toDataURL('image/png');
     showToast('确认单已生成，长按图片可保存或转发');

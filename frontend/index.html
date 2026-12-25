@@ -13,13 +13,26 @@
     <script>
       (function () {
         try {
+          var colors = {
+            light: '#F7F7F9',
+            dark: '#0B0C10',
+            mint: '#F3FAF5',
+            oatmeal: '#F8F4EE',
+            ocean: '#F2F7FC',
+            lavender: '#F6F4FB',
+            butter: '#FBF9F0',
+            forest: '#0E1613',
+            christmas: '#151923',
+            cny: '#1A1113'
+          };
+          var darks = { dark: 1, forest: 1, christmas: 1, cny: 1 };
           var t = localStorage.getItem('ms_active_theme') || localStorage.getItem('ms_user_theme') || 'light';
-          if (t !== 'light' && t !== 'dark' && t !== 'mint' && t !== 'christmas') t = 'light';
+          if (!colors[t]) t = 'light';
           var html = document.documentElement;
           html.classList.add('theme-' + t);
-          if (t === 'dark' || t === 'christmas') html.classList.add('theme-is-dark');
-          var colors = { light: '#F7F7F9', dark: '#0B0C10', mint: '#F3FAF5', christmas: '#151923' };
-          var bg = colors[t] || '#F7F7F9';
+          if (darks[t]) html.classList.add('theme-is-dark');
+          html.dataset.theme = t;
+          var bg = colors[t];
           html.style.backgroundColor = bg;
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.setAttribute('content', bg);

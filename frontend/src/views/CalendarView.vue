@@ -99,11 +99,7 @@
       <!-- Native-App 120fps 3-Month Carousel Card -->
       <section
         class="card-soft cal-no-callout px-2.5 pt-3.5 pb-2.5 select-none overflow-hidden flex flex-col justify-center relative"
-        :class="{
-          'is-dark': ui.isDark,
-          'is-mint': ui.isMint,
-          'is-christmas': ui.isChristmas,
-        }"
+        :class="[`cal-theme-${ui.activeTheme}`, { 'is-dark-surface': ui.isDarkSurface, 'is-christmas': ui.isChristmas, 'is-cny': ui.isCny }]"
         @selectstart.prevent
         @dragstart.prevent
       >
@@ -112,6 +108,12 @@
           src="/themes/christmas/holly-corner.png"
           alt=""
           class="pointer-events-none absolute -top-2 -right-2 w-[50px] opacity-22 z-0"
+        />
+        <img
+          v-else-if="ui.isCny"
+          src="/themes/cny/plum-corner.png"
+          alt=""
+          class="pointer-events-none absolute -top-1 -right-1 w-[58px] opacity-26 z-0"
         />
         <!-- Centered Weekday Header -->
         <div class="relative z-10 grid grid-cols-7 place-items-center text-center text-[11px] font-medium mb-1.5 px-1">
@@ -156,32 +158,12 @@
                     cell.tagLabel
                       ? [
                           cell.tileClass,
-                          cell.isToday
-                            ? ui.isChristmas
-                              ? 'ring-[1.5px] ring-[#EBBF7C] ring-offset-[1.5px] ring-offset-[#1E2433]'
-                              : ui.isDark
-                                ? 'ring-[1.5px] ring-[#9EA5BC] ring-offset-[1.5px] ring-offset-[#15171F]'
-                                : ui.isMint
-                                  ? 'ring-[1.5px] ring-[#88D8AC] ring-offset-[1.5px] ring-offset-white'
-                                  : 'ring-[1.5px] ring-[#27272A]/45 ring-offset-[1.5px] ring-offset-white'
-                            : '',
+                          cell.isToday ? ui.themeConfig.calendar.todayRingClass : '',
                         ]
                       : cell.isToday
-                        ? ui.isChristmas
-                          ? 'bg-[#2C283B] text-[#F0C686] ring-1 ring-[#EBBF7C]/45'
-                          : ui.isDark
-                            ? 'bg-[#262A38] text-[#F4F4F7] ring-1 ring-white/25'
-                            : ui.isMint
-                              ? 'bg-[#E2F5EA] text-[#236E47] ring-1 ring-[#4EB37C]/30'
-                              : 'bg-[#EBECEF] text-[#18181B] ring-1 ring-[#18181B]/15'
+                        ? ui.themeConfig.calendar.todayBgClass
                         : cell.date === selectedDate
-                          ? ui.isChristmas
-                            ? 'bg-[#283148] text-[#F5EFE8] ring-1 ring-[#EBBF7C]/30'
-                            : ui.isDark
-                              ? 'bg-[#1E2230] text-[#F4F4F7] ring-1 ring-white/18'
-                              : ui.isMint
-                                ? 'bg-[#EDF9F1] text-[#2F885A]'
-                                : 'bg-[#F2F3F6] text-[#18181B]'
+                          ? ui.themeConfig.calendar.selectedBgClass
                           : cell.inCurrentMonth
                             ? 'text-ink'
                             : 'text-ink-muted/35',
@@ -223,12 +205,18 @@
                     class="pointer-events-none absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-[#FFE29A] ring-[1.5px] ring-white/95"
                   />
 
-                  <!-- Christmas Eve & Christmas Day Festive Star Dot when Christmas Theme is Active -->
+                  <!-- Festive Day Mini Badge in Christmas & CNY Themes -->
                   <span
                     v-if="ui.isChristmas && cell.inCurrentMonth && (cell.date.endsWith('-12-24') || cell.date.endsWith('-12-25')) && !cell.tagLabel"
                     class="pointer-events-none absolute top-[4px] right-[4px] text-[9px] leading-none"
                   >
                     🎄
+                  </span>
+                  <span
+                    v-else-if="ui.isCny && cell.inCurrentMonth && (cell.lunarLabel === '春节' || cell.lunarLabel === '除夕' || cell.lunarLabel === '元宵' || cell.date.endsWith('-01-01')) && !cell.tagLabel"
+                    class="pointer-events-none absolute top-[4px] right-[4px] text-[9px] leading-none"
+                  >
+                    🏮
                   </span>
 
                   <!-- Floating Bottom Bar ONLY on Free Auspicious Days -->
@@ -276,6 +264,22 @@
             src="/themes/christmas/mini-tree.png"
             alt=""
             class="pointer-events-none absolute -bottom-2 right-1 w-[56px] opacity-45"
+          />
+        </template>
+        <template v-else-if="ui.isCny">
+          <img
+            src="/themes/cny/night-courtyard-banner.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-34"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(100deg, rgba(31, 18, 21, 0.90) 0%, rgba(31, 18, 21, 0.76) 60%, rgba(31, 18, 21, 0.42) 100%);"
+          />
+          <img
+            src="/themes/cny/plum-corner.png"
+            alt=""
+            class="pointer-events-none absolute -top-1 -right-1 w-[62px] opacity-45"
           />
         </template>
         <div class="relative z-10 flex items-center justify-between gap-2">
@@ -335,7 +339,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.64)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: '#FDF8FA' }"
+      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.64)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.64); max-height: calc(var(--app-height, 100vh) * 0.86)">
         <div class="sheet-grabber shrink-0" />
@@ -1100,7 +1104,7 @@ async function deleteCalendarReminder(rem: CalendarReminder) {
     await showConfirmDialog({
       title: '移入回收站',
       message: `确认删除「${rem.title}」吗？（可在回收站保留 30 天）`,
-      confirmButtonColor: '#C67A89',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/reminders/${rem.id}`);
     reminders.value = reminders.value.filter((r) => r.id !== rem.id);
@@ -1118,7 +1122,7 @@ async function deleteCalendarOrder(order: Order) {
     await showConfirmDialog({
       title: '移入回收站',
       message: `确认删除「${order.clientName} · ${order.serviceType}」吗？（可在回收站保留 30 天）`,
-      confirmButtonColor: '#C67A89',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/orders/${order.id}`);
     const key = ymKey(currentYear.value, currentMonth.value);
@@ -1165,20 +1169,20 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
   box-shadow: 0 4px 12px -4px rgba(228, 160, 90, 0.42);
 }
 
-/* Prev/Next-Month Schedule Tiles — Minimal White Crisp Slate-Indigo Dashed Style */
+/* Prev/Next-Month Schedule Tiles — Token-Driven Across ALL 10 Themes! */
 .cal-adjacent-order {
-  background: linear-gradient(155deg, #F0F3F8 0%, #E6EBF3 100%);
+  background: linear-gradient(155deg, rgb(var(--c-brand-soft) / 0.96) 0%, rgb(var(--c-brand-light) / 0.52) 100%);
   border-style: dashed;
-  border-color: rgba(71, 85, 105, 0.38);
+  border-color: rgb(var(--c-brand) / 0.44);
 }
 .cal-adj-order-day {
-  color: #1E293B;
+  color: rgb(var(--c-brand-deep));
 }
 .cal-adj-order-lunar {
-  color: #64748B;
+  color: rgb(var(--c-ink-secondary));
 }
 .cal-adj-order-tag {
-  color: #334155;
+  color: rgb(var(--c-brand-deep));
 }
 
 .cal-adjacent-reminder {
@@ -1197,138 +1201,62 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
 }
 
 .cal-adjacent-rest {
-  background: rgba(240, 241, 245, 0.9);
+  background: rgb(var(--c-status-rest-bg) / 0.9);
   border-style: dashed;
-  border-color: rgba(148, 152, 164, 0.45);
+  border-color: rgb(var(--c-ink-muted) / 0.42);
 }
-.cal-adj-rest-day {
-  color: #52525B;
+.cal-adj-rest-day,
+.cal-adj-rest-tag {
+  color: rgb(var(--c-status-rest-text));
 }
 .cal-adj-rest-lunar {
-  color: #71717A;
-}
-.cal-adj-rest-tag {
-  color: #52525B;
+  color: rgb(var(--c-ink-muted));
 }
 
-/* Prev/Next-Month Schedule Tiles — 🌿 Mint Botanical Sage Dashed Palette */
-.is-mint .cal-adjacent-order {
-  background: linear-gradient(155deg, #E8F7EE 0%, #D9F0E2 100%);
+/* Dark-Surface Prev/Next-Month Schedule Tiles (Covers dark, forest, christmas, cny cleanly!) */
+.is-dark-surface .cal-adjacent-order {
+  background: linear-gradient(155deg, rgb(var(--c-brand-soft) / 0.94) 0%, rgb(var(--c-surface) / 0.96) 100%);
   border-style: dashed;
-  border-color: rgba(47, 136, 90, 0.48);
-}
-.is-mint .cal-adj-order-day {
-  color: #1B5E3B;
-}
-.is-mint .cal-adj-order-lunar {
-  color: #4A7D62;
-}
-.is-mint .cal-adj-order-tag {
-  color: #24784D;
-}
-.is-mint .cal-adjacent-rest {
-  background: rgba(235, 245, 239, 0.9);
-  border-style: dashed;
-  border-color: rgba(112, 148, 128, 0.42);
-}
-.is-mint .cal-adj-rest-day,
-.is-mint .cal-adj-rest-tag {
-  color: #4D6B5B;
-}
-.is-mint .cal-adj-rest-lunar {
-  color: #708E7E;
-}
-
-/* Prev/Next-Month Schedule Tiles — 🌙 Obsidian Dark Titanium Dashed Palette */
-.is-dark .cal-adjacent-order {
-  background: linear-gradient(155deg, rgba(44, 49, 66, 0.92) 0%, rgba(30, 34, 48, 0.94) 100%);
-  border-style: dashed;
-  border-color: rgba(186, 194, 218, 0.45);
+  border-color: rgb(var(--c-brand-deep) / 0.55);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-.is-dark .cal-adj-order-day {
-  color: #F4F4F7;
+.is-dark-surface .cal-adj-order-day {
+  color: rgb(var(--c-ink));
 }
-.is-dark .cal-adj-order-lunar {
-  color: #A4ACC0;
+.is-dark-surface .cal-adj-order-lunar {
+  color: rgb(var(--c-ink-secondary));
 }
-.is-dark .cal-adj-order-tag {
-  color: #DCE2F2;
+.is-dark-surface .cal-adj-order-tag {
+  color: rgb(var(--c-brand-deep));
 }
-.is-dark .cal-adjacent-reminder {
-  background: linear-gradient(155deg, rgba(60, 46, 30, 0.92) 0%, rgba(44, 34, 24, 0.94) 100%);
-  border-style: dashed;
-  border-color: rgba(240, 194, 114, 0.55);
-}
-.is-dark .cal-adj-rem-day {
-  color: #FDE9C6;
-}
-.is-dark .cal-adj-rem-lunar {
-  color: #D8BE95;
-}
-.is-dark .cal-adj-rem-tag {
-  color: #F4C470;
-}
-.is-dark .cal-adjacent-rest {
-  background: rgba(30, 34, 46, 0.85);
-  border-style: dashed;
-  border-color: rgba(152, 158, 176, 0.35);
-}
-.is-dark .cal-adj-rest-day {
-  color: #C2C7D6;
-}
-.is-dark .cal-adj-rest-lunar {
-  color: #8E95A8;
-}
-.is-dark .cal-adj-rest-tag {
-  color: #B2B8C8;
-}
-
-/* Prev/Next-Month Schedule Tiles — Midnight Christmas Frosted Spruce-Gold Palette */
-.is-christmas .cal-adjacent-order {
-  background: linear-gradient(155deg, rgba(34, 58, 66, 0.92) 0%, rgba(25, 42, 52, 0.94) 100%);
-  border-style: dashed;
-  border-color: rgba(235, 191, 124, 0.62);
-  box-shadow: inset 0 1px 0 rgba(235, 191, 124, 0.14);
-}
-.is-christmas .cal-adj-order-day {
-  color: #FAF3E8;
-}
-.is-christmas .cal-adj-order-lunar {
-  color: #B9D0D4;
-}
-.is-christmas .cal-adj-order-tag {
-  color: #F4CA85;
-}
-
-.is-christmas .cal-adjacent-reminder {
+.is-dark-surface .cal-adjacent-reminder {
   background: linear-gradient(155deg, rgba(64, 49, 34, 0.92) 0%, rgba(46, 36, 28, 0.94) 100%);
   border-style: dashed;
-  border-color: rgba(242, 198, 128, 0.58);
+  border-color: rgba(242, 198, 128, 0.56);
 }
-.is-christmas .cal-adj-rem-day {
+.is-dark-surface .cal-adj-rem-day {
   color: #FDE9C6;
 }
-.is-christmas .cal-adj-rem-lunar {
+.is-dark-surface .cal-adj-rem-lunar {
   color: #D8BE95;
 }
-.is-christmas .cal-adj-rem-tag {
+.is-dark-surface .cal-adj-rem-tag {
   color: #F6C574;
 }
-
-.is-christmas .cal-adjacent-rest {
-  background: rgba(34, 41, 56, 0.82);
+.is-dark-surface .cal-adjacent-rest {
+  background: rgb(var(--c-status-rest-bg) / 0.86);
   border-style: dashed;
-  border-color: rgba(162, 178, 196, 0.35);
+  border-color: rgb(var(--c-ink-muted) / 0.36);
 }
-.is-christmas .cal-adj-rest-day {
-  color: #C4CDD9;
+
+/* Signature Spruce-Gold Contrast for Midnight Christmas & Lacquer-Gold for CNY */
+.is-christmas .cal-adjacent-order {
+  background: linear-gradient(155deg, rgba(34, 58, 66, 0.92) 0%, rgba(25, 42, 52, 0.94) 100%);
+  border-color: rgba(235, 191, 124, 0.62);
 }
-.is-christmas .cal-adj-rest-lunar {
-  color: #94A0B4;
-}
-.is-christmas .cal-adj-rest-tag {
-  color: #B5C1D2;
+.is-cny .cal-adjacent-order {
+  background: linear-gradient(155deg, rgba(66, 28, 34, 0.94) 0%, rgba(42, 20, 24, 0.96) 100%);
+  border-color: rgba(242, 201, 125, 0.65);
 }
 .cal-no-callout,
 .cal-no-callout * {

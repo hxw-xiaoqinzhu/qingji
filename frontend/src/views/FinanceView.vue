@@ -152,6 +152,17 @@
               style="background: linear-gradient(96deg, rgba(20, 24, 36, 0.96) 0%, rgba(20, 24, 36, 0.86) 54%, rgba(20, 24, 36, 0.25) 100%);"
             />
           </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/night-gifts-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-78 z-0"
+            />
+            <div
+              class="pointer-events-none absolute inset-0 z-0"
+              style="background: linear-gradient(96deg, rgba(31, 17, 20, 0.96) 0%, rgba(31, 17, 20, 0.84) 54%, rgba(31, 17, 20, 0.22) 100%);"
+            />
+          </template>
           <div class="relative z-10">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5 text-[12px] text-ink-secondary">
@@ -172,7 +183,7 @@
                   class="px-2.5 py-0.5 rounded-full bg-white/85 border border-brand/20 text-[11px] text-brand-deep font-medium pressable"
                   @click="showAnnualRecap = true"
                 >
-                  {{ ui.isChristmas ? '🎄' : '✨' }} {{ year }}年度复盘
+                  {{ ui.isCny ? '🧧' : ui.isChristmas ? '🎄' : '✨' }} {{ year }}年度复盘
                 </button>
                 <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-[11px] text-brand-deep font-medium tabular-nums">
                   共 {{ stats.summary.orderCount }} 单
@@ -268,6 +279,19 @@
               class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-50"
             />
           </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/night-courtyard-banner.jpg"
+              alt=""
+              class="pointer-events-none absolute top-0 left-0 right-0 h-[128px] w-full object-cover object-top opacity-22"
+              style="mask-image: linear-gradient(112deg, transparent 34%, black 92%); -webkit-mask-image: linear-gradient(112deg, transparent 34%, black 92%);"
+            />
+            <img
+              src="/themes/cny/palace-lantern.png"
+              alt=""
+              class="pointer-events-none absolute -top-1 right-2 w-[34px] opacity-46"
+            />
+          </template>
           <div class="relative z-10 flex items-center justify-between mb-2">
             <div>
               <h2 class="text-[15px] font-semibold text-ink">
@@ -305,6 +329,14 @@
               src="/themes/christmas/night-vanity-hero.jpg"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-20"
+              style="mask-image: linear-gradient(110deg, transparent 15%, black 100%); -webkit-mask-image: linear-gradient(110deg, transparent 15%, black 100%);"
+            />
+          </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/night-vanity-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-22"
               style="mask-image: linear-gradient(110deg, transparent 15%, black 100%); -webkit-mask-image: linear-gradient(110deg, transparent 15%, black 100%);"
             />
           </template>
@@ -361,6 +393,19 @@
               src="/themes/christmas/mini-tree.png"
               alt=""
               class="pointer-events-none absolute -bottom-2 right-1 w-[46px] opacity-30"
+            />
+          </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/night-gifts-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-20"
+              style="mask-image: linear-gradient(125deg, transparent 22%, black 100%); -webkit-mask-image: linear-gradient(125deg, transparent 22%, black 100%);"
+            />
+            <img
+              src="/themes/cny/plum-corner.png"
+              alt=""
+              class="pointer-events-none absolute -top-1 -right-1 w-[56px] opacity-38"
             />
           </template>
           <div class="relative z-10 flex items-center justify-between mb-3">
@@ -570,13 +615,8 @@ const pieChartRef = ref<HTMLElement | null>(null);
 let barChart: echarts.ECharts | null = null;
 let pieChart: echarts.ECharts | null = null;
 
-// Reactive palette across all 4 themes (Minimal White / Obsidian Dark / Tender Mint / Midnight Christmas)
-const pieColors = computed(() => {
-  if (ui.isChristmas) return ['#DA586E', '#EBBF7C', '#6EB08A', '#B87495', '#7F93B8'];
-  if (ui.isDark) return ['#E4E6EE', '#9BA3B8', '#6B738A', '#5EBA8A', '#F0C272'];
-  if (ui.isMint) return ['#3EA66F', '#6FCF97', '#9CE2B8', '#C6EED6', '#A7D7C5'];
-  return ['#18181B', '#52525B', '#8E8E98', '#B8B8C2', '#D4D4DC'];
-});
+// Reactive palette driven directly by centralized 10-theme registry
+const pieColors = computed(() => ui.themeConfig.echarts.pieColors);
 
 const showExpenseModal = ref(false);
 const expenseCategories = ['耗材采购', '交通打车', '助理费用', '推广返点', '工作室杂费', '其他'];
@@ -647,60 +687,16 @@ function renderCharts() {
     const trend = stats.value.trend;
     const isYearView = mode.value === 'all';
     const currentMonthKey = dayjs().format('YYYY-MM');
-    const isXmas = ui.isChristmas;
-    const isDarkTheme = ui.isDark;
-    const isMintTheme = ui.isMint;
-    const tooltipBg = isXmas
-      ? 'rgba(20, 25, 38, 0.95)'
-      : isDarkTheme
-        ? 'rgba(18, 20, 28, 0.95)'
-        : isMintTheme
-          ? 'rgba(24, 48, 36, 0.92)'
-          : 'rgba(24, 24, 27, 0.92)';
-    const tooltipBorder = isXmas
-      ? 'rgba(235, 191, 124, 0.35)'
-      : isDarkTheme
-        ? 'rgba(255, 255, 255, 0.16)'
-        : 'transparent';
-    const axisColor = isXmas ? '#A8B0C4' : isDarkTheme ? '#949BB0' : isMintTheme ? '#6B8C7A' : '#71717A';
-    const activeGrad = isXmas
-      ? [
-          { offset: 0, color: '#EBBF7C' },
-          { offset: 1, color: '#DA586E' },
-        ]
-      : isDarkTheme
-        ? [
-            { offset: 0, color: '#E6E9F2' },
-            { offset: 1, color: '#8E96AE' },
-          ]
-        : isMintTheme
-          ? [
-              { offset: 0, color: '#64CA92' },
-              { offset: 1, color: '#3EA66F' },
-            ]
-          : [
-              { offset: 0, color: '#3F3F46' },
-              { offset: 1, color: '#18181B' },
-            ];
-    const inactiveGrad = isXmas
-      ? [
-          { offset: 0, color: '#3E4660' },
-          { offset: 1, color: '#293044' },
-        ]
-      : isDarkTheme
-        ? [
-            { offset: 0, color: '#343848' },
-            { offset: 1, color: '#232632' },
-          ]
-        : isMintTheme
-          ? [
-              { offset: 0, color: '#E2F5EA' },
-              { offset: 1, color: '#CBEBD8' },
-            ]
-          : [
-              { offset: 0, color: '#EAEBF0' },
-              { offset: 1, color: '#DCDDE4' },
-            ];
+    const ec = ui.themeConfig.echarts;
+    const isDarkBorder = ui.isDarkSurface;
+    const activeGrad = [
+      { offset: 0, color: ec.barActive[0] },
+      { offset: 1, color: ec.barActive[1] },
+    ];
+    const inactiveGrad = [
+      { offset: 0, color: ec.barInactive[0] },
+      { offset: 1, color: ec.barInactive[1] },
+    ];
     barChart.setOption({
       grid: { left: 6, right: 6, top: 18, bottom: 24, containLabel: false },
       tooltip: {
@@ -708,9 +704,9 @@ function renderCharts() {
         axisPointer: { type: 'none' },
         confine: true,
         position: clampTooltipPosition,
-        backgroundColor: tooltipBg,
-        borderColor: tooltipBorder,
-        borderWidth: isXmas || isDarkTheme ? 1 : 0,
+        backgroundColor: ec.tooltipBg,
+        borderColor: ec.tooltipBorder,
+        borderWidth: isDarkBorder ? 1 : 0,
         borderRadius: 10,
         padding: [6, 10],
         textStyle: { color: '#F5EFE8', fontSize: 12 },
@@ -725,7 +721,7 @@ function renderCharts() {
         data: trend.map((t) => (isYearView ? t.label.replace('月', '') : t.label)),
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: axisColor, fontSize: isYearView ? 10 : 11, interval: 0 },
+        axisLabel: { color: ec.axisColor, fontSize: isYearView ? 10 : 11, interval: 0 },
       },
       yAxis: {
         type: 'value',
@@ -756,25 +752,16 @@ function renderCharts() {
       pieChart = null;
     }
     if (!pieChart) pieChart = echarts.init(pieChartRef.value);
-    const isXmas = ui.isChristmas;
-    const isDarkTheme = ui.isDark;
-    const isMintTheme = ui.isMint;
-    const tooltipBg = isXmas
-      ? 'rgba(20, 25, 38, 0.95)'
-      : isDarkTheme
-        ? 'rgba(18, 20, 28, 0.95)'
-        : isMintTheme
-          ? 'rgba(24, 48, 36, 0.92)'
-          : 'rgba(24, 24, 27, 0.92)';
+    const ec = ui.themeConfig.echarts;
     pieChart.setOption({
       color: pieColors.value,
       tooltip: {
         trigger: 'item',
         confine: true,
         position: clampTooltipPosition,
-        backgroundColor: tooltipBg,
-        borderColor: isXmas ? 'rgba(235, 191, 124, 0.35)' : isDarkTheme ? 'rgba(255, 255, 255, 0.16)' : 'transparent',
-        borderWidth: isXmas || isDarkTheme ? 1 : 0,
+        backgroundColor: ec.tooltipBg,
+        borderColor: ec.tooltipBorder,
+        borderWidth: ui.isDarkSurface ? 1 : 0,
         borderRadius: 10,
         padding: [6, 10],
         textStyle: { color: '#F5EFE8', fontSize: 12 },
@@ -791,7 +778,7 @@ function renderCharts() {
           labelLine: { show: false },
           itemStyle: {
             borderRadius: 8,
-            borderColor: isXmas ? '#1E2433' : isDarkTheme ? '#15171F' : '#FFFFFF',
+            borderColor: ec.pieBorder,
             borderWidth: 2.5,
           },
           data: stats.value.breakdown,

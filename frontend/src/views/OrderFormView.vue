@@ -256,15 +256,7 @@
       <section
         v-if="!isEdit"
         class="card-soft overflow-hidden relative"
-        :style="
-          ui.isChristmas
-            ? 'background: linear-gradient(135deg, rgba(44, 34, 52, 0.94) 0%, rgba(28, 34, 48, 0.94) 100%);'
-            : ui.isDark
-              ? 'background: linear-gradient(135deg, rgba(26, 29, 40, 0.95) 0%, rgba(19, 21, 29, 0.96) 100%);'
-              : ui.isMint
-                ? 'background: linear-gradient(135deg, rgba(235,248,240,0.96) 0%, rgba(255,255,255,0.98) 100%)'
-                : 'background: linear-gradient(135deg, rgba(245,246,249,0.96) 0%, rgba(255,255,255,0.98) 100%)'
-        "
+        :style="ui.themeConfig.highlightCardStyle"
       >
         <template v-if="ui.isChristmas">
           <img
@@ -275,6 +267,17 @@
           <div
             class="pointer-events-none absolute inset-0"
             style="background: linear-gradient(96deg, rgba(26, 30, 44, 0.94) 0%, rgba(26, 30, 44, 0.80) 60%, rgba(26, 30, 44, 0.45) 100%);"
+          />
+        </template>
+        <template v-else-if="ui.isCny">
+          <img
+            src="/themes/cny/night-courtyard-banner.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-34"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(34, 18, 22, 0.94) 0%, rgba(34, 18, 22, 0.80) 60%, rgba(34, 18, 22, 0.44) 100%);"
           />
         </template>
         <button
@@ -335,6 +338,19 @@
             <div
               class="absolute inset-0"
               style="background: linear-gradient(180deg, rgba(26,31,45,0.48) 0%, rgba(28,34,48,0.88) 65%, rgba(30,36,51,1) 100%);"
+            />
+          </div>
+        </template>
+        <template v-else-if="ui.isCny">
+          <div class="pointer-events-none absolute top-0 left-0 right-0 h-[116px] overflow-hidden">
+            <img
+              src="/themes/cny/night-vanity-hero.jpg"
+              alt=""
+              class="w-full h-full object-cover object-right opacity-36"
+            />
+            <div
+              class="absolute inset-0"
+              style="background: linear-gradient(180deg, rgba(36,20,24,0.46) 0%, rgba(38,23,26,0.88) 65%, rgba(39,24,27,1) 100%);"
             />
           </div>
         </template>
@@ -500,15 +516,7 @@
 
         <div
           class="rounded-[18px] p-3.5 flex items-center justify-between tabular-nums relative overflow-hidden"
-          :style="
-            ui.isChristmas
-              ? 'background: linear-gradient(135deg, rgba(48, 34, 48, 0.9) 0%, rgba(44, 39, 34, 0.9) 100%); border: 1px solid rgba(235, 191, 124, 0.24);'
-              : ui.isDark
-                ? 'background: linear-gradient(135deg, rgba(30, 34, 46, 0.94) 0%, rgba(22, 25, 35, 0.94) 100%); border: 1px solid rgba(255, 255, 255, 0.10);'
-                : ui.isMint
-                  ? 'background: linear-gradient(135deg, #E8F7EE 0%, #F2FBF5 100%); border: 1px solid #CDEBD9;'
-                  : 'background: linear-gradient(135deg, #F3F4F7 0%, #F9F9FB 100%); border: 1px solid #E4E4E7;'
-          "
+          :style="ui.themeConfig.summaryStripStyle"
         >
           <template v-if="ui.isChristmas">
             <img
@@ -519,6 +527,17 @@
             <div
               class="pointer-events-none absolute inset-0"
               style="background: linear-gradient(90deg, rgba(28, 24, 36, 0.85) 0%, rgba(28, 24, 36, 0.48) 50%, rgba(28, 24, 36, 0.82) 100%);"
+            />
+          </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/night-gifts-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.22]"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(90deg, rgba(38, 19, 23, 0.86) 0%, rgba(38, 19, 23, 0.50) 50%, rgba(38, 19, 23, 0.84) 100%);"
             />
           </template>
           <div class="relative z-10">
@@ -540,6 +559,13 @@
           src="/themes/christmas/night-gifts-square.jpg"
           alt=""
           class="pointer-events-none absolute right-0 top-0 h-[76px] w-[112px] object-cover opacity-26"
+          style="mask-image: linear-gradient(90deg, transparent 0%, black 65%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 65%);"
+        />
+        <img
+          v-else-if="ui.isCny"
+          src="/themes/cny/night-gifts-square.jpg"
+          alt=""
+          class="pointer-events-none absolute right-0 top-0 h-[76px] w-[112px] object-cover opacity-28"
           style="mask-image: linear-gradient(90deg, transparent 0%, black 65%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 65%);"
         />
         <button
@@ -719,7 +745,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.72)', backgroundColor: '#FDF8FA' }"
+      :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.72)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="max-height: calc(var(--app-height, 100vh) * 0.72)">
         <div class="sheet-grabber shrink-0" />

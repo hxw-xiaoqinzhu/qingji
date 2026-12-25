@@ -1,11 +1,7 @@
 <template>
   <div
     class="h-full flex flex-col overflow-hidden"
-    :class="{
-      'profile-dark': ui.isDark,
-      'profile-mint': ui.isMint,
-      'profile-christmas': ui.isChristmas,
-    }"
+    :class="[`profile-theme-${ui.activeTheme}`, { 'profile-dark-surface': ui.isDarkSurface }]"
   >
     <!-- Scrollable Studio Workbench (Adaptive safe-area top spacing, no top header bar) -->
     <div
@@ -79,14 +75,10 @@
       <!-- Editorial Couture Studio Hero Card (Tap to customize avatar, nickname & playful quote) -->
       <section
         class="hero-studio-card relative overflow-hidden stagger-item pressable cursor-pointer"
-        :class="{
-          'is-dark': ui.isDark,
-          'is-mint': ui.isMint,
-          'is-christmas': ui.isChristmas,
-        }"
+        :class="[`hero-theme-${ui.activeTheme}`, { 'is-christmas': ui.isChristmas, 'is-cny': ui.isCny }]"
         @click="openProfileEditor"
       >
-        <!-- Soft Ambient Light Blooms OR Dior Candlelit Bridal Vanity Hero Art (Midnight Christmas) -->
+        <!-- Dior Candlelit Bridal Vanity Hero Art (Midnight Christmas OR Imperial CNY) -->
         <template v-if="ui.isChristmas">
           <img
             src="/themes/christmas/night-vanity-hero.jpg"
@@ -98,41 +90,47 @@
             style="background: linear-gradient(96deg, rgba(22, 26, 38, 0.96) 0%, rgba(22, 26, 38, 0.84) 56%, rgba(22, 26, 38, 0.24) 100%);"
           />
         </template>
+        <template v-else-if="ui.isCny">
+          <img
+            src="/themes/cny/night-vanity-hero.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(28, 16, 19, 0.96) 0%, rgba(28, 16, 19, 0.82) 52%, rgba(28, 16, 19, 0.20) 100%);"
+          />
+        </template>
         <template v-else>
           <div class="hero-orb hero-orb-1" aria-hidden="true" />
           <div class="hero-orb hero-orb-2" aria-hidden="true" />
           <svg
-            class="pointer-events-none absolute right-3 top-2.5 w-16 h-16 opacity-[0.42]"
+            class="pointer-events-none absolute right-3 top-2.5 w-16 h-16 opacity-[0.45]"
             viewBox="0 0 80 80"
             fill="none"
             aria-hidden="true"
           >
-            <path
-              d="M52 12L54.8 21.2L64 24L54.8 26.8L52 36L49.2 26.8L40 24L49.2 21.2L52 12Z"
-              :fill="ui.isMint ? '#9ADBB6' : ui.isDark ? '#586078' : '#D4D4DC'"
-            />
-            <path
-              d="M26 42L27.6 47.4L33 49L27.6 50.6L26 56L24.4 50.6L19 49L24.4 47.4L26 42Z"
-              :fill="ui.isMint ? '#BFEBD2' : ui.isDark ? '#42475B' : '#E2E4EC'"
-            />
-            <circle
-              cx="62"
-              cy="48"
-              r="2.2"
-              :fill="ui.isMint ? '#85D1A6' : ui.isDark ? '#666E88' : '#C8CAD4'"
-            />
+            <path d="M52 12L54.8 21.2L64 24L54.8 26.8L52 36L49.2 26.8L40 24L49.2 21.2L52 12Z" :fill="ui.themeConfig.profileSparkles[0]" />
+            <path d="M26 42L27.6 47.4L33 49L27.6 50.6L26 56L24.4 50.6L19 49L24.4 47.4L26 42Z" :fill="ui.themeConfig.profileSparkles[1]" />
+            <circle cx="62" cy="48" r="2.2" :fill="ui.themeConfig.profileSparkles[2]" />
           </svg>
         </template>
 
         <div class="relative z-10">
           <div class="flex items-center gap-3.5">
-            <!-- Double-Ring Circular Couture Avatar Frame (+ Frosted Wreath in Christmas mode!) -->
+            <!-- Double-Ring Circular Couture Avatar Frame (+ Festive Wreath in Christmas & CNY!) -->
             <div class="relative shrink-0">
               <img
                 v-if="ui.isChristmas"
                 src="/themes/christmas/gingerbread-wreath.png"
                 alt=""
                 class="pointer-events-none absolute -inset-[12px] w-[92px] h-[92px] max-w-none object-contain z-20 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+              />
+              <img
+                v-else-if="ui.isCny"
+                src="/themes/cny/avatar-wreath.png"
+                alt=""
+                class="pointer-events-none absolute -inset-[11px] w-[90px] h-[90px] max-w-none object-contain z-20 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]"
               />
               <div class="avatar-ring">
                 <StudioAvatar :src="auth.user?.avatarUrl" :size="62" rounded-class="rounded-full" />
@@ -189,6 +187,19 @@
             class="pointer-events-none absolute -top-2 -right-2 w-[56px] opacity-35"
           />
         </template>
+        <template v-else-if="ui.isCny">
+          <img
+            src="/themes/cny/night-gifts-hero.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.16]"
+            style="mask-image: linear-gradient(102deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 36%, black 100%);"
+          />
+          <img
+            src="/themes/cny/plum-corner.png"
+            alt=""
+            class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-42"
+          />
+        </template>
         <div class="relative z-10">
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">美妆百宝箱</div>
 
@@ -202,10 +213,10 @@
               <div class="font-medium text-ink flex items-center gap-1.5">
                 <span>主题皮肤</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand-deep">
-                  {{ currentThemeBadge }}
+                  {{ ui.themeConfig.badge }}
                 </span>
               </div>
-              <div class="text-[11px] text-ink-muted truncate">极简白 / 曜石黑 / 嫩绿清风 / 圣诞限定 · 云端同步</div>
+              <div class="text-[11px] text-ink-muted truncate">10 套精选高定配色与春节/圣诞限定 · 云端同步</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
@@ -280,6 +291,19 @@
             class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-55"
           />
         </template>
+        <template v-else-if="ui.isCny">
+          <img
+            src="/themes/cny/night-courtyard-banner.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.20]"
+            style="mask-image: linear-gradient(102deg, transparent 34%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 34%, black 100%);"
+          />
+          <img
+            src="/themes/cny/palace-lantern.png"
+            alt=""
+            class="pointer-events-none absolute -top-1 right-2 w-[36px] opacity-60"
+          />
+        </template>
         <div class="relative z-10">
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">分享与同步</div>
         <button type="button" class="menu-row" @click="previewPublicSchedule">
@@ -338,6 +362,19 @@
             class="pointer-events-none absolute bottom-1 right-2 w-[42px] opacity-38"
           />
         </template>
+        <template v-else-if="ui.isCny">
+          <img
+            src="/themes/cny/night-vanity-hero.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.18]"
+            style="mask-image: linear-gradient(104deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(104deg, transparent 36%, black 100%);"
+          />
+          <img
+            src="/themes/cny/lucky-bow.png"
+            alt=""
+            class="pointer-events-none absolute bottom-1.5 right-2.5 w-[38px] opacity-48"
+          />
+        </template>
         <div class="relative z-10">
         <div class="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-ink-muted tracking-wider">账号与安全</div>
         <button type="button" class="menu-row" @click="openPasswordSheet">
@@ -389,7 +426,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.88)', backgroundColor: '#FDF8FA' }"
+      :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.88)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="max-height: calc(var(--app-height, 100vh) * 0.88)">
         <div class="sheet-grabber shrink-0" />
@@ -740,7 +777,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.66)', maxHeight: 'calc(var(--app-height, 100vh) * 0.88)', backgroundColor: '#FDF8FA' }"
+      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.66)', maxHeight: 'calc(var(--app-height, 100vh) * 0.88)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.66); max-height: calc(var(--app-height, 100vh) * 0.88)">
         <div class="sheet-grabber shrink-0" />
@@ -789,7 +826,7 @@
 
         <div class="flex-1 overflow-y-auto no-scrollbar relative">
           <Transition name="skeleton-dissolve">
-            <div v-if="loadingClients" class="absolute inset-0 z-10 bg-[#FDF8FA] space-y-3 pointer-events-none">
+            <div v-if="loadingClients" class="absolute inset-0 z-10 bg-canvas space-y-3 pointer-events-none">
               <div v-for="i in 3" :key="i" class="skeleton-box h-[138px] w-full rounded-[20px]" />
             </div>
           </Transition>
@@ -1031,7 +1068,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: '#FDF8FA' }"
+      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.58); max-height: calc(var(--app-height, 100vh) * 0.86)">
         <div class="sheet-grabber shrink-0" />
@@ -1141,7 +1178,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: '#FDF8FA' }"
+      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.58); max-height: calc(var(--app-height, 100vh) * 0.86)">
         <div class="sheet-grabber shrink-0" />
@@ -1254,7 +1291,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.50)', maxHeight: 'calc(var(--app-height, 100vh) * 0.80)', backgroundColor: '#FDF8FA' }"
+      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.50)', maxHeight: 'calc(var(--app-height, 100vh) * 0.80)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.50); max-height: calc(var(--app-height, 100vh) * 0.80)">
         <div class="sheet-grabber shrink-0" />
@@ -1267,7 +1304,7 @@
         <p class="text-[12px] text-ink-muted mb-3 shrink-0">移除后该设备将自动退出并需重新登录</p>
         <div class="flex-1 overflow-y-auto no-scrollbar relative">
           <Transition name="skeleton-dissolve">
-            <div v-if="loadingSessions" class="absolute inset-0 z-10 bg-[#FDF8FA] space-y-2.5 pointer-events-none">
+            <div v-if="loadingSessions" class="absolute inset-0 z-10 bg-canvas space-y-2.5 pointer-events-none">
               <div v-for="i in 2" :key="i" class="skeleton-box h-[66px] w-full rounded-2xl" />
             </div>
           </Transition>
@@ -1318,7 +1355,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.84)', backgroundColor: '#FDF8FA' }"
+      :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.84)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.58); max-height: calc(var(--app-height, 100vh) * 0.84)">
         <div class="sheet-grabber shrink-0" />
@@ -1548,23 +1585,20 @@
       </div>
     </van-popup>
 
-    <!-- Sheet: Theme Skin Studio (Backend-Persisted Multi-Device Sync) -->
+    <!-- Sheet: Theme Skin Studio (10 Curated Themes · Backend-Persisted Multi-Device Sync) -->
     <van-popup
       v-model:show="showThemeSheet"
       position="bottom"
       teleport="body"
       round
-      :style="{
-        maxHeight: '88vh',
-        backgroundColor: ui.isChristmas ? '#181D2A' : ui.isDark ? '#11131A' : ui.isMint ? '#F3FAF5' : '#F7F7F9',
-      }"
+      :style="{ maxHeight: '88vh', backgroundColor: ui.themeConfig.popupBg }"
     >
-      <div class="p-5 pb-safe-sheet space-y-4">
-        <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
+      <div class="p-5 pb-safe-sheet flex flex-col max-h-[86vh]">
+        <div class="sheet-grabber shrink-0" />
+        <div class="flex items-center justify-between mb-3 shrink-0">
           <div>
             <h3 class="text-[17px] font-semibold text-ink">晴记外观主题</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">切换状态自动存入云端，所有设备同步焕新</p>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">10 套精选配色云端同步，跨设备自动焕新</p>
           </div>
           <button type="button" class="icon-btn-white" @click="showThemeSheet = false">
             <X class="w-4 h-4" />
@@ -1573,192 +1607,219 @@
 
         <div
           v-if="ui.siteForceTheme"
-          class="px-3.5 py-2.5 rounded-2xl bg-brand-soft border border-brand/20 text-[12px] text-brand-deep"
+          class="mb-3 px-3.5 py-2.5 rounded-2xl bg-brand-soft border border-brand/20 text-[12px] text-brand-deep shrink-0"
         >
           🎁 管理员当前开启了全站限定皮肤，切换选项已保存，活动结束后将自动恢复你的个人偏好。
         </div>
 
-        <!-- 4 Curated Visual Theme Cards -->
-        <div class="grid grid-cols-1 gap-2.5">
-          <!-- Card 1: Minimal Porcelain White (Default) -->
-          <button
-            type="button"
-            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
-            :class="ui.userTheme === 'light' ? 'border-[#18181B] shadow-[0_10px_24px_-12px_rgba(24,24,27,0.28)]' : 'border-black/10'"
-            style="background: linear-gradient(145deg, #FFFFFF 0%, #F7F7F9 60%, #EFEFF3 100%)"
-            @click="selectTheme('light')"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-[15px] font-semibold text-[#18181B]">☀️ 极简白</span>
+        <div class="overflow-y-auto no-scrollbar flex-1 space-y-4 pb-2">
+          <!-- Section 1: Daily Curated Themes (Compact 2-Column Visual Grid) -->
+          <div>
+            <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">高定日常主题（8 套）</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                v-for="item in dailyThemes"
+                :key="item.id"
+                type="button"
+                class="relative overflow-hidden rounded-[18px] p-3 text-left transition-all pressable border-2 flex flex-col justify-between min-h-[104px]"
+                :style="{
+                  background: item.cardBgPreview,
+                  borderColor: ui.userTheme === item.id ? item.activeBorderColor : item.cardBorderPreview,
+                  boxShadow: ui.userTheme === item.id ? item.activeShadow : 'none',
+                }"
+                @click="selectTheme(item.id)"
+              >
+                <div class="flex items-start justify-between gap-1.5">
+                  <div class="min-w-0">
+                    <div class="text-[13.5px] font-semibold leading-snug truncate" :style="{ color: item.cardTextColor }">
+                      {{ item.emoji }} {{ item.name }}
+                    </div>
+                  </div>
                   <span
-                    v-if="ui.userTheme === 'light'"
-                    class="px-2 py-0.5 rounded-full bg-[#18181B] text-white text-[10px] font-semibold"
+                    v-if="ui.userTheme === item.id"
+                    class="shrink-0 px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold leading-none"
+                    :style="{ background: item.cardPillBg, color: item.cardPillText }"
                   >
                     使用中
                   </span>
-                  <span v-else class="px-1.5 py-0.5 rounded-full bg-black/5 text-[#52525B] text-[9.5px] font-medium">
+                  <span
+                    v-else-if="item.id === 'light'"
+                    class="shrink-0 px-1.5 py-0.5 rounded-full text-[9.5px] font-medium leading-none"
+                    style="background: rgba(24, 24, 27, 0.06); color: #52525B;"
+                  >
                     默认
                   </span>
                 </div>
-                <p class="text-[11px] text-[#52525B] mt-1">纯粹瓷白留白 + 极简炭黑排版，干净利落耐看</p>
-                <div class="flex items-center gap-1.5 mt-2">
-                  <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background: #F7F7F9" />
-                  <span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background: #FFFFFF" />
-                  <span class="w-3.5 h-3.5 rounded-full" style="background: #18181B" />
-                  <span class="w-3.5 h-3.5 rounded-full" style="background: #71717A" />
-                </div>
-              </div>
-              <div class="w-[68px] h-[58px] rounded-2xl bg-white border border-[#E4E4E7] flex flex-col items-center justify-center shrink-0 shadow-sm">
-                <span class="text-[20px]">☀️</span>
-                <span class="text-[9px] text-[#52525B] mt-0.5 font-semibold tracking-wider">WHITE</span>
-              </div>
-            </div>
-          </button>
 
-          <!-- Card 2: Obsidian Dark -->
-          <button
-            type="button"
-            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
-            :class="ui.userTheme === 'dark' ? 'border-[#E4E6EE] shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]' : 'border-white/15'"
-            style="background: linear-gradient(145deg, #171A24 0%, #0E1017 65%, #1A1D28 100%)"
-            @click="selectTheme('dark')"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-[15px] font-semibold text-[#F4F4F7]">🌙 曜石黑</span>
-                  <span
-                    v-if="ui.userTheme === 'dark'"
-                    class="px-2 py-0.5 rounded-full bg-white text-[#11131A] text-[10px] font-semibold"
-                  >
-                    使用中
-                  </span>
-                </div>
-                <p class="text-[11px] text-[#A1A6B5] mt-1">深邃哑光曜石黑 + 钛灰高对比度，夜间护眼沉稳</p>
-                <div class="flex items-center gap-1.5 mt-2">
-                  <span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background: #0B0C10" />
-                  <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background: #1C202C" />
-                  <span class="w-3.5 h-3.5 rounded-full" style="background: #52586A" />
-                  <span class="w-3.5 h-3.5 rounded-full" style="background: #F4F4F7" />
-                </div>
-              </div>
-              <div class="w-[68px] h-[58px] rounded-2xl bg-[#1D202B] border border-white/15 flex flex-col items-center justify-center shrink-0">
-                <span class="text-[20px]">🌙</span>
-                <span class="text-[9px] text-[#D4D7E2] mt-0.5 font-semibold tracking-wider">DARK</span>
-              </div>
-            </div>
-          </button>
-
-          <!-- Card 3: Tender Mint Green -->
-          <button
-            type="button"
-            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
-            :class="ui.userTheme === 'mint' ? 'border-[#3EA66F] shadow-[0_10px_24px_-12px_rgba(62,166,111,0.42)]' : 'border-[#D2ECDC]'"
-            style="background: linear-gradient(145deg, #EEF9F2 0%, #FFFFFF 58%, #E6F6EC 100%)"
-            @click="selectTheme('mint')"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-[15px] font-semibold text-[#1E3328]">🌿 嫩绿清风</span>
-                  <span
-                    v-if="ui.userTheme === 'mint'"
-                    class="px-2 py-0.5 rounded-full bg-[#3EA66F] text-white text-[10px] font-semibold"
-                  >
-                    使用中
-                  </span>
-                </div>
-                <p class="text-[11px] text-[#526E5F] mt-1">清晨露珠嫩绿 + 轻盈森系微光，清新治愈减压</p>
-                <div class="flex items-center gap-1.5 mt-2">
-                  <span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background: #F3FAF5" />
-                  <span class="w-3.5 h-3.5 rounded-full" style="background: #A8E4C0" />
-                  <span class="w-3.5 h-3.5 rounded-full" style="background: #4EB37C" />
-                  <span class="w-3.5 h-3.5 rounded-full" style="background: #2F885A" />
-                </div>
-              </div>
-              <div class="w-[68px] h-[58px] rounded-2xl bg-[#EBF8F0] border border-[#C5E8D2] flex flex-col items-center justify-center shrink-0">
-                <span class="text-[20px]">🌿</span>
-                <span class="text-[9px] text-[#2F885A] mt-0.5 font-semibold tracking-wider">MINT</span>
-              </div>
-            </div>
-          </button>
-
-          <!-- Card 4: Midnight Christmas Luxury Edition -->
-          <button
-            type="button"
-            class="relative overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
-            :class="
-              ui.userTheme === 'christmas'
-                ? 'border-[#EBBF7C] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]'
-                : 'border-[#2E3548]'
-            "
-            style="background: #171C28"
-            @click="selectTheme('christmas')"
-          >
-            <img
-              src="/themes/christmas/night-village-banner.jpg"
-              alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-55"
-            />
-            <div
-              class="pointer-events-none absolute inset-0"
-              style="background: linear-gradient(100deg, rgba(19, 23, 35, 0.94) 0%, rgba(21, 25, 36, 0.80) 58%, rgba(21, 25, 36, 0.32) 100%);"
-            />
-            <div class="relative z-10 flex items-center justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-[15px] font-semibold text-[#F6EFE6]">🎄 圣诞限定</span>
-                  <span
-                    v-if="ui.userTheme === 'christmas'"
-                    class="px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold"
-                  >
-                    使用中
-                  </span>
-                </div>
-                <p class="text-[11px] text-[#C8C3BE] mt-1 leading-relaxed">
-                  鎏金星夜圣诞限定 · 定制高定油画 + 挂灯飘雪 + 节日限定海报
+                <p class="text-[10.5px] leading-[1.35] mt-1 line-clamp-2" :style="{ color: item.cardSubColor }">
+                  {{ item.description }}
                 </p>
-                <div class="flex items-center gap-1.5 mt-2">
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#151923] border border-white/25" />
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#DA586E]" />
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#EBBF7C]" />
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#6EB08A]" />
-                </div>
-              </div>
-              <!-- Twin Miniature High-Fashion Artwork Previews -->
-              <div class="flex flex-col gap-1.5 shrink-0">
-                <img
-                  src="/themes/christmas/night-vanity-square.jpg"
-                  alt="圣诞烛光化妆台"
-                  class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
-                />
-                <img
-                  src="/themes/christmas/night-gifts-square.jpg"
-                  alt="圣诞红丝绒礼盒"
-                  class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
-                />
-              </div>
-            </div>
-          </button>
-        </div>
 
-        <!-- Independent Snowfall Effect Toggle (Persisted to Backend) -->
-        <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
-          <div class="flex items-center gap-2.5">
-            <span class="text-[18px]">❄️</span>
-            <div>
-              <div class="text-[13.5px] font-medium text-ink">圣诞漫天飘雪特效</div>
-              <div class="text-[11px] text-ink-muted">仅在圣诞主题生效，切后台自动暂停零耗电</div>
+                <div class="flex items-center justify-between mt-2.5">
+                  <div class="flex items-center gap-1">
+                    <span
+                      v-for="(hex, idx) in item.swatches"
+                      :key="item.id + '-' + idx"
+                      class="w-3.5 h-3.5 rounded-full"
+                      :style="{
+                        background: hex,
+                        border: item.isDarkSurface ? '1px solid rgba(255,255,255,0.22)' : '1px solid rgba(0,0,0,0.10)',
+                      }"
+                    />
+                  </div>
+                  <span
+                    class="text-[9px] font-semibold tracking-wider px-1.5 py-0.5 rounded-md"
+                    :style="{ background: item.cardMiniBg, color: item.cardMiniText, border: `1px solid ${item.cardMiniBorder}` }"
+                  >
+                    {{ item.code }}
+                  </span>
+                </div>
+              </button>
             </div>
           </div>
-          <van-switch
-            :model-value="ui.snowEnabled"
-            size="20px"
-            :active-color="ui.isChristmas ? '#DA586E' : ui.isMint ? '#4EB37C' : ui.isDark ? '#52586A' : '#18181B'"
-            @update:model-value="toggleSnow"
-          />
+
+          <!-- Section 2: Festival Luxury Editions (Rich Full-Width Artwork Cards) -->
+          <div>
+            <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">节日限定典藏（含全套定制插画）</div>
+            <div class="space-y-2.5">
+              <!-- Festival Card 1: 🧧 Chinese New Year Imperial Red & Gold -->
+              <button
+                type="button"
+                class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+                :class="
+                  ui.userTheme === 'cny'
+                    ? 'border-[#F2C97D] shadow-[0_14px_30px_-10px_rgba(130,20,28,0.62)]'
+                    : 'border-[#47282D]'
+                "
+                style="background: #211316"
+                @click="selectTheme('cny')"
+              >
+                <img
+                  src="/themes/cny/night-courtyard-banner.jpg"
+                  alt=""
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-60"
+                />
+                <div
+                  class="pointer-events-none absolute inset-0"
+                  style="background: linear-gradient(100deg, rgba(28, 15, 18, 0.94) 0%, rgba(30, 16, 19, 0.78) 58%, rgba(30, 16, 19, 0.28) 100%);"
+                />
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[15px] font-semibold text-[#FBF3EA]">🧧 岁朝红金</span>
+                      <span
+                        v-if="ui.userTheme === 'cny'"
+                        class="px-2 py-0.5 rounded-full bg-[#D43B3E] text-white text-[10px] font-semibold"
+                      >
+                        使用中
+                      </span>
+                      <span
+                        v-else
+                        class="px-1.5 py-0.5 rounded-full bg-[#F2C97D]/20 text-[#F4CF87] border border-[#F2C97D]/35 text-[9.5px] font-semibold"
+                      >
+                        春节限定
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-[#DECAC4] mt-1 leading-relaxed">
+                      漆红金梅梳妆台 &amp; 宫灯祥云画卷 + 红梅金箔飘落 + 新春限定海报
+                    </p>
+                    <div class="flex items-center gap-1.5 mt-2">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#1A1113] border border-white/25" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#D43B3E]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#F2C97D]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#9B2428]" />
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1.5 shrink-0">
+                    <img
+                      src="/themes/cny/night-vanity-square.jpg"
+                      alt="春节凤钗梳妆台"
+                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#F2C97D]/45 shadow-md"
+                    />
+                    <img
+                      src="/themes/cny/night-gifts-square.jpg"
+                      alt="春节赤金礼饰"
+                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#F2C97D]/45 shadow-md"
+                    />
+                  </div>
+                </div>
+              </button>
+
+              <!-- Festival Card 2: 🎄 Midnight Christmas Luxury Edition -->
+              <button
+                type="button"
+                class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+                :class="
+                  ui.userTheme === 'christmas'
+                    ? 'border-[#EBBF7C] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]'
+                    : 'border-[#2E3548]'
+                "
+                style="background: #171C28"
+                @click="selectTheme('christmas')"
+              >
+                <img
+                  src="/themes/christmas/night-village-banner.jpg"
+                  alt=""
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-55"
+                />
+                <div
+                  class="pointer-events-none absolute inset-0"
+                  style="background: linear-gradient(100deg, rgba(19, 23, 35, 0.94) 0%, rgba(21, 25, 36, 0.80) 58%, rgba(21, 25, 36, 0.32) 100%);"
+                />
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[15px] font-semibold text-[#F6EFE6]">🎄 圣诞限定</span>
+                      <span
+                        v-if="ui.userTheme === 'christmas'"
+                        class="px-2 py-0.5 rounded-full bg-[#DA586E] text-white text-[10px] font-semibold"
+                      >
+                        使用中
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-[#C8C3BE] mt-1 leading-relaxed">
+                      鎏金星夜圣诞限定 · 定制高定油画 + 挂灯飘雪 + 节日限定海报
+                    </p>
+                    <div class="flex items-center gap-1.5 mt-2">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#151923] border border-white/25" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#DA586E]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#EBBF7C]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#6EB08A]" />
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1.5 shrink-0">
+                    <img
+                      src="/themes/christmas/night-vanity-square.jpg"
+                      alt="圣诞烛光化妆台"
+                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
+                    />
+                    <img
+                      src="/themes/christmas/night-gifts-square.jpg"
+                      alt="圣诞红丝绒礼盒"
+                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
+                    />
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Independent Festive Particle Toggle (Persisted to Backend) -->
+          <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[18px]">{{ ui.isCny ? '🏮' : '❄️' }}</span>
+              <div>
+                <div class="text-[13.5px] font-medium text-ink">节日飘落氛围特效</div>
+                <div class="text-[11px] text-ink-muted">圣诞飘雪 / 春节红梅金箔，切后台自动暂停零耗电</div>
+              </div>
+            </div>
+            <van-switch
+              :model-value="ui.snowEnabled"
+              size="20px"
+              :active-color="ui.themeConfig.switchActiveColor"
+              @update:model-value="toggleSnow"
+            />
+          </div>
         </div>
       </div>
     </van-popup>
@@ -1851,14 +1912,20 @@ import {
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import PriceListPosterModal from '@/components/PriceListPosterModal.vue';
 import StudioAvatar from '@/components/StudioAvatar.vue';
+import { THEME_LIST, THEME_MAP } from '@/theme/themes';
 import type { AppThemeId, CalendarReminder, ClientItem, Order, PackageTemplate, UserSession } from '@/types';
 
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
+const dailyThemes = THEME_LIST.filter((t) => t.group === 'daily');
+
 // Time-aware playful greeting for hero card
 const timeGreeting = computed(() => {
+  if (ui.isCny) {
+    return '岁朝红金 · 愿新年妆造红火顺遂 🧧';
+  }
   if (ui.isChristmas) {
     return '圣诞星夜 · 愿每场妆造皆闪耀 🎄';
   }
@@ -1873,25 +1940,12 @@ const timeGreeting = computed(() => {
 // Theme Switcher (Backend-persisted across devices)
 const showThemeSheet = ref(false);
 
-const currentThemeBadge = computed(() => {
-  if (ui.activeTheme === 'christmas') return '🎄 圣诞限定';
-  if (ui.activeTheme === 'dark') return '🌙 曜石黑';
-  if (ui.activeTheme === 'mint') return '🌿 嫩绿清风';
-  return '☀️ 极简白';
-});
-
-const THEME_SWITCH_TOAST: Record<AppThemeId, string> = {
-  light: '☀️ 已切换至极简白主题',
-  dark: '🌙 已切换至曜石黑主题',
-  mint: '🌿 已切换至嫩绿清风主题',
-  christmas: '🎄 已切换至圣诞限定主题',
-};
-
 async function selectTheme(theme: AppThemeId) {
   ui.setUserTheme(theme);
+  const cfg = THEME_MAP[theme] || THEME_MAP.light;
   try {
     await auth.updateProfile({ theme });
-    showToast(THEME_SWITCH_TOAST[theme]);
+    showToast(`${cfg.emoji} 已切换至${cfg.name}主题`);
   } catch {
     showToast('本地已切换，云端同步稍后重试');
   }
@@ -2160,7 +2214,7 @@ async function deleteClientArchive(c: ClientItem) {
       title: '删除客户档案',
       message: `确认移除「${c.name}」的档案记录吗？（已排订单本身不会被删除）`,
       confirmButtonText: '确认删除',
-      confirmButtonColor: '#C67A89',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/clients/${c.id}`);
     clients.value = clients.value.filter((item) => item.id !== c.id);
@@ -2241,7 +2295,7 @@ async function handleLogout() {
     await showConfirmDialog({
       title: '退出登录',
       message: '确定要退出当前账号吗？',
-      confirmButtonColor: '#C67A89',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await auth.logout();
     router.replace('/login');
@@ -2610,7 +2664,7 @@ async function emptyRecycleBin() {
         title: '清空订单回收站',
         message: `将永久删除这 ${deletedOrders.value.length} 条行程，并自动清理无关联订单的客户档案，无法恢复。`,
         confirmButtonText: '确认清空',
-        confirmButtonColor: '#C67A89',
+        confirmButtonColor: ui.themeConfig.switchActiveColor,
       });
       await http.delete('/orders/trash/empty');
       deletedOrders.value = [];
@@ -2620,7 +2674,7 @@ async function emptyRecycleBin() {
         title: '清空提醒回收站',
         message: `将永久删除这 ${deletedReminders.value.length} 条提醒事项，无法恢复。`,
         confirmButtonText: '确认清空',
-        confirmButtonColor: '#C67A89',
+        confirmButtonColor: ui.themeConfig.switchActiveColor,
       });
       await http.delete('/reminders/trash/empty');
       deletedReminders.value = [];
@@ -2636,74 +2690,23 @@ async function emptyRecycleBin() {
 .hero-studio-card {
   border-radius: 28px;
   padding: 20px;
-  background: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(248, 248, 251, 0.96) 56%,
-    rgba(242, 243, 247, 0.94) 100%
-  );
-  border: 1px solid rgba(228, 228, 231, 0.92);
-  box-shadow:
-    0 12px 30px -16px rgba(24, 24, 27, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-.hero-studio-card.is-dark {
-  background: linear-gradient(
-    145deg,
-    #191C26 0%,
-    #12141C 58%,
-    #1C1F2B 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 18px 36px -14px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-.hero-studio-card.is-mint {
-  background: linear-gradient(
-    140deg,
-    rgba(238, 249, 242, 0.96) 0%,
-    rgba(255, 255, 255, 0.96) 54%,
-    rgba(232, 247, 238, 0.94) 100%
-  );
-  border: 1px solid rgba(196, 234, 211, 0.92);
-  box-shadow:
-    0 12px 30px -16px rgba(47, 136, 90, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: var(--t-velvet-bg);
+  border: 1px solid var(--t-velvet-border);
+  box-shadow: var(--t-card-shadow);
 }
 .hero-studio-card.is-christmas {
-  background: linear-gradient(
-    145deg,
-    #1B2030 0%,
-    #161A26 56%,
-    #211B29 100%
-  );
+  background: linear-gradient(145deg, #1B2030 0%, #161A26 56%, #211B29 100%);
   border: 1px solid rgba(235, 191, 124, 0.28);
   box-shadow:
     0 18px 36px -14px rgba(0, 0, 0, 0.56),
     inset 0 1px 0 rgba(255, 240, 212, 0.14);
 }
-.profile-dark .avatar-ring {
-  background: linear-gradient(135deg, #4E5468 0%, #242836 52%, #68708A 100%);
-  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.62);
-}
-.profile-dark .icon-squircle {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #E4E6EE;
-}
-.profile-mint .avatar-ring {
-  background: linear-gradient(135deg, #98DFB5 0%, #FFFFFF 52%, #BAE8CC 100%);
-  box-shadow: 0 8px 18px -8px rgba(47, 136, 90, 0.36);
-}
-.profile-christmas .avatar-ring {
-  background: linear-gradient(135deg, #EBBF7C 0%, #DA586E 52%, #2B2234 100%);
-  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.56);
-}
-.profile-christmas .icon-squircle {
-  background: rgba(235, 191, 124, 0.11);
-  border: 1px solid rgba(235, 191, 124, 0.16);
-  color: #F0C686;
+.hero-studio-card.is-cny {
+  background: linear-gradient(145deg, #2C161A 0%, #1D1013 56%, #2F171A 100%);
+  border: 1px solid rgba(242, 201, 125, 0.32);
+  box-shadow:
+    0 18px 36px -14px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 232, 186, 0.16);
 }
 .hero-orb {
   position: absolute;
@@ -2716,32 +2719,41 @@ async function emptyRecycleBin() {
   height: 140px;
   top: -46px;
   right: -24px;
-  background: radial-gradient(circle, rgba(216, 218, 226, 0.35) 0%, rgba(216, 218, 226, 0) 70%);
+  background: radial-gradient(circle, rgb(var(--c-brand) / 0.20) 0%, rgb(var(--c-brand) / 0) 70%);
 }
 .hero-orb-2 {
   width: 120px;
   height: 120px;
   bottom: -48px;
   left: 16px;
-  background: radial-gradient(circle, rgba(226, 228, 236, 0.30) 0%, rgba(226, 228, 236, 0) 70%);
-}
-.profile-dark .hero-orb-1 {
-  background: radial-gradient(circle, rgba(120, 128, 156, 0.18) 0%, rgba(120, 128, 156, 0) 70%);
-}
-.profile-dark .hero-orb-2 {
-  background: radial-gradient(circle, rgba(90, 96, 122, 0.14) 0%, rgba(90, 96, 122, 0) 70%);
-}
-.profile-mint .hero-orb-1 {
-  background: radial-gradient(circle, rgba(126, 216, 164, 0.36) 0%, rgba(126, 216, 164, 0) 70%);
-}
-.profile-mint .hero-orb-2 {
-  background: radial-gradient(circle, rgba(168, 232, 194, 0.34) 0%, rgba(168, 232, 194, 0) 70%);
+  background: radial-gradient(circle, rgb(var(--c-champagne) / 0.20) 0%, rgb(var(--c-champagne) / 0) 70%);
 }
 .avatar-ring {
   padding: 3px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #E4E4E9 0%, #FFFFFF 52%, #D4D6DF 100%);
-  box-shadow: 0 8px 18px -8px rgba(24, 24, 27, 0.22);
+  background: linear-gradient(135deg, rgb(var(--c-brand-light)) 0%, rgb(var(--c-surface)) 52%, rgb(var(--c-brand-soft)) 100%);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.22);
+}
+.profile-dark-surface .icon-squircle {
+  background: rgb(var(--c-brand-deep) / 0.11);
+  border: 1px solid var(--van-border-color);
+  color: rgb(var(--c-brand-deep));
+}
+.profile-theme-dark .avatar-ring {
+  background: linear-gradient(135deg, #4E5468 0%, #242836 52%, #68708A 100%);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.62);
+}
+.profile-theme-forest .avatar-ring {
+  background: linear-gradient(135deg, #D2B47A 0%, #3A7D5E 52%, #182921 100%);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.56);
+}
+.profile-theme-christmas .avatar-ring {
+  background: linear-gradient(135deg, #EBBF7C 0%, #DA586E 52%, #2B2234 100%);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.56);
+}
+.profile-theme-cny .avatar-ring {
+  background: linear-gradient(135deg, #F2C97D 0%, #D43B3E 52%, #33161B 100%);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.62);
 }
 .menu-row {
   @apply w-full px-2.5 py-3 rounded-[16px] flex items-center justify-between text-[14px] text-ink active:bg-brand-soft/45 transition-colors;

@@ -93,8 +93,8 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="text-xs font-semibold text-zinc-900">H5 主题皮肤 & 节日换装控制</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">
-                  分布：极简白 {{ themeStats.light }} · 曜石黑 {{ themeStats.dark }} · 嫩绿 {{ themeStats.mint }} · 圣诞 {{ themeStats.christmas }}
+                <div class="text-[11px] text-zinc-500 mt-0.5 leading-relaxed">
+                  分布：{{ themeDistributionSummary }}
                 </div>
               </div>
             </div>
@@ -105,7 +105,13 @@
                   <option value="light">☀️ 极简白（默认）</option>
                   <option value="dark">🌙 曜石黑</option>
                   <option value="mint">🌿 嫩绿清风</option>
+                  <option value="oatmeal">☕ 燕麦拿铁</option>
+                  <option value="ocean">🌊 海盐晴蓝</option>
+                  <option value="lavender">🪻 烟雾芋紫</option>
+                  <option value="butter">🧈 日系黄油</option>
+                  <option value="forest">🌲 暗夜松林</option>
                   <option value="christmas">🎄 圣诞限定</option>
+                  <option value="cny">🧧 岁朝红金（春节限定）</option>
                 </select>
               </div>
               <div class="flex items-center justify-between pt-3 sm:pt-4">
@@ -461,10 +467,37 @@ const config = reactive({
   siteAnnouncement: '',
   maintenanceMode: false,
   maintenanceMessage: '系统正在例行升级维护中，请稍后再试',
-  defaultTheme: 'light' as 'light' | 'dark' | 'mint' | 'christmas',
+  defaultTheme: 'light' as string,
   forceTheme: false,
 });
-const themeStats = reactive({ light: 0, dark: 0, mint: 0, christmas: 0 });
+const themeStats = reactive<Record<string, number>>({
+  light: 0,
+  dark: 0,
+  mint: 0,
+  oatmeal: 0,
+  ocean: 0,
+  lavender: 0,
+  butter: 0,
+  forest: 0,
+  christmas: 0,
+  cny: 0,
+});
+const THEME_STAT_LABELS: Array<[string, string]> = [
+  ['light', '极简白'],
+  ['dark', '曜石黑'],
+  ['mint', '嫩绿'],
+  ['oatmeal', '燕麦'],
+  ['ocean', '晴蓝'],
+  ['lavender', '芋紫'],
+  ['butter', '黄油'],
+  ['forest', '松林'],
+  ['christmas', '圣诞'],
+  ['cny', '春节'],
+];
+const themeDistributionSummary = computed(() => {
+  const active = THEME_STAT_LABELS.filter(([k]) => (themeStats[k] || 0) > 0).map(([k, label]) => `${label} ${themeStats[k]}`);
+  return active.length > 0 ? active.join(' · ') : '极简白 0';
+});
 const loadingConfig = ref(true);
 const savingConfig = ref(false);
 const configSavedMsg = ref('');

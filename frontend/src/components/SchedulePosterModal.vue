@@ -6,7 +6,7 @@
     round
     :style="{
       maxHeight: 'calc(var(--app-height, 100vh) * 0.92)',
-      backgroundColor: ui.isChristmas ? '#181D2A' : ui.isDark ? '#11131A' : ui.isMint ? '#F3FAF5' : '#F7F7F9',
+      backgroundColor: ui.themeConfig.popupBg,
     }"
     @update:show="emit('update:show', $event)"
   >
@@ -31,15 +31,7 @@
         <div
           ref="posterRef"
           class="w-full max-w-[344px] rounded-[26px] p-6 relative overflow-hidden"
-          :style="
-            ui.isChristmas
-              ? 'background: linear-gradient(168deg, #171C28 0%, #1F2536 52%, #151923 100%); border: 1.5px solid rgba(235, 191, 124, 0.34); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);'
-              : ui.isDark
-                ? 'background: linear-gradient(168deg, #151822 0%, #1B1E2A 52%, #11131A 100%); border: 1.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);'
-                : ui.isMint
-                  ? 'background: linear-gradient(165deg, #EEF9F2 0%, #FFFFFF 46%, #E8F7EE 100%); border: 1px solid #C8EAD5; box-shadow: 0 12px 32px rgba(47, 136, 90, 0.12);'
-                  : 'background: linear-gradient(165deg, #FFFFFF 0%, #FAFAFC 46%, #F2F3F7 100%); border: 1px solid #E4E4E7; box-shadow: 0 12px 32px rgba(24, 24, 27, 0.08);'
-          "
+          :style="ui.themeConfig.posterCardStyle"
         >
           <template v-if="ui.isChristmas">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[100px] overflow-hidden">
@@ -59,14 +51,32 @@
               class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-90"
             />
           </template>
+          <template v-else-if="ui.isCny">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[100px] overflow-hidden">
+              <img
+                src="/themes/cny/night-courtyard-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-top opacity-84"
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(26,17,19,0.14) 0%, rgba(33,19,22,0.72) 66%, #211316 100%);"
+              />
+            </div>
+            <img
+              src="/themes/cny/palace-lantern.png"
+              alt=""
+              class="pointer-events-none absolute top-1 right-2.5 w-[40px] opacity-92"
+            />
+          </template>
 
-          <div class="flex items-start justify-between mb-5 relative z-10" :class="ui.isChristmas ? 'pt-9' : ''">
+          <div class="flex items-start justify-between mb-5 relative z-10" :class="ui.hasFestiveArt ? 'pt-9' : ''">
             <div>
               <p
                 class="text-[10px] uppercase tracking-[0.22em] font-semibold"
-                :class="ui.isChristmas ? 'text-[#EBBF7C]' : 'text-brand'"
+                :class="ui.isDarkSurface ? 'text-brand-deep' : 'text-brand'"
               >
-                {{ ui.isChristmas ? '🎄 CHRISTMAS SCHEDULE' : 'MAKEUP SCHEDULE' }}
+                {{ ui.isCny ? '🧧 NEW YEAR SCHEDULE' : ui.isChristmas ? '🎄 CHRISTMAS SCHEDULE' : 'MAKEUP SCHEDULE' }}
               </p>
               <h2 class="text-[22px] font-semibold text-ink tabular-nums mt-1">
                 {{ year }}年{{ month }}月档期表
@@ -88,14 +98,10 @@
               v-for="cell in posterDays"
               :key="cell.date"
               class="h-10 rounded-[12px] flex flex-col items-center justify-center tabular-nums"
-              :style="
-                ui.isChristmas
-                  ? cell.status === 'BUSY'
-                    ? 'background: linear-gradient(135deg, #D9536A 0%, #B23047 100%); color: #FFFFFF;'
-                    : 'background: #232A3C; color: #F5EFE8; border: 1px solid rgba(235,191,124,0.16);'
-                  : cell.status === 'BUSY'
-                    ? 'background: linear-gradient(135deg, #FDE8EE 0%, #FAD6E1 100%); color: #BE506E;'
-                    : 'background: #FFFFFF; color: #2B1E23; border: 1px solid #F7E8ED;'
+              :class="
+                cell.status === 'BUSY'
+                  ? 'btn-rose text-white'
+                  : 'bg-white text-ink border border-brand/15'
               "
             >
               <span class="text-[13px] font-semibold leading-none">{{ cell.day }}</span>
@@ -107,14 +113,11 @@
 
           <div
             class="mt-5 pt-4 flex items-center justify-between text-[11px] text-ink-secondary relative z-10"
-            :style="{ borderTop: ui.isChristmas ? '1px dashed rgba(235,191,124,0.24)' : '1px dashed #F2DCE4' }"
+            :style="{ borderTop: ui.themeConfig.dashedBorder }"
           >
             <div class="flex items-center gap-3">
               <span class="flex items-center gap-1">
-                <i
-                  class="w-2 h-2 rounded-full border inline-block"
-                  :class="ui.isChristmas ? 'bg-[#232A3C] border-[#EBBF7C]' : 'bg-white border-brand'"
-                />可约
+                <i class="w-2 h-2 rounded-full border border-brand bg-white inline-block" />可约
               </span>
               <span class="flex items-center gap-1">
                 <i class="w-2 h-2 rounded-full bg-brand inline-block" />已定
@@ -214,7 +217,7 @@ async function generatePoster() {
     const canvas = await html2canvas(posterRef.value, {
       scale: 3,
       useCORS: true,
-      backgroundColor: ui.isChristmas ? '#171C28' : '#FFF8FA',
+      backgroundColor: ui.themeConfig.pageBg,
     });
     const url = canvas.toDataURL('image/png');
     generatedUrl.value = url;

@@ -38,7 +38,7 @@
               :class="
                 allSelected
                   ? 'bg-brand text-white'
-                  : 'bg-white border border-[#DEC8D0] text-transparent'
+                  : 'bg-white border border-ink-muted/45 text-transparent'
               "
             >
               <Check class="w-3 h-3" :stroke-width="2.6" />
@@ -87,17 +87,7 @@
           >
             <article
               class="card-soft p-4 transition-all"
-              :class="
-                selectedIds.has(pkg.id)
-                  ? ui.isChristmas
-                    ? 'ring-1.5 ring-[#EBBF7C]'
-                    : ui.isDark
-                      ? 'ring-1.5 ring-white/40'
-                      : ui.isMint
-                        ? 'ring-1.5 ring-[#4EB37C] bg-white'
-                        : 'ring-1.5 ring-[#18181B] bg-white'
-                  : ''
-              "
+              :class="selectedIds.has(pkg.id) ? ui.themeConfig.selectedRingClass : ''"
             >
               <!-- Card Header: Tap checkbox to select for quote; tap body to expand details -->
               <div class="flex items-start gap-3">
@@ -106,8 +96,8 @@
                   class="mt-0.5 w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 transition-all pressable"
                   :class="
                     selectedIds.has(pkg.id)
-                      ? 'bg-brand text-white shadow-[0_3px_10px_rgba(205,132,155,0.38)]'
-                      : 'bg-[#FAF4F6] border border-[#E2CCD4] text-transparent'
+                      ? 'bg-brand text-white shadow-sm'
+                      : 'bg-brand-soft/60 border border-ink-muted/45 text-transparent'
                   "
                   :aria-label="selectedIds.has(pkg.id) ? '取消选择套餐' : '选择套餐生成报价'"
                   @click.stop="toggleSelect(pkg.id)"
@@ -376,9 +366,7 @@
           :class="
             selectedPackages.length > 0
               ? 'btn-rose text-white'
-              : ui.isChristmas
-                ? 'bg-[#252C3E] text-[#7D869E] border border-[#EBBF7C]/15 cursor-not-allowed shadow-none'
-                : 'bg-[#ECE0E5] text-[#AD97A0] cursor-not-allowed shadow-none'
+              : 'bg-brand-soft text-ink-muted border border-brand/15 cursor-not-allowed shadow-none'
           "
           @click="openQuotePoster"
         >
@@ -394,7 +382,7 @@
       position="bottom"
       teleport="body"
       round
-      :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.82)', backgroundColor: '#FDF8FA' }"
+      :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.82)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet space-y-4">
         <div class="sheet-grabber" />
@@ -715,7 +703,7 @@ async function deletePackageCard(pkg: PackageTemplate) {
       title: '删除套餐',
       message: `确认删除「${pkg.name}」吗？`,
       confirmButtonText: '确认删除',
-      confirmButtonColor: '#C67A89',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/packages/${pkg.id}`);
     packages.value = packages.value.filter((p) => p.id !== pkg.id);

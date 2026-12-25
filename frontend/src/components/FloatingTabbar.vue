@@ -1,18 +1,11 @@
 <template>
   <nav
     class="tabbar-monolith px-2 pt-1.5 w-full select-none"
-    :class="{
-      'is-dark': ui.isDark,
-      'is-mint': ui.isMint,
-      'is-christmas': ui.isChristmas,
-    }"
+    :class="[`theme-${ui.activeTheme}`, { 'is-dark-surface': ui.isDarkSurface }]"
   >
-    <!-- Continuous One-Piece Top Arch & Border (Concentric with larger 54x54 button lowered to cy=+17px) -->
+    <!-- Continuous One-Piece Top Arch & Border -->
     <div class="pointer-events-none absolute -top-[18px] inset-x-0 h-[19px] flex items-end z-0">
-      <!-- Left Wing Flat Top Border -->
       <div class="flex-1 h-[1px]" :style="{ backgroundColor: borderStroke }" />
-
-      <!-- Mathematically Tangent Circular Dome Arch (R=33.5px around 54x54px r=27px button, r_f=10px shoulder fillets) -->
       <svg
         viewBox="0 0 116 19"
         class="w-[116px] h-[19px] shrink-0 block overflow-visible"
@@ -29,25 +22,20 @@
           stroke-width="1"
         />
       </svg>
-
-      <!-- Right Wing Flat Top Border -->
       <div class="flex-1 h-[1px]" :style="{ backgroundColor: borderStroke }" />
     </div>
 
     <div class="relative z-10 grid grid-cols-5 items-center max-w-[440px] mx-auto">
-      <!-- Liquid Sliding Indicator Pill for the 4 Outer Tabs -->
+      <!-- Liquid Sliding Indicator Pill -->
       <div
         v-if="activeColIndex >= 0"
         class="absolute top-0 bottom-0 left-0 w-1/5 px-1 py-0.5 pointer-events-none transition-transform duration-300 ease-spring"
         :style="{ transform: `translate3d(${activeColIndex * 100}%, 0, 0)` }"
       >
-        <div
-          class="w-full h-full rounded-[17px]"
-          :style="pillStyle"
-        />
+        <div class="w-full h-full rounded-[17px]" :style="pillStyle" />
       </div>
 
-      <!-- Left 2 Tabs: 档期 & 行程 (Untouched size & position) -->
+      <!-- Left 2 Tabs -->
       <button
         v-for="item in leftTabs"
         :key="item.path"
@@ -70,11 +58,11 @@
         </span>
       </button>
 
-      <!-- Center Enlarged (54x54) & Slightly Lowered Button (0.00px concentric with cy=+17px SVG Dome) -->
+      <!-- Center Enlarged (54x54) Floating Create Button -->
       <div class="relative z-20 h-[48px] flex items-center justify-center">
         <button
           type="button"
-          class="center-create-orb pressable w-[54px] h-[54px] rounded-full text-white flex items-center justify-center absolute"
+          class="center-create-orb btn-rose pressable w-[54px] h-[54px] rounded-full text-white flex items-center justify-center absolute"
           style="top: -16.5px"
           aria-label="新建妆造行程"
           @click="goCreateOrder"
@@ -85,11 +73,17 @@
             alt=""
             class="pointer-events-none absolute -top-[19px] -right-[7px] w-[36px] h-[36px] object-contain drop-shadow-[0_2px_4px_rgba(140,30,50,0.28)]"
           />
+          <img
+            v-else-if="ui.isCny"
+            src="/themes/cny/lucky-bow.png"
+            alt=""
+            class="pointer-events-none absolute -top-[17px] -right-[8px] w-[36px] h-[36px] object-contain drop-shadow-[0_3px_6px_rgba(120,16,24,0.45)]"
+          />
           <IconCenterCreate :size="25" />
         </button>
       </div>
 
-      <!-- Right 2 Tabs: 账本 & 工作室 (Untouched size & position) -->
+      <!-- Right 2 Tabs -->
       <button
         v-for="item in rightTabs"
         :key="item.path"
@@ -126,30 +120,58 @@ import {
   IconTabLedger,
   IconTabStudio,
 } from '@/components/icons/BeautyIcons';
+import type { AppThemeId } from '@/theme/themes';
 
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
 
-const surfaceFill = computed(() => {
-  if (ui.isChristmas) return '#191E2B';
-  if (ui.isDark) return '#12141B';
-  if (ui.isMint) return '#FAFEFB';
-  return '#FFFFFF';
-});
+const SURFACE_MAP: Record<AppThemeId, string> = {
+  light: '#FFFFFF',
+  mint: '#FAFEFB',
+  oatmeal: '#FDFBF8',
+  ocean: '#F9FCFF',
+  lavender: '#FBFAFE',
+  butter: '#FFFDF8',
+  dark: '#12141B',
+  forest: '#121D18',
+  christmas: '#191E2B',
+  cny: '#221417',
+};
 
-const borderStroke = computed(() => {
-  if (ui.isChristmas) return 'rgba(235, 191, 124, 0.22)';
-  if (ui.isDark) return 'rgba(255, 255, 255, 0.10)';
-  if (ui.isMint) return '#D6ECDE';
-  return '#E6E7EC';
-});
+const BORDER_MAP: Record<AppThemeId, string> = {
+  light: '#E6E7EC',
+  mint: '#D6ECDE',
+  oatmeal: '#E6D9C9',
+  ocean: '#CFE2F2',
+  lavender: '#DDD4EE',
+  butter: '#EDE0BA',
+  dark: 'rgba(255, 255, 255, 0.10)',
+  forest: 'rgba(210, 180, 122, 0.20)',
+  christmas: 'rgba(235, 191, 124, 0.22)',
+  cny: 'rgba(242, 201, 125, 0.24)',
+};
+
+const surfaceFill = computed(() => SURFACE_MAP[ui.activeTheme] || '#FFFFFF');
+const borderStroke = computed(() => BORDER_MAP[ui.activeTheme] || '#E6E7EC');
 
 const pillStyle = computed(() => {
+  if (ui.isCny) {
+    return {
+      background: 'rgba(242, 201, 125, 0.16)',
+      boxShadow: 'inset 0 1px 0 rgba(255, 232, 188, 0.20)',
+    };
+  }
   if (ui.isChristmas) {
     return {
       background: 'rgba(235, 191, 124, 0.14)',
       boxShadow: 'inset 0 1px 0 rgba(255, 236, 200, 0.18)',
+    };
+  }
+  if (ui.isForest) {
+    return {
+      background: 'rgba(210, 180, 122, 0.14)',
+      boxShadow: 'inset 0 1px 0 rgba(235, 212, 168, 0.16)',
     };
   }
   if (ui.isDark) {
@@ -158,14 +180,8 @@ const pillStyle = computed(() => {
       boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.10)',
     };
   }
-  if (ui.isMint) {
-    return {
-      background: '#E7F6EC',
-      boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
-    };
-  }
   return {
-    background: '#F1F2F6',
+    background: 'rgb(var(--c-brand-soft))',
     boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
   };
 });
@@ -209,56 +225,30 @@ function goCreateOrder() {
 .tabbar-monolith {
   position: relative;
   flex-shrink: 0;
-  background: #FFFFFF;
+  background: v-bind(surfaceFill);
   padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.55));
   z-index: 30;
   box-shadow: 0 -8px 24px -10px rgba(24, 24, 27, 0.08);
 }
 
-.tabbar-monolith.is-dark {
-  background: #12141B;
-  box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.55);
-}
-
-.tabbar-monolith.is-mint {
-  background: #FAFEFB;
-  box-shadow: 0 -8px 24px -10px rgba(58, 148, 100, 0.12);
-}
-
-.tabbar-monolith.is-christmas {
-  background: #191E2B;
+.tabbar-monolith.is-dark-surface {
   box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.55);
 }
 
 .center-create-orb {
-  background: linear-gradient(155deg, #2C2C32 0%, #18181B 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 8px 18px -4px rgba(24, 24, 27, 0.34),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.25);
 }
 
-.tabbar-monolith.is-dark .center-create-orb {
-  background: linear-gradient(155deg, #4B5164 0%, #2D3140 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.26);
-  box-shadow:
-    0 10px 22px -4px rgba(0, 0, 0, 0.62),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.22);
+.tabbar-monolith.is-dark-surface .center-create-orb {
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
 }
-
-.tabbar-monolith.is-mint .center-create-orb {
-  background: linear-gradient(155deg, #62C991 0%, #3EA66F 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 8px 18px -4px rgba(62, 166, 111, 0.42),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.52);
+.tabbar-monolith.theme-forest .center-create-orb {
+  border: 1.5px solid rgba(210, 180, 122, 0.56);
 }
-
-.tabbar-monolith.is-christmas .center-create-orb {
-  background: linear-gradient(155deg, #E45E75 0%, #BF364E 58%, #972238 100%);
+.tabbar-monolith.theme-christmas .center-create-orb {
   border: 1.5px solid rgba(242, 206, 152, 0.72);
-  box-shadow:
-    0 10px 22px -4px rgba(214, 62, 88, 0.58),
-    inset 0 1.5px 1.5px rgba(255, 236, 204, 0.45);
+}
+.tabbar-monolith.theme-cny .center-create-orb {
+  border: 1.5px solid rgba(242, 201, 125, 0.76);
 }
 </style>

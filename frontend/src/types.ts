@@ -1,4 +1,5 @@
-export type AppThemeId = 'light' | 'dark' | 'mint' | 'christmas';
+import type { AppThemeId } from '@/theme/themes';
+export type { AppThemeId };
 
 export interface UserProfile {
   id: string;
