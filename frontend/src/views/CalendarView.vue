@@ -1,5 +1,11 @@
 <template>
-  <div class="h-full flex flex-col overflow-hidden">
+  <div
+    class="h-full flex flex-col overflow-hidden cal-no-callout"
+    draggable="false"
+    @selectstart.prevent
+    @dragstart.prevent
+    @copy.prevent
+  >
     <!-- Adaptive Top Header: Transparent at rest -> Smoothly fades to UI Pink on scroll -->
     <header class="nav-adaptive px-4 pb-2.5" :style="headerStyle">
       <div class="flex items-center justify-between">
@@ -529,6 +535,7 @@
       position="bottom"
       teleport="body"
       round
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet space-y-3">
         <div class="sheet-grabber" />
@@ -542,26 +549,26 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-2">
+        <div class="grid grid-cols-1 gap-2.5">
           <button
             type="button"
-            class="w-full px-4 py-3.5 rounded-2xl bg-brand-soft/80 text-brand-deep font-semibold text-[14px] flex items-center justify-between pressable"
+            class="w-full px-4 py-3.5 rounded-2xl btn-rose text-white font-semibold text-[14px] flex items-center justify-between pressable"
             @click="quickCreateOrder"
           >
             <span>✨ 新建当日妆造档期</span>
-            <span class="text-[11.5px] opacity-75">排新单 ›</span>
+            <span class="text-[11.5px] text-white/90">排新单 ›</span>
           </button>
           <button
             type="button"
-            class="w-full px-4 py-3.5 rounded-2xl bg-[#FFF6EB] text-[#B56D28] font-semibold text-[14px] flex items-center justify-between pressable"
+            class="w-full px-4 py-3.5 rounded-2xl bg-status-reserved-bg text-status-reserved-text border border-status-reserved-text/15 font-semibold text-[14px] flex items-center justify-between pressable"
             @click="quickCreateReminder"
           >
             <span>🔔 添加当日提醒 / 生日纪念日</span>
-            <span class="text-[11.5px] opacity-75">记提醒 ›</span>
+            <span class="text-[11.5px] opacity-85">记提醒 ›</span>
           </button>
           <button
             type="button"
-            class="w-full px-4 py-3.5 rounded-2xl bg-status-rest-bg text-ink font-medium text-[14px] flex items-center justify-between pressable"
+            class="w-full px-4 py-3.5 rounded-2xl bg-status-rest-bg text-ink border border-ink-muted/15 font-medium text-[14px] flex items-center justify-between pressable"
             @click="toggleRestDay"
           >
             <span>{{ isQuickDateBlocked ? '☀️ 取消当日休息标记' : '🌙 标记为休息日（不接单）' }}</span>
@@ -584,7 +591,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import dayjs from 'dayjs';
 import { Solar } from 'lunar-javascript';
@@ -687,16 +694,31 @@ let lpStartY = 0;
 
 const isQuickDateBlocked = computed(() => blockedDatesSet.has(quickActionDate.value));
 
+function clearNativeSelection() {
+  try {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      sel.removeAllRanges();
+    }
+  } catch {
+    // ignore
+  }
+}
+
 function startCellLongPress(dateStr: string, e: TouchEvent) {
   if (e.touches.length !== 1) return;
   cancelCellLongPress();
+  clearNativeSelection();
   didLongPress = false;
   lpStartX = e.touches[0].clientX;
   lpStartY = e.touches[0].clientY;
+  // Trigger at 350ms so our sheet opens cleanly BEFORE iOS WebKit's ~450ms text-callout threshold
   longPressTimer = setTimeout(() => {
     didLongPress = true;
     openLongPressMenu(dateStr);
-  }, 420);
+  }, 350);
 }
 
 function moveCellLongPress(e: TouchEvent) {
@@ -713,12 +735,15 @@ function cancelCellLongPress() {
     clearTimeout(longPressTimer);
     longPressTimer = null;
   }
+  clearNativeSelection();
 }
 
 function openLongPressMenu(dateStr: string) {
   cancelCellLongPress();
+  clearNativeSelection();
   try {
-    window.getSelection()?.removeAllRanges();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    navigator.vibrate?.(12);
   } catch {
     // ignore
   }
@@ -805,6 +830,7 @@ watch(
 );
 
 onMounted(async () => {
+  document.addEventListener('selectionchange', clearNativeSelection);
   try {
     await Promise.all([
       ensureThreeMonthsLoaded(currentYear.value, currentMonth.value),
@@ -813,6 +839,11 @@ onMounted(async () => {
   } finally {
     initialLoading.value = false;
   }
+});
+
+onBeforeUnmount(() => {
+  cancelCellLongPress();
+  document.removeEventListener('selectionchange', clearNativeSelection);
 });
 
 function buildCellsForMonth(y: number, m: number): CalendarCell[] {
@@ -1275,11 +1306,17 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
   border-color: rgba(242, 201, 125, 0.65);
 }
 .cal-no-callout,
-.cal-no-callout * {
+.cal-no-callout :deep(*:not(input):not(textarea)) {
   -webkit-touch-callout: none !important;
   -webkit-user-select: none !important;
+  -khtml-user-select: none !important;
   user-select: none !important;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-user-drag: none !important;
+}
+.cal-no-callout :deep(::selection) {
+  background: transparent !important;
+  color: inherit !important;
 }
 .cal-viewport {
   touch-action: pan-y;
