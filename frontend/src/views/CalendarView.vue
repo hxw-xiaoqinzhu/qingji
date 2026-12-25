@@ -274,23 +274,20 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/fireworks-banner.jpg"
+            src="/themes/cny/cny-card-festive.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-46"
-          />
-          <div
-            class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(100deg, rgba(38, 8, 12, 0.92) 0%, rgba(38, 8, 12, 0.78) 62%, rgba(38, 8, 12, 0.34) 100%);"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-45"
+            style="mask-image: linear-gradient(108deg, transparent 22%, rgba(0, 0, 0, 0.9) 100%); -webkit-mask-image: linear-gradient(108deg, transparent 22%, rgba(0, 0, 0, 0.9) 100%);"
           />
           <img
             src="/themes/cny/auspicious-cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-3 -left-3 w-[92px] opacity-32 -scale-x-100"
+            class="pointer-events-none absolute -bottom-3 -left-3 w-[88px] opacity-30 -scale-x-100"
           />
           <img
             src="/themes/cny/nian-beast.png"
             alt=""
-            class="pointer-events-none absolute -bottom-2 right-1 w-[62px] opacity-62 drop-shadow-[0_4px_10px_rgba(20,2,4,0.45)]"
+            class="pointer-events-none absolute -bottom-1 right-1 w-[58px] opacity-90 drop-shadow-[0_4px_10px_rgba(14,2,4,0.48)]"
           />
         </template>
         <div class="relative z-10 flex items-center justify-between gap-2">

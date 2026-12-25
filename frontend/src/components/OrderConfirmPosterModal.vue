@@ -51,21 +51,18 @@
             />
           </template>
           <template v-else-if="ui.isCny">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[102px] overflow-hidden">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[118px] overflow-hidden">
               <img
-                src="/themes/cny/night-courtyard-banner.jpg"
+                src="/themes/cny/fireworks-banner.jpg"
                 alt=""
                 class="w-full h-full object-cover object-top opacity-85"
-              />
-              <div
-                class="absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(26,17,19,0.14) 0%, rgba(33,19,22,0.72) 66%, #211316 100%);"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%);"
               />
             </div>
             <img
-              src="/themes/cny/palace-lantern.png"
+              src="/themes/cny/red-lanterns.png"
               alt=""
-              class="pointer-events-none absolute top-1 right-2.5 w-[40px] opacity-92"
+              class="pointer-events-none absolute top-0 right-1.5 w-[58px] opacity-90"
             />
           </template>
 

@@ -444,13 +444,9 @@ onBeforeUnmount(() => {
     linear-gradient(180deg, #151923 0%, #171C28 50%, #121620 100%);
 }
 
-/* 10. 🧧 Imperial Chinese New Year (Rich Festive Crimson-Gold Fireworks) */
+/* 10. 🧧 Modern Neo-Chinese New Year (100% Continuous Seamless Imperial Crimson) */
 .theme-cny .silk-static-base {
-  background:
-    radial-gradient(ellipse 92% 48% at 20% 14%, rgba(196, 22, 32, 0.42) 0%, rgba(196, 22, 32, 0) 72%),
-    radial-gradient(ellipse 84% 46% at 84% 20%, rgba(242, 182, 92, 0.22) 0%, rgba(242, 182, 92, 0) 70%),
-    radial-gradient(ellipse 76% 48% at 50% 82%, rgba(138, 16, 24, 0.28) 0%, rgba(138, 16, 24, 0) 72%),
-    linear-gradient(180deg, #4B060B 0%, #34080D 36%, #24070B 72%, #1D0609 100%);
+  background: linear-gradient(180deg, #4B070E 0%, #32070C 34%, #1E0509 70%, #160407 100%);
 }
 
 .silk-top-veil {
@@ -467,9 +463,9 @@ onBeforeUnmount(() => {
   height: 54px;
 }
 
+/* Zero dark stripe at top in CNY so fireworks breathe seamlessly into the status bar */
 .theme-cny .silk-top-veil {
-  height: 44px;
-  background: linear-gradient(180deg, rgba(46, 5, 9, 0.68) 0%, rgba(46, 5, 9, 0) 100%);
+  opacity: 0;
 }
 
 .xmas-night-horizon {
@@ -487,28 +483,26 @@ onBeforeUnmount(() => {
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
 }
 
+/* Full 100%-viewport seamless continuous sky — ZERO horizontal cutoff seam anywhere! */
 .cny-fireworks-sky {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 74%;
+  height: 100%;
   object-fit: cover;
   object-position: center top;
-  opacity: 0.62;
+  opacity: 0.78;
   pointer-events: none;
   z-index: 1;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.22) 78%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.22) 78%, transparent 100%);
 }
 
 .cny-stage-firecrackers {
   position: absolute;
-  top: max(4px, var(--safe-top, 4px));
+  top: max(2px, var(--safe-top, 2px));
   left: -10px;
-  width: 56px;
+  width: 52px;
   height: auto;
-  opacity: 0.52;
+  opacity: 0.46;
   pointer-events: none;
   z-index: 1;
   animation: lanternSway 6.2s ease-in-out infinite alternate;
@@ -519,9 +513,9 @@ onBeforeUnmount(() => {
   position: absolute;
   top: max(0px, var(--safe-top, 0px));
   right: -6px;
-  width: 98px;
+  width: 96px;
   height: auto;
-  opacity: 0.56;
+  opacity: 0.58;
   pointer-events: none;
   z-index: 1;
   animation: lanternSway 5.4s ease-in-out 0.6s infinite alternate;
@@ -530,13 +524,13 @@ onBeforeUnmount(() => {
 
 .cny-stage-clouds {
   position: absolute;
-  bottom: 58px;
+  bottom: 62px;
   left: 50%;
   transform: translateX(-50%);
   width: 112%;
   max-width: none;
   height: auto;
-  opacity: 0.26;
+  opacity: 0.30;
   pointer-events: none;
   z-index: 1;
 }

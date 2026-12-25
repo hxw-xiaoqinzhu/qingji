@@ -125,18 +125,15 @@
             </template>
             <template v-else-if="ui.isCny">
               <img
-                src="/themes/cny/fireworks-banner.jpg"
+                src="/themes/cny/cny-card-festive.jpg"
                 alt=""
-                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-[0.38]"
-              />
-              <div
-                class="pointer-events-none absolute inset-0"
-                style="background: linear-gradient(96deg, rgba(42, 9, 14, 0.92) 0%, rgba(42, 9, 14, 0.76) 64%, rgba(42, 9, 14, 0.28) 100%);"
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-35"
+                style="mask-image: linear-gradient(100deg, transparent 28%, black 100%); -webkit-mask-image: linear-gradient(100deg, transparent 28%, black 100%);"
               />
               <img
                 src="/themes/cny/red-lanterns.png"
                 alt=""
-                class="pointer-events-none absolute -top-1 right-16 w-[42px] opacity-45"
+                class="pointer-events-none absolute -top-1 right-16 w-[40px] opacity-45"
               />
             </template>
             <div class="relative z-10 min-w-0">
@@ -204,7 +201,12 @@
                 {{ getRelativeDayLabel(group.date) }}
               </span>
             </div>
-            <span class="text-[11px] text-ink-muted tabular-nums">{{ group.items.length }} 场</span>
+            <span
+              class="text-[11px] tabular-nums"
+              :class="ui.isCny ? 'text-ink-secondary [text-shadow:0_1px_6px_rgba(22,4,7,0.9)]' : 'text-ink-muted'"
+            >
+              {{ group.items.length }} 场
+            </span>
           </div>
 
           <div class="space-y-2.5 pl-3 border-l border-brand/15 ml-1">
@@ -230,25 +232,15 @@
                 </template>
                 <template v-else-if="ui.isCny">
                   <img
-                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/cny/cny-card-hero.jpg' : '/themes/cny/cny-card-festive.jpg'"
+                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/cny/cny-card-festive.jpg' : '/themes/cny/cny-card-hero.jpg'"
                     alt=""
-                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-40"
-                  />
-                  <div
-                    class="pointer-events-none absolute inset-0"
-                    style="background: linear-gradient(96deg, rgba(40, 9, 14, 0.95) 0%, rgba(40, 9, 14, 0.84) 54%, rgba(40, 9, 14, 0.54) 100%);"
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-25"
+                    style="mask-image: linear-gradient(100deg, transparent 38%, black 100%); -webkit-mask-image: linear-gradient(100deg, transparent 38%, black 100%);"
                   />
                   <img
-                    v-if="(gIdx + oIdx) % 2 === 0"
                     src="/themes/cny/auspicious-cloud-corner.png"
                     alt=""
-                    class="pointer-events-none absolute -bottom-3 -right-2 w-[74px] opacity-35"
-                  />
-                  <img
-                    v-else
-                    src="/themes/cny/fireworks-burst.png"
-                    alt=""
-                    class="pointer-events-none absolute -top-5 right-14 w-[72px] opacity-25"
+                    class="pointer-events-none absolute -bottom-3 -right-2 w-[74px] opacity-25"
                   />
                 </template>
                 <span

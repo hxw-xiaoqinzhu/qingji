@@ -94,21 +94,13 @@
           <img
             src="/themes/cny/cny-card-hero.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
-          />
-          <div
-            class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(96deg, rgba(34, 7, 11, 0.94) 0%, rgba(34, 7, 11, 0.78) 54%, rgba(34, 7, 11, 0.16) 100%);"
-          />
-          <img
-            src="/themes/cny/fireworks-burst.png"
-            alt=""
-            class="pointer-events-none absolute -top-5 -right-5 w-[108px] opacity-55"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85"
+            style="mask-image: linear-gradient(96deg, transparent 10%, black 85%); -webkit-mask-image: linear-gradient(96deg, transparent 10%, black 85%);"
           />
           <img
             src="/themes/cny/auspicious-cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-3 -right-2 w-[116px] opacity-52"
+            class="pointer-events-none absolute -bottom-3 -right-2 w-[112px] opacity-35"
           />
         </template>
         <template v-else>
@@ -199,20 +191,14 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/cny-card-festive.jpg"
-            alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.24]"
-            style="mask-image: linear-gradient(102deg, transparent 32%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 32%, black 100%);"
-          />
-          <img
             src="/themes/cny/plum-corner.png"
             alt=""
-            class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-42"
+            class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-40"
           />
           <img
             src="/themes/cny/nian-beast.png"
             alt=""
-            class="pointer-events-none absolute -bottom-2 right-1 w-[68px] opacity-44"
+            class="pointer-events-none absolute -bottom-1 right-10 w-[48px] opacity-85 drop-shadow-[0_4px_10px_rgba(14,2,4,0.48)]"
           />
         </template>
         <div class="relative z-10">
@@ -308,20 +294,14 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/fireworks-banner.jpg"
-            alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.26]"
-            style="mask-image: linear-gradient(102deg, transparent 30%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 30%, black 100%);"
-          />
-          <img
             src="/themes/cny/red-lanterns.png"
             alt=""
-            class="pointer-events-none absolute -top-1 right-1 w-[68px] opacity-54"
+            class="pointer-events-none absolute -top-1 right-1 w-[58px] opacity-55"
           />
           <img
             src="/themes/cny/auspicious-cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-2 -right-2 w-[104px] opacity-42"
+            class="pointer-events-none absolute -bottom-2 -right-2 w-[96px] opacity-30"
           />
         </template>
         <div class="relative z-10">
@@ -384,20 +364,14 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/cny-card-hero.jpg"
-            alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.24]"
-            style="mask-image: linear-gradient(104deg, transparent 32%, black 100%); -webkit-mask-image: linear-gradient(104deg, transparent 32%, black 100%);"
-          />
-          <img
             src="/themes/cny/firecrackers.png"
             alt=""
-            class="pointer-events-none absolute top-0 right-1 w-[46px] opacity-46"
+            class="pointer-events-none absolute top-1 right-9 w-[32px] opacity-35"
           />
           <img
             src="/themes/cny/auspicious-cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -bottom-2 -right-1 w-[96px] opacity-40"
+            class="pointer-events-none absolute -bottom-2 -right-1 w-[92px] opacity-30"
           />
         </template>
         <div class="relative z-10">
@@ -1739,16 +1713,16 @@
                 <img
                   src="/themes/cny/fireworks-banner.jpg"
                   alt=""
-                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-78"
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-75"
                 />
                 <div
                   class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(100deg, rgba(40, 7, 11, 0.92) 0%, rgba(44, 8, 13, 0.72) 56%, rgba(44, 8, 13, 0.18) 100%);"
+                  style="background: linear-gradient(100deg, rgba(36, 6, 10, 0.92) 0%, rgba(38, 7, 12, 0.72) 56%, rgba(38, 7, 12, 0.16) 100%);"
                 />
                 <img
                   src="/themes/cny/auspicious-cloud-corner.png"
                   alt=""
-                  class="pointer-events-none absolute -bottom-2 right-12 w-[92px] opacity-55"
+                  class="pointer-events-none absolute -bottom-2 right-12 w-[92px] opacity-50"
                 />
                 <div class="relative z-10 flex items-center justify-between gap-3">
                   <div class="min-w-0 flex-1">

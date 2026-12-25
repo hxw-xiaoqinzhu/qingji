@@ -14,7 +14,7 @@
         <img
           src="/themes/christmas/night-village-banner.jpg"
           alt=""
-          class="absolute inset-0 w-full h-full object-cover object-top opacity-88"
+          class="absolute inset-0 w-full h-full object-cover object-top opacity-85"
         />
         <div
           class="absolute inset-0"
@@ -23,60 +23,60 @@
         <img
           src="/themes/christmas/night-lantern.png"
           alt=""
-          class="login-sway absolute top-2 right-3 w-[68px] opacity-92 pointer-events-none drop-shadow-[0_6px_18px_rgba(240,190,108,0.48)]"
+          class="login-sway absolute top-2 right-3 w-[68px] opacity-90 pointer-events-none drop-shadow-[0_6px_18px_rgba(240,190,108,0.48)]"
         />
         <img
           src="/themes/christmas/mini-tree.png"
           alt=""
-          class="absolute -bottom-3 -left-4 w-[132px] opacity-42 pointer-events-none"
+          class="absolute -bottom-3 -left-4 w-[132px] opacity-40 pointer-events-none"
         />
         <img
           src="/themes/christmas/gift-ornament.png"
           alt=""
-          class="absolute -bottom-2 -right-3 w-[112px] opacity-44 pointer-events-none"
+          class="absolute -bottom-2 -right-3 w-[112px] opacity-45 pointer-events-none"
         />
       </template>
 
-      <!-- Imperial Chinese New Year Layered Backdrop (Fireworks + Firecrackers + Red Lanterns + Auspicious Clouds + Nian Beast) -->
+      <!-- Modern Neo-Chinese New Year Layered Backdrop (100% Seamless Fireworks Sky + Firecrackers + Silk Palace Lanterns + Embossed Gold Clouds + Guochao Lion) -->
       <template v-else-if="ui.isCny">
         <img
           src="/themes/cny/fireworks-bg.jpg"
           alt=""
-          class="absolute inset-0 w-full h-full object-cover object-top opacity-96"
+          class="absolute inset-0 w-full h-full object-cover object-top opacity-95"
         />
         <div
           class="absolute inset-0"
-          style="background: linear-gradient(180deg, rgba(58, 6, 10, 0.22) 0%, rgba(44, 6, 10, 0.44) 44%, rgba(30, 6, 10, 0.84) 76%, #1D0609 100%);"
+          style="background: linear-gradient(180deg, rgba(48, 5, 10, 0.14) 0%, rgba(36, 5, 9, 0.36) 46%, rgba(22, 4, 7, 0.78) 80%, #160407 100%);"
         />
-        <!-- Top-Left Braided Red Firecrackers -->
+        <!-- Top-Left Slim Lacquer Firecrackers -->
         <img
           src="/themes/cny/firecrackers.png"
           alt=""
-          class="login-sway-slow absolute -top-1 -left-2 w-[74px] opacity-88 pointer-events-none drop-shadow-[0_8px_18px_rgba(22,2,4,0.55)]"
+          class="login-sway-slow absolute -top-1 -left-2 w-[66px] opacity-85 pointer-events-none drop-shadow-[0_8px_18px_rgba(22,2,4,0.52)]"
         />
-        <!-- Top-Right Paired Glowing Red Palace Lanterns -->
+        <!-- Top-Right Paired Glowing Silk Palace Lanterns -->
         <img
           src="/themes/cny/red-lanterns.png"
           alt=""
-          class="login-sway absolute -top-1 -right-2 w-[124px] opacity-92 pointer-events-none drop-shadow-[0_8px_20px_rgba(246,196,102,0.42)]"
+          class="login-sway absolute -top-1 -right-2 w-[120px] opacity-90 pointer-events-none drop-shadow-[0_8px_22px_rgba(246,196,102,0.40)]"
         />
-        <!-- Subtle Mid-Right Firework Burst Glow -->
+        <!-- Subtle Mid-Right Silky Willow Firework Glow -->
         <img
           src="/themes/cny/fireworks-burst.png"
           alt=""
-          class="absolute top-[22%] -right-12 w-[160px] opacity-35 pointer-events-none"
+          class="absolute top-[22%] -right-10 w-[156px] opacity-35 pointer-events-none"
         />
-        <!-- Lower Horizon Flowing Auspicious Clouds -->
+        <!-- Lower Horizon Whisper-Fine Gold-Foil Auspicious Clouds -->
         <img
           src="/themes/cny/auspicious-clouds.png"
           alt=""
-          class="absolute bottom-[10px] left-1/2 -translate-x-1/2 w-[112%] max-w-none opacity-42 pointer-events-none"
+          class="absolute bottom-[8px] left-1/2 -translate-x-1/2 w-[112%] max-w-none opacity-55 pointer-events-none"
         />
-        <!-- Adorable Guochao Nian Beast peeking gently at bottom-right -->
+        <!-- Sculpted Guochao Auspicious Lion Charm at Bottom-Right -->
         <img
           src="/themes/cny/nian-beast.png"
           alt=""
-          class="absolute -bottom-3 -right-2 w-[114px] opacity-86 pointer-events-none drop-shadow-[0_8px_18px_rgba(18,2,4,0.52)]"
+          class="absolute -bottom-2 -right-1 w-[104px] opacity-90 pointer-events-none drop-shadow-[0_8px_18px_rgba(14,2,4,0.52)]"
         />
       </template>
 
@@ -347,8 +347,7 @@ async function handleSubmit() {
   pointer-events: none;
 }
 .login-theme-cny .login-top-veil {
-  height: 44px;
-  background: linear-gradient(180deg, rgba(46, 5, 9, 0.56) 0%, rgba(46, 5, 9, 0) 100%);
+  opacity: 0;
 }
 
 /* Architectural Silk Aurora Mesh for 8 Daily Themes */
@@ -491,11 +490,11 @@ async function handleSubmit() {
   box-shadow: var(--t-card-shadow);
 }
 .login-theme-cny .login-glass-card {
-  background: rgba(40, 9, 14, 0.80);
-  border-color: rgba(245, 206, 126, 0.28);
+  background: rgba(34, 8, 13, 0.72);
+  border-color: rgba(242, 206, 138, 0.24);
   box-shadow:
-    0 22px 46px -14px rgba(14, 2, 4, 0.68),
-    inset 0 1px 0 rgba(255, 236, 192, 0.16);
+    0 24px 48px -14px rgba(10, 1, 3, 0.70),
+    inset 0 1px 0 rgba(255, 240, 204, 0.16);
 }
 
 .login-card-sheen {

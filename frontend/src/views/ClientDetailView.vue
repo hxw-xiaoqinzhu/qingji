@@ -55,16 +55,13 @@
             <img
               src="/themes/cny/cny-card-hero.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-52"
-            />
-            <div
-              class="pointer-events-none absolute inset-0"
-              style="background: linear-gradient(96deg, rgba(40,9,14,0.95) 0%, rgba(40,9,14,0.82) 58%, rgba(40,9,14,0.24) 100%);"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
+              style="mask-image: linear-gradient(98deg, transparent 16%, black 88%); -webkit-mask-image: linear-gradient(98deg, transparent 16%, black 88%);"
             />
             <img
               src="/themes/cny/auspicious-cloud-corner.png"
               alt=""
-              class="pointer-events-none absolute -bottom-2 -right-2 w-[92px] opacity-42"
+              class="pointer-events-none absolute -bottom-2 -right-2 w-[88px] opacity-30"
             />
           </template>
           <div class="relative z-10">

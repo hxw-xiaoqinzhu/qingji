@@ -85,28 +85,25 @@
             />
           </template>
 
-          <!-- CNY Luxury Fireworks, Firecrackers & Red Lanterns Scenic Header Banner -->
+          <!-- CNY Luxury Fireworks, Firecrackers & Red Lanterns Scenic Header Banner (Seamless Feather!) -->
           <template v-else-if="posterTheme === 'cny'">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[132px] overflow-hidden">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[140px] overflow-hidden">
               <img
                 src="/themes/cny/fireworks-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-top opacity-92"
-              />
-              <div
-                class="absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(46,7,12,0.14) 0%, rgba(44,10,15,0.68) 64%, #2E0A10 100%);"
+                class="w-full h-full object-cover object-top opacity-90"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%);"
               />
             </div>
             <img
               src="/themes/cny/firecrackers.png"
               alt=""
-              class="pointer-events-none absolute top-0 left-1 w-[36px] opacity-86"
+              class="pointer-events-none absolute top-0 left-1 w-[34px] opacity-85"
             />
             <img
               src="/themes/cny/red-lanterns.png"
               alt=""
-              class="pointer-events-none absolute top-0 right-1 w-[74px] opacity-94"
+              class="pointer-events-none absolute top-0 right-1 w-[70px] opacity-90"
             />
           </template>
 
