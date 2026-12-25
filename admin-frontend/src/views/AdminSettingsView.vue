@@ -202,8 +202,7 @@
                 @click="pickAdminTheme('christmas')"
               >
                 <div class="relative h-10 rounded-lg overflow-hidden border border-[#EBBF7C]/35 mb-2">
-                  <img src="/themes/christmas/night-village-banner.jpg" alt="" class="w-full h-full object-cover" />
-                  <img src="/themes/christmas/night-gifts-square.jpg" alt="" class="absolute right-1 bottom-1 w-6 h-6 rounded object-cover border border-[#EBBF7C]/60" />
+                  <img src="/themes/christmas/theme-banner.jpg" alt="" class="w-full h-full object-cover object-right" />
                 </div>
                 <div class="text-xs font-semibold text-[#F6EFE6]">🎄 圣诞星夜</div>
                 <div class="text-[10px] text-[#EBBF7C] mt-0.5">圣诞限定 + 飘雪</div>

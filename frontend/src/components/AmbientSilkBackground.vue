@@ -11,22 +11,17 @@
     <span class="silk-cloud cloud-rose" />
     <span class="silk-cloud cloud-apricot" />
 
-    <!-- Warm Peach-Blush Persimmon Theme: Botanical Persimmon Branch + Red Chinese Knot + Lower Blossoms + Gentle Petals -->
+    <!-- Warm Golden-Apricot Persimmon Theme: Full-Width Top Persimmon/Coin/Knot Scene + Bottom Horizon + Gentle Petals -->
     <template v-if="ui.isPersimmon">
       <img
-        src="/themes/persimmon/persimmon-top.png"
+        src="/themes/persimmon/stage-top.png"
         alt=""
-        class="persimmon-stage-top"
+        class="persimmon-stage-top-art"
       />
       <img
-        src="/themes/persimmon/blossom-left.png"
+        src="/themes/persimmon/stage-bottom.png"
         alt=""
-        class="persimmon-stage-blossom-l"
-      />
-      <img
-        src="/themes/persimmon/blossom-right.png"
-        alt=""
-        class="persimmon-stage-blossom-r"
+        class="persimmon-stage-bottom-art"
       />
       <canvas
         v-if="ui.snowEnabled"
@@ -471,9 +466,8 @@ onBeforeUnmount(() => {
   animation-play-state: paused !important;
 }
 
-.persimmon-stage-top,
-.persimmon-stage-blossom-l,
-.persimmon-stage-blossom-r,
+.persimmon-stage-top-art,
+.persimmon-stage-bottom-art,
 .xmas-night-horizon,
 .cny-stage-top-art,
 .cny-stage-bottom-art {
@@ -550,48 +544,35 @@ onBeforeUnmount(() => {
     linear-gradient(180deg, #0E1613 0%, #121D18 52%, #0B120F 100%);
 }
 
-/* 9. 🍊 Persimmon Peach-Blush Silk (柿柿如意) */
+/* 9. 🍊 Persimmon Golden-Apricot Sunrise Silk (柿柿如意) */
 .theme-persimmon .silk-static-base {
   background:
-    radial-gradient(ellipse 90% 42% at 82% 8%, rgba(246, 174, 156, 0.42) 0%, rgba(246, 174, 156, 0) 68%),
-    radial-gradient(ellipse 78% 38% at 14% 22%, rgba(255, 232, 224, 0.56) 0%, rgba(255, 232, 224, 0) 68%),
-    radial-gradient(ellipse 84% 40% at 50% 94%, rgba(245, 186, 170, 0.46) 0%, rgba(245, 186, 170, 0) 70%),
-    linear-gradient(180deg, #FBD7CE 0%, #FCE6DF 34%, #FDEEE8 62%, #FCD8CE 100%);
+    radial-gradient(ellipse 92% 40% at 14% 8%, rgba(255, 240, 198, 0.72) 0%, rgba(255, 240, 198, 0) 68%),
+    radial-gradient(ellipse 88% 42% at 86% 12%, rgba(248, 178, 154, 0.42) 0%, rgba(248, 178, 154, 0) 68%),
+    radial-gradient(ellipse 90% 38% at 50% 94%, rgba(248, 196, 158, 0.50) 0%, rgba(248, 196, 158, 0) 70%),
+    linear-gradient(180deg, #FCE5BE 0%, #FCD4BE 26%, #FBC8B8 58%, #FBE0C2 100%);
 }
 
 .theme-persimmon .silk-top-veil {
   opacity: 0;
 }
 
-.persimmon-stage-top {
+.persimmon-stage-top-art {
   position: absolute;
   top: max(0px, var(--safe-top, 0px));
-  right: 0;
-  width: 214px;
-  height: auto;
-  opacity: 0.94;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.persimmon-stage-blossom-l {
-  position: absolute;
-  bottom: 52px;
   left: 0;
-  width: 78px;
+  width: 100%;
   height: auto;
-  opacity: 0.92;
   pointer-events: none;
   z-index: 1;
 }
 
-.persimmon-stage-blossom-r {
+.persimmon-stage-bottom-art {
   position: absolute;
-  bottom: 52px;
-  right: 0;
-  width: 126px;
+  bottom: 50px;
+  left: 0;
+  width: 100%;
   height: auto;
-  opacity: 0.92;
   pointer-events: none;
   z-index: 1;
 }

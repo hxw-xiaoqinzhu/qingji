@@ -33,22 +33,14 @@
           :style="ui.themeConfig.posterCardStyle"
         >
           <template v-if="ui.isChristmas">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[102px] overflow-hidden">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[112px] overflow-hidden">
               <img
-                src="/themes/christmas/night-village-banner.jpg"
+                src="/themes/christmas/theme-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-center opacity-82"
-              />
-              <div
-                class="absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(21,25,35,0.14) 0%, rgba(23,28,40,0.72) 66%, #171C28 100%);"
+                class="w-full h-full object-cover object-right opacity-92"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%);"
               />
             </div>
-            <img
-              src="/themes/christmas/night-lantern.png"
-              alt=""
-              class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-90"
-            />
           </template>
           <template v-else-if="ui.isPersimmon">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[112px] overflow-hidden">

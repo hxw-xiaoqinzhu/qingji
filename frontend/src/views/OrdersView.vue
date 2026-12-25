@@ -118,13 +118,16 @@
           >
             <template v-if="ui.isChristmas">
               <img
-                src="/themes/christmas/night-village-banner.jpg"
+                src="/themes/christmas/card-soft-scene.jpg"
                 alt=""
-                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.20]"
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
               />
-              <div
-                class="pointer-events-none absolute inset-0"
-                style="background: linear-gradient(96deg, rgba(27, 30, 44, 0.94) 0%, rgba(27, 30, 44, 0.84) 64%, rgba(27, 30, 44, 0.42) 100%);"
+            </template>
+            <template v-else-if="ui.isPersimmon">
+              <img
+                src="/themes/persimmon/card-soft-scene.jpg"
+                alt=""
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
               />
             </template>
             <template v-else-if="ui.isCny">
@@ -234,20 +237,20 @@
               >
                 <template v-if="ui.isChristmas">
                   <img
-                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/christmas/night-vanity-hero.jpg' : '/themes/christmas/night-gifts-hero.jpg'"
+                    src="/themes/christmas/card-soft-scene.jpg"
                     alt=""
-                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-28"
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-65"
                   />
                   <div
                     class="pointer-events-none absolute inset-0"
-                    style="background: linear-gradient(96deg, rgba(26, 31, 45, 0.96) 0%, rgba(26, 31, 45, 0.88) 56%, rgba(26, 31, 45, 0.56) 100%);"
+                    style="background: linear-gradient(94deg, rgba(24, 29, 43, 0.72) 0%, rgba(24, 29, 43, 0.28) 54%, rgba(24, 29, 43, 0.56) 100%);"
                   />
                 </template>
                 <template v-else-if="ui.isPersimmon">
                   <img
-                    src="/themes/persimmon/blossom-right.png"
+                    src="/themes/persimmon/card-soft-scene.jpg"
                     alt=""
-                    class="pointer-events-none absolute bottom-0 right-1 w-[84px] opacity-40"
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-65"
                   />
                 </template>
                 <template v-else-if="ui.isCny">
@@ -345,9 +348,15 @@
         <div v-else class="card-soft mt-2 relative overflow-hidden">
           <img
             v-if="ui.isChristmas"
-            src="/themes/christmas/night-village-banner.jpg"
+            src="/themes/christmas/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-22"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+          />
+          <img
+            v-else-if="ui.isPersimmon"
+            src="/themes/persimmon/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
           />
           <img
             v-else-if="ui.isCny"

@@ -162,10 +162,9 @@
           </template>
           <template v-else-if="ui.isPersimmon">
             <img
-              src="/themes/persimmon/persimmon-hero.jpg"
+              src="/themes/persimmon/card-knot-scene.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85 z-0"
-              style="mask-image: linear-gradient(100deg, transparent 16%, black 88%); -webkit-mask-image: linear-gradient(100deg, transparent 16%, black 88%);"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95 z-0"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -283,22 +282,16 @@
         <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 1">
           <template v-if="ui.isChristmas">
             <img
-              src="/themes/christmas/night-village-banner.jpg"
+              src="/themes/christmas/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute top-0 left-0 right-0 h-[128px] w-full object-cover object-center opacity-22"
-              style="mask-image: linear-gradient(180deg, black 0%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, transparent 100%);"
-            />
-            <img
-              src="/themes/christmas/night-lantern.png"
-              alt=""
-              class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-50"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
           <template v-else-if="ui.isPersimmon">
             <img
-              src="/themes/persimmon/persimmon-branch.png"
+              src="/themes/persimmon/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute -top-1 -right-1 w-[66px] opacity-55"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-55"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -347,17 +340,16 @@
         <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 2">
           <template v-if="ui.isChristmas">
             <img
-              src="/themes/christmas/night-vanity-hero.jpg"
+              src="/themes/christmas/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-20"
-              style="mask-image: linear-gradient(110deg, transparent 15%, black 100%); -webkit-mask-image: linear-gradient(110deg, transparent 15%, black 100%);"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
           <template v-else-if="ui.isPersimmon">
             <img
-              src="/themes/persimmon/blossom-right.png"
+              src="/themes/persimmon/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute bottom-0 right-1 w-[94px] opacity-55"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-55"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -411,22 +403,16 @@
         <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 3">
           <template v-if="ui.isChristmas">
             <img
-              src="/themes/christmas/night-gifts-hero.jpg"
+              src="/themes/christmas/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-18"
-              style="mask-image: linear-gradient(125deg, transparent 22%, black 100%); -webkit-mask-image: linear-gradient(125deg, transparent 22%, black 100%);"
-            />
-            <img
-              src="/themes/christmas/mini-tree.png"
-              alt=""
-              class="pointer-events-none absolute -bottom-2 right-1 w-[46px] opacity-30"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
           <template v-else-if="ui.isPersimmon">
             <img
-              src="/themes/persimmon/chinese-knot.png"
+              src="/themes/persimmon/card-knot-scene.jpg"
               alt=""
-              class="pointer-events-none absolute bottom-1 right-1 w-[28px] opacity-40"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
             />
           </template>
           <template v-else-if="ui.isCny">

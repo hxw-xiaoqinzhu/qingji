@@ -21,7 +21,7 @@
   --c-surface: 255 255 255;
   --c-ink: 24 24 27;
   --c-ink-secondary: 82 82 91;
-  --c-ink-muted: 152 152 162;
+  --c-ink-muted: 126 126 138;
   --c-brand: 39 39 42;
   --c-brand-deep: 24 24 27;
   --c-brand-light: 228 228 231;
@@ -114,7 +114,7 @@ html.theme-mint {
   --c-surface: 255 255 255;
   --c-ink: 30 51 40;
   --c-ink-secondary: 82 110 95;
-  --c-ink-muted: 138 164 149;
+  --c-ink-muted: 108 138 122;
   --c-brand: 78 179 124;
   --c-brand-deep: 47 136 90;
   --c-brand-light: 186 232 204;
@@ -133,8 +133,8 @@ html.theme-mint {
   --c-page-bg: #F3FAF5;
 
   --t-app-shadow: 0 0 60px rgba(47, 136, 90, 0.10);
-  --t-btn-bg: linear-gradient(135deg, #5CC48C 0%, #3EA66F 100%);
-  --t-btn-shadow: 0 8px 20px -6px rgba(62, 166, 111, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --t-btn-bg: linear-gradient(135deg, #42B076 0%, #2C8F5B 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(44, 143, 91, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.26);
   --t-card-bg: rgba(255, 255, 255, 0.88);
   --t-card-border: rgba(206, 236, 218, 0.85);
   --t-card-shadow: 0 8px 24px -8px rgba(47, 136, 90, 0.08), 0 2px 6px -1px rgba(47, 136, 90, 0.03);
@@ -184,7 +184,7 @@ html.theme-oatmeal {
   --c-surface: 255 255 255;
   --c-ink: 51 40 30;
   --c-ink-secondary: 117 98 82;
-  --c-ink-muted: 166 149 134;
+  --c-ink-muted: 134 116 100;
   --c-brand: 142 107 75;
   --c-brand-deep: 112 80 52;
   --c-brand-light: 224 206 186;
@@ -254,7 +254,7 @@ html.theme-ocean {
   --c-surface: 255 255 255;
   --c-ink: 30 46 62;
   --c-ink-secondary: 86 109 130;
-  --c-ink-muted: 140 163 184;
+  --c-ink-muted: 108 132 154;
   --c-brand: 75 124 168;
   --c-brand-deep: 51 94 134;
   --c-brand-light: 192 218 240;
@@ -324,7 +324,7 @@ html.theme-lavender {
   --c-surface: 255 255 255;
   --c-ink: 43 37 56;
   --c-ink-secondary: 103 94 123;
-  --c-ink-muted: 155 145 176;
+  --c-ink-muted: 126 116 148;
   --c-brand: 124 107 168;
   --c-brand-deep: 93 75 140;
   --c-brand-light: 214 204 236;
@@ -393,8 +393,8 @@ html.theme-butter {
   --c-canvas: 251 249 240;
   --c-surface: 255 255 255;
   --c-ink: 51 43 31;
-  --c-ink-secondary: 120 104 77;
-  --c-ink-muted: 168 151 121;
+  --c-ink-secondary: 112 96 68;
+  --c-ink-muted: 140 123 94;
   --c-brand: 199 142 46;
   --c-brand-deep: 154 105 25;
   --c-brand-light: 242 222 168;
@@ -413,8 +413,8 @@ html.theme-butter {
   --c-page-bg: #FBF9F0;
 
   --t-app-shadow: 0 0 60px rgba(154, 105, 25, 0.10);
-  --t-btn-bg: linear-gradient(135deg, #D9A140 0%, #B87F22 100%);
-  --t-btn-shadow: 0 8px 20px -6px rgba(184, 127, 34, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --t-btn-bg: linear-gradient(135deg, #C88B24 0%, #A36B12 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(163, 107, 18, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.26);
   --t-card-bg: rgba(255, 255, 255, 0.90);
   --t-card-border: rgba(238, 222, 178, 0.88);
   --t-card-shadow: 0 8px 24px -8px rgba(154, 105, 25, 0.08), 0 2px 6px -1px rgba(154, 105, 25, 0.03);
@@ -465,7 +465,7 @@ html.theme-dark {
   --c-surface: 21 23 31;
   --c-ink: 244 244 247;
   --c-ink-secondary: 161 166 181;
-  --c-ink-muted: 112 118 136;
+  --c-ink-muted: 134 140 160;
   --c-brand: 82 88 106;
   --c-brand-deep: 230 233 242;
   --c-brand-light: 54 58 72;
@@ -484,7 +484,7 @@ html.theme-dark {
   --c-page-bg: #0B0C10;
 
   --t-app-shadow: 0 0 70px rgba(0, 0, 0, 0.58);
-  --t-btn-bg: linear-gradient(135deg, #4B5063 0%, #323645 100%);
+  --t-btn-bg: linear-gradient(135deg, #5C6378 0%, #3F4559 100%);
   --t-btn-border: 1px solid rgba(255, 255, 255, 0.16);
   --t-btn-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --t-card-bg: rgba(21, 23, 31, 0.88);
@@ -555,7 +555,7 @@ html.theme-forest {
   --c-surface: 22 34 29;
   --c-ink: 242 245 240;
   --c-ink-secondary: 166 188 177;
-  --c-ink-muted: 120 144 133;
+  --c-ink-muted: 138 162 150;
   --c-brand: 58 125 94;
   --c-brand-deep: 210 180 122;
   --c-brand-light: 44 82 64;
@@ -640,11 +640,11 @@ html.theme-forest {
  * Theme 9: 🍊 柿柿如意 (Warm Peach-Blush & Persimmon Coral)
  * ============================================================ */
 html.theme-persimmon {
-  --c-canvas: 251 215 206;
+  --c-canvas: 252 226 194;
   --c-surface: 255 251 248;
   --c-ink: 61 36 30;
-  --c-ink-secondary: 124 90 82;
-  --c-ink-muted: 146 116 108;
+  --c-ink-secondary: 120 86 78;
+  --c-ink-muted: 132 100 92;
   --c-brand: 235 118 96;
   --c-brand-deep: 200 84 64;
   --c-brand-light: 248 201 190;
@@ -658,13 +658,13 @@ html.theme-persimmon {
   --c-status-reserved-bg: 254 243 228;
   --c-status-danger-text: 208 66 72;
   --c-status-danger-bg: 254 236 236;
-  --c-status-rest-text: 150 124 118;
+  --c-status-rest-text: 130 104 96;
   --c-status-rest-bg: 246 236 232;
-  --c-page-bg: #FBD7CE;
+  --c-page-bg: #FCE2BD;
 
   --t-app-shadow: 0 0 60px rgba(212, 114, 96, 0.14);
-  --t-btn-bg: linear-gradient(145deg, #EE7E67 0%, #DC5844 100%);
-  --t-btn-shadow: 0 8px 20px -6px rgba(218, 88, 68, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --t-btn-bg: linear-gradient(145deg, #E66E56 0%, #CE4B38 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(206, 75, 56, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
   --t-card-bg: rgba(255, 250, 247, 0.90);
   --t-card-border: rgba(248, 218, 208, 0.92);
   --t-card-shadow: 0 12px 30px -12px rgba(206, 110, 92, 0.16), 0 2px 6px -1px rgba(206, 110, 92, 0.05);
@@ -716,7 +716,7 @@ html.theme-christmas {
   --c-surface: 31 36 51;
   --c-ink: 245 239 232;
   --c-ink-secondary: 184 189 204;
-  --c-ink-muted: 134 142 162;
+  --c-ink-muted: 148 156 176;
   --c-brand: 218 88 110;
   --c-brand-deep: 240 198 134;
   --c-brand-light: 98 46 58;
@@ -819,8 +819,8 @@ html.theme-cny {
   --c-status-reserved-bg: 254 242 218;
   --c-status-danger-text: 204 34 38;
   --c-status-danger-bg: 254 234 232;
-  --c-status-rest-text: 142 104 94;
-  --c-status-rest-bg: 246 234 222;
+  --c-status-rest-text: 122 82 72;
+  --c-status-rest-bg: 245 231 218;
   --c-page-bg: #B51216;
 
   --t-app-shadow: 0 0 64px rgba(120, 8, 12, 0.36);

@@ -42,21 +42,17 @@
       <div v-if="activeTab === 'reminder'" class="space-y-4">
         <section class="card-soft p-4 space-y-4 relative overflow-hidden">
           <template v-if="ui.isChristmas">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[108px] overflow-hidden">
-              <img
-                src="/themes/christmas/night-village-banner.jpg"
-                alt=""
-                class="w-full h-full object-cover object-center opacity-32"
-              />
-              <div
-                class="absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(25,30,44,0.45) 0%, rgba(28,34,48,0.86) 65%, rgba(30,36,51,1) 100%);"
-              />
-            </div>
             <img
-              src="/themes/christmas/night-lantern.png"
+              src="/themes/christmas/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute -top-1 right-2 w-[40px] opacity-65"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+            />
+          </template>
+          <template v-else-if="ui.isPersimmon">
+            <img
+              src="/themes/persimmon/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
           </template>
           <div class="relative z-10 space-y-4">
@@ -260,13 +256,16 @@
       >
         <template v-if="ui.isChristmas">
           <img
-            src="/themes/christmas/night-village-banner.jpg"
+            src="/themes/christmas/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-30"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
-          <div
-            class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(96deg, rgba(26, 30, 44, 0.94) 0%, rgba(26, 30, 44, 0.80) 60%, rgba(26, 30, 44, 0.45) 100%);"
+        </template>
+        <template v-else-if="ui.isPersimmon">
+          <img
+            src="/themes/persimmon/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -325,17 +324,18 @@
       <!-- Core Required Section -->
       <section class="card-soft p-4 space-y-4 relative overflow-hidden">
         <template v-if="ui.isChristmas">
-          <div class="pointer-events-none absolute top-0 left-0 right-0 h-[116px] overflow-hidden">
-            <img
-              src="/themes/christmas/night-vanity-hero.jpg"
-              alt=""
-              class="w-full h-full object-cover object-right opacity-34"
-            />
-            <div
-              class="absolute inset-0"
-              style="background: linear-gradient(180deg, rgba(26,31,45,0.48) 0%, rgba(28,34,48,0.88) 65%, rgba(30,36,51,1) 100%);"
-            />
-          </div>
+          <img
+            src="/themes/christmas/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+          />
+        </template>
+        <template v-else-if="ui.isPersimmon">
+          <img
+            src="/themes/persimmon/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+          />
         </template>
         <template v-else-if="ui.isCny">
           <img

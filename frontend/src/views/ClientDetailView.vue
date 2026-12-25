@@ -51,6 +51,13 @@
               style="background: linear-gradient(96deg, rgba(23,28,40,0.96) 0%, rgba(23,28,40,0.84) 58%, rgba(23,28,40,0.32) 100%);"
             />
           </template>
+          <template v-else-if="ui.isPersimmon">
+            <img
+              src="/themes/persimmon/card-knot-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+            />
+          </template>
           <template v-else-if="ui.isCny">
             <img
               src="/themes/cny/card-profile.jpg"

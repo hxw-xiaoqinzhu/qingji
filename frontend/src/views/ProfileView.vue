@@ -92,13 +92,13 @@
         </template>
         <template v-else-if="ui.isPersimmon">
           <img
-            src="/themes/persimmon/persimmon-hero.jpg"
+            src="/themes/persimmon/card-knot-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
           <div
             class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(96deg, rgba(255, 250, 247, 0.94) 0%, rgba(255, 246, 241, 0.72) 54%, rgba(255, 246, 241, 0.08) 100%);"
+            style="background: linear-gradient(96deg, rgba(255, 250, 246, 0.90) 0%, rgba(255, 245, 236, 0.62) 50%, rgba(255, 245, 236, 0.04) 100%);"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -192,22 +192,16 @@
       <section class="card-soft p-2.5 stagger-item relative overflow-hidden" style="--stagger: 1">
         <template v-if="ui.isChristmas">
           <img
-            src="/themes/christmas/night-gifts-hero.jpg"
+            src="/themes/christmas/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.14]"
-            style="mask-image: linear-gradient(102deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 36%, black 100%);"
-          />
-          <img
-            src="/themes/christmas/holly-corner.png"
-            alt=""
-            class="pointer-events-none absolute -top-2 -right-2 w-[56px] opacity-35"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <template v-else-if="ui.isPersimmon">
           <img
-            src="/themes/persimmon/persimmon-branch.png"
+            src="/themes/persimmon/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute -top-1 -right-1 w-[74px] opacity-65"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -302,22 +296,16 @@
       <section class="card-soft p-2.5 stagger-item relative overflow-hidden" style="--stagger: 2">
         <template v-if="ui.isChristmas">
           <img
-            src="/themes/christmas/night-village-banner.jpg"
+            src="/themes/christmas/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.17]"
-            style="mask-image: linear-gradient(102deg, transparent 34%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 34%, black 100%);"
-          />
-          <img
-            src="/themes/christmas/night-lantern.png"
-            alt=""
-            class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-55"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <template v-else-if="ui.isPersimmon">
           <img
-            src="/themes/persimmon/chinese-knot.png"
+            src="/themes/persimmon/card-knot-scene.jpg"
             alt=""
-            class="pointer-events-none absolute -top-2 right-8 w-[34px] opacity-55"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-65"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -374,22 +362,16 @@
       <section class="card-soft p-2.5 stagger-item relative overflow-hidden" style="--stagger: 3">
         <template v-if="ui.isChristmas">
           <img
-            src="/themes/christmas/night-vanity-hero.jpg"
+            src="/themes/christmas/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.16]"
-            style="mask-image: linear-gradient(104deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(104deg, transparent 36%, black 100%);"
-          />
-          <img
-            src="/themes/christmas/christmas-stocking.png"
-            alt=""
-            class="pointer-events-none absolute bottom-1 right-2 w-[42px] opacity-38"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <template v-else-if="ui.isPersimmon">
           <img
-            src="/themes/persimmon/blossom-right.png"
+            src="/themes/persimmon/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute bottom-0 right-1 w-[92px] opacity-65"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -1720,29 +1702,29 @@
           <div>
             <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">节日限定典藏（含全套定制插画）</div>
             <div class="space-y-2.5">
-              <!-- Festival Card 0: 🍊 Persimmon Peach-Blush Silk (柿柿如意) -->
+              <!-- Festival Card 0: 🍊 Persimmon Golden-Apricot Sunrise (柿柿如意) -->
               <button
                 type="button"
                 class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
                 :class="
                   ui.userTheme === 'persimmon'
                     ? 'border-[#E86E59] shadow-[0_14px_28px_-10px_rgba(218,102,82,0.34)]'
-                    : 'border-[#F4D0C5]'
+                    : 'border-[#F4CFAF]'
                 "
-                style="background: #FDF2EC"
+                style="background: #FCE5BE"
                 @click="selectTheme('persimmon')"
               >
                 <img
-                  src="/themes/persimmon/persimmon-banner.jpg"
+                  src="/themes/persimmon/theme-banner.jpg"
                   alt=""
-                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-100"
                 />
                 <div
                   class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(100deg, rgba(255, 250, 247, 0.94) 0%, rgba(255, 245, 240, 0.78) 54%, rgba(255, 245, 240, 0.08) 100%);"
+                  style="background: linear-gradient(100deg, rgba(252, 229, 190, 0.80) 0%, rgba(252, 218, 194, 0.50) 46%, rgba(252, 210, 188, 0.02) 100%);"
                 />
                 <div class="relative z-10 flex items-center justify-between gap-3">
-                  <div class="min-w-0 flex-1 pr-14">
+                  <div class="min-w-0 flex-1 pr-20">
                     <div class="flex items-center gap-2">
                       <span class="text-[15px] font-semibold text-[#3D241E]">🍊 柿柿如意</span>
                       <span
@@ -1752,12 +1734,12 @@
                         使用中
                       </span>
                     </div>
-                    <p class="text-[11px] text-[#7C5A52] mt-1 leading-relaxed">
-                      暖桃绯金工笔柿子繁花 + 绯红盘长结 + 轻柔花瓣飘落
+                    <p class="text-[11px] text-[#6B463C] mt-1 leading-relaxed">
+                      暖杏绯金工笔柿子繁花 + 招财金币盘长结
                     </p>
                     <div class="flex items-center gap-1.5 mt-2">
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#FBD7CE] border border-[#E86E59]/30" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#FFFBF8] border border-[#E86E59]/25" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#FCE5BE] border border-[#D99B58]/45" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#FCD2BC] border border-[#E86E59]/30" />
                       <span class="w-3.5 h-3.5 rounded-full bg-[#EB7660]" />
                       <span class="w-3.5 h-3.5 rounded-full bg-[#D99B58]" />
                     </div>
@@ -1817,22 +1799,22 @@
                 :class="
                   ui.userTheme === 'christmas'
                     ? 'border-[#EBBF7C] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]'
-                    : 'border-[#2E3548]'
+                    : 'border-[#333C54]'
                 "
                 style="background: #171C28"
                 @click="selectTheme('christmas')"
               >
                 <img
-                  src="/themes/christmas/night-village-banner.jpg"
+                  src="/themes/christmas/theme-banner.jpg"
                   alt=""
-                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-55"
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
                 />
                 <div
                   class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(100deg, rgba(19, 23, 35, 0.94) 0%, rgba(21, 25, 36, 0.80) 58%, rgba(21, 25, 36, 0.32) 100%);"
+                  style="background: linear-gradient(100deg, rgba(16, 20, 32, 0.88) 0%, rgba(18, 22, 35, 0.62) 48%, rgba(18, 22, 35, 0.04) 100%);"
                 />
                 <div class="relative z-10 flex items-center justify-between gap-3">
-                  <div class="min-w-0 flex-1">
+                  <div class="min-w-0 flex-1 pr-20">
                     <div class="flex items-center gap-2">
                       <span class="text-[15px] font-semibold text-[#F6EFE6]">🎄 圣诞限定</span>
                       <span
@@ -1842,8 +1824,8 @@
                         使用中
                       </span>
                     </div>
-                    <p class="text-[11px] text-[#C8C3BE] mt-1 leading-relaxed">
-                      鎏金星夜圣诞限定 · 定制高定油画 + 挂灯飘雪 + 节日限定海报
+                    <p class="text-[11px] text-[#DED7CF] mt-1 leading-relaxed">
+                      鎏金星夜圣诞插画 + 烛光松枝礼盒 + 飘雪
                     </p>
                     <div class="flex items-center gap-1.5 mt-2">
                       <span class="w-3.5 h-3.5 rounded-full bg-[#151923] border border-white/25" />
@@ -1851,18 +1833,6 @@
                       <span class="w-3.5 h-3.5 rounded-full bg-[#EBBF7C]" />
                       <span class="w-3.5 h-3.5 rounded-full bg-[#6EB08A]" />
                     </div>
-                  </div>
-                  <div class="flex flex-col gap-1.5 shrink-0">
-                    <img
-                      src="/themes/christmas/night-vanity-square.jpg"
-                      alt="圣诞烛光化妆台"
-                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
-                    />
-                    <img
-                      src="/themes/christmas/night-gifts-square.jpg"
-                      alt="圣诞红丝绒礼盒"
-                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#EBBF7C]/40 shadow-md"
-                    />
                   </div>
                 </div>
               </button>

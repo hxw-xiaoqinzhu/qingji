@@ -67,22 +67,14 @@
         >
           <!-- Christmas Luxury Midnight Scenic Header Banner -->
           <template v-if="posterTheme === 'christmas'">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[126px] overflow-hidden">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[132px] overflow-hidden">
               <img
-                src="/themes/christmas/night-village-banner.jpg"
+                src="/themes/christmas/theme-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-center opacity-88"
-              />
-              <div
-                class="absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(21,25,35,0.16) 0%, rgba(23,28,40,0.68) 64%, #171C28 100%);"
+                class="w-full h-full object-cover object-right opacity-95"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%);"
               />
             </div>
-            <img
-              src="/themes/christmas/night-lantern.png"
-              alt=""
-              class="pointer-events-none absolute top-1 right-3 w-[48px] opacity-90"
-            />
           </template>
 
           <!-- Persimmon Warm Peach-Blush Botanical Banner -->

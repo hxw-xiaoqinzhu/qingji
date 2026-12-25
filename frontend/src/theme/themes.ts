@@ -184,8 +184,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #3F3F46 0%, #18181B 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#27272A]/45 ring-offset-[1.5px] ring-offset-white',
-      todayBgClass: 'bg-[#EBECEF] text-[#18181B] ring-1 ring-[#18181B]/15',
-      selectedBgClass: 'bg-[#F2F3F6] text-[#18181B]',
+      todayBgClass: 'bg-[#EBECEF] text-[#18181B] ring-1 ring-[#18181B]/20',
+      selectedBgClass: 'bg-[#F2F3F6] text-[#18181B] ring-1 ring-[#18181B]/15',
     },
     echarts: {
       pieColors: ['#18181B', '#52525B', '#8E8E98', '#B8B8C2', '#D4D4DC'],
@@ -288,8 +288,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #E6E9F2 0%, #7C849C 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#9EA5BC] ring-offset-[1.5px] ring-offset-[#15171F]',
-      todayBgClass: 'bg-[#262A38] text-[#F4F4F7] ring-1 ring-white/25',
-      selectedBgClass: 'bg-[#1E2230] text-[#F4F4F7] ring-1 ring-white/18',
+      todayBgClass: 'bg-[#222634] text-[#F4F4F7] ring-1 ring-white/25',
+      selectedBgClass: 'bg-[#1D212E] text-[#F4F4F7] ring-1 ring-white/20',
     },
     echarts: {
       pieColors: ['#E4E6EE', '#9BA3B8', '#6B738A', '#5EBA8A', '#F0C272'],
@@ -392,8 +392,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #64CA92 0%, #3EA66F 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#88D8AC] ring-offset-[1.5px] ring-offset-white',
-      todayBgClass: 'bg-[#E2F5EA] text-[#236E47] ring-1 ring-[#4EB37C]/30',
-      selectedBgClass: 'bg-[#EDF9F1] text-[#2F885A]',
+      todayBgClass: 'bg-[#E2F5EA] text-[#236E47] ring-1 ring-[#4EB37C]/35',
+      selectedBgClass: 'bg-[#EBF8F0] text-[#2B7D52] ring-1 ring-[#4EB37C]/25',
     },
     echarts: {
       pieColors: ['#3EA66F', '#6FCF97', '#9CE2B8', '#C6EED6', '#A7D7C5'],
@@ -496,8 +496,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #B08A67 0%, #836041 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#C4A688] ring-offset-[1.5px] ring-offset-white',
-      todayBgClass: 'bg-[#F0E6D9] text-[#6B4D32] ring-1 ring-[#8E6B4B]/28',
-      selectedBgClass: 'bg-[#F5EFE7] text-[#755438]',
+      todayBgClass: 'bg-[#F0E6D9] text-[#6B4D32] ring-1 ring-[#8E6B4B]/30',
+      selectedBgClass: 'bg-[#F5EFE7] text-[#755438] ring-1 ring-[#8E6B4B]/25',
     },
     echarts: {
       pieColors: ['#8E6B4B', '#B59474', '#CEB59C', '#DFCEBC', '#A6886E'],
@@ -600,8 +600,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #6A9BC6 0%, #3D6D98 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#8AB6DC] ring-offset-[1.5px] ring-offset-white',
-      todayBgClass: 'bg-[#E2EFFA] text-[#28527A] ring-1 ring-[#4B7CA8]/28',
-      selectedBgClass: 'bg-[#ECF4FB] text-[#335E86]',
+      todayBgClass: 'bg-[#E2EFFA] text-[#28527A] ring-1 ring-[#4B7CA8]/30',
+      selectedBgClass: 'bg-[#ECF4FB] text-[#335E86] ring-1 ring-[#4B7CA8]/25',
     },
     echarts: {
       pieColors: ['#4B7CA8', '#73A2CB', '#9CC2E3', '#C4DCF0', '#87ACC8'],
@@ -704,8 +704,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #9B8BC4 0%, #6D5B9A 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#B4A6D8] ring-offset-[1.5px] ring-offset-white',
-      todayBgClass: 'bg-[#EAE4F7] text-[#4E3C7D] ring-1 ring-[#7C6BA8]/28',
-      selectedBgClass: 'bg-[#F1ECF9] text-[#5D4B8C]',
+      todayBgClass: 'bg-[#EAE4F7] text-[#4E3C7D] ring-1 ring-[#7C6BA8]/30',
+      selectedBgClass: 'bg-[#F1ECF9] text-[#5D4B8C] ring-1 ring-[#7C6BA8]/25',
     },
     echarts: {
       pieColors: ['#7C6BA8', '#A090C6', '#BFB3DC', '#DCD4EE', '#9587B8'],
@@ -808,8 +808,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #DCA746 0%, #B77E20 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#E0B764] ring-offset-[1.5px] ring-offset-white',
-      todayBgClass: 'bg-[#F8ECCB] text-[#8B5D12] ring-1 ring-[#C78E2E]/30',
-      selectedBgClass: 'bg-[#FBF3DC] text-[#9A6919]',
+      todayBgClass: 'bg-[#F8ECCB] text-[#8B5D12] ring-1 ring-[#C78E2E]/35',
+      selectedBgClass: 'bg-[#FBF3DC] text-[#9A6919] ring-1 ring-[#C78E2E]/25',
     },
     echarts: {
       pieColors: ['#C78E2E', '#DDA94B', '#ECC474', '#F5DC9F', '#B68942'],
@@ -980,10 +980,10 @@ export const THEME_LIST: ThemeConfig[] = [
     group: 'festival',
     isDarkSurface: false,
     hasFestiveArt: true,
-    description: '暖桃绯金 · 柿子繁花盘长结国风画卷 + 轻柔花瓣飘落',
-    swatches: ['#FBD7CE', '#FFFBF8', '#EB7660', '#D99B58'],
-    pageBg: '#FBD7CE',
-    scrollBgRgb: '251, 215, 206',
+    description: '暖杏绯金 · 柿子繁花金币盘长结画卷 + 轻柔花瓣飘落',
+    swatches: ['#FCE5BE', '#FCD2BC', '#EB7660', '#D99B58'],
+    pageBg: '#FCE2BD',
+    scrollBgRgb: '252, 224, 190',
     scrollBorderRgb: '235, 118, 96',
     scrollBorderAlpha: 0.16,
     popupBg: '#FFF8F4',
@@ -1016,11 +1016,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #F69E88 0%, #E56754 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#E2624E] ring-offset-[1.5px] ring-offset-[#FFFBF8]',
-      todayBgClass: 'bg-gradient-to-br from-[#EE7E67] to-[#DC5844] text-white shadow-[0_6px_14px_-4px_rgba(218,88,68,0.46)]',
-      todayDayTextClass: 'text-white',
-      todayLunarTextClass: 'text-white/95',
-      todayGoodBarClass: 'bg-white/85',
-      selectedBgClass: 'bg-[#FCEAE4] text-[#C85440] ring-1 ring-[#EB7660]/40',
+      todayBgClass: 'bg-[#FCE5DD] text-[#B8432E] ring-1 ring-[#EB7660]/45',
+      selectedBgClass: 'bg-[#FCEAE4] text-[#C85440] ring-1 ring-[#EB7660]/35',
     },
     echarts: {
       pieColors: ['#E86E59', '#F2A374', '#D99B58', '#E68A9A', '#7FB392'],
@@ -1227,11 +1224,8 @@ export const THEME_LIST: ThemeConfig[] = [
     recapBarGrad: 'linear-gradient(180deg, #F2B84E 0%, #D61E22 100%)',
     calendar: {
       todayRingClass: 'ring-[1.5px] ring-[#F5CE7A] ring-offset-[1.5px] ring-offset-[#FFF7E8]',
-      todayBgClass: 'bg-gradient-to-br from-[#EE2A2D] to-[#B70C12] text-white ring-[1.5px] ring-[#F5CE7A] shadow-[0_6px_16px_-4px_rgba(196,20,24,0.52)]',
-      todayDayTextClass: 'text-white',
-      todayLunarTextClass: 'text-[#FFF4DC]',
-      todayGoodBarClass: 'bg-[#F8D88A]',
-      selectedBgClass: 'bg-[#FCE3D8] text-[#B8161A] ring-1 ring-[#E8B25D]/70',
+      todayBgClass: 'bg-[#FDE2D4] text-[#B8161A] ring-1 ring-[#E8A44A]/70',
+      selectedBgClass: 'bg-[#FDE8DD] text-[#B8161A] ring-1 ring-[#E8B25D]/55',
     },
     echarts: {
       pieColors: ['#D61E22', '#E8A534', '#EB6B46', '#B3183A', '#4D9668'],

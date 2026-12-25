@@ -185,7 +185,7 @@
                           ? ui.themeConfig.calendar.selectedBgClass
                           : cell.inCurrentMonth
                             ? 'text-ink'
-                            : 'text-ink-muted/35',
+                            : 'text-ink-muted/55',
                   ]"
                   @click="selectDate(cell.date)"
                   @touchstart.passive="startCellLongPress(cell.date, $event)"
@@ -205,7 +205,13 @@
                     </span>
                     <span
                       class="text-[9.5px] leading-none mt-[4px]"
-                      :class="cell.lunarTextClass"
+                      :class="
+                        cell.tagLabel
+                          ? cell.lunarTextClass
+                          : cell.isToday || cell.date === selectedDate
+                            ? (cell.lunarTextClass || 'opacity-80')
+                            : cell.lunarTextClass
+                      "
                     >
                       {{ cell.lunarLabel }}
                     </span>
@@ -272,18 +278,16 @@
       <section class="card-soft p-4 mt-3.5 space-y-2.5 relative overflow-hidden">
         <template v-if="ui.isChristmas">
           <img
-            src="/themes/christmas/night-village-banner.jpg"
+            src="/themes/christmas/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-bottom opacity-32"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
-          <div
-            class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(100deg, rgba(22, 27, 40, 0.88) 0%, rgba(22, 27, 40, 0.72) 60%, rgba(22, 27, 40, 0.45) 100%);"
-          />
+        </template>
+        <template v-else-if="ui.isPersimmon">
           <img
-            src="/themes/christmas/mini-tree.png"
+            src="/themes/persimmon/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute -bottom-2 right-1 w-[56px] opacity-45"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -884,17 +888,17 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
     let tagLabel = '';
     let tileClass = '';
     let dayTextClass = '';
-    let lunarTextClass = inMonth ? 'text-ink-muted' : 'text-ink-muted/45';
+    let lunarTextClass = inMonth ? 'text-ink-muted' : 'text-ink-muted/50';
     let tagTextClass = '';
     let hasDualReminder = false;
 
     if (dayOrders.length > 0) {
       tagLabel = dayOrders.length >= 2 ? `${dayOrders.length}场` : shortServiceTag(dayOrders[0].serviceType);
       if (inMonth) {
-        tileClass = `btn-rose text-white`;
+        tileClass = `btn-rose cal-booked-tile text-white`;
         dayTextClass = 'text-white';
-        lunarTextClass = 'text-white/85';
-        tagTextClass = 'text-white/95';
+        lunarTextClass = 'text-white/95';
+        tagTextClass = 'text-white';
       } else {
         tileClass = `cal-adjacent-order ${borderClass}`;
         dayTextClass = 'cal-adj-order-day';
@@ -907,8 +911,8 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
       if (inMonth) {
         tileClass = `cal-reminder-tile text-white`;
         dayTextClass = 'text-white';
-        lunarTextClass = 'text-white/85';
-        tagTextClass = 'text-white/95';
+        lunarTextClass = 'text-white/95';
+        tagTextClass = 'text-white';
       } else {
         tileClass = `cal-adjacent-reminder ${borderClass}`;
         dayTextClass = 'cal-adj-rem-day';
@@ -918,9 +922,9 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
     } else if (blockedDatesSet.has(dateStr)) {
       tagLabel = '休息';
       if (inMonth) {
-        tileClass = `bg-status-rest-bg text-status-rest-text`;
+        tileClass = `bg-status-rest-bg border border-ink-muted/20 text-status-rest-text`;
         dayTextClass = 'text-status-rest-text';
-        lunarTextClass = 'text-status-rest-text/80';
+        lunarTextClass = 'text-status-rest-text/85';
         tagTextClass = 'text-status-rest-text';
       } else {
         tileClass = `cal-adjacent-rest ${borderClass}`;
@@ -929,12 +933,10 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
         tagTextClass = 'cal-adj-rest-tag';
       }
     } else if (dateStr === todayStr) {
-      if (ui.themeConfig.calendar.todayDayTextClass) {
-        dayTextClass = ui.themeConfig.calendar.todayDayTextClass;
-      }
-      if (ui.themeConfig.calendar.todayLunarTextClass) {
-        lunarTextClass = ui.themeConfig.calendar.todayLunarTextClass;
-      }
+      dayTextClass = ui.themeConfig.calendar.todayDayTextClass || '';
+      lunarTextClass = ui.themeConfig.calendar.todayLunarTextClass || 'opacity-80';
+    } else if (dateStr === selectedDate.value) {
+      lunarTextClass = 'opacity-80';
     }
 
     const { lunarLabel, isGoodWedding } = getCachedLunar(dateStr);
@@ -1207,9 +1209,13 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
 </script>
 
 <style scoped>
+.cal-booked-tile {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
 .cal-reminder-tile {
-  background: linear-gradient(155deg, #F3C385 0%, #E4A05A 100%);
-  box-shadow: 0 4px 12px -4px rgba(228, 160, 90, 0.42);
+  background: linear-gradient(155deg, #E29438 0%, #C66F1B 100%);
+  box-shadow: 0 5px 14px -4px rgba(198, 111, 27, 0.46);
+  text-shadow: 0 1px 2px rgba(96, 44, 6, 0.22);
 }
 
 /* Prev/Next-Month Schedule Tiles — Token-Driven Across ALL 10 Themes! */
@@ -1222,7 +1228,7 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
   color: rgb(var(--c-brand-deep));
 }
 .cal-adj-order-lunar {
-  color: rgb(var(--c-ink-secondary));
+  color: rgb(var(--c-brand-deep) / 0.80);
 }
 .cal-adj-order-tag {
   color: rgb(var(--c-brand-deep));
@@ -1267,7 +1273,7 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
   color: rgb(var(--c-ink));
 }
 .is-dark-surface .cal-adj-order-lunar {
-  color: rgb(var(--c-ink-secondary));
+  color: rgb(var(--c-brand-deep) / 0.80);
 }
 .is-dark-surface .cal-adj-order-tag {
   color: rgb(var(--c-brand-deep));

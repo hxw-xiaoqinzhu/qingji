@@ -84,10 +84,9 @@
           </template>
           <template v-else-if="ui.isPersimmon">
             <img
-              src="/themes/persimmon/persimmon-hero.jpg"
+              src="/themes/persimmon/card-knot-scene.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-75"
-              style="mask-image: linear-gradient(98deg, transparent 20%, black 88%); -webkit-mask-image: linear-gradient(98deg, transparent 20%, black 88%);"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
           </template>
           <template v-else-if="ui.isCny">
