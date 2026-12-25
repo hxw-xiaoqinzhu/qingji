@@ -637,7 +637,78 @@ html.theme-forest {
 }
 
 /* ============================================================
- * Theme 9: 🎄 圣诞限定 (Midnight Christmas Luxury Edition)
+ * Theme 9: 🍊 柿柿如意 (Warm Peach-Blush & Persimmon Coral)
+ * ============================================================ */
+html.theme-persimmon {
+  --c-canvas: 251 215 206;
+  --c-surface: 255 251 248;
+  --c-ink: 61 36 30;
+  --c-ink-secondary: 124 90 82;
+  --c-ink-muted: 176 148 139;
+  --c-brand: 235 118 96;
+  --c-brand-deep: 200 84 64;
+  --c-brand-light: 248 201 190;
+  --c-brand-soft: 252 234 228;
+  --c-champagne: 217 155 88;
+  --c-champagne-soft: 253 242 228;
+  --c-pine: 78 148 112;
+  --c-status-locked-text: 56 138 98;
+  --c-status-locked-bg: 234 247 240;
+  --c-status-reserved-text: 184 114 38;
+  --c-status-reserved-bg: 254 243 228;
+  --c-status-danger-text: 208 66 72;
+  --c-status-danger-bg: 254 236 236;
+  --c-status-rest-text: 150 124 118;
+  --c-status-rest-bg: 246 236 232;
+  --c-page-bg: #FBD7CE;
+
+  --t-app-shadow: 0 0 60px rgba(212, 114, 96, 0.14);
+  --t-btn-bg: linear-gradient(145deg, #F69B86 0%, #E66A56 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(226, 104, 84, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --t-card-bg: rgba(255, 250, 247, 0.90);
+  --t-card-border: rgba(248, 218, 208, 0.92);
+  --t-card-shadow: 0 12px 30px -12px rgba(206, 110, 92, 0.16), 0 2px 6px -1px rgba(206, 110, 92, 0.05);
+  --t-velvet-bg: linear-gradient(145deg, #FFF9F5 0%, #FFFFFF 56%, #FCEAE3 100%);
+  --t-velvet-border: #F5CFC3;
+  --t-velvet-orb: radial-gradient(circle, rgba(244, 155, 134, 0.28) 0%, transparent 70%);
+  --t-icon-bg: rgba(255, 250, 247, 0.86);
+  --t-icon-color: #3D241E;
+  --t-icon-border: rgba(255, 255, 255, 0.92);
+  --t-icon-shadow: 0 4px 12px -4px rgba(206, 110, 92, 0.16);
+  --t-icon-active-bg: #FCEAE4;
+  --t-icon-active-color: #C85440;
+  --t-icon-active-border: rgba(235, 118, 96, 0.40);
+  --t-input-bg: #FFF9F6;
+  --t-input-border: #F4D3C8;
+  --t-input-hover-border: #EBB8A8;
+  --t-input-focus-border: #EB7660;
+  --t-input-focus-ring: rgba(235, 118, 96, 0.16);
+  --t-dock-bg: rgba(255, 249, 246, 0.95);
+  --t-dock-border: rgba(240, 198, 186, 0.78);
+  --t-skeleton-bg: #F8E2DA;
+  --t-dialog-confirm: #D85E49;
+  --t-legacy-soft-bg: #FCEAE4;
+  --t-legacy-bar-bg: #EB7660;
+  --t-legacy-grad-from: #FDECE6;
+  --t-legacy-grad-to: #F8D5CA;
+  --t-legacy-border: #F5D2C7;
+  --t-legacy-muted: #7C5A52;
+  --t-legacy-accent: #C85440;
+
+  --van-primary-color: #E86E59;
+  --van-success-color: #388A62;
+  --van-warning-color: #B87226;
+  --van-danger-color: #D04248;
+  --van-text-color: #3D241E;
+  --van-text-color-2: #7C5A52;
+  --van-text-color-3: #B0948B;
+  --van-background: #FBD7CE;
+  --van-border-color: rgba(235, 118, 96, 0.18);
+  --van-toast-background: rgba(61, 36, 30, 0.90);
+}
+
+/* ============================================================
+ * Theme 10: 🎄 圣诞限定 (Midnight Christmas Luxury Edition)
  * ============================================================ */
 html.theme-christmas {
   color-scheme: dark;

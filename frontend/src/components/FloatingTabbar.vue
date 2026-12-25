@@ -3,27 +3,23 @@
     class="tabbar-monolith px-2 pt-1.5 w-full select-none"
     :class="[`theme-${ui.activeTheme}`, { 'is-dark-surface': ui.isDarkSurface }]"
   >
-    <!-- Continuous One-Piece Top Arch & Border -->
-    <div class="pointer-events-none absolute -top-[18px] inset-x-0 h-[19px] flex items-end z-0">
-      <div class="flex-1 h-[1px]" :style="{ backgroundColor: borderStroke }" />
-      <svg
-        viewBox="0 0 116 19"
-        class="w-[116px] h-[19px] shrink-0 block overflow-visible"
-        aria-hidden="true"
-      >
-        <path
-          d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5 L 116 21 L 0 21 Z"
-          :fill="surfaceFill"
-        />
-        <path
-          d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5"
-          fill="none"
-          :stroke="borderStroke"
-          stroke-width="1"
-        />
-      </svg>
-      <div class="flex-1 h-[1px]" :style="{ backgroundColor: borderStroke }" />
-    </div>
+    <!-- Continuous Center Dome Seamlessly Merging with Rounded Top-Left & Top-Right Corners -->
+    <svg
+      viewBox="0 0 116 20"
+      class="pointer-events-none absolute -top-[18.5px] left-1/2 -translate-x-1/2 w-[116px] h-[20px] block overflow-visible z-0"
+      aria-hidden="true"
+    >
+      <path
+        d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5 L 116 22 L 0 22 Z"
+        :fill="surfaceFill"
+      />
+      <path
+        d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5"
+        fill="none"
+        :stroke="borderStroke"
+        stroke-width="1"
+      />
+    </svg>
 
     <div class="relative z-10 grid grid-cols-5 items-center max-w-[440px] mx-auto">
       <!-- Liquid Sliding Indicator Pill -->
@@ -135,8 +131,9 @@ const SURFACE_MAP: Record<AppThemeId, string> = {
   butter: '#FFFDF8',
   dark: '#12141B',
   forest: '#121D18',
+  persimmon: '#FFF9F6',
   christmas: '#191E2B',
-  cny: '#221417',
+  cny: '#1D060A',
 };
 
 const BORDER_MAP: Record<AppThemeId, string> = {
@@ -148,8 +145,9 @@ const BORDER_MAP: Record<AppThemeId, string> = {
   butter: '#EDE0BA',
   dark: 'rgba(255, 255, 255, 0.10)',
   forest: 'rgba(210, 180, 122, 0.20)',
+  persimmon: 'rgba(242, 204, 192, 0.90)',
   christmas: 'rgba(235, 191, 124, 0.22)',
-  cny: 'rgba(242, 201, 125, 0.24)',
+  cny: 'rgba(242, 206, 138, 0.22)',
 };
 
 const surfaceFill = computed(() => SURFACE_MAP[ui.activeTheme] || '#FFFFFF');
@@ -158,7 +156,7 @@ const borderStroke = computed(() => BORDER_MAP[ui.activeTheme] || '#E6E7EC');
 const pillStyle = computed(() => {
   if (ui.isCny) {
     return {
-      background: 'rgba(242, 201, 125, 0.16)',
+      background: 'rgba(242, 206, 138, 0.16)',
       boxShadow: 'inset 0 1px 0 rgba(255, 232, 188, 0.20)',
     };
   }
@@ -178,6 +176,12 @@ const pillStyle = computed(() => {
     return {
       background: 'rgba(255, 255, 255, 0.09)',
       boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.10)',
+    };
+  }
+  if (ui.isPersimmon) {
+    return {
+      background: '#FCE7E0',
+      boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
     };
   }
   return {
@@ -226,9 +230,16 @@ function goCreateOrder() {
   position: relative;
   flex-shrink: 0;
   background: v-bind(surfaceFill);
+  border-top: 1px solid v-bind(borderStroke);
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
   padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.55));
   z-index: 30;
   box-shadow: 0 -8px 24px -10px rgba(24, 24, 27, 0.08);
+}
+
+.tabbar-monolith.theme-persimmon {
+  box-shadow: 0 -8px 24px -10px rgba(206, 110, 92, 0.16);
 }
 
 .tabbar-monolith.is-dark-surface {
@@ -236,7 +247,7 @@ function goCreateOrder() {
 }
 
 .center-create-orb {
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
 }
 
 .tabbar-monolith.is-dark-surface .center-create-orb {

@@ -50,6 +50,7 @@ export const useUiStore = defineStore('ui', () => {
   const isLavender = computed(() => activeTheme.value === 'lavender');
   const isButter = computed(() => activeTheme.value === 'butter');
   const isForest = computed(() => activeTheme.value === 'forest');
+  const isPersimmon = computed(() => activeTheme.value === 'persimmon');
   const isChristmas = computed(() => activeTheme.value === 'christmas');
   const isCny = computed(() => activeTheme.value === 'cny');
   const isDarkSurface = computed(() => themeConfig.value.isDarkSurface);
@@ -133,6 +134,7 @@ export const useUiStore = defineStore('ui', () => {
     isLavender,
     isButter,
     isForest,
+    isPersimmon,
     isChristmas,
     isCny,
     isDarkSurface,

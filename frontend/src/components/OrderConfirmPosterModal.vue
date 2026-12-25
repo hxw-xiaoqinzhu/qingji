@@ -50,6 +50,16 @@
               class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-90"
             />
           </template>
+          <template v-else-if="ui.isPersimmon">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[112px] overflow-hidden">
+              <img
+                src="/themes/persimmon/persimmon-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-right opacity-90"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%);"
+              />
+            </div>
+          </template>
           <template v-else-if="ui.isCny">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[118px] overflow-hidden">
               <img

@@ -90,6 +90,17 @@
             style="background: linear-gradient(96deg, rgba(22, 26, 38, 0.96) 0%, rgba(22, 26, 38, 0.84) 56%, rgba(22, 26, 38, 0.24) 100%);"
           />
         </template>
+        <template v-else-if="ui.isPersimmon">
+          <img
+            src="/themes/persimmon/persimmon-hero.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(255, 250, 247, 0.94) 0%, rgba(255, 246, 241, 0.72) 54%, rgba(255, 246, 241, 0.08) 100%);"
+          />
+        </template>
         <template v-else-if="ui.isCny">
           <img
             src="/themes/cny/cny-card-hero.jpg"
@@ -189,6 +200,13 @@
             class="pointer-events-none absolute -top-2 -right-2 w-[56px] opacity-35"
           />
         </template>
+        <template v-else-if="ui.isPersimmon">
+          <img
+            src="/themes/persimmon/persimmon-branch.png"
+            alt=""
+            class="pointer-events-none absolute -top-1 -right-1 w-[74px] opacity-65"
+          />
+        </template>
         <template v-else-if="ui.isCny">
           <img
             src="/themes/cny/plum-corner.png"
@@ -217,7 +235,7 @@
                   {{ ui.themeConfig.badge }}
                 </span>
               </div>
-              <div class="text-[11px] text-ink-muted truncate">10 套精选高定配色与春节/圣诞限定 · 云端同步</div>
+              <div class="text-[11px] text-ink-muted truncate">11 套精选高定配色与节日国风限定 · 云端同步</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
@@ -292,6 +310,13 @@
             class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-55"
           />
         </template>
+        <template v-else-if="ui.isPersimmon">
+          <img
+            src="/themes/persimmon/chinese-knot.png"
+            alt=""
+            class="pointer-events-none absolute -top-2 right-8 w-[34px] opacity-55"
+          />
+        </template>
         <template v-else-if="ui.isCny">
           <img
             src="/themes/cny/red-lanterns.png"
@@ -362,6 +387,13 @@
             class="pointer-events-none absolute bottom-1 right-2 w-[42px] opacity-38"
           />
         </template>
+        <template v-else-if="ui.isPersimmon">
+          <img
+            src="/themes/persimmon/blossom-right.png"
+            alt=""
+            class="pointer-events-none absolute bottom-0 right-1 w-[92px] opacity-65"
+          />
+        </template>
         <template v-else-if="ui.isCny">
           <img
             src="/themes/cny/firecrackers.png"
@@ -404,21 +436,13 @@
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
         <button type="button" class="menu-row" @click="downloadIosAppProfile">
-          <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-3">
             <span class="icon-squircle bg-brand-soft text-brand-deep">
               <Download class="w-[18px] h-[18px]" />
             </span>
-            <div class="text-left min-w-0">
-              <div class="font-medium text-ink flex items-center gap-1.5">
-                <span>下载 APP</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand-deep">
-                  iOS 描述文件
-                </span>
-              </div>
-              <div class="text-[11px] text-ink-muted truncate">下载后前往手机「设置 → 已下载描述文件」安装</div>
-            </div>
+            <span class="font-medium text-ink">下载 APP</span>
           </div>
-          <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
+          <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
         </div>
       </section>
@@ -1614,7 +1638,7 @@
         <div class="flex items-center justify-between mb-3 shrink-0">
           <div>
             <h3 class="text-[17px] font-semibold text-ink">晴记外观主题</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">10 套精选配色云端同步，跨设备自动焕新</p>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">11 套精选配色云端同步，跨设备自动焕新</p>
           </div>
           <button type="button" class="icon-btn-white" @click="showThemeSheet = false">
             <X class="w-4 h-4" />
@@ -1698,6 +1722,57 @@
           <div>
             <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">节日限定典藏（含全套定制插画）</div>
             <div class="space-y-2.5">
+              <!-- Festival Card 0: 🍊 Persimmon Peach-Blush Silk (柿柿如意) -->
+              <button
+                type="button"
+                class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
+                :class="
+                  ui.userTheme === 'persimmon'
+                    ? 'border-[#E86E59] shadow-[0_14px_28px_-10px_rgba(218,102,82,0.34)]'
+                    : 'border-[#F4D0C5]'
+                "
+                style="background: #FDF2EC"
+                @click="selectTheme('persimmon')"
+              >
+                <img
+                  src="/themes/persimmon/persimmon-banner.jpg"
+                  alt=""
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+                />
+                <div
+                  class="pointer-events-none absolute inset-0"
+                  style="background: linear-gradient(100deg, rgba(255, 250, 247, 0.94) 0%, rgba(255, 245, 240, 0.78) 54%, rgba(255, 245, 240, 0.08) 100%);"
+                />
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1 pr-14">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[15px] font-semibold text-[#3D241E]">🍊 柿柿如意</span>
+                      <span
+                        v-if="ui.userTheme === 'persimmon'"
+                        class="px-2 py-0.5 rounded-full bg-[#E86E59] text-white text-[10px] font-semibold"
+                      >
+                        使用中
+                      </span>
+                      <span
+                        v-else
+                        class="px-1.5 py-0.5 rounded-full bg-[#FCEAE4] text-[#C85440] border border-[#EB7660]/30 text-[9.5px] font-semibold"
+                      >
+                        国风限定
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-[#7C5A52] mt-1 leading-relaxed">
+                      暖桃绯金工笔柿子繁花 + 绯红盘长结 + 轻柔花瓣飘落
+                    </p>
+                    <div class="flex items-center gap-1.5 mt-2">
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#FBD7CE] border border-[#E86E59]/30" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#FFFBF8] border border-[#E86E59]/25" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#EB7660]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#D99B58]" />
+                    </div>
+                  </div>
+                </div>
+              </button>
+
               <!-- Festival Card 1: 🧧 Chinese New Year Imperial Red & Gold -->
               <button
                 type="button"
@@ -1828,10 +1903,10 @@
           <!-- Independent Festive Particle Toggle (Persisted to Backend) -->
           <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
             <div class="flex items-center gap-2.5">
-              <span class="text-[18px]">{{ ui.isCny ? '🏮' : '❄️' }}</span>
+              <span class="text-[18px]">{{ ui.isPersimmon ? '🌸' : ui.isCny ? '🏮' : '❄️' }}</span>
               <div>
                 <div class="text-[13.5px] font-medium text-ink">节日飘落氛围特效</div>
-                <div class="text-[11px] text-ink-muted">圣诞飘雪 / 春节烟花红梅金箔，切后台自动暂停零耗电</div>
+                <div class="text-[11px] text-ink-muted">柿柿如意花瓣 / 圣诞飘雪 / 春节烟花红梅金箔，切后台自动暂停零耗电</div>
               </div>
             </div>
             <van-switch
@@ -1945,6 +2020,9 @@ const dailyThemes = THEME_LIST.filter((t) => t.group === 'daily');
 
 // Time-aware playful greeting for hero card
 const timeGreeting = computed(() => {
+  if (ui.isPersimmon) {
+    return '柿柿如意 · 愿每场妆造事事顺心 🍊';
+  }
   if (ui.isCny) {
     return '岁朝红金 · 愿新年妆造红火顺遂 🧧';
   }

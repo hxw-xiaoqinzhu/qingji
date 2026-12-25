@@ -80,6 +80,29 @@
         />
       </template>
 
+      <!-- Warm Peach-Blush Persimmon Layered Backdrop (柿柿如意) -->
+      <template v-else-if="ui.isPersimmon">
+        <div
+          class="absolute inset-0"
+          style="background: radial-gradient(ellipse 90% 42% at 84% 8%, rgba(246, 174, 156, 0.42) 0%, transparent 68%), linear-gradient(180deg, #FBD7CE 0%, #FCE6DF 38%, #FDEEE8 68%, #FCD8CE 100%);"
+        />
+        <img
+          src="/themes/persimmon/persimmon-top.png"
+          alt=""
+          class="absolute top-0 right-0 w-[236px] opacity-95 pointer-events-none"
+        />
+        <img
+          src="/themes/persimmon/blossom-left.png"
+          alt=""
+          class="absolute bottom-0 left-0 w-[96px] opacity-95 pointer-events-none"
+        />
+        <img
+          src="/themes/persimmon/blossom-right.png"
+          alt=""
+          class="absolute bottom-0 right-0 w-[148px] opacity-95 pointer-events-none"
+        />
+      </template>
+
       <!-- All 8 Curated Daily Themes: Minimalist Architectural Silk Aurora Mesh -->
       <template v-else>
         <div class="login-aurora-orb orb-a" />
@@ -100,11 +123,13 @@
           <span class="w-1.5 h-1.5 rounded-full login-eyebrow-dot" />
           <span class="text-[11px] font-semibold tracking-[0.14em] uppercase">
             {{
-              ui.isCny
-                ? '岁朝红金 · 新春限定'
-                : ui.isChristmas
-                  ? '圣诞星夜 · 冬日限定'
-                  : 'QINGJI · ATELIER'
+              ui.isPersimmon
+                ? '柿柿如意 · 暖桃绯金'
+                : ui.isCny
+                  ? '岁朝红金 · 新春限定'
+                  : ui.isChristmas
+                    ? '圣诞星夜 · 冬日限定'
+                    : 'QINGJI · ATELIER'
             }}
           </span>
         </div>
@@ -117,13 +142,15 @@
             }"
           >
             {{
-              ui.isCny
-                ? '新春好 · 晴记'
-                : ui.isChristmas
-                  ? '冬日星夜 · 晴记'
-                  : mode === 'login'
-                    ? '欢迎回到晴记'
-                    : '开启晴记手账'
+              ui.isPersimmon
+                ? '柿柿如意 · 晴记'
+                : ui.isCny
+                  ? '新春好 · 晴记'
+                  : ui.isChristmas
+                    ? '冬日星夜 · 晴记'
+                    : mode === 'login'
+                      ? '欢迎回到晴记'
+                      : '开启晴记手账'
             }}
           </h1>
         </div>
@@ -133,13 +160,15 @@
           :style="{ color: ui.themeConfig.login.subtitleColor }"
         >
           {{
-            ui.isCny
-              ? '漫天烟花伴岁朝，愿新岁每场妆造红火顺遂'
-              : ui.isChristmas
-                ? '星夜灯火温柔落雪，轻点开启你的私人美妆手账'
-                : mode === 'login'
-                  ? '私人美妆工作室档期、客户与营收手账'
-                  : '一分钟创建你的专属美妆工作室日程空间'
+            ui.isPersimmon
+              ? '暖桃清露伴繁花，愿每场妆造事事如意'
+              : ui.isCny
+                ? '漫天烟花伴岁朝，愿新岁每场妆造红火顺遂'
+                : ui.isChristmas
+                  ? '星夜灯火温柔落雪，轻点开启你的私人美妆手账'
+                  : mode === 'login'
+                    ? '私人美妆工作室档期、客户与营收手账'
+                    : '一分钟创建你的专属美妆工作室日程空间'
           }}
         </p>
       </header>
@@ -346,7 +375,8 @@ async function handleSubmit() {
   background: linear-gradient(180deg, var(--c-page-bg) 0%, rgb(var(--c-canvas) / 0.62) 34%, rgb(var(--c-canvas) / 0) 100%);
   pointer-events: none;
 }
-.login-theme-cny .login-top-veil {
+.login-theme-cny .login-top-veil,
+.login-theme-persimmon .login-top-veil {
   opacity: 0;
 }
 

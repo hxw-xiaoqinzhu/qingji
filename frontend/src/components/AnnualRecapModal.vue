@@ -85,6 +85,18 @@
             />
           </template>
 
+          <!-- Persimmon Warm Peach-Blush Botanical Banner -->
+          <template v-else-if="posterTheme === 'persimmon'">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[132px] overflow-hidden">
+              <img
+                src="/themes/persimmon/persimmon-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-right opacity-90"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 55%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 55%, transparent 100%);"
+              />
+            </div>
+          </template>
+
           <!-- CNY Luxury Fireworks, Firecrackers & Red Lanterns Scenic Header Banner (Seamless Feather!) -->
           <template v-else-if="posterTheme === 'cny'">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[140px] overflow-hidden">

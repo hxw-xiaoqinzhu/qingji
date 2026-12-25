@@ -110,6 +110,7 @@
                   <option value="lavender">🪻 烟雾芋紫</option>
                   <option value="butter">🧈 日系黄油</option>
                   <option value="forest">🌲 暗夜松林</option>
+                  <option value="persimmon">🍊 柿柿如意（暖桃绯金）</option>
                   <option value="christmas">🎄 圣诞限定</option>
                   <option value="cny">🧧 岁朝红金（春节限定）</option>
                 </select>
@@ -479,6 +480,7 @@ const themeStats = reactive<Record<string, number>>({
   lavender: 0,
   butter: 0,
   forest: 0,
+  persimmon: 0,
   christmas: 0,
   cny: 0,
 });
@@ -491,6 +493,7 @@ const THEME_STAT_LABELS: Array<[string, string]> = [
   ['lavender', '芋紫'],
   ['butter', '黄油'],
   ['forest', '松林'],
+  ['persimmon', '柿柿如意'],
   ['christmas', '圣诞'],
   ['cny', '春节'],
 ];

@@ -230,6 +230,13 @@
                     style="background: linear-gradient(96deg, rgba(26, 31, 45, 0.96) 0%, rgba(26, 31, 45, 0.88) 56%, rgba(26, 31, 45, 0.56) 100%);"
                   />
                 </template>
+                <template v-else-if="ui.isPersimmon">
+                  <img
+                    src="/themes/persimmon/blossom-right.png"
+                    alt=""
+                    class="pointer-events-none absolute bottom-0 right-1 w-[84px] opacity-40"
+                  />
+                </template>
                 <template v-else-if="ui.isCny">
                   <img
                     :src="(gIdx + oIdx) % 2 === 0 ? '/themes/cny/cny-card-festive.jpg' : '/themes/cny/cny-card-hero.jpg'"

@@ -152,6 +152,14 @@
               style="background: linear-gradient(96deg, rgba(20, 24, 36, 0.96) 0%, rgba(20, 24, 36, 0.86) 54%, rgba(20, 24, 36, 0.25) 100%);"
             />
           </template>
+          <template v-else-if="ui.isPersimmon">
+            <img
+              src="/themes/persimmon/persimmon-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85 z-0"
+              style="mask-image: linear-gradient(100deg, transparent 16%, black 88%); -webkit-mask-image: linear-gradient(100deg, transparent 16%, black 88%);"
+            />
+          </template>
           <template v-else-if="ui.isCny">
             <img
               src="/themes/cny/cny-card-festive.jpg"
@@ -286,6 +294,13 @@
               class="pointer-events-none absolute -top-1 right-2 w-[38px] opacity-50"
             />
           </template>
+          <template v-else-if="ui.isPersimmon">
+            <img
+              src="/themes/persimmon/persimmon-branch.png"
+              alt=""
+              class="pointer-events-none absolute -top-1 -right-1 w-[66px] opacity-55"
+            />
+          </template>
           <template v-else-if="ui.isCny">
             <img
               src="/themes/cny/red-lanterns.png"
@@ -336,6 +351,13 @@
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-20"
               style="mask-image: linear-gradient(110deg, transparent 15%, black 100%); -webkit-mask-image: linear-gradient(110deg, transparent 15%, black 100%);"
+            />
+          </template>
+          <template v-else-if="ui.isPersimmon">
+            <img
+              src="/themes/persimmon/blossom-right.png"
+              alt=""
+              class="pointer-events-none absolute bottom-0 right-1 w-[94px] opacity-55"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -409,6 +431,13 @@
               src="/themes/christmas/mini-tree.png"
               alt=""
               class="pointer-events-none absolute -bottom-2 right-1 w-[46px] opacity-30"
+            />
+          </template>
+          <template v-else-if="ui.isPersimmon">
+            <img
+              src="/themes/persimmon/chinese-knot.png"
+              alt=""
+              class="pointer-events-none absolute bottom-1 right-1 w-[28px] opacity-40"
             />
           </template>
           <template v-else-if="ui.isCny">

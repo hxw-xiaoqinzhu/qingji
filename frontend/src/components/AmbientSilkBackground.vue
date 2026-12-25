@@ -11,8 +11,32 @@
     <span class="silk-cloud cloud-rose" />
     <span class="silk-cloud cloud-apricot" />
 
-    <!-- All 6 Light-Surface Themes: 4 Crisp Lightweight Glass Bubbles -->
-    <template v-if="!ui.isDarkSurface">
+    <!-- Warm Peach-Blush Persimmon Theme: Botanical Persimmon Branch + Red Chinese Knot + Lower Blossoms + Gentle Petals -->
+    <template v-if="ui.isPersimmon">
+      <img
+        src="/themes/persimmon/persimmon-top.png"
+        alt=""
+        class="persimmon-stage-top"
+      />
+      <img
+        src="/themes/persimmon/blossom-left.png"
+        alt=""
+        class="persimmon-stage-blossom-l"
+      />
+      <img
+        src="/themes/persimmon/blossom-right.png"
+        alt=""
+        class="persimmon-stage-blossom-r"
+      />
+      <canvas
+        v-if="ui.snowEnabled"
+        ref="particleCanvas"
+        class="xmas-snow-canvas"
+      />
+    </template>
+
+    <!-- All Other Light-Surface Themes: 4 Crisp Lightweight Glass Bubbles -->
+    <template v-else-if="!ui.isDarkSurface">
       <span class="silk-bubble b1" />
       <span class="silk-bubble b2" />
       <span class="silk-bubble b3" />
@@ -115,7 +139,7 @@ function stopParticles() {
 
 function startParticles() {
   stopParticles();
-  const mode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : null;
+  const mode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : ui.isPersimmon ? 'persimmon' : null;
   if (!mode || !ui.snowEnabled || paused.value) return;
   const canvas = particleCanvas.value;
   if (!canvas) return;
@@ -129,7 +153,7 @@ function startParticles() {
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const count = mode === 'cny' ? 28 : 30;
+  const count = mode === 'persimmon' ? 16 : mode === 'cny' ? 28 : 30;
   const items: Particle[] = Array.from({ length: count }, (_, i) => ({
     x: Math.random() * W,
     y: Math.random() * H,
@@ -247,7 +271,7 @@ function startParticles() {
   }
 
   function tick() {
-    const activeMode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : null;
+    const activeMode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : ui.isPersimmon ? 'persimmon' : null;
     if (!ctx || !canvas || paused.value || !activeMode || !ui.snowEnabled) {
       rafId = null;
       return;
@@ -289,7 +313,23 @@ function startParticles() {
       if (f.x < -12) f.x = W + 10;
       if (f.x > W + 12) f.x = -10;
 
-      if (activeMode === 'cny') {
+      if (activeMode === 'persimmon') {
+        if (f.kind % 2 === 0) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.fillStyle = `rgba(242, 134, 114, ${f.alpha * 0.52})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, f.r * 1.45, f.r * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 0.65, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 248, 240, ${f.alpha * 0.72})`;
+          ctx.fill();
+        }
+      } else if (activeMode === 'cny') {
         if (f.kind === 0 || f.kind === 1) {
           drawPlumPetal(f.x, f.y, f.r, f.rot, f.alpha);
         } else if (f.kind === 2 || f.kind === 3) {
@@ -332,7 +372,7 @@ function onVisibilityChange() {
 watch(
   () => [ui.activeTheme, ui.snowEnabled] as const,
   ([theme, snow]) => {
-    if ((theme === 'christmas' || theme === 'cny') && snow && !paused.value) {
+    if ((theme === 'christmas' || theme === 'cny' || theme === 'persimmon') && snow && !paused.value) {
       nextTick(startParticles);
     } else {
       stopParticles();
@@ -435,7 +475,53 @@ onBeforeUnmount(() => {
     linear-gradient(180deg, #0E1613 0%, #121D18 52%, #0B120F 100%);
 }
 
-/* 9. 🎄 Midnight Christmas */
+/* 9. 🍊 Persimmon Peach-Blush Silk (柿柿如意) */
+.theme-persimmon .silk-static-base {
+  background:
+    radial-gradient(ellipse 90% 42% at 82% 8%, rgba(246, 174, 156, 0.42) 0%, rgba(246, 174, 156, 0) 68%),
+    radial-gradient(ellipse 78% 38% at 14% 22%, rgba(255, 232, 224, 0.56) 0%, rgba(255, 232, 224, 0) 68%),
+    radial-gradient(ellipse 84% 40% at 50% 94%, rgba(245, 186, 170, 0.46) 0%, rgba(245, 186, 170, 0) 70%),
+    linear-gradient(180deg, #FBD7CE 0%, #FCE6DF 34%, #FDEEE8 62%, #FCD8CE 100%);
+}
+
+.theme-persimmon .silk-top-veil {
+  opacity: 0;
+}
+
+.persimmon-stage-top {
+  position: absolute;
+  top: max(0px, var(--safe-top, 0px));
+  right: 0;
+  width: 214px;
+  height: auto;
+  opacity: 0.94;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.persimmon-stage-blossom-l {
+  position: absolute;
+  bottom: 52px;
+  left: 0;
+  width: 78px;
+  height: auto;
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.persimmon-stage-blossom-r {
+  position: absolute;
+  bottom: 52px;
+  right: 0;
+  width: 126px;
+  height: auto;
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 10. 🎄 Midnight Christmas */
 .theme-christmas .silk-static-base {
   background:
     radial-gradient(ellipse 84% 46% at 14% 16%, rgba(196, 68, 92, 0.18) 0%, rgba(196, 68, 92, 0) 70%),

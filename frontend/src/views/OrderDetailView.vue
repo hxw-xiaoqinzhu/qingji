@@ -82,6 +82,14 @@
               style="background: linear-gradient(96deg, rgba(23,28,40,0.96) 0%, rgba(23,28,40,0.82) 56%, rgba(23,28,40,0.28) 100%);"
             />
           </template>
+          <template v-else-if="ui.isPersimmon">
+            <img
+              src="/themes/persimmon/persimmon-hero.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-75"
+              style="mask-image: linear-gradient(98deg, transparent 20%, black 88%); -webkit-mask-image: linear-gradient(98deg, transparent 20%, black 88%);"
+            />
+          </template>
           <template v-else-if="ui.isCny">
             <img
               src="/themes/cny/cny-card-hero.jpg"
