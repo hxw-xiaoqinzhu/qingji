@@ -114,6 +114,9 @@ export interface ThemeConfig {
   calendar: {
     todayRingClass: string;
     todayBgClass: string;
+    todayDayTextClass?: string;
+    todayLunarTextClass?: string;
+    todayGoodBarClass?: string;
     selectedBgClass: string;
   };
   echarts: {
@@ -1012,8 +1015,11 @@ export const THEME_LIST: ThemeConfig[] = [
     recapInnerCardStyle: 'background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(235, 118, 96, 0.18);',
     recapBarGrad: 'linear-gradient(180deg, #F69E88 0%, #E56754 100%)',
     calendar: {
-      todayRingClass: 'ring-[1.5px] ring-[#E86E59] ring-offset-[1.5px] ring-offset-[#FFFBF8]',
-      todayBgClass: 'bg-gradient-to-br from-[#F69B86] to-[#E66A56] text-white shadow-[0_6px_14px_-4px_rgba(226,104,84,0.45)]',
+      todayRingClass: 'ring-[1.5px] ring-[#E2624E] ring-offset-[1.5px] ring-offset-[#FFFBF8]',
+      todayBgClass: 'bg-gradient-to-br from-[#EE7E67] to-[#DC5844] text-white shadow-[0_6px_14px_-4px_rgba(218,88,68,0.46)]',
+      todayDayTextClass: 'text-white',
+      todayLunarTextClass: 'text-white/95',
+      todayGoodBarClass: 'bg-white/85',
       selectedBgClass: 'bg-[#FCEAE4] text-[#C85440] ring-1 ring-[#EB7660]/40',
     },
     echarts: {

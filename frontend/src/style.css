@@ -644,7 +644,7 @@ html.theme-persimmon {
   --c-surface: 255 251 248;
   --c-ink: 61 36 30;
   --c-ink-secondary: 124 90 82;
-  --c-ink-muted: 176 148 139;
+  --c-ink-muted: 146 116 108;
   --c-brand: 235 118 96;
   --c-brand-deep: 200 84 64;
   --c-brand-light: 248 201 190;
@@ -663,8 +663,8 @@ html.theme-persimmon {
   --c-page-bg: #FBD7CE;
 
   --t-app-shadow: 0 0 60px rgba(212, 114, 96, 0.14);
-  --t-btn-bg: linear-gradient(145deg, #F69B86 0%, #E66A56 100%);
-  --t-btn-shadow: 0 8px 20px -6px rgba(226, 104, 84, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --t-btn-bg: linear-gradient(145deg, #EE7E67 0%, #DC5844 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(218, 88, 68, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.34);
   --t-card-bg: rgba(255, 250, 247, 0.90);
   --t-card-border: rgba(248, 218, 208, 0.92);
   --t-card-shadow: 0 12px 30px -12px rgba(206, 110, 92, 0.16), 0 2px 6px -1px rgba(206, 110, 92, 0.05);
@@ -701,7 +701,7 @@ html.theme-persimmon {
   --van-danger-color: #D04248;
   --van-text-color: #3D241E;
   --van-text-color-2: #7C5A52;
-  --van-text-color-3: #B0948B;
+  --van-text-color-3: #92746C;
   --van-background: #FBD7CE;
   --van-border-color: rgba(235, 118, 96, 0.18);
   --van-toast-background: rgba(61, 36, 30, 0.90);

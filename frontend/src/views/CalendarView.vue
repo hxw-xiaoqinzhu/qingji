@@ -228,7 +228,8 @@
                   <!-- Floating Bottom Bar ONLY on Free Auspicious Days -->
                   <span
                     v-if="!cell.tagLabel && cell.isGoodWedding && cell.inCurrentMonth"
-                    class="pointer-events-none absolute bottom-[5px] left-1/2 -translate-x-1/2 w-3 h-[2.5px] rounded-full bg-brand/40"
+                    class="pointer-events-none absolute bottom-[5px] left-1/2 -translate-x-1/2 w-3 h-[2.5px] rounded-full"
+                    :class="cell.isToday && ui.themeConfig.calendar.todayGoodBarClass ? ui.themeConfig.calendar.todayGoodBarClass : 'bg-brand/40'"
                   />
                 </div>
               </div>
@@ -899,6 +900,13 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
         dayTextClass = 'cal-adj-rest-day';
         lunarTextClass = 'cal-adj-rest-lunar';
         tagTextClass = 'cal-adj-rest-tag';
+      }
+    } else if (dateStr === todayStr) {
+      if (ui.themeConfig.calendar.todayDayTextClass) {
+        dayTextClass = ui.themeConfig.calendar.todayDayTextClass;
+      }
+      if (ui.themeConfig.calendar.todayLunarTextClass) {
+        lunarTextClass = ui.themeConfig.calendar.todayLunarTextClass;
       }
     }
 
