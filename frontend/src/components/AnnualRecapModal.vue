@@ -85,23 +85,28 @@
             />
           </template>
 
-          <!-- CNY Luxury Courtyard Lantern Scenic Header Banner -->
+          <!-- CNY Luxury Fireworks, Firecrackers & Red Lanterns Scenic Header Banner -->
           <template v-else-if="posterTheme === 'cny'">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[126px] overflow-hidden">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[132px] overflow-hidden">
               <img
-                src="/themes/cny/night-courtyard-banner.jpg"
+                src="/themes/cny/fireworks-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-top opacity-90"
+                class="w-full h-full object-cover object-top opacity-92"
               />
               <div
                 class="absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(26,17,19,0.16) 0%, rgba(33,19,22,0.70) 64%, #211316 100%);"
+                style="background: linear-gradient(180deg, rgba(46,7,12,0.14) 0%, rgba(44,10,15,0.68) 64%, #2E0A10 100%);"
               />
             </div>
             <img
-              src="/themes/cny/palace-lantern.png"
+              src="/themes/cny/firecrackers.png"
               alt=""
-              class="pointer-events-none absolute top-1 right-3 w-[46px] opacity-94"
+              class="pointer-events-none absolute top-0 left-1 w-[36px] opacity-86"
+            />
+            <img
+              src="/themes/cny/red-lanterns.png"
+              alt=""
+              class="pointer-events-none absolute top-0 right-1 w-[74px] opacity-94"
             />
           </template>
 

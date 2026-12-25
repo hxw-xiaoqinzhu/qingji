@@ -38,17 +38,27 @@
       />
     </template>
 
-    <!-- Imperial Chinese New Year Theme: Courtyard Lantern Horizon + Swaying Palace Lantern + 60fps Gold-Foil & Plum Petals -->
+    <!-- Imperial Chinese New Year Theme: Crimson Fireworks Sky + Layered Firecrackers, Red Lanterns, Auspicious Clouds + Live Sparks & Mini Fireworks -->
     <template v-else-if="ui.isCny">
       <img
-        src="/themes/cny/night-courtyard-banner.jpg"
+        src="/themes/cny/fireworks-bg.jpg"
         alt=""
-        class="cny-night-horizon"
+        class="cny-fireworks-sky"
       />
       <img
-        src="/themes/cny/palace-lantern.png"
+        src="/themes/cny/firecrackers.png"
         alt=""
-        class="xmas-night-lantern cny-palace-lantern"
+        class="cny-stage-firecrackers"
+      />
+      <img
+        src="/themes/cny/red-lanterns.png"
+        alt=""
+        class="cny-stage-lanterns"
+      />
+      <img
+        src="/themes/cny/auspicious-clouds.png"
+        alt=""
+        class="cny-stage-clouds"
       />
       <canvas
         v-if="ui.snowEnabled"
@@ -86,6 +96,16 @@ interface Particle {
   kind: number;
 }
 
+interface MiniFirework {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
+  radius: number;
+  sparks: number;
+  hueGold: boolean;
+}
+
 function stopParticles() {
   if (rafId !== null) {
     cancelAnimationFrame(rafId);
@@ -113,16 +133,41 @@ function startParticles() {
   const items: Particle[] = Array.from({ length: count }, (_, i) => ({
     x: Math.random() * W,
     y: Math.random() * H,
-    r: 1.8 + Math.random() * 3.4,
-    vy: 0.34 + Math.random() * 0.62,
+    r: 1.8 + Math.random() * 3.2,
+    vy: 0.34 + Math.random() * 0.58,
     vx: (Math.random() - 0.5) * 0.28,
     phase: Math.random() * Math.PI * 2,
-    sway: 0.25 + Math.random() * 0.55,
+    sway: 0.25 + Math.random() * 0.52,
     rot: Math.random() * Math.PI * 2,
     vrot: (Math.random() - 0.5) * 0.03,
-    alpha: 0.38 + Math.random() * 0.48,
+    alpha: 0.38 + Math.random() * 0.46,
     kind: i % 6,
   }));
+
+  // 2 gentle slow-blooming miniature sky fireworks for CNY ambiance
+  const bursts: MiniFirework[] =
+    mode === 'cny'
+      ? [
+          {
+            x: W * 0.22,
+            y: H * 0.14,
+            life: 25,
+            maxLife: 135,
+            radius: 34,
+            sparks: 16,
+            hueGold: true,
+          },
+          {
+            x: W * 0.78,
+            y: H * 0.22,
+            life: 88,
+            maxLife: 145,
+            radius: 30,
+            sparks: 14,
+            hueGold: false,
+          },
+        ]
+      : [];
 
   function drawCrystal(x: number, y: number, r: number, alpha: number) {
     if (!ctx) return;
@@ -146,9 +191,9 @@ function startParticles() {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
-    ctx.fillStyle = `rgba(226, 76, 84, ${alpha * 0.85})`;
+    ctx.fillStyle = `rgba(235, 72, 78, ${alpha * 0.82})`;
     ctx.beginPath();
-    ctx.ellipse(0, 0, r * 1.35, r * 0.78, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, r * 1.3, r * 0.75, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -158,8 +203,46 @@ function startParticles() {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
-    ctx.fillStyle = `rgba(246, 212, 136, ${alpha * 0.9})`;
+    ctx.fillStyle = `rgba(250, 218, 138, ${alpha * 0.92})`;
     ctx.fillRect(-r * 0.9, -r * 0.55, r * 1.8, r * 1.1);
+    ctx.restore();
+  }
+
+  function drawMiniFirework(b: MiniFirework) {
+    if (!ctx) return;
+    const p = b.life / b.maxLife;
+    if (p > 0.78) return; // gentle pause before next bloom
+    const t = p / 0.78;
+    const ease = 1 - Math.pow(1 - t, 3);
+    const fade = t < 0.25 ? t / 0.25 : 1 - (t - 0.25) / 0.75;
+    const alpha = Math.max(0, fade * 0.58);
+    if (alpha <= 0.01) return;
+
+    const rOuter = b.radius * ease;
+    const rInner = Math.max(0, b.radius * Math.max(0, ease - 0.34));
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.25;
+    for (let i = 0; i < b.sparks; i++) {
+      const a = (i / b.sparks) * Math.PI * 2;
+      const droop = t * t * 8;
+      const x0 = b.x + Math.cos(a) * rInner;
+      const y0 = b.y + Math.sin(a) * rInner + droop * 0.4;
+      const x1 = b.x + Math.cos(a) * rOuter;
+      const y1 = b.y + Math.sin(a) * rOuter + droop;
+      ctx.strokeStyle = b.hueGold
+        ? `rgba(255, 226, 146, ${alpha})`
+        : `rgba(255, 136, 108, ${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 248, 220, ${alpha * 1.1})`;
+      ctx.beginPath();
+      ctx.arc(x1, y1, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -178,6 +261,22 @@ function startParticles() {
     }
 
     ctx.clearRect(0, 0, W, H);
+
+    // Draw gentle CNY sky fireworks
+    if (activeMode === 'cny') {
+      for (const b of bursts) {
+        b.life += 1;
+        if (b.life >= b.maxLife) {
+          b.life = 0;
+          b.x = W * (0.14 + Math.random() * 0.72);
+          b.y = H * (0.08 + Math.random() * 0.24);
+          b.radius = 26 + Math.random() * 18;
+          b.hueGold = Math.random() > 0.35;
+        }
+        drawMiniFirework(b);
+      }
+    }
+
     for (const f of items) {
       f.phase += 0.018;
       f.rot += f.vrot;
@@ -194,11 +293,11 @@ function startParticles() {
         if (f.kind === 0 || f.kind === 1) {
           drawPlumPetal(f.x, f.y, f.r, f.rot, f.alpha);
         } else if (f.kind === 2 || f.kind === 3) {
-          drawGoldFoil(f.x, f.y, f.r * 0.85, f.rot, f.alpha);
+          drawGoldFoil(f.x, f.y, f.r * 0.88, f.rot, f.alpha);
         } else {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r * 0.72, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 224, 148, ${f.alpha * 0.88})`;
+          ctx.fillStyle = `rgba(255, 226, 150, ${f.alpha * 0.88})`;
           ctx.fill();
         }
       } else {
@@ -345,13 +444,13 @@ onBeforeUnmount(() => {
     linear-gradient(180deg, #151923 0%, #171C28 50%, #121620 100%);
 }
 
-/* 10. 🧧 Imperial Chinese New Year */
+/* 10. 🧧 Imperial Chinese New Year (Rich Festive Crimson-Gold Fireworks) */
 .theme-cny .silk-static-base {
   background:
-    radial-gradient(ellipse 84% 46% at 14% 16%, rgba(212, 54, 58, 0.24) 0%, rgba(212, 54, 58, 0) 70%),
-    radial-gradient(ellipse 78% 44% at 86% 24%, rgba(242, 201, 125, 0.18) 0%, rgba(242, 201, 125, 0) 70%),
-    radial-gradient(ellipse 74% 46% at 20% 78%, rgba(146, 32, 40, 0.18) 0%, rgba(146, 32, 40, 0) 70%),
-    linear-gradient(180deg, #1A1113 0%, #211317 50%, #150D0F 100%);
+    radial-gradient(ellipse 92% 48% at 20% 14%, rgba(196, 22, 32, 0.42) 0%, rgba(196, 22, 32, 0) 72%),
+    radial-gradient(ellipse 84% 46% at 84% 20%, rgba(242, 182, 92, 0.22) 0%, rgba(242, 182, 92, 0) 70%),
+    radial-gradient(ellipse 76% 48% at 50% 82%, rgba(138, 16, 24, 0.28) 0%, rgba(138, 16, 24, 0) 72%),
+    linear-gradient(180deg, #4B060B 0%, #34080D 36%, #24070B 72%, #1D0609 100%);
 }
 
 .silk-top-veil {
@@ -365,11 +464,15 @@ onBeforeUnmount(() => {
 }
 
 .is-dark-surface .silk-top-veil {
-  height: 60px;
+  height: 54px;
 }
 
-.xmas-night-horizon,
-.cny-night-horizon {
+.theme-cny .silk-top-veil {
+  height: 44px;
+  background: linear-gradient(180deg, rgba(46, 5, 9, 0.68) 0%, rgba(46, 5, 9, 0) 100%);
+}
+
+.xmas-night-horizon {
   position: absolute;
   top: 0;
   left: 0;
@@ -383,8 +486,59 @@ onBeforeUnmount(() => {
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
 }
-.cny-night-horizon {
-  opacity: 0.48;
+
+.cny-fireworks-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 74%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.62;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.22) 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0.22) 78%, transparent 100%);
+}
+
+.cny-stage-firecrackers {
+  position: absolute;
+  top: max(4px, var(--safe-top, 4px));
+  left: -10px;
+  width: 56px;
+  height: auto;
+  opacity: 0.52;
+  pointer-events: none;
+  z-index: 1;
+  animation: lanternSway 6.2s ease-in-out infinite alternate;
+  transform-origin: top center;
+}
+
+.cny-stage-lanterns {
+  position: absolute;
+  top: max(0px, var(--safe-top, 0px));
+  right: -6px;
+  width: 98px;
+  height: auto;
+  opacity: 0.56;
+  pointer-events: none;
+  z-index: 1;
+  animation: lanternSway 5.4s ease-in-out 0.6s infinite alternate;
+  transform-origin: top center;
+}
+
+.cny-stage-clouds {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112%;
+  max-width: none;
+  height: auto;
+  opacity: 0.26;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .xmas-night-lantern {
@@ -399,14 +553,10 @@ onBeforeUnmount(() => {
   animation: lanternSway 5.5s ease-in-out infinite alternate;
   transform-origin: top center;
 }
-.cny-palace-lantern {
-  width: 54px;
-  opacity: 0.52;
-}
 
 @keyframes lanternSway {
-  0% { transform: rotate(-3deg); }
-  100% { transform: rotate(3deg); }
+  0% { transform: rotate(-2.8deg); }
+  100% { transform: rotate(2.8deg); }
 }
 
 .xmas-snow-canvas {

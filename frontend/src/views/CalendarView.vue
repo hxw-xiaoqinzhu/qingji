@@ -109,12 +109,18 @@
           alt=""
           class="pointer-events-none absolute -top-2 -right-2 w-[50px] opacity-22 z-0"
         />
-        <img
-          v-else-if="ui.isCny"
-          src="/themes/cny/plum-corner.png"
-          alt=""
-          class="pointer-events-none absolute -top-1 -right-1 w-[58px] opacity-26 z-0"
-        />
+        <template v-else-if="ui.isCny">
+          <img
+            src="/themes/cny/plum-corner.png"
+            alt=""
+            class="pointer-events-none absolute -top-1 -right-1 w-[52px] opacity-20 z-0"
+          />
+          <img
+            src="/themes/cny/auspicious-cloud-corner.png"
+            alt=""
+            class="pointer-events-none absolute -bottom-3 -right-2 w-[84px] opacity-25 z-0"
+          />
+        </template>
         <!-- Centered Weekday Header -->
         <div class="relative z-10 grid grid-cols-7 place-items-center text-center text-[11px] font-medium mb-1.5 px-1">
           <span
@@ -268,18 +274,23 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/night-courtyard-banner.jpg"
+            src="/themes/cny/fireworks-banner.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-34"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-46"
           />
           <div
             class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(100deg, rgba(31, 18, 21, 0.90) 0%, rgba(31, 18, 21, 0.76) 60%, rgba(31, 18, 21, 0.42) 100%);"
+            style="background: linear-gradient(100deg, rgba(38, 8, 12, 0.92) 0%, rgba(38, 8, 12, 0.78) 62%, rgba(38, 8, 12, 0.34) 100%);"
           />
           <img
-            src="/themes/cny/plum-corner.png"
+            src="/themes/cny/auspicious-cloud-corner.png"
             alt=""
-            class="pointer-events-none absolute -top-1 -right-1 w-[62px] opacity-45"
+            class="pointer-events-none absolute -bottom-3 -left-3 w-[92px] opacity-32 -scale-x-100"
+          />
+          <img
+            src="/themes/cny/nian-beast.png"
+            alt=""
+            class="pointer-events-none absolute -bottom-2 right-1 w-[62px] opacity-62 drop-shadow-[0_4px_10px_rgba(20,2,4,0.45)]"
           />
         </template>
         <div class="relative z-10 flex items-center justify-between gap-2">

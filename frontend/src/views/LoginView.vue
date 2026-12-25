@@ -3,215 +3,212 @@
     class="login-page relative h-full scroll-pane no-scrollbar overflow-x-hidden flex flex-col"
     :class="[`login-theme-${ui.activeTheme}`, { 'is-dark-surface': ui.isDarkSurface }]"
   >
-    <!-- Full-Screen Canvas (Adapts seamlessly across all 10 themes!) -->
+    <!-- Full-Screen Editorial Atmospheric Backdrop (Adapts seamlessly across all 10 themes) -->
     <div
       class="login-full-bg"
       :class="[`login-theme-${ui.activeTheme}`, { 'is-dark-surface': ui.isDarkSurface }]"
       aria-hidden="true"
     >
+      <!-- Midnight Christmas Layered Backdrop -->
       <template v-if="ui.isChristmas">
         <img
           src="/themes/christmas/night-village-banner.jpg"
-          alt=""
-          class="absolute inset-0 w-full h-full object-cover object-center opacity-85"
-        />
-        <div
-          class="absolute inset-0"
-          style="background: linear-gradient(180deg, rgba(16, 20, 30, 0.62) 0%, rgba(18, 22, 33, 0.44) 36%, rgba(20, 24, 35, 0.86) 72%, #151923 100%);"
-        />
-        <img
-          src="/themes/christmas/night-lantern.png"
-          alt=""
-          class="absolute top-3 right-3 w-[68px] opacity-90 pointer-events-none drop-shadow-[0_6px_18px_rgba(240,190,108,0.45)]"
-        />
-        <img
-          src="/themes/christmas/mini-tree.png"
-          alt=""
-          class="absolute -bottom-3 -left-5 w-[132px] opacity-35 pointer-events-none"
-        />
-        <img
-          src="/themes/christmas/gift-ornament.png"
-          alt=""
-          class="absolute -bottom-2 -right-3 w-[112px] opacity-40 pointer-events-none"
-        />
-      </template>
-      <template v-else-if="ui.isCny">
-        <img
-          src="/themes/cny/night-courtyard-banner.jpg"
           alt=""
           class="absolute inset-0 w-full h-full object-cover object-top opacity-88"
         />
         <div
           class="absolute inset-0"
-          style="background: linear-gradient(180deg, rgba(24, 13, 16, 0.50) 0%, rgba(28, 15, 18, 0.36) 36%, rgba(28, 16, 19, 0.88) 72%, #1A1113 100%);"
+          style="background: linear-gradient(180deg, rgba(16, 20, 30, 0.42) 0%, rgba(18, 22, 33, 0.56) 44%, rgba(20, 24, 35, 0.90) 76%, #151923 100%);"
         />
         <img
-          src="/themes/cny/palace-lantern.png"
+          src="/themes/christmas/night-lantern.png"
           alt=""
-          class="absolute top-2 right-3 w-[64px] opacity-92 pointer-events-none drop-shadow-[0_6px_18px_rgba(242,201,125,0.48)]"
+          class="login-sway absolute top-2 right-3 w-[68px] opacity-92 pointer-events-none drop-shadow-[0_6px_18px_rgba(240,190,108,0.48)]"
         />
         <img
-          src="/themes/cny/plum-corner.png"
+          src="/themes/christmas/mini-tree.png"
           alt=""
-          class="absolute -top-2 -left-4 w-[142px] opacity-45 pointer-events-none -scale-x-100"
+          class="absolute -bottom-3 -left-4 w-[132px] opacity-42 pointer-events-none"
+        />
+        <img
+          src="/themes/christmas/gift-ornament.png"
+          alt=""
+          class="absolute -bottom-2 -right-3 w-[112px] opacity-44 pointer-events-none"
         />
       </template>
+
+      <!-- Imperial Chinese New Year Layered Backdrop (Fireworks + Firecrackers + Red Lanterns + Auspicious Clouds + Nian Beast) -->
+      <template v-else-if="ui.isCny">
+        <img
+          src="/themes/cny/fireworks-bg.jpg"
+          alt=""
+          class="absolute inset-0 w-full h-full object-cover object-top opacity-96"
+        />
+        <div
+          class="absolute inset-0"
+          style="background: linear-gradient(180deg, rgba(58, 6, 10, 0.22) 0%, rgba(44, 6, 10, 0.44) 44%, rgba(30, 6, 10, 0.84) 76%, #1D0609 100%);"
+        />
+        <!-- Top-Left Braided Red Firecrackers -->
+        <img
+          src="/themes/cny/firecrackers.png"
+          alt=""
+          class="login-sway-slow absolute -top-1 -left-2 w-[74px] opacity-88 pointer-events-none drop-shadow-[0_8px_18px_rgba(22,2,4,0.55)]"
+        />
+        <!-- Top-Right Paired Glowing Red Palace Lanterns -->
+        <img
+          src="/themes/cny/red-lanterns.png"
+          alt=""
+          class="login-sway absolute -top-1 -right-2 w-[124px] opacity-92 pointer-events-none drop-shadow-[0_8px_20px_rgba(246,196,102,0.42)]"
+        />
+        <!-- Subtle Mid-Right Firework Burst Glow -->
+        <img
+          src="/themes/cny/fireworks-burst.png"
+          alt=""
+          class="absolute top-[22%] -right-12 w-[160px] opacity-35 pointer-events-none"
+        />
+        <!-- Lower Horizon Flowing Auspicious Clouds -->
+        <img
+          src="/themes/cny/auspicious-clouds.png"
+          alt=""
+          class="absolute bottom-[10px] left-1/2 -translate-x-1/2 w-[112%] max-w-none opacity-42 pointer-events-none"
+        />
+        <!-- Adorable Guochao Nian Beast peeking gently at bottom-right -->
+        <img
+          src="/themes/cny/nian-beast.png"
+          alt=""
+          class="absolute -bottom-3 -right-2 w-[114px] opacity-86 pointer-events-none drop-shadow-[0_8px_18px_rgba(18,2,4,0.52)]"
+        />
+      </template>
+
+      <!-- All 8 Curated Daily Themes: Minimalist Architectural Silk Aurora Mesh -->
       <template v-else>
-        <div class="login-hero-beam" />
-        <span class="sky-bubble b1" />
-        <span class="sky-bubble b2" />
-        <span class="sky-bubble b3" />
-        <span class="sky-bubble b4" />
-        <span class="sky-bubble b5" />
-        <span class="sky-bubble b6" />
-        <span class="sky-bubble b7" />
-        <span class="sky-bubble b8" />
+        <div class="login-aurora-orb orb-a" />
+        <div class="login-aurora-orb orb-b" />
+        <div class="login-aurora-orb orb-c" />
+        <div class="login-silk-beam" />
+        <div class="login-grid-veil" />
       </template>
+
       <div class="login-top-veil" />
     </div>
 
-    <!-- Main Column -->
-    <div class="relative z-10 w-full max-w-[390px] mx-auto px-5 pt-safe-screen pb-8 flex-1 flex flex-col">
-      <div class="h-[96px] shrink-0" />
+    <!-- Centered Editorial Content Column -->
+    <div class="relative z-10 w-full max-w-[390px] mx-auto px-5 pt-safe-screen pb-8 flex-1 flex flex-col justify-center">
+      <!-- Clean Editorial Brand Header (No crown circle across ALL themes) -->
+      <header class="px-1 mb-6 select-none">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full login-eyebrow-pill mb-4">
+          <span class="w-1.5 h-1.5 rounded-full login-eyebrow-dot" />
+          <span class="text-[11px] font-semibold tracking-[0.14em] uppercase">
+            {{
+              ui.isCny
+                ? '岁朝红金 · 新春限定'
+                : ui.isChristmas
+                  ? '圣诞星夜 · 冬日限定'
+                  : 'QINGJI · ATELIER'
+            }}
+          </span>
+        </div>
 
-      <!-- Greeting + Perched Circular Avatar Medallion -->
-      <div class="relative flex items-end justify-between px-1 pb-5 select-none">
-        <div class="pb-1 pr-3 min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="cute-hello-text" :class="{ 'text-[34px] tracking-[0.06em]': ui.isCny }">
-              {{ ui.isCny ? '新春好' : ui.isChristmas ? 'Merry' : 'Hello' }}
-            </span>
-            <span class="cute-hello-bang" :class="{ 'text-[34px]': ui.isCny }">!</span>
-          </div>
-          <p
-            class="text-[13.5px] mt-2 font-medium tracking-[0.02em]"
-            :style="{ color: ui.themeConfig.login.subtitleColor }"
+        <div class="flex items-baseline gap-2.5">
+          <h1
+            class="login-display-title"
+            :class="{
+              'is-festive-gold': ui.isCny || ui.isChristmas,
+            }"
           >
             {{
               ui.isCny
-                ? '岁朝红金 · 愿新岁妆造红火顺遂 🧧'
+                ? '新春好 · 晴记'
                 : ui.isChristmas
-                  ? '圣诞星夜 · 欢迎回到晴记冬日手账 ❄'
-                  : '很高兴认识您，欢迎来到晴记'
+                  ? '冬日星夜 · 晴记'
+                  : mode === 'login'
+                    ? '欢迎回到晴记'
+                    : '开启晴记手账'
             }}
-          </p>
+          </h1>
         </div>
 
-        <!-- Circular Avatar Perched Elegantly Above the Right Tab -->
-        <div class="relative shrink-0 -mb-7 mr-1 z-20">
-          <div class="login-avatar-glow" aria-hidden="true" />
-          <div class="login-avatar-frame relative">
-            <StudioAvatar :src="savedAvatar" :size="82" rounded-class="rounded-full" />
-            <img
-              v-if="ui.isChristmas"
-              src="/themes/christmas/santa-hat.png"
-              alt=""
-              class="pointer-events-none absolute -top-[24px] -right-[10px] w-[52px] h-[52px] object-contain drop-shadow-[0_3px_6px_rgba(150,35,55,0.28)]"
-            />
-            <img
-              v-else-if="ui.isCny"
-              src="/themes/cny/lucky-bow.png"
-              alt=""
-              class="pointer-events-none absolute -top-[22px] -right-[10px] w-[50px] h-[50px] object-contain drop-shadow-[0_4px_8px_rgba(130,20,28,0.45)]"
-            />
-          </div>
-          <div class="login-avatar-reflection" aria-hidden="true" />
-          <svg
-            class="pointer-events-none absolute -right-2 -top-1 w-4 h-4 login-sparkle"
-            viewBox="0 0 20 20"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M10 1L11.8 7.2L18 9L11.8 10.8L10 17L8.2 10.8L2 9L8.2 7.2L10 1Z" fill="#FFFFFF" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Seamless Translucent Frosted-Glass Curved Folder-Tab Card -->
-      <div class="login-glass-card relative z-10 overflow-hidden rounded-[26px]">
-        <svg
-          class="pointer-events-none absolute inset-0 w-full h-full z-0"
-          viewBox="0 0 360 400"
-          preserveAspectRatio="none"
-          aria-hidden="true"
+        <p
+          class="text-[13.5px] mt-2 font-normal leading-relaxed tracking-[0.02em]"
+          :style="{ color: ui.themeConfig.login.subtitleColor }"
         >
-          <template v-if="mode === 'login'">
-            <path
-              d="M160,0 L360,0 L360,54 L222,54 C190,54 186,0 160,0 Z"
-              :fill="ui.themeConfig.login.inactiveTabFill"
-            />
-            <path
-              d="M0,400 L0,26 Q0,0 26,0 L160,0 C186,0 190,54 222,54 L360,54 L360,400 Z"
-              :fill="ui.themeConfig.login.activeTabFill"
-            />
-          </template>
-          <template v-else>
-            <path
-              d="M0,0 L200,0 C174,0 170,54 138,54 L0,54 Z"
-              :fill="ui.themeConfig.login.inactiveTabFill"
-            />
-            <path
-              d="M0,400 L0,54 L138,54 C170,54 174,0 200,0 L334,0 Q360,0 360,26 L360,400 Z"
-              :fill="ui.themeConfig.login.activeTabFill"
-            />
-          </template>
-        </svg>
+          {{
+            ui.isCny
+              ? '漫天烟花伴岁朝，愿新岁每场妆造红火顺遂'
+              : ui.isChristmas
+                ? '星夜灯火温柔落雪，轻点开启你的私人美妆手账'
+                : mode === 'login'
+                  ? '私人美妆工作室档期、客户与营收手账'
+                  : '一分钟创建你的专属美妆工作室日程空间'
+          }}
+        </p>
+      </header>
 
-        <!-- Folder Tab Buttons -->
-        <div class="relative z-10 flex h-[54px]">
+      <!-- Architectural Frosted Glass Auth Card -->
+      <section class="login-glass-card relative z-10 rounded-[28px] p-5 sm:p-6">
+        <div class="login-card-sheen" aria-hidden="true" />
+
+        <!-- iOS-Style Smooth Sliding Segmented Control -->
+        <div class="login-segment-track relative grid grid-cols-2 p-1 rounded-[16px] mb-6">
+          <span
+            class="login-segment-thumb"
+            :style="{ transform: mode === 'login' ? 'translateX(0%)' : 'translateX(100%)' }"
+            aria-hidden="true"
+          />
           <button
             type="button"
-            class="flex-1 flex items-center justify-center text-[15.5px] transition-colors"
-            :class="mode === 'login' ? 'font-semibold text-ink' : 'font-medium text-ink-secondary'"
+            class="relative z-10 h-[38px] text-[14px] transition-colors rounded-[12px]"
+            :class="mode === 'login' ? 'font-semibold text-ink' : 'font-medium text-ink-muted'"
             @click="switchMode('login')"
           >
-            <span>账号登录</span>
+            账号登录
           </button>
-
           <button
             type="button"
-            class="flex-1 flex items-center justify-center text-[15.5px] transition-colors"
-            :class="mode === 'register' ? 'font-semibold text-ink' : 'font-medium text-ink-secondary'"
+            class="relative z-10 h-[38px] text-[14px] transition-colors rounded-[12px]"
+            :class="mode === 'register' ? 'font-semibold text-ink' : 'font-medium text-ink-muted'"
             @click="switchMode('register')"
           >
-            <span>注册账号</span>
+            注册账号
           </button>
         </div>
 
         <!-- Form Body -->
-        <form class="relative z-10 px-6 pt-5 pb-7 space-y-5" @submit.prevent="handleSubmit">
+        <form class="space-y-4" @submit.prevent="handleSubmit">
           <div>
             <label
-              class="block text-[13.5px] font-semibold mb-2 pl-1"
+              class="block text-[12px] font-medium mb-1.5 pl-1 tracking-[0.04em]"
               :style="{ color: ui.themeConfig.login.labelColor }"
             >
               账号
             </label>
-            <div class="login-pill-field">
+            <div class="login-input-shell">
+              <User class="w-[17px] h-[17px] text-ink-muted shrink-0 mr-2.5" />
               <input
                 v-model.trim="form.username"
                 type="text"
                 autocomplete="username"
-                placeholder="请输入账号"
-                class="login-pill-input"
+                placeholder="请输入账号名"
+                class="login-clean-input"
               />
             </div>
           </div>
 
           <div>
             <label
-              class="block text-[13.5px] font-semibold mb-2 pl-1"
+              class="block text-[12px] font-medium mb-1.5 pl-1 tracking-[0.04em]"
               :style="{ color: ui.themeConfig.login.labelColor }"
             >
               密码
             </label>
-            <div class="login-pill-field">
+            <div class="login-input-shell">
+              <Lock class="w-[17px] h-[17px] text-ink-muted shrink-0 mr-2.5" />
               <input
                 v-model="form.password"
                 :type="showPwd ? 'text' : 'password'"
                 autocomplete="current-password"
-                :placeholder="mode === 'register' ? '请设置 6 位以上密码' : '请输入密码'"
-                class="login-pill-input pr-2"
+                :placeholder="mode === 'register' ? '请设置 6 位以上密码' : '请输入登录密码'"
+                class="login-clean-input pr-2"
               />
               <button
                 type="button"
@@ -227,28 +224,39 @@
 
           <p
             v-if="errorMsg"
-            class="text-[12.5px] text-status-danger-text bg-status-danger-bg border border-status-danger-text/25 px-4 py-2 rounded-full text-center"
+            class="text-[12.5px] text-status-danger-text bg-status-danger-bg border border-status-danger-text/25 px-3.5 py-2 rounded-[14px] text-center"
           >
             {{ errorMsg }}
           </p>
 
-          <div class="pt-1">
+          <div class="pt-2">
             <button
               type="submit"
               :disabled="loading"
-              class="btn-rose w-full h-[50px] rounded-full text-white text-[15.5px] font-semibold tracking-[0.12em] disabled:opacity-60 pressable"
+              class="btn-rose w-full h-[50px] rounded-[16px] text-white text-[15px] font-semibold tracking-[0.08em] disabled:opacity-60 pressable inline-flex items-center justify-center gap-2"
             >
-              {{ loading ? '请稍候...' : mode === 'login' ? '登录' : '注册并进入' }}
+              <span>{{ loading ? '请稍候...' : mode === 'login' ? '立即进入' : '注册并进入' }}</span>
+              <ArrowRight v-if="!loading" class="w-4 h-4" />
             </button>
           </div>
         </form>
-      </div>
 
-      <div class="mt-auto pt-8 text-center select-none">
-        <p class="text-[11.5px] text-ink-muted tracking-[0.06em]">
+        <!-- Subtle Capability Whisper Footer inside Card -->
+        <div class="mt-5 pt-4 border-t border-brand/10 flex items-center justify-center gap-3 text-[11px] text-ink-muted select-none">
+          <span>档期日历</span>
+          <span class="opacity-45">·</span>
+          <span>客户手账</span>
+          <span class="opacity-45">·</span>
+          <span>多端云同步</span>
+        </div>
+      </section>
+
+      <!-- Poetic Brand Signature -->
+      <footer class="mt-8 text-center select-none">
+        <p class="text-[11.5px] text-ink-muted/85 tracking-[0.08em]">
           每一场双向奔赴 · 都值得被温柔记录
         </p>
-      </div>
+      </footer>
     </div>
   </div>
 </template>
@@ -256,17 +264,16 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { ArrowRight, Lock, User } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { IconLashEyeClosed, IconLashEyeOpen } from '@/components/icons/BeautyIcons';
-import StudioAvatar from '@/components/StudioAvatar.vue';
 
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-const savedAvatar = ref<string>(localStorage.getItem('ms_last_avatar') || 'preset:ribbon');
 const mode = ref<'login' | 'register'>('login');
 const loading = ref(false);
 const showPwd = ref(false);
@@ -319,9 +326,7 @@ async function handleSubmit() {
   background: linear-gradient(
     180deg,
     var(--c-page-bg) 0%,
-    rgb(var(--c-brand-soft)) 30%,
-    rgb(var(--c-brand-light) / 0.72) 55%,
-    rgb(var(--c-brand-soft)) 80%,
+    rgb(var(--c-brand-soft) / 0.72) 44%,
     var(--c-page-bg) 100%
   );
   overflow: hidden;
@@ -329,7 +334,7 @@ async function handleSubmit() {
   z-index: 0;
 }
 .login-full-bg.is-dark-surface {
-  background: linear-gradient(180deg, var(--c-page-bg) 0%, rgb(var(--c-surface)) 50%, var(--c-page-bg) 100%);
+  background: linear-gradient(180deg, var(--c-page-bg) 0%, rgb(var(--c-surface)) 54%, var(--c-page-bg) 100%);
 }
 
 .login-top-veil {
@@ -337,157 +342,220 @@ async function handleSubmit() {
   top: 0;
   left: 0;
   right: 0;
-  height: 82px;
-  background: linear-gradient(180deg, var(--c-page-bg) 0%, rgb(var(--c-canvas) / 0.80) 30%, rgb(var(--c-canvas) / 0) 100%);
+  height: 76px;
+  background: linear-gradient(180deg, var(--c-page-bg) 0%, rgb(var(--c-canvas) / 0.62) 34%, rgb(var(--c-canvas) / 0) 100%);
   pointer-events: none;
 }
+.login-theme-cny .login-top-veil {
+  height: 44px;
+  background: linear-gradient(180deg, rgba(46, 5, 9, 0.56) 0%, rgba(46, 5, 9, 0) 100%);
+}
 
-.login-hero-beam {
+/* Architectural Silk Aurora Mesh for 8 Daily Themes */
+.login-aurora-orb {
   position: absolute;
-  top: -22%;
-  left: -18%;
-  width: 90%;
-  height: 95%;
+  border-radius: 50%;
+  filter: blur(42px);
+  pointer-events: none;
+}
+.login-aurora-orb.orb-a {
+  width: 290px;
+  height: 290px;
+  top: -70px;
+  right: -60px;
+  background: radial-gradient(circle, rgb(var(--c-brand) / 0.20) 0%, rgb(var(--c-brand) / 0) 70%);
+}
+.login-aurora-orb.orb-b {
+  width: 260px;
+  height: 260px;
+  top: 26%;
+  left: -90px;
+  background: radial-gradient(circle, rgb(var(--c-champagne) / 0.22) 0%, rgb(var(--c-champagne) / 0) 70%);
+}
+.login-aurora-orb.orb-c {
+  width: 280px;
+  height: 240px;
+  bottom: -60px;
+  right: -40px;
+  background: radial-gradient(circle, rgb(var(--c-brand-light) / 0.36) 0%, rgb(var(--c-brand-light) / 0) 72%);
+}
+.is-dark-surface .login-aurora-orb.orb-a {
+  background: radial-gradient(circle, rgb(var(--c-brand) / 0.22) 0%, rgb(var(--c-brand) / 0) 70%);
+}
+.is-dark-surface .login-aurora-orb.orb-b {
+  background: radial-gradient(circle, rgb(var(--c-brand-deep) / 0.16) 0%, rgb(var(--c-brand-deep) / 0) 70%);
+}
+.is-dark-surface .login-aurora-orb.orb-c {
+  background: radial-gradient(circle, rgb(var(--c-brand) / 0.14) 0%, rgb(var(--c-brand) / 0) 72%);
+}
+
+.login-silk-beam {
+  position: absolute;
+  top: -18%;
+  left: -14%;
+  width: 85%;
+  height: 75%;
   background: linear-gradient(
     132deg,
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(255, 255, 255, 0.08) 52%,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
     rgba(255, 255, 255, 0) 72%
   );
-  transform: rotate(-12deg);
+  transform: rotate(-10deg);
+}
+.is-dark-surface .login-silk-beam {
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.015) 46%,
+    rgba(255, 255, 255, 0) 72%
+  );
 }
 
-.cute-hello-text,
-.cute-hello-bang {
-  font-family: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito', 'PingFang SC', sans-serif;
-  font-size: 42px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: 0.03em;
+.login-grid-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: radial-gradient(rgb(var(--c-ink) / 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.15) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.15) 55%, transparent 100%);
+}
+.is-dark-surface .login-grid-veil {
+  opacity: 0.28;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+}
+
+.login-sway {
+  animation: loginGentleSway 5.6s ease-in-out infinite alternate;
+  transform-origin: top center;
+}
+.login-sway-slow {
+  animation: loginGentleSway 6.6s ease-in-out 0.6s infinite alternate;
+  transform-origin: top center;
+}
+@keyframes loginGentleSway {
+  0% { transform: rotate(-2.5deg); }
+  100% { transform: rotate(2.5deg); }
+}
+
+/* Editorial Eyebrow & Title */
+.login-eyebrow-pill {
+  background: rgb(var(--c-surface) / 0.76);
+  border: 1px solid var(--t-card-border);
   color: rgb(var(--c-brand-deep));
-  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
 }
-.cute-hello-bang {
-  display: inline-block;
-  transform: rotate(8deg) translateY(-1px);
+.login-eyebrow-dot {
+  background: rgb(var(--c-brand));
+  box-shadow: 0 0 8px rgb(var(--c-brand) / 0.65);
 }
-.login-theme-christmas .cute-hello-text,
-.login-theme-christmas .cute-hello-bang,
-.login-theme-cny .cute-hello-text,
-.login-theme-cny .cute-hello-bang {
-  color: #F6DCAB;
-  -webkit-text-stroke: 1px rgba(255, 240, 210, 0.55);
-  text-shadow:
-    0 6px 20px rgba(235, 191, 124, 0.38),
-    0 2px 6px rgba(0, 0, 0, 0.55);
+.login-theme-cny .login-eyebrow-pill,
+.login-theme-christmas .login-eyebrow-pill {
+  background: rgba(34, 8, 12, 0.62);
+  border-color: rgba(245, 206, 126, 0.36);
+  color: #F8D892;
 }
-
-.sky-bubble {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.22) 55%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.is-dark-surface .sky-bubble {
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.04) 55%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.10);
+.login-theme-cny .login-eyebrow-dot,
+.login-theme-christmas .login-eyebrow-dot {
+  background: #F5CE7E;
+  box-shadow: 0 0 8px rgba(245, 206, 126, 0.8);
 }
 
-.sky-bubble.b1 { width: 68px; height: 68px; top: 8%; right: 10%; animation: bubbleDriftA 13s ease-in-out infinite alternate; }
-.sky-bubble.b2 { width: 38px; height: 38px; top: 15%; left: 14%; animation: bubbleDriftB 11s ease-in-out infinite alternate; }
-.sky-bubble.b3 { width: 22px; height: 22px; top: 7%; left: 50%; animation: bubbleDriftA 9.5s ease-in-out 1.2s infinite alternate; }
-.sky-bubble.b4 { width: 52px; height: 52px; top: 32%; left: -12px; opacity: 0.78; animation: bubbleDriftB 14s ease-in-out 0.6s infinite alternate; }
-.sky-bubble.b5 { width: 18px; height: 18px; top: 22%; right: 32%; animation: bubbleDriftA 8.5s ease-in-out 2s infinite alternate; }
-.sky-bubble.b6 { width: 44px; height: 44px; bottom: 12%; right: -8px; opacity: 0.68; animation: bubbleDriftB 12s ease-in-out 1.5s infinite alternate; }
-.sky-bubble.b7 { width: 15px; height: 15px; top: 12%; left: 34%; opacity: 0.85; animation: bubbleDriftA 10s ease-in-out 0.4s infinite alternate; }
-.sky-bubble.b8 { width: 32px; height: 32px; bottom: 8%; left: 12%; opacity: 0.62; animation: bubbleDriftA 12.5s ease-in-out 0.9s infinite alternate; }
-
-@keyframes bubbleDriftA {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(10px, -16px, 0); }
+.login-display-title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: rgb(var(--c-ink));
 }
-@keyframes bubbleDriftB {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-10px, -14px, 0); }
+.login-display-title.is-festive-gold {
+  background: linear-gradient(180deg, #FFF7E0 0%, #F6D286 64%, #D99B3E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(245, 198, 102, 0.34));
+  letter-spacing: 0.02em;
 }
 
-.login-avatar-glow {
-  position: absolute;
-  inset: -10px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 70%);
-  filter: blur(6px);
-  pointer-events: none;
-}
-.is-dark-surface .login-avatar-glow {
-  background: radial-gradient(circle, rgb(var(--c-brand-deep) / 0.28) 0%, rgb(var(--c-brand-deep) / 0) 70%);
-}
-
-.login-avatar-frame {
-  position: relative;
-  padding: 4px;
-  border-radius: 9999px;
-  background: linear-gradient(145deg, rgb(var(--c-surface)) 0%, rgb(var(--c-brand-soft)) 55%, rgb(var(--c-brand-light)) 100%);
-  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.22);
-}
-
-.login-avatar-reflection {
-  position: absolute;
-  left: 50%;
-  bottom: -10px;
-  transform: translateX(-50%);
-  width: 64px;
-  height: 12px;
-  border-radius: 9999px;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0) 72%);
-  filter: blur(4px);
-  pointer-events: none;
-}
-
-.login-sparkle {
-  animation: loginSparkle 4.8s ease-in-out infinite alternate;
-}
-@keyframes loginSparkle {
-  0% { transform: translateY(0) scale(0.9); opacity: 0.75; }
-  100% { transform: translateY(-3px) scale(1.1); opacity: 1; }
-}
-
+/* Frosted Glass Auth Card */
 .login-glass-card {
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  position: relative;
+  overflow: hidden;
+  background: var(--t-card-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
   border: 1px solid var(--t-card-border);
   box-shadow: var(--t-card-shadow);
 }
+.login-theme-cny .login-glass-card {
+  background: rgba(40, 9, 14, 0.80);
+  border-color: rgba(245, 206, 126, 0.28);
+  box-shadow:
+    0 22px 46px -14px rgba(14, 2, 4, 0.68),
+    inset 0 1px 0 rgba(255, 236, 192, 0.16);
+}
 
-.login-pill-field {
+.login-card-sheen {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  pointer-events: none;
+}
+.is-dark-surface .login-card-sheen {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 236, 196, 0.26) 50%, transparent 100%);
+}
+
+/* Smooth Sliding Segmented Control */
+.login-segment-track {
+  background: rgb(var(--c-canvas) / 0.78);
+  border: 1px solid var(--t-input-border);
+}
+.is-dark-surface .login-segment-track {
+  background: rgba(0, 0, 0, 0.28);
+}
+.login-segment-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 12px;
+  background: rgb(var(--c-surface));
+  border: 1px solid var(--t-card-border);
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.12);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.is-dark-surface .login-segment-thumb {
+  background: rgb(var(--c-brand-soft));
+  border-color: rgb(var(--c-brand-deep) / 0.28);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.42);
+}
+
+/* Crisp Icon-Prefixed Input Field */
+.login-input-shell {
   display: flex;
   align-items: center;
-  height: 48px;
-  padding: 0 14px 0 20px;
-  border-radius: 9999px;
+  height: 50px;
+  padding: 0 12px 0 15px;
+  border-radius: 16px;
   background: var(--t-input-bg);
   border: 1px solid var(--t-input-border);
   transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
-.login-pill-field:focus-within {
+.login-input-shell:focus-within {
   background: var(--t-input-focus-bg);
   border-color: var(--t-input-focus-border);
   box-shadow: 0 0 0 3px var(--t-input-focus-ring);
 }
 
-.login-pill-input {
+.login-clean-input {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -497,7 +565,7 @@ async function handleSubmit() {
   font-size: 14.5px;
   color: rgb(var(--c-ink));
 }
-.login-pill-input::placeholder {
+.login-clean-input::placeholder {
   color: rgb(var(--c-ink-muted));
   font-weight: 400;
 }

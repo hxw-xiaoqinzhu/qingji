@@ -125,13 +125,18 @@
             </template>
             <template v-else-if="ui.isCny">
               <img
-                src="/themes/cny/night-courtyard-banner.jpg"
+                src="/themes/cny/fireworks-banner.jpg"
                 alt=""
-                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-[0.26]"
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-top opacity-[0.38]"
               />
               <div
                 class="pointer-events-none absolute inset-0"
-                style="background: linear-gradient(96deg, rgba(34, 18, 22, 0.94) 0%, rgba(34, 18, 22, 0.82) 64%, rgba(34, 18, 22, 0.38) 100%);"
+                style="background: linear-gradient(96deg, rgba(42, 9, 14, 0.92) 0%, rgba(42, 9, 14, 0.76) 64%, rgba(42, 9, 14, 0.28) 100%);"
+              />
+              <img
+                src="/themes/cny/red-lanterns.png"
+                alt=""
+                class="pointer-events-none absolute -top-1 right-16 w-[42px] opacity-45"
               />
             </template>
             <div class="relative z-10 min-w-0">
@@ -225,13 +230,25 @@
                 </template>
                 <template v-else-if="ui.isCny">
                   <img
-                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/cny/night-vanity-hero.jpg' : '/themes/cny/night-gifts-hero.jpg'"
+                    :src="(gIdx + oIdx) % 2 === 0 ? '/themes/cny/cny-card-hero.jpg' : '/themes/cny/cny-card-festive.jpg'"
                     alt=""
-                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-30"
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-40"
                   />
                   <div
                     class="pointer-events-none absolute inset-0"
-                    style="background: linear-gradient(96deg, rgba(34, 19, 22, 0.96) 0%, rgba(34, 19, 22, 0.86) 56%, rgba(34, 19, 22, 0.52) 100%);"
+                    style="background: linear-gradient(96deg, rgba(40, 9, 14, 0.95) 0%, rgba(40, 9, 14, 0.84) 54%, rgba(40, 9, 14, 0.54) 100%);"
+                  />
+                  <img
+                    v-if="(gIdx + oIdx) % 2 === 0"
+                    src="/themes/cny/auspicious-cloud-corner.png"
+                    alt=""
+                    class="pointer-events-none absolute -bottom-3 -right-2 w-[74px] opacity-35"
+                  />
+                  <img
+                    v-else
+                    src="/themes/cny/fireworks-burst.png"
+                    alt=""
+                    class="pointer-events-none absolute -top-5 right-14 w-[72px] opacity-25"
                   />
                 </template>
                 <span

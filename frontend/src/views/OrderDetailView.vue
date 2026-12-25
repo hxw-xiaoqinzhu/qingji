@@ -84,13 +84,18 @@
           </template>
           <template v-else-if="ui.isCny">
             <img
-              src="/themes/cny/night-vanity-hero.jpg"
+              src="/themes/cny/cny-card-hero.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-42"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-54"
             />
             <div
               class="pointer-events-none absolute inset-0"
-              style="background: linear-gradient(96deg, rgba(31,17,20,0.96) 0%, rgba(31,17,20,0.82) 56%, rgba(31,17,20,0.26) 100%);"
+              style="background: linear-gradient(96deg, rgba(40,9,14,0.95) 0%, rgba(40,9,14,0.80) 56%, rgba(40,9,14,0.22) 100%);"
+            />
+            <img
+              src="/themes/cny/auspicious-cloud-corner.png"
+              alt=""
+              class="pointer-events-none absolute -bottom-2 -right-2 w-[92px] opacity-42"
             />
           </template>
           <div class="relative z-10 flex items-start justify-between">

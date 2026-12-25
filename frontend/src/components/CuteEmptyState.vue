@@ -139,9 +139,9 @@ const cnyArtSrc = computed(() => {
   switch (props.variant) {
     case 'finance':
     case 'packages':
-      return '/themes/cny/palace-lantern.png';
+      return '/themes/cny/red-lanterns.png';
     case 'recycle':
-      return '/themes/cny/lucky-bow.png';
+      return '/themes/cny/firecrackers.png';
     default:
       return '/themes/cny/cny-empty.png';
   }

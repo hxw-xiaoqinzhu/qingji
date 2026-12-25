@@ -106,6 +106,112 @@ app.get('/api/v1/health', (_req: Request, res: Response) => {
   res.json({ ok: true, timestamp: new Date().toISOString() });
 });
 
+// iOS Web Clip Configuration Profile (.mobileconfig) for native Home Screen App install
+// Direct access triggers iOS system "已下载描述文件" prompt -> Settings -> Install Profile
+let cachedAppIconBase64: string | null = null;
+function getAppIconBase64(): string {
+  if (cachedAppIconBase64 !== null) return cachedAppIconBase64;
+  const candidates = [
+    path.join(process.env.STATIC_DIR || path.join(__dirname, '../../frontend/dist'), 'apple-touch-icon.png'),
+    path.join(__dirname, '../../frontend/public/apple-touch-icon.png'),
+  ];
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p)) {
+        const b64 = fs.readFileSync(p).toString('base64');
+        cachedAppIconBase64 = b64.replace(/(.{76})/g, '$1\n');
+        return cachedAppIconBase64;
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+  cachedAppIconBase64 = '';
+  return '';
+}
+
+function escapeXml(val: string): string {
+  return val
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+app.get('/profile.mobileconfig', (req: Request, res: Response) => {
+  const rawHost = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+  const safeHost = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost) ? rawHost : 'qingji.onrender.com';
+  const rawProto = String(req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim().toLowerCase();
+  const isLocal = safeHost.startsWith('localhost') || safeHost.startsWith('127.0.0.1');
+  const proto = rawProto === 'http' && isLocal ? 'http' : 'https';
+  const appUrl = `${proto}://${safeHost}/`;
+  const iconB64 = getAppIconBase64();
+  const iconBlock = iconB64
+    ? `      <key>Icon</key>\n      <data>\n${iconB64}\n      </data>\n`
+    : '';
+
+  const mobileconfigXml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+${iconBlock}      <key>IgnoreManifestScope</key>
+      <true/>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>晴记</string>
+      <key>PayloadDescription</key>
+      <string>将「晴记」美妆档期手账添加至主屏幕，点击图标即可全屏独立运行。</string>
+      <key>PayloadDisplayName</key>
+      <string>晴记</string>
+      <key>PayloadIdentifier</key>
+      <string>com.qingji.studio.webclip</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>9E4B2F10-6C8A-4D73-B9F5-2A7E18C4D601</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>Precomposed</key>
+      <true/>
+      <key>URL</key>
+      <string>${escapeXml(appUrl)}</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>安装此描述文件后，将在主屏幕生成「晴记」美妆档期手账应用图标，享受全屏原生体验。</string>
+  <key>PayloadDisplayName</key>
+  <string>晴记 APP</string>
+  <key>PayloadIdentifier</key>
+  <string>com.qingji.studio.profile</string>
+  <key>PayloadOrganization</key>
+  <string>晴记 Studio</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>4C8F1A22-91D4-47E0-8B53-7F6E3D29A102</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>
+`;
+
+  res.setHeader('Content-Type', 'application/x-apple-aspen-config');
+  res.setHeader('Content-Disposition', 'attachment; filename="qingji.mobileconfig"');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.send(Buffer.from(mobileconfigXml, 'utf8'));
+});
+
 // Global API rate limit (240 requests / min per IP)
 app.use(
   '/api/v1',
@@ -179,7 +285,12 @@ if (fs.existsSync(indexHtml)) {
   });
   app.use(express.static(staticDir, { maxAge: '7d', index: false }));
   app.get('*', (req: Request, res: Response, next: NextFunction) => {
-    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/admin')) {
+    if (
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/uploads/') ||
+      req.path.startsWith('/admin') ||
+      req.path === '/profile.mobileconfig'
+    ) {
       next();
       return;
     }

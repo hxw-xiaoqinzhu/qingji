@@ -92,13 +92,23 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/night-vanity-hero.jpg"
+            src="/themes/cny/cny-card-hero.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-85"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
           />
           <div
             class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(96deg, rgba(28, 16, 19, 0.96) 0%, rgba(28, 16, 19, 0.82) 52%, rgba(28, 16, 19, 0.20) 100%);"
+            style="background: linear-gradient(96deg, rgba(34, 7, 11, 0.94) 0%, rgba(34, 7, 11, 0.78) 54%, rgba(34, 7, 11, 0.16) 100%);"
+          />
+          <img
+            src="/themes/cny/fireworks-burst.png"
+            alt=""
+            class="pointer-events-none absolute -top-5 -right-5 w-[108px] opacity-55"
+          />
+          <img
+            src="/themes/cny/auspicious-cloud-corner.png"
+            alt=""
+            class="pointer-events-none absolute -bottom-3 -right-2 w-[116px] opacity-52"
           />
         </template>
         <template v-else>
@@ -189,15 +199,20 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/night-gifts-hero.jpg"
+            src="/themes/cny/cny-card-festive.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.16]"
-            style="mask-image: linear-gradient(102deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 36%, black 100%);"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.24]"
+            style="mask-image: linear-gradient(102deg, transparent 32%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 32%, black 100%);"
           />
           <img
             src="/themes/cny/plum-corner.png"
             alt=""
             class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-42"
+          />
+          <img
+            src="/themes/cny/nian-beast.png"
+            alt=""
+            class="pointer-events-none absolute -bottom-2 right-1 w-[68px] opacity-44"
           />
         </template>
         <div class="relative z-10">
@@ -293,15 +308,20 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/night-courtyard-banner.jpg"
+            src="/themes/cny/fireworks-banner.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.20]"
-            style="mask-image: linear-gradient(102deg, transparent 34%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 34%, black 100%);"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-[0.26]"
+            style="mask-image: linear-gradient(102deg, transparent 30%, black 100%); -webkit-mask-image: linear-gradient(102deg, transparent 30%, black 100%);"
           />
           <img
-            src="/themes/cny/palace-lantern.png"
+            src="/themes/cny/red-lanterns.png"
             alt=""
-            class="pointer-events-none absolute -top-1 right-2 w-[36px] opacity-60"
+            class="pointer-events-none absolute -top-1 right-1 w-[68px] opacity-54"
+          />
+          <img
+            src="/themes/cny/auspicious-cloud-corner.png"
+            alt=""
+            class="pointer-events-none absolute -bottom-2 -right-2 w-[104px] opacity-42"
           />
         </template>
         <div class="relative z-10">
@@ -364,15 +384,20 @@
         </template>
         <template v-else-if="ui.isCny">
           <img
-            src="/themes/cny/night-vanity-hero.jpg"
+            src="/themes/cny/cny-card-hero.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.18]"
-            style="mask-image: linear-gradient(104deg, transparent 36%, black 100%); -webkit-mask-image: linear-gradient(104deg, transparent 36%, black 100%);"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-[0.24]"
+            style="mask-image: linear-gradient(104deg, transparent 32%, black 100%); -webkit-mask-image: linear-gradient(104deg, transparent 32%, black 100%);"
           />
           <img
-            src="/themes/cny/lucky-bow.png"
+            src="/themes/cny/firecrackers.png"
             alt=""
-            class="pointer-events-none absolute bottom-1.5 right-2.5 w-[38px] opacity-48"
+            class="pointer-events-none absolute top-0 right-1 w-[46px] opacity-46"
+          />
+          <img
+            src="/themes/cny/auspicious-cloud-corner.png"
+            alt=""
+            class="pointer-events-none absolute -bottom-2 -right-1 w-[96px] opacity-40"
           />
         </template>
         <div class="relative z-10">
@@ -403,6 +428,23 @@
             <span class="font-medium text-ink">回收站</span>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
+        </button>
+        <button type="button" class="menu-row" @click="downloadIosAppProfile">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
+              <Download class="w-[18px] h-[18px]" />
+            </span>
+            <div class="text-left min-w-0">
+              <div class="font-medium text-ink flex items-center gap-1.5">
+                <span>下载 APP</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand-deep">
+                  iOS 描述文件
+                </span>
+              </div>
+              <div class="text-[11px] text-ink-muted truncate">下载后前往手机「设置 → 已下载描述文件」安装</div>
+            </div>
+          </div>
+          <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
         </button>
         </div>
       </section>
@@ -1688,58 +1730,63 @@
                 class="relative w-full overflow-hidden rounded-[20px] p-3.5 text-left transition-all pressable border-2"
                 :class="
                   ui.userTheme === 'cny'
-                    ? 'border-[#F2C97D] shadow-[0_14px_30px_-10px_rgba(130,20,28,0.62)]'
-                    : 'border-[#47282D]'
+                    ? 'border-[#F5CE7E] shadow-[0_14px_30px_-10px_rgba(155,18,26,0.65)]'
+                    : 'border-[#641A22]'
                 "
-                style="background: #211316"
+                style="background: #32090F"
                 @click="selectTheme('cny')"
               >
                 <img
-                  src="/themes/cny/night-courtyard-banner.jpg"
+                  src="/themes/cny/fireworks-banner.jpg"
                   alt=""
-                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-60"
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-78"
                 />
                 <div
                   class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(100deg, rgba(28, 15, 18, 0.94) 0%, rgba(30, 16, 19, 0.78) 58%, rgba(30, 16, 19, 0.28) 100%);"
+                  style="background: linear-gradient(100deg, rgba(40, 7, 11, 0.92) 0%, rgba(44, 8, 13, 0.72) 56%, rgba(44, 8, 13, 0.18) 100%);"
+                />
+                <img
+                  src="/themes/cny/auspicious-cloud-corner.png"
+                  alt=""
+                  class="pointer-events-none absolute -bottom-2 right-12 w-[92px] opacity-55"
                 />
                 <div class="relative z-10 flex items-center justify-between gap-3">
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
-                      <span class="text-[15px] font-semibold text-[#FBF3EA]">🧧 岁朝红金</span>
+                      <span class="text-[15px] font-semibold text-[#FDF5EC]">🧧 岁朝红金</span>
                       <span
                         v-if="ui.userTheme === 'cny'"
-                        class="px-2 py-0.5 rounded-full bg-[#D43B3E] text-white text-[10px] font-semibold"
+                        class="px-2 py-0.5 rounded-full bg-[#E02C32] text-white text-[10px] font-semibold"
                       >
                         使用中
                       </span>
                       <span
                         v-else
-                        class="px-1.5 py-0.5 rounded-full bg-[#F2C97D]/20 text-[#F4CF87] border border-[#F2C97D]/35 text-[9.5px] font-semibold"
+                        class="px-1.5 py-0.5 rounded-full bg-[#F5CE7E]/20 text-[#F7D48A] border border-[#F5CE7E]/40 text-[9.5px] font-semibold"
                       >
                         春节限定
                       </span>
                     </div>
-                    <p class="text-[11px] text-[#DECAC4] mt-1 leading-relaxed">
-                      漆红金梅梳妆台 &amp; 宫灯祥云画卷 + 红梅金箔飘落 + 新春限定海报
+                    <p class="text-[11px] text-[#E6CFC8] mt-1 leading-relaxed">
+                      漫天烟花夜空 + 鞭炮红灯笼萌年兽祥云多层叠加 + 动态烟花飘落
                     </p>
                     <div class="flex items-center gap-1.5 mt-2">
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#1A1113] border border-white/25" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#D43B3E]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#F2C97D]" />
-                      <span class="w-3.5 h-3.5 rounded-full bg-[#9B2428]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#5A070C] border border-white/25" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#E02C32]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#F5CE7E]" />
+                      <span class="w-3.5 h-3.5 rounded-full bg-[#20070A] border border-white/20" />
                     </div>
                   </div>
-                  <div class="flex flex-col gap-1.5 shrink-0">
+                  <div class="relative flex items-center gap-1 shrink-0">
                     <img
-                      src="/themes/cny/night-vanity-square.jpg"
-                      alt="春节凤钗梳妆台"
-                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#F2C97D]/45 shadow-md"
+                      src="/themes/cny/firecrackers.png"
+                      alt="春节红鞭炮"
+                      class="w-[26px] h-[54px] object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
                     />
                     <img
-                      src="/themes/cny/night-gifts-square.jpg"
-                      alt="春节赤金礼饰"
-                      class="w-[54px] h-[34px] rounded-[9px] object-cover border border-[#F2C97D]/45 shadow-md"
+                      src="/themes/cny/nian-beast.png"
+                      alt="新春萌年兽"
+                      class="w-[54px] h-[54px] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.48)]"
                     />
                   </div>
                 </div>
@@ -1810,7 +1857,7 @@
               <span class="text-[18px]">{{ ui.isCny ? '🏮' : '❄️' }}</span>
               <div>
                 <div class="text-[13.5px] font-medium text-ink">节日飘落氛围特效</div>
-                <div class="text-[11px] text-ink-muted">圣诞飘雪 / 春节红梅金箔，切后台自动暂停零耗电</div>
+                <div class="text-[11px] text-ink-muted">圣诞飘雪 / 春节烟花红梅金箔，切后台自动暂停零耗电</div>
               </div>
             </div>
             <van-switch
@@ -1881,6 +1928,7 @@ import {
   Camera,
   ChevronRight,
   Copy,
+  Download,
   KeyRound,
   Palette,
   Pencil,
@@ -1958,6 +2006,15 @@ async function toggleSnow(val: boolean) {
   } catch {
     // non-fatal
   }
+}
+
+function downloadIosAppProfile() {
+  const url = `${window.location.origin}/profile.mobileconfig`;
+  showToast({
+    message: '正在下载描述文件，完成后请前往手机「设置 → 已下载描述文件」手动安装',
+    duration: 3800,
+  });
+  window.location.href = url;
 }
 
 function openClientFullDetail(clientId: string) {

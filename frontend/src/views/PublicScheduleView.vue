@@ -40,21 +40,26 @@
             />
           </template>
           <template v-else-if="ui.isCny">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[108px] overflow-hidden">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[116px] overflow-hidden">
               <img
-                src="/themes/cny/night-courtyard-banner.jpg"
+                src="/themes/cny/fireworks-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-top opacity-80"
+                class="w-full h-full object-cover object-top opacity-88"
               />
               <div
                 class="absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(26,17,19,0.14) 0%, rgba(33,19,22,0.74) 66%, #211316 100%);"
+                style="background: linear-gradient(180deg, rgba(44,7,12,0.12) 0%, rgba(44,9,14,0.72) 66%, #2D0B10 100%);"
               />
             </div>
             <img
-              src="/themes/cny/palace-lantern.png"
+              src="/themes/cny/firecrackers.png"
               alt=""
-              class="pointer-events-none absolute top-1 right-2.5 w-[42px] opacity-92"
+              class="pointer-events-none absolute top-0 left-1 w-[34px] opacity-82"
+            />
+            <img
+              src="/themes/cny/red-lanterns.png"
+              alt=""
+              class="pointer-events-none absolute top-0 right-1 w-[68px] opacity-92"
             />
           </template>
           <div class="flex items-start justify-between gap-2 mb-5 relative z-10" :class="ui.hasFestiveArt ? 'pt-10' : ''">
