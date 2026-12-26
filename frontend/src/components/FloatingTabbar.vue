@@ -69,6 +69,12 @@
             alt=""
             class="pointer-events-none absolute -top-[19px] -right-[7px] w-[36px] h-[36px] object-contain drop-shadow-[0_2px_4px_rgba(140,30,50,0.28)]"
           />
+          <img
+            v-else-if="ui.isCny"
+            src="/themes/cny/tabbar-mascot.png"
+            alt=""
+            class="cny-tabbar-mascot pointer-events-none absolute -top-[23px] -right-[9px] w-[40px] h-[34px] object-contain drop-shadow-[0_3px_6px_rgba(104,8,12,0.48)]"
+          />
           <IconCenterCreate :size="25" />
         </button>
       </div>
@@ -264,5 +270,26 @@ function goCreateOrder() {
 }
 .tabbar-monolith.theme-cny .center-create-orb {
   border: 1.5px solid rgba(242, 201, 125, 0.76);
+}
+
+.cny-tabbar-mascot {
+  transform-origin: 50% 88%;
+  animation: cnyMascotBob 3.2s ease-in-out infinite;
+}
+
+@keyframes cnyMascotBob {
+  0%, 100% {
+    transform: rotate(7deg) translateY(0);
+  }
+  50% {
+    transform: rotate(10deg) translateY(-1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cny-tabbar-mascot {
+    animation: none;
+    transform: rotate(8deg);
+  }
 }
 </style>

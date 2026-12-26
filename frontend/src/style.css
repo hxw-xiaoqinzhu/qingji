@@ -1827,12 +1827,38 @@ html.admin-mode textarea::placeholder {
   z-index: 9999;
 }
 
-/* Ensure all Vant popups inherit active theme surface background cleanly */
+/* Ensure all Vant popups inherit active theme surface background cleanly (never override Toast/Notify!) */
 html.theme-cny {
   --t-popup-bg: #FFF7E8;
 }
-.van-popup {
+.van-popup:not(.van-toast):not(.van-notify) {
   background-color: var(--t-popup-bg, #FFFFFF);
+}
+.van-popup.van-toast {
+  background: var(--van-toast-background, rgba(24, 24, 27, 0.92)) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.van-popup.van-toast .van-toast__text,
+.van-popup.van-toast .van-toast__icon {
+  color: #FFFFFF !important;
+}
+html.theme-christmas .van-popup.van-toast {
+  border-color: rgba(235, 191, 124, 0.36);
+}
+html.theme-cny .van-popup.van-toast {
+  border-color: rgba(246, 206, 122, 0.56);
+  color: #FFF8EC !important;
+}
+html.theme-cny .van-popup.van-toast .van-toast__text,
+html.theme-cny .van-popup.van-toast .van-toast__icon {
+  color: #FFF8EC !important;
+}
+html.theme-forest .van-popup.van-toast {
+  border-color: rgba(210, 180, 122, 0.30);
 }
 
 /* Delicate Diagonal Champagne Foil Specular Sheen on Hero & Revenue Cards */
