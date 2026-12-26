@@ -62,7 +62,9 @@ const upload = multer({
     if (ALLOWED_MIMES.has(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('仅支持上传 JPG、PNG、WEBP 或 GIF 图片'));
+      const err: any = new Error('仅支持上传 JPG、PNG、WEBP 或 GIF 图片');
+      err.status = 400;
+      cb(err);
     }
   },
 });
@@ -89,28 +91,35 @@ router.post('/', uploadLimiter, upload.single('file'), async (req: AuthRequest, 
     const maxFiles = sysConfig.maxUploadFilesPerUser;
     const maxBytes = sysConfig.maxUploadMbPerUser * 1024 * 1024;
 
-    const usage = await prisma.uploadedFile.aggregate({
-      where: { userId },
-      _count: { id: true },
-      _sum: { size: true },
+    const filename = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${detected.ext}`;
+
+    // Atomic per-user quota check + insert (prevents parallel upload TOCTOU quota bypass)
+    const quotaExceeded = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+      const usage = await tx.uploadedFile.aggregate({
+        where: { userId },
+        _count: { id: true },
+        _sum: { size: true },
+      });
+      if ((usage._count.id || 0) >= maxFiles || (usage._sum.size || 0) + req.file!.size > maxBytes) {
+        return true;
+      }
+      await tx.uploadedFile.create({
+        data: {
+          userId,
+          filename,
+          mimeType: detected.mime,
+          data: req.file!.buffer,
+          size: req.file!.size,
+        },
+      });
+      return false;
     });
 
-    if ((usage._count.id || 0) >= maxFiles || (usage._sum.size || 0) + req.file.size > maxBytes) {
+    if (quotaExceeded) {
       res.status(413).json({ error: `图片存储配额已满（单账号上限 ${sysConfig.maxUploadMbPerUser}MB / ${maxFiles}张）` });
       return;
     }
-
-    const filename = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${detected.ext}`;
-
-    await prisma.uploadedFile.create({
-      data: {
-        userId,
-        filename,
-        mimeType: detected.mime,
-        data: req.file.buffer,
-        size: req.file.size,
-      },
-    });
 
     res.json({
       url: `/uploads/${filename}`,

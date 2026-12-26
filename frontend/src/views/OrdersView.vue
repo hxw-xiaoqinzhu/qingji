@@ -439,6 +439,7 @@ import { showConfirmDialog, showToast } from 'vant';
 import { Search, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
+import { triggerMicroCelebration } from '@/utils/celebration';
 import { useScrollHeader } from '@/composables/useScrollHeader';
 import { getRelativeDayLabel, serviceCategoryVisual, statusMeta } from '@/utils/format';
 import { IconPearlPin } from '@/components/icons/BeautyIcons';
@@ -530,7 +531,11 @@ function openInquiriesSheet() {
   inquiriesSheetOpen.value = true;
 }
 
+const convertingInquiryId = ref<string | null>(null);
+
 async function convertInquiry(inq: any) {
+  if (convertingInquiryId.value) return;
+  convertingInquiryId.value = inq.id;
   try {
     const { data } = await http.post(`/inquiries/${inq.id}/convert`);
     showToast('已转为正式预约订单 ✨');
@@ -541,13 +546,19 @@ async function convertInquiry(inq: any) {
     }
   } catch (err: any) {
     showToast(err?.response?.data?.error || '转单失败');
+  } finally {
+    convertingInquiryId.value = null;
   }
 }
 
 async function dismissInquiry(inq: any) {
-  await http.post(`/inquiries/${inq.id}/dismiss`);
-  showToast('已忽略该意向');
-  fetchSmartWidgets();
+  try {
+    await http.post(`/inquiries/${inq.id}/dismiss`);
+    showToast('已忽略该意向');
+    fetchSmartWidgets();
+  } catch {
+    showToast('操作失败，请重试');
+  }
 }
 
 watch(activeStatus, fetchOrders);
@@ -595,7 +606,8 @@ async function quickSettle(order: Order) {
       channel: 'WECHAT',
       note: '左滑一键结清尾款',
     });
-    showToast('尾款已结清');
+    triggerMicroCelebration(ui.themeConfig.swatches);
+    showToast('尾款已结清 ✨');
   } catch {
     Object.assign(order, backup);
     pendingBalanceCount.value += 1;

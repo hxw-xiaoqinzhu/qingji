@@ -11,7 +11,7 @@
           <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
-        <button class="shadcn-btn-primary" @click="createModalOpen = true">
+        <button class="shadcn-btn-primary" @click="openCreateModal">
           <UserPlus class="w-4 h-4 shrink-0" />
           <span>创建账号</span>
         </button>
@@ -165,18 +165,37 @@
 
     <!-- Create User Modal -->
     <div v-if="createModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="createModalOpen = false" />
+      <div class="fixed inset-0 bg-black/40" @click="!modalSubmitting && (createModalOpen = false)" />
       <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
         <h3 class="text-base font-semibold text-zinc-950">手动创建新账号</h3>
         <p class="text-xs text-zinc-500 mt-1">即使关闭了公开注册，超管仍可在此为新化妆师开通账号</p>
         <form class="space-y-3.5 mt-4" @submit.prevent="submitCreateUser">
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1">登录用户名 *</label>
-            <input v-model="createForm.username" type="text" required minlength="2" class="shadcn-input w-full" placeholder="例如: studio_anna" />
+            <input v-model="createForm.username" type="text" autocomplete="off" required minlength="2" class="shadcn-input w-full" placeholder="例如: studio_anna" />
           </div>
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1">初始密码 *</label>
-            <input v-model="createForm.password" type="text" required minlength="6" class="shadcn-input w-full" placeholder="至少 6 位" />
+            <div class="relative">
+              <input
+                v-model="createForm.password"
+                :type="showCreatePwd ? 'text' : 'password'"
+                autocomplete="new-password"
+                required
+                minlength="6"
+                class="shadcn-input w-full pr-9"
+                placeholder="至少 6 位"
+              />
+              <button
+                type="button"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                :aria-label="showCreatePwd ? '隐藏密码' : '显示密码'"
+                @click="showCreatePwd = !showCreatePwd"
+              >
+                <EyeOff v-if="showCreatePwd" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1">工作室名称</label>
@@ -188,7 +207,7 @@
           </div>
           <div v-if="modalError" class="text-xs text-red-600">{{ modalError }}</div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" class="shadcn-btn-outline" @click="createModalOpen = false">取消</button>
+            <button type="button" :disabled="modalSubmitting" class="shadcn-btn-outline" @click="createModalOpen = false">取消</button>
             <button type="submit" :disabled="modalSubmitting" class="shadcn-btn-primary">
               {{ modalSubmitting ? '创建中...' : '确认创建' }}
             </button>
@@ -199,7 +218,7 @@
 
     <!-- Reset Password Modal -->
     <div v-if="resetPwdTarget" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="resetPwdTarget = null" />
+      <div class="fixed inset-0 bg-black/40" @click="!modalSubmitting && (resetPwdTarget = null)" />
       <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
         <h3 class="text-base font-semibold text-zinc-950">重置账号密码</h3>
         <p class="text-xs text-zinc-500 mt-1">
@@ -208,11 +227,30 @@
         <form class="space-y-4 mt-4" @submit.prevent="submitResetPwd">
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1">新密码 *</label>
-            <input v-model="newPwdValue" type="text" required minlength="6" class="shadcn-input w-full" placeholder="输入 6 位以上新密码" />
+            <div class="relative">
+              <input
+                v-model="newPwdValue"
+                :type="showResetPwd ? 'text' : 'password'"
+                autocomplete="new-password"
+                required
+                minlength="6"
+                class="shadcn-input w-full pr-9"
+                placeholder="输入 6 位以上新密码"
+              />
+              <button
+                type="button"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                :aria-label="showResetPwd ? '隐藏密码' : '显示密码'"
+                @click="showResetPwd = !showResetPwd"
+              >
+                <EyeOff v-if="showResetPwd" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
           </div>
           <div v-if="modalError" class="text-xs text-red-600">{{ modalError }}</div>
           <div class="flex justify-end gap-2">
-            <button type="button" class="shadcn-btn-outline" @click="resetPwdTarget = null">取消</button>
+            <button type="button" :disabled="modalSubmitting" class="shadcn-btn-outline" @click="resetPwdTarget = null">取消</button>
             <button type="submit" :disabled="modalSubmitting" class="shadcn-btn-primary">确认重置</button>
           </div>
         </form>
@@ -221,7 +259,7 @@
 
     <!-- Permanent Delete User Modal -->
     <div v-if="deleteTarget" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="deleteTarget = null" />
+      <div class="fixed inset-0 bg-black/40" @click="!modalSubmitting && (deleteTarget = null)" />
       <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
         <h3 class="text-base font-semibold text-red-600">危险操作 · 永久删除账号</h3>
         <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
@@ -236,7 +274,7 @@
           </div>
           <div v-if="modalError" class="text-xs text-red-600">{{ modalError }}</div>
           <div class="flex justify-end gap-2">
-            <button type="button" class="shadcn-btn-outline" @click="deleteTarget = null">取消</button>
+            <button type="button" :disabled="modalSubmitting" class="shadcn-btn-outline" @click="deleteTarget = null">取消</button>
             <button
               type="submit"
               :disabled="modalSubmitting || deleteConfirmInput !== deleteTarget.username"
@@ -252,12 +290,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import {
   Ban,
   CheckCircle2,
   Eye,
+  EyeOff,
   KeyRound,
   MonitorSmartphone,
   RefreshCw,
@@ -267,6 +306,7 @@ import {
 } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
+import { extractAdminApiError } from '@/utils/apiError';
 
 const loading = ref(true);
 const users = ref<any[]>([]);
@@ -280,8 +320,10 @@ const statusOptions: Array<{ value: 'all' | 'active' | 'disabled'; label: string
 ];
 
 const createModalOpen = ref(false);
+const showCreatePwd = ref(false);
 const createForm = reactive({ username: '', password: '', studioName: '', phone: '' });
 const resetPwdTarget = ref<any>(null);
+const showResetPwd = ref(false);
 const newPwdValue = ref('');
 const deleteTarget = ref<any>(null);
 const deleteConfirmInput = ref('');
@@ -292,6 +334,12 @@ let searchTimer: ReturnType<typeof setTimeout> | null = null;
 function debouncedLoad() {
   if (searchTimer) clearTimeout(searchTimer);
   searchTimer = setTimeout(() => loadUsers(), 250);
+}
+
+function openCreateModal() {
+  modalError.value = '';
+  showCreatePwd.value = false;
+  createModalOpen.value = true;
 }
 
 function fmtMoney(v?: number) {
@@ -308,6 +356,8 @@ async function loadUsers() {
       params: { q: searchQuery.value.trim(), status: statusFilter.value },
     });
     users.value = data.users || [];
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载账号列表失败'), 'error');
   } finally {
     loading.value = false;
   }
@@ -324,17 +374,22 @@ async function toggleStatus(u: any) {
     destructive: nextDisabled,
   });
   if (!ok) return;
-  await adminHttp.patch(`/users/${u.id}/status`, { disabled: nextDisabled });
-  adminToast(nextDisabled ? `已禁用账号 @${u.username}` : `已启用账号 @${u.username}`);
-  loadUsers();
+  try {
+    await adminHttp.patch(`/users/${u.id}/status`, { disabled: nextDisabled });
+    adminToast(nextDisabled ? `已禁用账号 @${u.username}` : `已启用账号 @${u.username}`);
+    loadUsers();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '更新账号状态失败'), 'error');
+  }
 }
 
 async function submitCreateUser() {
   modalError.value = '';
   modalSubmitting.value = true;
   try {
+    const username = createForm.username.trim();
     await adminHttp.post('/users', {
-      username: createForm.username.trim(),
+      username,
       password: createForm.password,
       studioName: createForm.studioName.trim() || undefined,
       phone: createForm.phone.trim() || null,
@@ -344,9 +399,10 @@ async function submitCreateUser() {
     createForm.password = '';
     createForm.studioName = '';
     createForm.phone = '';
+    adminToast(`已创建账号 @${username}`);
     loadUsers();
-  } catch (err: any) {
-    modalError.value = err?.response?.data?.error || '创建失败';
+  } catch (err) {
+    modalError.value = extractAdminApiError(err, '创建失败');
   } finally {
     modalSubmitting.value = false;
   }
@@ -355,6 +411,7 @@ async function submitCreateUser() {
 function openResetPwd(u: any) {
   resetPwdTarget.value = u;
   newPwdValue.value = '';
+  showResetPwd.value = false;
   modalError.value = '';
 }
 
@@ -362,12 +419,14 @@ async function submitResetPwd() {
   if (!resetPwdTarget.value) return;
   modalError.value = '';
   modalSubmitting.value = true;
+  const targetName = resetPwdTarget.value.username;
   try {
     await adminHttp.post(`/users/${resetPwdTarget.value.id}/reset-password`, { newPassword: newPwdValue.value });
     resetPwdTarget.value = null;
+    adminToast(`已重置 @${targetName} 密码并强制下线其设备`);
     loadUsers();
-  } catch (err: any) {
-    modalError.value = err?.response?.data?.error || '重置失败';
+  } catch (err) {
+    modalError.value = extractAdminApiError(err, '重置失败');
   } finally {
     modalSubmitting.value = false;
   }
@@ -383,20 +442,36 @@ async function submitDeleteUser() {
   if (!deleteTarget.value) return;
   modalError.value = '';
   modalSubmitting.value = true;
+  const targetName = deleteTarget.value.username;
   try {
     await adminHttp.delete(`/users/${deleteTarget.value.id}`, {
       data: { confirmUsername: deleteConfirmInput.value },
     });
     deleteTarget.value = null;
+    adminToast(`已永久删除账号 @${targetName}`);
     loadUsers();
-  } catch (err: any) {
-    modalError.value = err?.response?.data?.error || '删除失败';
+  } catch (err) {
+    modalError.value = extractAdminApiError(err, '删除失败');
   } finally {
     modalSubmitting.value = false;
   }
 }
 
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && !modalSubmitting.value) {
+    if (createModalOpen.value) createModalOpen.value = false;
+    else if (resetPwdTarget.value) resetPwdTarget.value = null;
+    else if (deleteTarget.value) deleteTarget.value = null;
+  }
+}
+
 onMounted(() => {
   loadUsers();
+  window.addEventListener('keydown', onKeydown);
+});
+
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+  window.removeEventListener('keydown', onKeydown);
 });
 </script>

@@ -173,8 +173,13 @@
               <button
                 type="button"
                 class="rounded-xl p-2.5 text-left border-2 transition-all"
-                :class="adminTheme.theme === 'dark' ? 'border-zinc-100 shadow-sm' : 'border-zinc-200 opacity-85 hover:opacity-100'"
-                style="background: #111114; color: #FAFAFA;"
+                :class="adminTheme.theme === 'dark' ? 'opacity-100' : 'opacity-85 hover:opacity-100'"
+                :style="{
+                  background: '#111114',
+                  color: '#FAFAFA',
+                  borderColor: adminTheme.theme === 'dark' ? '#FFFFFF' : '#2E2E33',
+                  boxShadow: adminTheme.theme === 'dark' ? '0 0 0 2px rgba(255, 255, 255, 0.22)' : 'none',
+                }"
                 @click="pickAdminTheme('dark')"
               >
                 <div
@@ -223,11 +228,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
               <label class="block text-xs font-medium text-zinc-700">单账号图片空间上限 (MB)</label>
-              <input v-model.number="config.maxUploadMbPerUser" type="number" min="5" max="500" class="shadcn-input w-full" />
+              <input v-model.number="config.maxUploadMbPerUser" type="number" required min="5" max="500" class="shadcn-input w-full" />
             </div>
             <div class="space-y-1.5">
               <label class="block text-xs font-medium text-zinc-700">单账号图片数量上限 (张)</label>
-              <input v-model.number="config.maxUploadFilesPerUser" type="number" min="10" max="2000" class="shadcn-input w-full" />
+              <input v-model.number="config.maxUploadFilesPerUser" type="number" required min="10" max="2000" class="shadcn-input w-full" />
             </div>
           </div>
 
@@ -357,8 +362,8 @@
             安全风控事件 ({{ securityEvents.length }})
           </button>
         </div>
-        <button class="shadcn-btn-outline h-8 px-2.5 text-xs" @click="loadAllLogs">
-          <RefreshCw class="w-4 h-4 shrink-0" />
+        <button class="shadcn-btn-outline h-8 px-2.5 text-xs" :disabled="loadingLogs" @click="loadAllLogs">
+          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loadingLogs }" />
           <span>刷新日志</span>
         </button>
       </div>
@@ -409,7 +414,16 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-100">
-            <tr v-for="ev in securityEvents" :key="ev.id" class="hover:bg-zinc-50/70 admin-fade-in">
+            <template v-if="loadingLogs && securityEvents.length === 0">
+              <tr v-for="i in 5" :key="i">
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-32" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-5 w-24" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-20" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-4 w-56" /></td>
+                <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-28" /></td>
+              </tr>
+            </template>
+            <tr v-for="ev in securityEvents" v-else :key="ev.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-2.5 px-4 text-xs text-zinc-500 tabular-nums whitespace-nowrap">{{ fmtTime(ev.createdAt) }}</td>
               <td class="py-2.5 px-4">
                 <span
@@ -450,6 +464,7 @@ import adminHttp, { ADMIN_TOKEN_KEY } from '@/api/adminHttp';
 import { useAdminAuthStore } from '@/stores/adminAuth';
 import { useAdminThemeStore, type AdminThemeId } from '@/stores/adminTheme';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
+import { extractAdminApiError } from '@/utils/apiError';
 
 const adminAuth = useAdminAuthStore();
 const adminTheme = useAdminThemeStore();
@@ -539,6 +554,8 @@ async function loadConfig() {
     const { data } = await adminHttp.get('/config');
     if (data.config) Object.assign(config, data.config);
     if (data.themeStats) Object.assign(themeStats, data.themeStats);
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载系统配置失败'), 'error');
   } finally {
     loadingConfig.value = false;
   }
@@ -553,6 +570,8 @@ async function saveConfig() {
     configSavedMsg.value = '已保存并生效';
     adminToast('系统配置已保存');
     loadAllLogs();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存系统配置失败'), 'error');
   } finally {
     savingConfig.value = false;
   }
@@ -575,9 +594,9 @@ async function submitAdminPwd() {
     pwdForm.newPassword = '';
     pwdForm.confirmPassword = '';
     loadAllLogs();
-  } catch (err: any) {
+  } catch (err) {
     pwdIsErr.value = true;
-    pwdMsg.value = err?.response?.data?.error || '修改密码失败';
+    pwdMsg.value = extractAdminApiError(err, '修改密码失败');
   } finally {
     savingPwd.value = false;
   }
@@ -591,13 +610,17 @@ async function revokeOtherAdminSessions() {
     destructive: true,
   });
   if (!ok) return;
-  const { data } = await adminHttp.post('/revoke-admin-sessions');
-  if (data?.token) {
-    localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
-    adminAuth.token = data.token;
+  try {
+    const { data } = await adminHttp.post('/revoke-admin-sessions');
+    if (data?.token) {
+      localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+      adminAuth.token = data.token;
+    }
+    adminToast('已吊销所有其他超管端会话');
+    loadAllLogs();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '吊销会话失败'), 'error');
   }
-  adminToast('已吊销所有其他超管端会话');
-  loadAllLogs();
 }
 
 async function downloadGlobalBackup() {
@@ -609,10 +632,14 @@ async function downloadGlobalBackup() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `qingji-backup-all-${dayjs().format('YYYYMMDD-HHmm')}.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
     adminToast('全库 JSON 备份已下载');
     loadAllLogs();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '导出全库备份失败'), 'error');
   } finally {
     backingUp.value = false;
   }
@@ -623,6 +650,8 @@ async function runDiagnostics() {
   try {
     const { data } = await adminHttp.get('/diagnostics');
     diag.value = data;
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '数据一致性扫描失败'), 'error');
   } finally {
     loadingDiag.value = false;
   }
@@ -640,6 +669,8 @@ async function fixAllDiagnostics() {
     await adminHttp.post('/diagnostics/fix', { target: 'all' });
     adminToast('数据体检修复完成');
     await Promise.all([runDiagnostics(), loadAllLogs()]);
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '数据修复失败'), 'error');
   } finally {
     fixingDiag.value = false;
   }
@@ -654,6 +685,8 @@ async function loadAllLogs() {
     ]);
     logs.value = auditRes.data.logs || [];
     securityEvents.value = secRes.data.events || [];
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载审计日志失败'), 'error');
   } finally {
     loadingLogs.value = false;
   }

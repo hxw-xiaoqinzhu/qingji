@@ -7,6 +7,8 @@ import { prisma } from '../lib/prisma';
 import { getSystemConfig, isValidAppTheme, normalizeAppTheme } from '../lib/systemConfig';
 import { resolveIpLocation } from '../lib/ipGeo';
 import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
+import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
+import { safeClientIp, sanitizeAvatarUrl } from '../lib/securityUtils';
 import {
   AuthRequest,
   comparePassword,
@@ -45,6 +47,14 @@ const refreshLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: '刷新请求过于频繁，请稍后再试' },
+});
+
+const passwordChangeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '密码修改操作过于频繁，请 15 分钟后再试' },
 });
 
 // Per-account brute-force lockout (6 consecutive wrong passwords -> 15 min lock)
@@ -151,7 +161,7 @@ async function createSessionTokens(userId: string, req: Request) {
   const expiresAt = dayjs().add(30, 'day').toDate();
   const deviceId = readDeviceId(req);
   const deviceInfo = readDeviceName(req);
-  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
+  const ip = safeClientIp(req);
   const ipLocation = await resolveIpLocation(ip);
 
   // Detect brand-new deviceId login for security telemetry
@@ -368,10 +378,7 @@ router.post('/refresh', refreshLimiter, async (req: Request, res: Response) => {
 
     const newAccessToken = signAccessToken({ userId: payload.userId, sessionId: session.id });
     const newRefreshToken = signRefreshToken({ userId: payload.userId, sessionId: session.id });
-    const currentIp =
-      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
-      req.socket.remoteAddress ||
-      session.ip;
+    const currentIp = safeClientIp(req) || session.ip;
     const nextLocation =
       currentIp !== session.ip || !session.ipLocation
         ? await resolveIpLocation(currentIp)
@@ -414,13 +421,18 @@ router.post('/logout', requireAuth, async (req: AuthRequest, res: Response) => {
 });
 
 router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
-  const user = await prisma.user.findUnique({ where: { id: req.user!.userId } });
-  if (!user) {
-    res.status(404).json({ error: '用户不存在' });
-    return;
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user!.userId } });
+    if (!user) {
+      res.status(404).json({ error: '用户不存在' });
+      return;
+    }
+    const syncedUser = await ensurePrivateTokens(user);
+    res.json({ user: sanitizeUser(syncedUser), currentSessionId: req.user!.sessionId });
+  } catch (err) {
+    console.error('Get me error:', err);
+    res.status(500).json({ error: '获取账号信息失败' });
   }
-  const syncedUser = await ensurePrivateTokens(user);
-  res.json({ user: sanitizeUser(syncedUser), currentSessionId: req.user!.sessionId });
 });
 
 router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
@@ -455,12 +467,18 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
         .slice(0, 50);
       data.checklistTemplate = JSON.stringify(cleanList);
     }
-    if (avatarUrl === null) {
-      data.avatarUrl = null;
-    } else if (typeof avatarUrl === 'string') {
-      const trimmed = avatarUrl.trim();
-      if (trimmed === '' || trimmed.startsWith('/uploads/') || trimmed.startsWith('https://') || trimmed.startsWith('data:image/')) {
-        data.avatarUrl = trimmed.slice(0, 500_000) || null;
+    let prevAvatarToClean: string | null = null;
+    if (avatarUrl !== undefined) {
+      const cleanAvatar = sanitizeAvatarUrl(avatarUrl);
+      if (cleanAvatar !== undefined) {
+        const before = await prisma.user.findUnique({
+          where: { id: req.user!.userId },
+          select: { avatarUrl: true },
+        });
+        if (before?.avatarUrl && before.avatarUrl !== cleanAvatar && before.avatarUrl.includes('/uploads/')) {
+          prevAvatarToClean = before.avatarUrl;
+        }
+        data.avatarUrl = cleanAvatar;
       }
     }
     if (typeof bio === 'string') data.bio = bio.trim().slice(0, 80);
@@ -469,6 +487,9 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
       where: { id: req.user!.userId },
       data,
     });
+    if (prevAvatarToClean) {
+      void cleanupOrphanUploadedFiles([prevAvatarToClean], req.user!.userId);
+    }
     res.json({ user: sanitizeUser(user) });
   } catch (err) {
     console.error('Update profile error:', err);
@@ -502,11 +523,12 @@ router.post('/reset-shortcut-token', requireAuth, async (req: AuthRequest, res: 
   }
 });
 
-router.post('/change-password', requireAuth, async (req: AuthRequest, res: Response) => {
+router.post('/change-password', passwordChangeLimiter, requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const { oldPassword, newPassword } = req.body;
-    if (!oldPassword || !newPassword || newPassword.length < 6) {
-      res.status(400).json({ error: '新密码至少 6 位' });
+    const oldPassword = typeof req.body?.oldPassword === 'string' ? req.body.oldPassword : '';
+    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+    if (!oldPassword || !newPassword || newPassword.length < 6 || newPassword.length > 64) {
+      res.status(400).json({ error: '新密码长度需在 6 - 64 位之间' });
       return;
     }
     const user = await prisma.user.findUnique({ where: { id: req.user!.userId } });

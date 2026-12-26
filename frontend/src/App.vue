@@ -12,8 +12,16 @@
       <div class="w-14 h-14 rounded-2xl bg-brand-soft text-brand-deep flex items-center justify-center text-2xl mb-4">
         ✨
       </div>
-      <h2 class="text-[18px] font-semibold text-ink">系统维护中</h2>
-      <p class="text-[13.5px] text-ink-secondary mt-2 leading-relaxed max-w-xs">
+      <h2
+        class="text-[18px] font-semibold"
+        :class="ui.isCny ? 'cny-on-red-title' : 'text-ink'"
+      >
+        系统维护中
+      </h2>
+      <p
+        class="text-[13.5px] mt-2 leading-relaxed max-w-xs"
+        :class="ui.isCny ? 'cny-on-red-sub' : 'text-ink-secondary'"
+      >
         {{ siteStatus.maintenanceMessage || '系统正在例行升级维护中，请稍后再试' }}
       </p>
     </div>
@@ -167,14 +175,17 @@ async function checkSessionAlive() {
   }
 }
 
+let fbSessionWatchGen = 0;
+
 function startSessionWatch(token: string | null) {
   stopSessionWatch();
   if (!token) return;
+  const gen = ++fbSessionWatchGen;
 
   if (isFirebaseMode) {
     // 1. Real-time Firestore onSnapshot listener for instant multi-device kick
     waitForFirebaseUser().then((u) => {
-      if (!u || !auth.accessToken) return;
+      if (!u || !auth.accessToken || gen !== fbSessionWatchGen) return;
       fbSessionUnsub = watchFirebaseSessionRevoked(() => {
         handleForcedLogout();
       });
@@ -188,6 +199,7 @@ function startSessionWatch(token: string | null) {
 }
 
 function stopSessionWatch() {
+  fbSessionWatchGen += 1;
   if (fbSessionUnsub) {
     fbSessionUnsub();
     fbSessionUnsub = null;
@@ -246,7 +258,7 @@ onMounted(() => {
   }
   window.addEventListener('qingji:session-revoked', handleForcedLogout);
   window.addEventListener('qingji:tokens-refreshed', onTokensRefreshed);
-  window.addEventListener('visibilitychange', onVisibilityOrFocus);
+  document.addEventListener('visibilitychange', onVisibilityOrFocus);
   window.addEventListener('focus', onVisibilityOrFocus);
   window.addEventListener('storage', onStorageSync);
   document.addEventListener('touchstart', onEdgeSwipeGuard, { passive: false });
@@ -260,7 +272,7 @@ onBeforeUnmount(() => {
   stopSessionWatch();
   window.removeEventListener('qingji:session-revoked', handleForcedLogout);
   window.removeEventListener('qingji:tokens-refreshed', onTokensRefreshed);
-  window.removeEventListener('visibilitychange', onVisibilityOrFocus);
+  document.removeEventListener('visibilitychange', onVisibilityOrFocus);
   window.removeEventListener('focus', onVisibilityOrFocus);
   window.removeEventListener('storage', onStorageSync);
   document.removeEventListener('touchstart', onEdgeSwipeGuard);

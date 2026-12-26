@@ -615,13 +615,20 @@ async function fetchAssistantDues() {
   }
 }
 
+const settlingAssistantId = ref<string | null>(null);
+const savingExpense = ref(false);
+
 async function settleAssistantFee(item: any) {
+  if (settlingAssistantId.value) return;
+  settlingAssistantId.value = item.id;
   try {
     await http.post(`/orders/${item.id}/settle-assistant`, { recordExpense: true });
     showToast(`已结清 ${item.assistantName || '助理'} ¥${item.assistantFee} 并记入开支`);
     await Promise.all([fetchAssistantDues(), fetchStats()]);
   } catch {
     showToast('结算失败，请重试');
+  } finally {
+    settlingAssistantId.value = null;
   }
 }
 const hasTrendData = computed(() =>
@@ -647,7 +654,12 @@ const expenseForm = reactive({
   note: '',
 });
 
+let revenueRafId: number | null = null;
 function animateTo(target: number) {
+  if (revenueRafId !== null) {
+    cancelAnimationFrame(revenueRafId);
+    revenueRafId = null;
+  }
   const start = animatedRevenue.value;
   const diff = target - start;
   const duration = 320;
@@ -656,9 +668,13 @@ function animateTo(target: number) {
     const p = Math.min(1, (now - t0) / duration);
     const eased = 1 - Math.pow(1 - p, 3);
     animatedRevenue.value = Math.round(start + diff * eased);
-    if (p < 1) requestAnimationFrame(step);
+    if (p < 1) {
+      revenueRafId = requestAnimationFrame(step);
+    } else {
+      revenueRafId = null;
+    }
   }
-  requestAnimationFrame(step);
+  revenueRafId = requestAnimationFrame(step);
 }
 
 async function fetchStats() {
@@ -697,6 +713,16 @@ function clampTooltipPosition(
 function renderCharts() {
   if (!stats.value) return;
 
+  const ec = ui.themeConfig.echarts;
+  // Ensure crisp readable tooltip text even on light cream tooltips (persimmon & cny)!
+  const tooltipTextColor =
+    ui.activeTheme === 'persimmon'
+      ? '#3D241E'
+      : ui.activeTheme === 'cny'
+        ? '#6C1412'
+        : '#F5EFE8';
+  const showTooltipBorder = ui.isDarkSurface || ui.isPersimmon || ui.isCny;
+
   if (barChartRef.value && hasTrendData.value) {
     if (barChart && barChart.getDom() !== barChartRef.value) {
       barChart.dispose();
@@ -706,8 +732,6 @@ function renderCharts() {
     const trend = stats.value.trend;
     const isYearView = mode.value === 'all';
     const currentMonthKey = dayjs().format('YYYY-MM');
-    const ec = ui.themeConfig.echarts;
-    const isDarkBorder = ui.isDarkSurface;
     const activeGrad = [
       { offset: 0, color: ec.barActive[0] },
       { offset: 1, color: ec.barActive[1] },
@@ -725,10 +749,10 @@ function renderCharts() {
         position: clampTooltipPosition,
         backgroundColor: ec.tooltipBg,
         borderColor: ec.tooltipBorder,
-        borderWidth: isDarkBorder ? 1 : 0,
+        borderWidth: showTooltipBorder ? 1 : 0,
         borderRadius: 10,
         padding: [6, 10],
-        textStyle: { color: '#F5EFE8', fontSize: 12 },
+        textStyle: { color: tooltipTextColor, fontSize: 12 },
         formatter: (params: any) => {
           const p = params[0];
           const label = isYearView ? `${p.name}月` : p.name;
@@ -763,6 +787,9 @@ function renderCharts() {
         },
       ],
     });
+  } else if (barChart) {
+    barChart.dispose();
+    barChart = null;
   }
 
   if (pieChartRef.value && stats.value.breakdown.length > 0) {
@@ -771,7 +798,6 @@ function renderCharts() {
       pieChart = null;
     }
     if (!pieChart) pieChart = echarts.init(pieChartRef.value);
-    const ec = ui.themeConfig.echarts;
     pieChart.setOption({
       color: pieColors.value,
       tooltip: {
@@ -780,10 +806,10 @@ function renderCharts() {
         position: clampTooltipPosition,
         backgroundColor: ec.tooltipBg,
         borderColor: ec.tooltipBorder,
-        borderWidth: ui.isDarkSurface ? 1 : 0,
+        borderWidth: showTooltipBorder ? 1 : 0,
         borderRadius: 10,
         padding: [6, 10],
-        textStyle: { color: '#F5EFE8', fontSize: 12 },
+        textStyle: { color: tooltipTextColor, fontSize: 12 },
         formatter: (p: any) =>
           `${p.name}：${ui.privacyMode ? '¥****' : '¥' + Number(p.value).toLocaleString()} (${p.percent}%)`,
       },
@@ -804,6 +830,9 @@ function renderCharts() {
         },
       ],
     });
+  } else if (pieChart) {
+    pieChart.dispose();
+    pieChart = null;
   }
 }
 
@@ -819,6 +848,7 @@ function jumpToCurrentMonth() {
 }
 
 async function saveExpense() {
+  if (savingExpense.value) return;
   if (!expenseForm.amount || expenseForm.amount <= 0) {
     showToast('请输入有效金额');
     return;
@@ -827,6 +857,7 @@ async function saveExpense() {
     expenseForm.category === '其他' && expenseForm.customTitle.trim()
       ? expenseForm.customTitle.trim()
       : expenseForm.category;
+  savingExpense.value = true;
   try {
     await http.post('/expenses', {
       category: finalCategory,
@@ -842,6 +873,8 @@ async function saveExpense() {
     fetchStats();
   } catch {
     showToast('保存支出失败');
+  } finally {
+    savingExpense.value = false;
   }
 }
 
@@ -856,12 +889,19 @@ async function exportCsv() {
     a.href = url;
     const suffix = mode.value === 'all' ? `${year.value}全年` : `${year.value}-${String(month.value).padStart(2, '0')}`;
     a.download = `晴记账本-${suffix}.csv`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
     showToast('账单已导出');
   } catch {
     showToast('导出失败');
   }
+}
+
+function onChartResize() {
+  barChart?.resize();
+  pieChart?.resize();
 }
 
 watch([year, month, mode], () => {
@@ -872,10 +912,17 @@ watch([() => ui.privacyMode, () => ui.activeTheme], () => {
 });
 onMounted(() => {
   void Promise.all([fetchStats(), fetchAssistantDues()]);
+  window.addEventListener('resize', onChartResize, { passive: true });
 });
-
 onBeforeUnmount(() => {
+  if (revenueRafId !== null) {
+    cancelAnimationFrame(revenueRafId);
+    revenueRafId = null;
+  }
+  window.removeEventListener('resize', onChartResize);
   barChart?.dispose();
+  barChart = null;
   pieChart?.dispose();
+  pieChart = null;
 });
 </script>

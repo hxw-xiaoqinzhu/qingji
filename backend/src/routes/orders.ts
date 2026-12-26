@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
 import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
+import { isValidTimeHm, safeMoney, sanitizeReferenceImages, validateOrderDates } from '../lib/securityUtils';
 
 const router = Router();
 router.use(requireAuth);
@@ -275,35 +276,46 @@ router.get('/assistant-dues', async (req: AuthRequest, res: Response) => {
 
 router.post('/:id/settle-assistant', async (req: AuthRequest, res: Response) => {
   try {
-    const order = await prisma.order.findFirst({
-      where: { id: String(req.params.id), userId: req.user!.userId, deletedAt: null },
+    const userId = req.user!.userId;
+    const orderId = String(req.params.id);
+    const recordExpense = req.body?.recordExpense !== false;
+
+    const outcome = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findFirst({
+        where: { id: orderId, userId, deletedAt: null },
+      });
+      if (!order) return { kind: 'not_found' as const };
+      if (order.assistantPaid) return { kind: 'already_paid' as const };
+
+      // Atomic conditional update so concurrent clicks can NEVER create duplicate expenses
+      const claimed = await tx.order.updateMany({
+        where: { id: order.id, userId, deletedAt: null, assistantPaid: false },
+        data: { assistantPaid: true },
+      });
+      if (claimed.count === 0) return { kind: 'already_paid' as const };
+
+      if (recordExpense && order.assistantFee > 0) {
+        await tx.expense.create({
+          data: {
+            userId,
+            orderId: order.id,
+            category: '助理费用',
+            amount: safeMoney(order.assistantFee),
+            incurredAt: new Date(),
+            note: `结算助理费：${order.assistantName || '跟妆助理'}（${order.clientName} · ${order.serviceDate}）`,
+          },
+        });
+      }
+      return { kind: 'ok' as const };
     });
-    if (!order) {
+
+    if (outcome.kind === 'not_found') {
       res.status(404).json({ error: '订单不存在' });
       return;
     }
-    if (order.assistantPaid) {
+    if (outcome.kind === 'already_paid') {
       res.json({ success: true, alreadyPaid: true });
       return;
-    }
-    const recordExpense = req.body?.recordExpense !== false;
-
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { assistantPaid: true },
-    });
-
-    if (recordExpense && order.assistantFee > 0) {
-      await prisma.expense.create({
-        data: {
-          userId: req.user!.userId,
-          orderId: order.id,
-          category: '助理费用',
-          amount: order.assistantFee,
-          incurredAt: new Date(),
-          note: `结算助理费：${order.assistantName || '跟妆助理'}（${order.clientName} · ${order.serviceDate}）`,
-        },
-      });
     }
 
     res.json({ success: true });
@@ -374,14 +386,24 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       return;
     }
 
+    const dateCheck = validateOrderDates(serviceDate, endDate);
+    if (!dateCheck.ok) {
+      res.status(400).json({ error: dateCheck.error });
+      return;
+    }
+    const safeServiceDate = dateCheck.serviceDate;
+    const safeEndDate = dateCheck.endDate;
+    const safeStartTime = isValidTimeHm(startTime) ? startTime.trim() : '05:30';
+    const safeEndTime = isValidTimeHm(endTime) ? endTime.trim() : '13:30';
+
     if (!force) {
       const conflicts = await checkScheduleConflict(
         req.user!.userId,
-        serviceDate,
-        startTime,
-        endTime,
+        safeServiceDate,
+        safeStartTime,
+        safeEndTime,
         undefined,
-        endDate
+        safeEndDate
       );
       if (conflicts.length > 0) {
         res.status(409).json({
@@ -428,21 +450,25 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       ? extraItems
           .filter((item: any) => item.name)
           .map((item: any) => {
-            const unitPrice = Number(item.unitPrice) || 0;
-            const quantity = Number(item.quantity) || 1;
+            const unitPrice = safeMoney(item.unitPrice, 0);
+            const quantity = Math.max(1, Math.min(999, Math.trunc(Number(item.quantity) || 1)));
             return {
-              name: String(item.name),
+              name: String(item.name).trim().slice(0, 80),
               unitPrice,
               quantity,
-              subtotal: unitPrice * quantity,
+              subtotal: safeMoney(unitPrice * quantity, 0),
             };
           })
       : [];
 
-    const extraTotal = parsedExtras.reduce((sum: number, i: any) => sum + i.subtotal, 0);
-    const totalAmount = Math.max(0, Number(basePrice) + extraTotal - Number(discount));
-    const depositNum = Math.max(0, Number(depositPaid) || 0);
-    const balanceDue = Math.max(0, totalAmount - depositNum);
+    const extraTotal = safeMoney(parsedExtras.reduce((sum: number, i: any) => sum + i.subtotal, 0), 0);
+    const safeBasePrice = safeMoney(basePrice, 0);
+    const safeDiscount = safeMoney(discount, 0);
+    const totalAmount = safeMoney(Math.max(0, safeBasePrice + extraTotal - safeDiscount), 0);
+    const depositNum = safeMoney(depositPaid, 0);
+    const balanceDue = safeMoney(Math.max(0, totalAmount - depositNum), 0);
+    const safeCommute = Number.isFinite(Number(commuteMinutes)) && Number(commuteMinutes) >= 0 ? Math.min(600, Math.trunc(Number(commuteMinutes))) : 45;
+    const safeRefImages = sanitizeReferenceImages(referenceImages);
 
     let status = body.status;
     if (!status) {
@@ -476,27 +502,27 @@ router.post('/', async (req: AuthRequest, res: Response) => {
         clientPhone: clientPhone || null,
         title: title || `${clientName} · ${serviceType}`,
         serviceType,
-        serviceDate,
-        endDate: endDate || null,
-        startTime,
-        endTime,
-        commuteMinutes: Number(commuteMinutes) || 45,
+        serviceDate: safeServiceDate,
+        endDate: safeEndDate,
+        startTime: safeStartTime,
+        endTime: safeEndTime,
+        commuteMinutes: safeCommute,
         location,
         status,
-        basePrice: Number(basePrice) || 0,
+        basePrice: safeBasePrice,
         extraTotal,
-        discount: Number(discount) || 0,
+        discount: safeDiscount,
         totalAmount,
         depositPaid: depositNum,
         balanceDue,
         assistantName: assistantName || null,
-        assistantFee: Number(assistantFee) || 0,
+        assistantFee: safeMoney(assistantFee, 0),
         assistantPaid: Boolean(assistantPaid),
-        channelCommission: Number(channelCommission) || 0,
+        channelCommission: safeMoney(channelCommission, 0),
         notes,
         skinType: skinType || null,
         allergyNote: allergyNote || null,
-        referenceImages: JSON.stringify(Array.isArray(referenceImages) ? referenceImages : []),
+        referenceImages: JSON.stringify(safeRefImages),
         checklistJson: JSON.stringify(finalChecklist),
         extraItems: {
           create: parsedExtras,
@@ -540,9 +566,20 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
     }
 
     const body = req.body;
+    const rawServiceDate = body.serviceDate ?? existing.serviceDate;
+    const rawEndDate = body.endDate !== undefined ? body.endDate : existing.endDate;
+    if (body.serviceDate !== undefined || body.endDate !== undefined) {
+      const dateCheck = validateOrderDates(rawServiceDate, rawEndDate);
+      if (!dateCheck.ok) {
+        res.status(400).json({ error: dateCheck.error });
+        return;
+      }
+      body.serviceDate = dateCheck.serviceDate;
+      body.endDate = dateCheck.endDate;
+    }
     const serviceDate = body.serviceDate ?? existing.serviceDate;
-    const startTime = body.startTime ?? existing.startTime;
-    const endTime = body.endTime ?? existing.endTime;
+    const startTime = body.startTime !== undefined && isValidTimeHm(body.startTime) ? body.startTime.trim() : existing.startTime;
+    const endTime = body.endTime !== undefined && isValidTimeHm(body.endTime) ? body.endTime.trim() : existing.endTime;
 
     if (
       !body.force &&
@@ -588,11 +625,29 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
       if (body[f] !== undefined) updateData[f] = body[f];
     }
 
-    if (body.commuteMinutes !== undefined) updateData.commuteMinutes = Number(body.commuteMinutes) || 0;
-    if (body.assistantFee !== undefined) updateData.assistantFee = Number(body.assistantFee) || 0;
-    if (body.channelCommission !== undefined) updateData.channelCommission = Number(body.channelCommission) || 0;
-    if (body.referenceImages !== undefined) updateData.referenceImages = JSON.stringify(body.referenceImages);
-    if (body.checklist !== undefined) updateData.checklistJson = JSON.stringify(body.checklist);
+    if (body.commuteMinutes !== undefined) {
+      const cm = Number(body.commuteMinutes);
+      updateData.commuteMinutes = Number.isFinite(cm) && cm >= 0 ? Math.min(600, Math.trunc(cm)) : 0;
+    }
+    if (body.assistantFee !== undefined) updateData.assistantFee = safeMoney(body.assistantFee, 0);
+    if (body.channelCommission !== undefined) updateData.channelCommission = safeMoney(body.channelCommission, 0);
+    let removedRefImages: string[] = [];
+    if (body.referenceImages !== undefined) {
+      const cleanRefs = sanitizeReferenceImages(body.referenceImages);
+      updateData.referenceImages = JSON.stringify(cleanRefs);
+      try {
+        const oldRefs = JSON.parse(existing.referenceImages || '[]');
+        if (Array.isArray(oldRefs)) {
+          const nextSet = new Set(cleanRefs);
+          removedRefImages = oldRefs.map(String).filter((u) => !nextSet.has(u));
+        }
+      } catch {
+        removedRefImages = [];
+      }
+    }
+    if (body.checklist !== undefined && Array.isArray(body.checklist)) {
+      updateData.checklistJson = JSON.stringify(body.checklist);
+    }
 
     // Recalculate financials if pricing changed
     const hasPricingChange =
@@ -624,11 +679,11 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
         extraTotal = parsedExtras.reduce((sum: number, i: any) => sum + i.subtotal, 0);
       }
 
-      const basePrice = body.basePrice !== undefined ? Number(body.basePrice) : existing.basePrice;
-      const discount = body.discount !== undefined ? Number(body.discount) : existing.discount;
-      const depositPaid = body.depositPaid !== undefined ? Number(body.depositPaid) : existing.depositPaid;
-      const totalAmount = Math.max(0, basePrice + extraTotal - discount);
-      const balanceDue = Math.max(0, totalAmount - depositPaid);
+      const basePrice = body.basePrice !== undefined ? safeMoney(body.basePrice, 0) : existing.basePrice;
+      const discount = body.discount !== undefined ? safeMoney(body.discount, 0) : existing.discount;
+      const depositPaid = body.depositPaid !== undefined ? safeMoney(body.depositPaid, 0) : existing.depositPaid;
+      const totalAmount = safeMoney(Math.max(0, basePrice + extraTotal - discount), 0);
+      const balanceDue = safeMoney(Math.max(0, totalAmount - depositPaid), 0);
 
       updateData.basePrice = basePrice;
       updateData.extraTotal = extraTotal;
@@ -691,6 +746,10 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
       },
     });
 
+    if (removedRefImages.length > 0) {
+      void cleanupOrphanUploadedFiles(removedRefImages, req.user!.userId);
+    }
+
     res.json({ order: formatOrder(updated) });
   } catch (err) {
     console.error('Update order error:', err);
@@ -721,7 +780,7 @@ router.delete('/trash/empty', async (req: AuthRequest, res: Response) => {
     });
 
     if (candidateImgs.length > 0) {
-      await cleanupOrphanUploadedFiles(candidateImgs);
+      await cleanupOrphanUploadedFiles(candidateImgs, userId);
     }
 
     // Cascade-clean orphaned clients that have 0 remaining orders
@@ -764,7 +823,7 @@ router.delete('/:id', async (req: AuthRequest, res: Response) => {
 
       await prisma.order.delete({ where: { id: existing.id } });
       if (candidateImgs.length > 0) {
-        await cleanupOrphanUploadedFiles(candidateImgs);
+        await cleanupOrphanUploadedFiles(candidateImgs, req.user!.userId);
       }
       // If client has no remaining orders (active or trashed), remove orphaned client archive
       if (existing.clientId) {
@@ -831,53 +890,65 @@ router.post('/:id/restore', async (req: AuthRequest, res: Response) => {
 
 router.post('/:id/payments', async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user!.userId;
+    const orderId = String(req.params.id);
+
     const existing = await prisma.order.findFirst({
-      where: { id: String(req.params.id), userId: req.user!.userId },
+      where: { id: orderId, userId, deletedAt: null },
     });
     if (!existing) {
-      res.status(404).json({ error: '订单不存在' });
+      res.status(404).json({ error: '订单不存在或已在回收站' });
+      return;
+    }
+    if (existing.status === 'CANCELLED') {
+      res.status(400).json({ error: '已取消的订单不能登记收款' });
       return;
     }
 
-    const amount = Number(req.body.amount ?? existing.balanceDue);
-    if (!amount || amount <= 0) {
+    const rawAmount = req.body.amount ?? existing.balanceDue;
+    const amount = safeMoney(rawAmount, 0);
+    if (!Number.isFinite(Number(rawAmount)) || amount <= 0) {
       res.status(400).json({ error: '收款金额必须大于 0' });
       return;
     }
 
     const type = req.body.type || (amount >= existing.balanceDue ? 'BALANCE' : 'DEPOSIT');
-    const channel = req.body.channel || 'WECHAT';
-    const note = req.body.note || (type === 'BALANCE' ? '结清尾款' : '收款入账');
-    const paidAt = req.body.paidAt ? dayjs(req.body.paidAt).toDate() : new Date();
+    const channel = String(req.body.channel || 'WECHAT').slice(0, 30);
+    const note = String(req.body.note || (type === 'BALANCE' ? '结清尾款' : '收款入账')).slice(0, 200);
+    const parsedPaidAt = req.body.paidAt ? dayjs(req.body.paidAt) : dayjs();
+    const paidAt = parsedPaidAt.isValid() ? parsedPaidAt.toDate() : new Date();
 
-    await prisma.paymentRecord.create({
-      data: {
-        userId: req.user!.userId,
-        orderId: existing.id,
-        type,
-        amount,
-        channel,
-        paidAt,
-        note,
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${orderId}))`;
+      const fresh = await tx.order.findFirst({ where: { id: orderId, userId, deletedAt: null } });
+      if (!fresh) return null;
+
+      await tx.paymentRecord.create({
+        data: { userId, orderId: fresh.id, type, amount, channel, paidAt, note },
+      });
+
+      const agg = await tx.paymentRecord.aggregate({
+        where: { orderId: fresh.id },
+        _sum: { amount: true },
+      });
+      const newPaid = safeMoney(Math.max(agg._sum.amount || 0, fresh.depositPaid + amount), 0);
+      const newBalance = safeMoney(Math.max(0, fresh.totalAmount - newPaid), 0);
+      const newStatus = newBalance === 0 ? 'SETTLED' : fresh.status === 'RESERVED' ? 'LOCKED' : fresh.status;
+
+      return tx.order.update({
+        where: { id: fresh.id },
+        data: { depositPaid: newPaid, balanceDue: newBalance, status: newStatus },
+        include: {
+          extraItems: true,
+          payments: { orderBy: { paidAt: 'desc' } },
+        },
+      });
     });
 
-    const newPaid = existing.depositPaid + amount;
-    const newBalance = Math.max(0, existing.totalAmount - newPaid);
-    const newStatus = newBalance === 0 ? 'SETTLED' : existing.status === 'RESERVED' ? 'LOCKED' : existing.status;
-
-    const updated = await prisma.order.update({
-      where: { id: existing.id },
-      data: {
-        depositPaid: newPaid,
-        balanceDue: newBalance,
-        status: newStatus,
-      },
-      include: {
-        extraItems: true,
-        payments: { orderBy: { paidAt: 'desc' } },
-      },
-    });
+    if (!updated) {
+      res.status(404).json({ error: '订单不存在' });
+      return;
+    }
 
     res.json({ order: formatOrder(updated) });
   } catch (err) {

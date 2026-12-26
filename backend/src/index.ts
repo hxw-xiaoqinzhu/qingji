@@ -55,14 +55,29 @@ app.use(
   })
 );
 
+// Prevent any stray unhandled promise rejection from crashing Node 20 runtime
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Promise Rejection:', reason);
+});
+
 app.use(express.json({ limit: '1mb' }));
+morgan.token('safe-url', (req: Request) =>
+  req.originalUrl.replace(/(\/api\/v1\/public\/calendar\/)[^/?\s]+/i, '$1[REDACTED]')
+);
 app.use(
-  morgan('dev', {
+  morgan(':method :safe-url :status :response-time ms - :res[content-length]', {
     skip: (req) => req.originalUrl.includes('/auth/ping') || req.originalUrl.includes('/health'),
   })
 );
 
 const SAFE_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const uploadsReadLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 180,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '图片访问过于频繁，请稍后再试' },
+});
 
 // Uploaded images: serve from shared PostgreSQL first (syncs across Sealos + Cloud Run/HF), fallback to local disk
 const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, '../uploads');
@@ -73,13 +88,19 @@ try {
 } catch {
   // Read-only / non-root container FS is fine because uploads are persisted in PostgreSQL
 }
-app.get('/uploads/:filename', async (req: Request, res: Response, next: NextFunction) => {
+app.get('/uploads/:filename', uploadsReadLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const filename = path.basename(String(req.params.filename));
+    const etag = `"${filename}"`;
+    if (req.headers['if-none-match'] === etag) {
+      res.status(304).end();
+      return;
+    }
     const file = await prisma.uploadedFile.findUnique({ where: { filename } });
     if (file) {
       const safeMime = SAFE_IMAGE_MIMES.has(file.mimeType) ? file.mimeType : 'application/octet-stream';
       res.setHeader('Content-Type', safeMime);
+      res.setHeader('ETag', etag);
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
@@ -140,12 +161,32 @@ function escapeXml(val: string): string {
 }
 
 app.get('/profile.mobileconfig', (req: Request, res: Response) => {
-  const rawHost = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
-  const safeHost = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost) ? rawHost : 'qingji.onrender.com';
-  const rawProto = String(req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim().toLowerCase();
-  const isLocal = safeHost.startsWith('localhost') || safeHost.startsWith('127.0.0.1');
-  const proto = rawProto === 'http' && isLocal ? 'http' : 'https';
-  const appUrl = `${proto}://${safeHost}/`;
+  const configuredOrigin = (process.env.PUBLIC_APP_ORIGIN || '').trim().replace(/\/+$/, '');
+  let appUrl = 'https://qingji.onrender.com/';
+  if (configuredOrigin && /^https?:\/\/[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(configuredOrigin)) {
+    appUrl = `${configuredOrigin}/`;
+  } else {
+    const rawHost = String(req.get('host') || '').split(',')[0].trim().toLowerCase();
+    const hostNoPort = rawHost.replace(/:\d{1,5}$/, '');
+    const isExactLocal = hostNoPort === 'localhost' || hostNoPort === '127.0.0.1';
+    const isTrustedHost =
+      isExactLocal ||
+      hostNoPort === 'qingji.onrender.com' ||
+      hostNoPort.endsWith('.onrender.com') ||
+      hostNoPort.endsWith('.sealosgzg.site') ||
+      hostNoPort.endsWith('.cloud.sealos.io') ||
+      allowedOrigins.some((o) => {
+        try {
+          return new URL(o).hostname.toLowerCase() === hostNoPort;
+        } catch {
+          return false;
+        }
+      });
+    const safeHost = isTrustedHost && /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost) ? rawHost : 'qingji.onrender.com';
+    const rawProto = String(req.get('x-forwarded-proto') || req.protocol || 'https').split(',')[0].trim().toLowerCase();
+    const proto = rawProto === 'http' && isExactLocal ? 'http' : 'https';
+    appUrl = `${proto}://${safeHost}/`;
+  }
   const iconB64 = getAppIconBase64();
   const iconBlock = iconB64
     ? `      <key>Icon</key>\n      <data>\n${iconB64}\n      </data>\n`

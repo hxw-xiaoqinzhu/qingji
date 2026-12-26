@@ -46,9 +46,14 @@ export const useAdminAuthStore = defineStore('adminAuth', {
         const { data } = await adminHttp.get('/me');
         this.admin = data.admin;
         return data.admin as AdminProfile;
-      } catch {
-        this.clearSession();
-        return null;
+      } catch (err: any) {
+        const status = err?.response?.status;
+        if (status === 401 || status === 403) {
+          this.clearSession();
+          return null;
+        }
+        // Transient network / 502 error: preserve existing token & profile instead of kicking admin out
+        return this.admin;
       }
     },
     async changePassword(oldPassword: string, newPassword: string) {

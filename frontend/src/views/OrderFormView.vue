@@ -1114,6 +1114,7 @@ function onFileSelect(e: Event) {
     },
     error() {
       uploading.value = false;
+      input.value = '';
       showToast('图片压缩失败');
     },
   });
@@ -1124,10 +1125,24 @@ async function submitOrder(force = false) {
     showToast('请填写新娘姓名和服务日期');
     return;
   }
+  if (form.endDate && form.endDate < form.serviceDate) {
+    showToast('跨天结束日不能早于服务日期');
+    return;
+  }
+  if (form.basePrice < 0 || form.depositPaid < 0 || form.discount < 0) {
+    showToast('金额不能为负数');
+    return;
+  }
   saving.value = true;
   try {
+    const cleanExtras = form.extraItems.map((it) => {
+      const unitPrice = Math.max(0, Number(it.unitPrice) || 0);
+      const quantity = Math.max(1, Math.trunc(Number(it.quantity) || 1));
+      return { ...it, unitPrice, quantity, subtotal: Number((unitPrice * quantity).toFixed(2)) };
+    });
     const payload = {
       ...form,
+      extraItems: cleanExtras,
       endDate: form.endDate || null,
       force,
     };

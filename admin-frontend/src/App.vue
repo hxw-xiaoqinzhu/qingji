@@ -1,11 +1,14 @@
 <template>
   <router-view />
+  <AdminDialogHost />
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue';
+import AdminDialogHost from '@/components/AdminDialogHost.vue';
 
 const ADMIN_RELOAD_KEY = 'qj_admin_reloaded_ver';
+const PRELOAD_RETRY_KEY = 'qj_admin_preload_retry_at';
 
 async function checkAdminVersion() {
   if (!import.meta.env.PROD || document.visibilityState === 'hidden') return;
@@ -33,16 +36,19 @@ function onVisible() {
 
 function onPreloadError(e: Event) {
   e.preventDefault();
+  const lastRetry = Number(sessionStorage.getItem(PRELOAD_RETRY_KEY) || 0);
+  if (Date.now() - lastRetry < 30_000) return;
+  sessionStorage.setItem(PRELOAD_RETRY_KEY, String(Date.now()));
   window.location.reload();
 }
 
 onMounted(() => {
-  window.addEventListener('visibilitychange', onVisible);
+  document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('vite:preloadError', onPreloadError);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('visibilitychange', onVisible);
+  document.removeEventListener('visibilitychange', onVisible);
   window.removeEventListener('vite:preloadError', onPreloadError);
 });
 </script>

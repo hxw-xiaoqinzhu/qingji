@@ -91,7 +91,7 @@ const isImageUrl = computed(() => {
 });
 
 const bgStyle = computed(() => {
-  if (isImageUrl.value) return '#FAF0F3';
+  if (isImageUrl.value) return 'rgb(var(--c-brand-soft))';
   if (props.src === 'preset:crown') return 'linear-gradient(145deg, #FCF3EA 0%, #F6E3D7 100%)';
   if (props.src === 'preset:tulip') return 'linear-gradient(145deg, #FBF0F4 0%, #F3E5EC 100%)';
   if (props.src === 'preset:butterfly') return 'linear-gradient(145deg, #F6EFFA 0%, #EFE2F2 100%)';

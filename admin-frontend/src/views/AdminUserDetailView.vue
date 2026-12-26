@@ -236,7 +236,7 @@
                 <tr v-for="p in data.payments" :key="p.id" class="hover:bg-zinc-50/70">
                   <td class="py-3 px-4 text-xs tabular-nums">{{ fmtDateTime(p.paidAt) }}</td>
                   <td class="py-3 px-4">{{ p.order?.clientName }} · {{ p.order?.title }}</td>
-                  <td class="py-3 px-4 text-xs">{{ p.type }} / {{ p.channel }}</td>
+                  <td class="py-3 px-4 text-xs">{{ paymentTypeLabel(p.type) }} / {{ paymentChannelLabel(p.channel) }}</td>
                   <td class="py-3 px-4 text-right tabular-nums font-medium text-emerald-700">+¥{{ fmtMoney(p.amount) }}</td>
                   <td class="py-3 px-4 text-xs text-zinc-500">{{ p.note || '-' }}</td>
                   <td class="py-3 px-4 text-right whitespace-nowrap">
@@ -377,6 +377,7 @@
           </button>
         </div>
         <div class="shadcn-card overflow-hidden">
+          <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="border-b border-zinc-200 bg-zinc-50/80 text-[11px] uppercase text-zinc-500">
@@ -388,10 +389,13 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100">
-              <tr v-for="r in data.reminders" :key="r.id" class="hover:bg-zinc-50/70">
-                <td class="py-3 px-4 font-medium text-zinc-950">{{ r.title }}</td>
-                <td class="py-3 px-4 text-xs tabular-nums">{{ r.solarDate }} ({{ r.calendarType }})</td>
-                <td class="py-3 px-4 text-xs text-zinc-500">{{ r.repeatType }}</td>
+              <tr v-for="r in data.reminders" :key="r.id" class="hover:bg-zinc-50/70" :class="{ 'opacity-60 bg-zinc-50': r.deletedAt }">
+                <td class="py-3 px-4 font-medium text-zinc-950">
+                  {{ r.title }}
+                  <span v-if="r.deletedAt" class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-600">回收站</span>
+                </td>
+                <td class="py-3 px-4 text-xs tabular-nums whitespace-nowrap">{{ r.solarDate }} ({{ calendarTypeLabel(r.calendarType) }})</td>
+                <td class="py-3 px-4 text-xs text-zinc-500 whitespace-nowrap">{{ repeatTypeLabel(r.repeatType) }}</td>
                 <td class="py-3 px-4 text-xs text-zinc-500">{{ r.note || '-' }}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap">
                   <div class="inline-flex items-center gap-1.5">
@@ -405,6 +409,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -413,6 +418,7 @@
         <div class="px-4 py-3 border-b border-zinc-200 bg-zinc-50/50 text-xs text-zinc-500">
           已启用持久化 Device ID 识别：同一台设备切换 Wi-Fi / 5G 仍合并为 1 台设备；同一 Wi-Fi 下不同手机可独立识别。
         </div>
+        <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-zinc-200 bg-zinc-50/80 text-[11px] uppercase text-zinc-500">
@@ -433,8 +439,8 @@
                 <div class="font-mono text-xs text-zinc-700">{{ s.ip }}</div>
                 <div v-if="s.ipLocation" class="text-[11px] text-zinc-500 mt-0.5">{{ s.ipLocation }}</div>
               </td>
-              <td class="py-3 px-4 text-xs tabular-nums text-zinc-500">{{ fmtDateTime(s.lastActiveAt) }}</td>
-              <td class="py-3 px-4 text-right">
+              <td class="py-3 px-4 text-xs tabular-nums text-zinc-500 whitespace-nowrap">{{ fmtDateTime(s.lastActiveAt) }}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
                 <button class="shadcn-btn-outline h-7 px-2.5 text-xs text-red-600 hover:bg-red-50" @click="kickSession(s.id)">
                   踢下线
                 </button>
@@ -445,13 +451,14 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       <!-- ==================== TAB 8: UPLOADS ==================== -->
       <div v-else-if="activeTab === 'uploads'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
         <div v-for="f in data.uploads" :key="f.id" class="shadcn-card overflow-hidden flex flex-col">
-          <a :href="f.url" target="_blank" class="aspect-square bg-zinc-100 block overflow-hidden">
-            <img :src="f.url" class="w-full h-full object-cover" loading="lazy" />
+          <a :href="f.url" target="_blank" rel="noopener noreferrer" class="aspect-square bg-zinc-100 block overflow-hidden">
+            <img :src="f.url" class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-200" loading="lazy" />
           </a>
           <div class="p-2.5 flex items-center justify-between text-xs">
             <span class="text-zinc-500 tabular-nums">{{ (f.size / 1024).toFixed(1) }} KB</span>
@@ -710,7 +717,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-zinc-700 mb-1">价格 (¥) *</label>
-              <input v-model.number="packageModal.price" type="number" min="0" required class="shadcn-input w-full" />
+              <input v-model.number="packageModal.price" type="number" step="0.01" min="0" required class="shadcn-input w-full" />
             </div>
             <div>
               <label class="block text-xs font-medium text-zinc-700 mb-1">时长(分)</label>
@@ -768,12 +775,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import dayjs from 'dayjs';
 import { ArrowLeft, Download, KeyRound, LogOut, Plus, RefreshCw, Search } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
+import { extractAdminApiError } from '@/utils/apiError';
+
+const VALID_TABS = new Set(['orders', 'payments', 'expenses', 'clients', 'packages', 'reminders', 'sessions', 'uploads', 'profile']);
+function resolveValidTab(raw: unknown): string {
+  const s = String(raw || 'orders');
+  return VALID_TABS.has(s) ? s : 'orders';
+}
 
 const route = useRoute();
 const userId = computed(() => String(route.params.id));
@@ -781,7 +795,7 @@ const userId = computed(() => String(route.params.id));
 const loading = ref(true);
 const saving = ref(false);
 const data = ref<any>(null);
-const activeTab = ref(String(route.query.tab || 'orders'));
+const activeTab = ref(resolveValidTab(route.query.tab));
 const orderSearch = ref('');
 const profileMsg = ref('');
 
@@ -888,6 +902,22 @@ function statusLabel(s: string) {
   };
   return map[s] || s;
 }
+function paymentTypeLabel(t: string) {
+  const map: Record<string, string> = { DEPOSIT: '定金', BALANCE: '尾款', REFERRAL: '其他' };
+  return map[t] || t;
+}
+function paymentChannelLabel(c: string) {
+  const map: Record<string, string> = { WECHAT: '微信', ALIPAY: '支付宝', BANK: '银行卡', CASH: '现金' };
+  return map[c] || c;
+}
+function calendarTypeLabel(c: string) {
+  const map: Record<string, string> = { SOLAR: '公历', LUNAR: '农历' };
+  return map[c] || c;
+}
+function repeatTypeLabel(r: string) {
+  const map: Record<string, string> = { NONE: '单次', MONTHLY: '每月', YEARLY: '每年' };
+  return map[r] || r;
+}
 
 async function loadData() {
   loading.value = true;
@@ -900,6 +930,8 @@ async function loadData() {
       profileForm.monthlyTarget = Number(res.data.user.monthlyTarget || 0);
       profileForm.bio = res.data.user.bio || '';
     }
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载账号数据失败'), 'error');
   } finally {
     loading.value = false;
   }
@@ -917,7 +949,10 @@ async function saveProfile() {
       bio: profileForm.bio,
     });
     profileMsg.value = '资料已更新';
+    adminToast('账号基础资料已保存');
     await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存资料失败'), 'error');
   } finally {
     saving.value = false;
   }
@@ -962,7 +997,10 @@ async function saveOrder() {
       await adminHttp.post(`/users/${userId.value}/orders`, payload);
     }
     orderModal.open = false;
+    adminToast(orderModal.id ? '订单已更新' : '订单已创建');
     await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存订单失败'), 'error');
   } finally {
     saving.value = false;
   }
@@ -978,15 +1016,23 @@ async function deleteOrder(o: any, hard: boolean) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${userId.value}/orders/${o.id}`, { params: { hard: hard ? 'true' : undefined } });
-  adminToast(hard ? '订单已彻底删除' : '订单已移入回收站');
-  await loadData();
+  try {
+    await adminHttp.delete(`/users/${userId.value}/orders/${o.id}`, { params: { hard: hard ? 'true' : undefined } });
+    adminToast(hard ? '订单已彻底删除' : '订单已移入回收站');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '删除订单失败'), 'error');
+  }
 }
 
 async function restoreOrder(o: any) {
-  await adminHttp.post(`/users/${userId.value}/orders/${o.id}/restore`);
-  adminToast('订单已恢复');
-  await loadData();
+  try {
+    await adminHttp.post(`/users/${userId.value}/orders/${o.id}/restore`);
+    adminToast('订单已恢复');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '恢复订单失败'), 'error');
+  }
 }
 
 // Payments
@@ -1016,7 +1062,10 @@ async function savePayment() {
       await adminHttp.post(`/users/${userId.value}/payments`, payload);
     }
     paymentModal.open = false;
+    adminToast(paymentModal.id ? '收款流水已更新' : '收款流水已添加');
     await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存收款流水失败'), 'error');
   } finally {
     saving.value = false;
   }
@@ -1030,9 +1079,13 @@ async function deletePayment(p: any) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${userId.value}/payments/${p.id}`);
-  adminToast('收款流水已删除');
-  await loadData();
+  try {
+    await adminHttp.delete(`/users/${userId.value}/payments/${p.id}`);
+    adminToast('收款流水已删除');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '删除收款流水失败'), 'error');
+  }
 }
 
 // Expenses
@@ -1051,7 +1104,7 @@ async function saveExpense() {
     const payload = {
       category: expenseModal.category,
       amount: Number(expenseModal.amount),
-      incurredAt: expenseModal.date ? new Date(expenseModal.date).toISOString() : undefined,
+      incurredAt: expenseModal.date ? new Date(`${expenseModal.date}T12:00:00`).toISOString() : undefined,
       note: expenseModal.note,
     };
     if (expenseModal.id) {
@@ -1060,7 +1113,10 @@ async function saveExpense() {
       await adminHttp.post(`/users/${userId.value}/expenses`, payload);
     }
     expenseModal.open = false;
+    adminToast(expenseModal.id ? '开支记录已更新' : '开支记录已添加');
     await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存开支记录失败'), 'error');
   } finally {
     saving.value = false;
   }
@@ -1074,9 +1130,13 @@ async function deleteExpense(e: any) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${userId.value}/expenses/${e.id}`);
-  adminToast('开支记录已删除');
-  await loadData();
+  try {
+    await adminHttp.delete(`/users/${userId.value}/expenses/${e.id}`);
+    adminToast('开支记录已删除');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '删除开支记录失败'), 'error');
+  }
 }
 
 // Clients
@@ -1106,7 +1166,10 @@ async function saveClient() {
       await adminHttp.post(`/users/${userId.value}/clients`, payload);
     }
     clientModal.open = false;
+    adminToast(clientModal.id ? '客户信息已更新' : '客户已创建');
     await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存客户失败'), 'error');
   } finally {
     saving.value = false;
   }
@@ -1120,9 +1183,13 @@ async function deleteClient(c: any) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${userId.value}/clients/${c.id}`);
-  adminToast('客户已删除');
-  await loadData();
+  try {
+    await adminHttp.delete(`/users/${userId.value}/clients/${c.id}`);
+    adminToast('客户已删除');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '删除客户失败'), 'error');
+  }
 }
 
 // Packages
@@ -1152,7 +1219,10 @@ async function savePackage() {
       await adminHttp.post(`/users/${userId.value}/packages`, payload);
     }
     packageModal.open = false;
+    adminToast(packageModal.id ? '套餐已更新' : '套餐已创建');
     await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存套餐失败'), 'error');
   } finally {
     saving.value = false;
   }
@@ -1166,9 +1236,13 @@ async function deletePackage(p: any) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${userId.value}/packages/${p.id}`);
-  adminToast('套餐已删除');
-  await loadData();
+  try {
+    await adminHttp.delete(`/users/${userId.value}/packages/${p.id}`);
+    adminToast('套餐已删除');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '删除套餐失败'), 'error');
+  }
 }
 
 // Reminders
@@ -1196,7 +1270,10 @@ async function saveReminder() {
       await adminHttp.post(`/users/${userId.value}/reminders`, payload);
     }
     reminderModal.open = false;
+    adminToast(reminderModal.id ? '提醒已更新' : '提醒已创建');
     await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '保存提醒失败'), 'error');
   } finally {
     saving.value = false;
   }
@@ -1210,9 +1287,13 @@ async function deleteReminder(r: any) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${userId.value}/reminders/${r.id}`);
-  adminToast('提醒已删除');
-  await loadData();
+  try {
+    await adminHttp.delete(`/users/${userId.value}/reminders/${r.id}`);
+    adminToast('提醒已删除');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '删除提醒失败'), 'error');
+  }
 }
 
 // Sessions / Tokens / Uploads
@@ -1224,9 +1305,13 @@ async function kickSession(sessionId: string) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/sessions/${sessionId}`);
-  adminToast('设备已强制下线');
-  await loadData();
+  try {
+    await adminHttp.delete(`/sessions/${sessionId}`);
+    adminToast('设备已强制下线');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '踢出设备失败'), 'error');
+  }
 }
 
 async function kickAllSessions() {
@@ -1237,21 +1322,31 @@ async function kickAllSessions() {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${userId.value}/sessions`);
-  adminToast('已踢出该账号全部设备');
-  await loadData();
+  try {
+    await adminHttp.delete(`/users/${userId.value}/sessions`);
+    adminToast('已踢出该账号全部设备');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '操作失败'), 'error');
+  }
 }
 
 async function downloadUserBackup() {
-  const res = await adminHttp.get('/backup', { params: { userId: userId.value }, responseType: 'blob' });
-  const blob = new Blob([res.data], { type: 'application/json;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `qingji-backup-${data.value?.user?.username || userId.value.slice(0, 8)}-${dayjs().format('YYYYMMDD')}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  adminToast('单账号 JSON 备份已下载');
+  try {
+    const res = await adminHttp.get('/backup', { params: { userId: userId.value }, responseType: 'blob' });
+    const blob = new Blob([res.data], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `qingji-backup-${data.value?.user?.username || userId.value.slice(0, 8)}-${dayjs().format('YYYYMMDD')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    adminToast('单账号 JSON 备份已下载');
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '导出 JSON 备份失败'), 'error');
+  }
 }
 
 async function resetTokens() {
@@ -1262,9 +1357,13 @@ async function resetTokens() {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.post(`/users/${userId.value}/reset-tokens`, { types: ['calendarToken', 'shortcutToken'] });
-  adminToast('密钥已重置');
-  await loadData();
+  try {
+    await adminHttp.post(`/users/${userId.value}/reset-tokens`, { types: ['calendarToken', 'shortcutToken'] });
+    adminToast('密钥已重置');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '重置密钥失败'), 'error');
+  }
 }
 
 async function deleteUpload(uploadId: string) {
@@ -1275,12 +1374,53 @@ async function deleteUpload(uploadId: string) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/uploads/${uploadId}`);
-  adminToast('图片已删除');
-  await loadData();
+  try {
+    await adminHttp.delete(`/uploads/${uploadId}`);
+    adminToast('图片已删除');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '删除图片失败'), 'error');
+  }
 }
+
+function closeAnyOpenModal() {
+  if (saving.value) return;
+  orderModal.open = false;
+  paymentModal.open = false;
+  expenseModal.open = false;
+  clientModal.open = false;
+  packageModal.open = false;
+  reminderModal.open = false;
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeAnyOpenModal();
+}
+
+watch(userId, (nextId, prevId) => {
+  if (nextId && nextId !== prevId) {
+    data.value = null;
+    orderSearch.value = '';
+    profileMsg.value = '';
+    closeAnyOpenModal();
+    activeTab.value = resolveValidTab(route.query.tab);
+    void loadData();
+  }
+});
+
+watch(
+  () => route.query.tab,
+  (tab) => {
+    if (tab) activeTab.value = resolveValidTab(tab);
+  }
+);
 
 onMounted(() => {
   loadData();
+  window.addEventListener('keydown', onKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown);
 });
 </script>

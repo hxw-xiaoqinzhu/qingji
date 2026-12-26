@@ -17,7 +17,7 @@
           @click="revokeAllSessions"
         >
           <ShieldAlert class="w-4 h-4 shrink-0" />
-          <span>全站紧急下线 ({{ sessions.length }})</span>
+          <span>{{ selectedUserId ? `下线该账号全部 (${sessions.length})` : `全站紧急下线 (${sessions.length})` }}</span>
         </button>
       </div>
     </div>
@@ -78,8 +78,10 @@
             </template>
             <tr v-for="s in sessions" v-else :key="s.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3.5 px-4">
-                <div class="font-medium text-zinc-950">{{ s.user.studioName }}</div>
-                <div class="text-xs font-mono text-zinc-500">@{{ s.user.username }}</div>
+                <router-link :to="`/users/${s.user.id}`" class="group block">
+                  <div class="font-medium text-zinc-950 group-hover:underline">{{ s.user.studioName }}</div>
+                  <div class="text-xs font-mono text-zinc-500">@{{ s.user.username }}</div>
+                </router-link>
               </td>
               <td class="py-3.5 px-4">
                 <div class="inline-flex items-center gap-2 text-zinc-900 font-medium">
@@ -151,11 +153,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { LogOut, MonitorSmartphone, RefreshCw, Search, ShieldAlert } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
+import { extractAdminApiError } from '@/utils/apiError';
 
 const loading = ref(true);
 const sessions = ref<any[]>([]);
@@ -164,6 +167,8 @@ const selectedUserId = ref('');
 const q = ref('');
 const labelModal = reactive({ open: false, sessionId: '', label: '' });
 
+const selectedUser = computed(() => users.value.find((u) => u.id === selectedUserId.value) || null);
+
 function openLabelModal(s: any) {
   labelModal.sessionId = s.id;
   labelModal.label = s.deviceLabel || '';
@@ -171,10 +176,14 @@ function openLabelModal(s: any) {
 }
 
 async function saveDeviceLabel() {
-  await adminHttp.patch(`/sessions/${labelModal.sessionId}/label`, { label: labelModal.label.trim() });
-  labelModal.open = false;
-  adminToast('设备备注已更新');
-  loadSessions();
+  try {
+    await adminHttp.patch(`/sessions/${labelModal.sessionId}/label`, { label: labelModal.label.trim() });
+    labelModal.open = false;
+    adminToast('设备备注已更新');
+    loadSessions();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '更新设备备注失败'), 'error');
+  }
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -188,8 +197,12 @@ function fmtTime(t: string) {
 }
 
 async function loadUsers() {
-  const { data } = await adminHttp.get('/users');
-  users.value = data.users || [];
+  try {
+    const { data } = await adminHttp.get('/users');
+    users.value = data.users || [];
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载账号筛选列表失败'), 'error');
+  }
 }
 
 async function loadSessions() {
@@ -199,6 +212,8 @@ async function loadSessions() {
       params: { userId: selectedUserId.value || undefined, q: q.value.trim() || undefined },
     });
     sessions.value = data.sessions || [];
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载在线设备列表失败'), 'error');
   } finally {
     loading.value = false;
   }
@@ -212,9 +227,13 @@ async function kickSession(s: any) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/sessions/${s.id}`);
-  adminToast('已强制下线该设备');
-  loadSessions();
+  try {
+    await adminHttp.delete(`/sessions/${s.id}`);
+    adminToast('已强制下线该设备');
+    loadSessions();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '强制下线失败'), 'error');
+  }
 }
 
 async function kickUserAll(u: any) {
@@ -225,26 +244,47 @@ async function kickUserAll(u: any) {
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.delete(`/users/${u.id}/sessions`);
-  adminToast(`已踢出 @${u.username} 全部设备`);
-  loadSessions();
+  try {
+    await adminHttp.delete(`/users/${u.id}/sessions`);
+    adminToast(`已踢出 @${u.username} 全部设备`);
+    loadSessions();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '批量下线失败'), 'error');
+  }
 }
 
 async function revokeAllSessions() {
+  const scoped = selectedUser.value;
   const ok = await adminConfirm({
-    title: '高危操作 · 全站紧急下线',
-    description: '确定强制退出全平台所有用户的全部登录设备吗？所有用户都需要重新登录。',
-    confirmText: '确认全站下线',
+    title: scoped ? `强制下线 @${scoped.username} 全部设备` : '高危操作 · 全站紧急下线',
+    description: scoped
+      ? `确定强制退出 ${scoped.studioName} (@${scoped.username}) 的全部在线设备吗？`
+      : '确定强制退出全平台所有用户的全部登录设备吗？所有用户都需要重新登录。',
+    confirmText: scoped ? '确认全部下线' : '确认全站下线',
     destructive: true,
   });
   if (!ok) return;
-  await adminHttp.post('/sessions/revoke-all');
-  adminToast('已执行全站紧急下线');
-  loadSessions();
+  try {
+    await adminHttp.post('/sessions/revoke-all', scoped ? { userId: scoped.id } : {});
+    adminToast(scoped ? `已下线 @${scoped.username} 全部设备` : '已执行全站紧急下线');
+    loadSessions();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '执行紧急下线失败'), 'error');
+  }
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && labelModal.open) labelModal.open = false;
 }
 
 onMounted(() => {
   loadUsers();
   loadSessions();
+  window.addEventListener('keydown', onKeydown);
+});
+
+onBeforeUnmount(() => {
+  if (timer) clearTimeout(timer);
+  window.removeEventListener('keydown', onKeydown);
 });
 </script>

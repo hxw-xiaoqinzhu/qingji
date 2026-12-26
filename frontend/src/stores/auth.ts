@@ -29,18 +29,17 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('ms_access_token');
     localStorage.removeItem('ms_refresh_token');
     localStorage.removeItem('ms_active_theme');
-  }
-
-  function syncCachedAvatar(avatarUrl?: string | null) {
-    if (avatarUrl) {
-      localStorage.setItem('ms_last_avatar', avatarUrl);
-    } else {
-      localStorage.setItem('ms_last_avatar', 'preset:ribbon');
+    localStorage.removeItem('ms_last_avatar');
+    localStorage.removeItem('ms_fb_session_id');
+    try {
+      const ui = useUiStore();
+      ui.resetOnLogout();
+    } catch {
+      // ignore if called outside active pinia
     }
   }
 
   function syncUserPrefs(u?: UserProfile | null) {
-    syncCachedAvatar(u?.avatarUrl);
     if (u) {
       const ui = useUiStore();
       ui.syncThemeFromUser(u.theme, u.snowEnabled);
@@ -57,8 +56,12 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = data.user;
       syncUserPrefs(data.user);
       currentSessionId.value = data.currentSessionId;
-    } catch {
-      clearAuth();
+    } catch (err: any) {
+      // Only clear auth on genuine 401/403; never log users out on offline / 502 cold starts!
+      const status = err?.response?.status;
+      if (status === 401 || status === 403) {
+        clearAuth();
+      }
     } finally {
       initialized.value = true;
     }

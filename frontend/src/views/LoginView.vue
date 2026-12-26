@@ -235,7 +235,7 @@
               <input
                 v-model="form.password"
                 :type="showPwd ? 'text' : 'password'"
-                autocomplete="current-password"
+                :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
                 :placeholder="mode === 'register' ? '请设置 6 位以上密码' : '请输入登录密码'"
                 class="login-clean-input pr-2"
               />
@@ -344,8 +344,12 @@ async function handleSubmit() {
         password: form.password,
       });
     }
-    const redirect = (route.query.redirect as string) || '/calendar';
-    router.replace(redirect);
+    const rawRedirect = typeof route.query.redirect === 'string' ? route.query.redirect : '';
+    const safeRedirect =
+      rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.startsWith('/login')
+        ? rawRedirect
+        : '/calendar';
+    router.replace(safeRedirect);
   } catch (err: any) {
     errorMsg.value = err?.response?.data?.error || '操作失败，请重试';
   } finally {

@@ -22,11 +22,13 @@ export function useAutoUpdate() {
   const pendingVersion = ref('');
 
   let lastCheckAt = 0;
+  let mountTimer: ReturnType<typeof setTimeout> | null = null;
   let periodicTimer: ReturnType<typeof setInterval> | null = null;
   let removeNavHook: (() => void) | null = null;
+  let removeErrorHook: (() => void) | null = null;
 
   function isUserBusyEditing(): boolean {
-    const path = window.location.pathname;
+    const path = router.currentRoute.value.path || window.location.pathname;
     if (path === '/orders/new' || path.endsWith('/edit') || path === '/login') {
       return true;
     }
@@ -34,9 +36,9 @@ export function useAutoUpdate() {
     if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) {
       return true;
     }
-    // Check if any Vant popup / dialog overlay is currently visible
-    const visibleOverlay = document.querySelector('.van-overlay');
-    if (visibleOverlay && getComputedStyle(visibleOverlay).display !== 'none') {
+    // Check ALL Vant popup/dialog overlays (ProfileView mounts multiple popups)
+    const overlays = Array.from(document.querySelectorAll('.van-overlay'));
+    if (overlays.some((el) => getComputedStyle(el).display !== 'none')) {
       return true;
     }
     return false;
@@ -54,6 +56,18 @@ export function useAutoUpdate() {
     }
   }
 
+  function resolveSafeSameOriginUrl(targetUrl?: string): URL {
+    const fallback = new URL(window.location.href);
+    if (!targetUrl) return fallback;
+    try {
+      const candidate = new URL(targetUrl, window.location.origin);
+      if (candidate.origin !== window.location.origin) return fallback;
+      return candidate;
+    } catch {
+      return fallback;
+    }
+  }
+
   function applyUpdateNow(targetUrl?: string) {
     const ver = pendingVersion.value || String(Date.now());
     if (pendingVersion.value) {
@@ -64,15 +78,11 @@ export function useAutoUpdate() {
       }
     }
     try {
-      const next = new URL(targetUrl || window.location.href, window.location.origin);
+      const next = resolveSafeSameOriginUrl(targetUrl);
       next.searchParams.set('_v', ver);
       window.location.replace(next.toString());
     } catch {
-      if (targetUrl) {
-        window.location.assign(targetUrl);
-      } else {
-        window.location.reload();
-      }
+      window.location.reload();
     }
   }
 
@@ -128,7 +138,8 @@ export function useAutoUpdate() {
       // ignore
     }
     if (targetUrl) {
-      window.location.assign(targetUrl);
+      const safe = resolveSafeSameOriginUrl(targetUrl);
+      window.location.assign(safe.toString());
     } else {
       window.location.reload();
     }
@@ -161,7 +172,7 @@ export function useAutoUpdate() {
     if (!import.meta.env.PROD) return;
 
     // Initial quiet check shortly after launch (catches stale iOS PWA cached HTML immediately)
-    setTimeout(() => {
+    mountTimer = setTimeout(() => {
       void checkForUpdate('mount');
     }, 900);
 
@@ -174,7 +185,7 @@ export function useAutoUpdate() {
       return true;
     });
 
-    router.onError((err, to) => {
+    removeErrorHook = router.onError((err, to) => {
       const msg = String((err as any)?.message || err || '');
       if (
         msg.includes('Failed to fetch dynamically imported module') ||
@@ -185,7 +196,7 @@ export function useAutoUpdate() {
       }
     });
 
-    window.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('focus', onFocus);
     window.addEventListener('vite:preloadError', onPreloadError);
@@ -196,9 +207,11 @@ export function useAutoUpdate() {
   });
 
   onBeforeUnmount(() => {
+    if (mountTimer) clearTimeout(mountTimer);
     if (removeNavHook) removeNavHook();
+    if (removeErrorHook) removeErrorHook();
     if (periodicTimer) clearInterval(periodicTimer);
-    window.removeEventListener('visibilitychange', onVisibilityChange);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('pageshow', onPageShow);
     window.removeEventListener('focus', onFocus);
     window.removeEventListener('vite:preloadError', onPreloadError);

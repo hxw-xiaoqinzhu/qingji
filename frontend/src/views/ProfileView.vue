@@ -1647,7 +1647,7 @@
                   borderColor: ui.userTheme === item.id ? item.activeBorderColor : item.cardBorderPreview,
                   boxShadow: ui.userTheme === item.id ? item.activeShadow : 'none',
                 }"
-                @click="selectTheme(item.id)"
+                @click="selectTheme(item.id, $event)"
               >
                 <!-- Subtle Sculpted Right-Side Palette Halo -->
                 <span
@@ -1728,7 +1728,7 @@
                     : 'border-[#F4CFAF]'
                 "
                 style="background: #FCE5BE"
-                @click="selectTheme('persimmon')"
+                @click="selectTheme('persimmon', $event)"
               >
                 <img
                   src="/themes/persimmon/theme-banner.jpg"
@@ -1769,7 +1769,7 @@
                     : 'border-[#E6A652]/70'
                 "
                 style="background: #B51216"
-                @click="selectTheme('cny')"
+                @click="selectTheme('cny', $event)"
               >
                 <img
                   src="/themes/cny/theme-banner.jpg"
@@ -1810,7 +1810,7 @@
                     : 'border-[#333C54]'
                 "
                 style="background: #171C28"
-                @click="selectTheme('christmas')"
+                @click="selectTheme('christmas', $event)"
               >
                 <img
                   src="/themes/christmas/theme-banner.jpg"
@@ -1983,8 +1983,8 @@ const timeGreeting = computed(() => {
 // Theme Switcher (Backend-persisted across devices)
 const showThemeSheet = ref(false);
 
-async function selectTheme(theme: AppThemeId) {
-  ui.setUserTheme(theme);
+async function selectTheme(theme: AppThemeId, evt?: MouseEvent) {
+  ui.setUserTheme(theme, evt);
   const cfg = THEME_MAP[theme] || THEME_MAP.light;
   try {
     await auth.updateProfile({ theme });

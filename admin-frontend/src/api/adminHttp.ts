@@ -16,6 +16,8 @@ adminHttp.interceptors.request.use((config) => {
   return config;
 });
 
+let redirectingToLogin = false;
+
 adminHttp.interceptors.response.use(
   (res) => res,
   (error) => {
@@ -25,12 +27,18 @@ adminHttp.interceptors.response.use(
 
     if (status === 401 && !url.includes('/login')) {
       localStorage.removeItem(ADMIN_TOKEN_KEY);
-      if (!window.location.pathname.startsWith('/admin/login')) {
-        window.location.href = '/admin/login';
+      if (!redirectingToLogin && !window.location.pathname.startsWith('/admin/login')) {
+        redirectingToLogin = true;
+        const currentPath = window.location.pathname.replace(/^\/admin/, '') + window.location.search;
+        const redirect = currentPath && currentPath.startsWith('/') && !currentPath.startsWith('/login')
+          ? `?redirect=${encodeURIComponent(currentPath)}`
+          : '';
+        window.location.replace(`/admin/login${redirect}`);
       }
     } else if (status === 403 && code === 'MUST_CHANGE_PASSWORD') {
-      if (!window.location.pathname.startsWith('/admin/login')) {
-        window.location.href = '/admin/login?forceChange=1';
+      if (!redirectingToLogin && !window.location.pathname.startsWith('/admin/login')) {
+        redirectingToLogin = true;
+        window.location.replace('/admin/login?forceChange=1');
       }
     }
     return Promise.reject(error);

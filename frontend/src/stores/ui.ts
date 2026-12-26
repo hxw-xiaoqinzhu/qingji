@@ -111,6 +111,10 @@ export const useUiStore = defineStore('ui', () => {
     if (meta) {
       meta.setAttribute('content', cfg.pageBg);
     }
+    const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (statusBarMeta) {
+      statusBarMeta.setAttribute('content', cfg.isDarkSurface || theme === 'cny' ? 'black-translucent' : 'default');
+    }
   }
 
   watch(
@@ -137,8 +141,56 @@ export const useUiStore = defineStore('ui', () => {
     siteForceTheme.value = Boolean(forceTheme);
   }
 
-  function setUserTheme(theme: AppThemeId) {
-    userTheme.value = normalizeAppTheme(theme);
+  function setUserTheme(theme: AppThemeId, evt?: MouseEvent) {
+    const normalized = normalizeAppTheme(theme);
+    if (userTheme.value === normalized) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const startVT = (document as any).startViewTransition as undefined | ((cb: () => void) => { ready: Promise<void> });
+
+    if (startVT && !reduced) {
+      const x = evt ? evt.clientX : window.innerWidth / 2;
+      const y = evt ? evt.clientY : window.innerHeight * 0.65;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      try {
+        const vt = startVT.call(document, () => {
+          userTheme.value = normalized;
+          applyThemeToDocument(activeTheme.value);
+        });
+        vt.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${Math.ceil(endRadius)}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 420,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          })
+          .catch(() => {});
+        return;
+      } catch {
+        // fallback below
+      }
+    }
+    triggerSmoothThemeTransition();
+    userTheme.value = normalized;
+  }
+
+  function resetOnLogout() {
+    privacyMode.value = false;
+    selectedCalendarDate.value = dayjs().format('YYYY-MM-DD');
+    userTheme.value = 'light';
+    snowEnabled.value = true;
+    loginThemeLocked.value = true;
   }
 
   function setSnowEnabled(val: boolean) {
@@ -151,7 +203,8 @@ export const useUiStore = defineStore('ui', () => {
 
   function formatMoney(amount: number | string | undefined | null, prefix = '¥'): string {
     if (privacyMode.value) return `${prefix}****`;
-    const num = Number(amount || 0);
+    const parsed = Number(amount ?? 0);
+    const num = Number.isFinite(parsed) ? parsed : 0;
     return `${prefix}${num.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
   }
 
@@ -182,6 +235,7 @@ export const useUiStore = defineStore('ui', () => {
     syncThemeFromUser,
     syncSiteThemeConfig,
     setUserTheme,
+    resetOnLogout,
     setSnowEnabled,
     togglePrivacy,
     formatMoney,

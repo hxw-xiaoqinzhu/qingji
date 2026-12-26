@@ -186,9 +186,12 @@ const posterDays = computed(() => {
 
   for (const o of props.orders) {
     if (o.status === 'CANCELLED') continue;
-    let cur = dayjs(o.serviceDate);
-    const end = o.endDate ? dayjs(o.endDate) : cur;
-    while (!cur.isAfter(end)) {
+    const start = dayjs(o.serviceDate);
+    if (!start.isValid()) continue;
+    const rawEnd = o.endDate ? dayjs(o.endDate) : start;
+    const end = rawEnd.isValid() && !rawEnd.isBefore(start) ? rawEnd : start;
+    let cur = start;
+    for (let guard = 0; guard <= 120 && !cur.isAfter(end); guard++) {
       busySet.add(cur.format('YYYY-MM-DD'));
       cur = cur.add(1, 'day');
     }
@@ -219,7 +222,9 @@ async function generatePoster() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `${props.studioName}-${props.year}年${props.month}月档期.png`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     showToast('高清档期海报已生成');
   } catch {
     showToast('生成失败，请重试');

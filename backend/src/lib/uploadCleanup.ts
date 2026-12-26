@@ -9,8 +9,9 @@ function extractUploadFilename(url: string): string | null {
 /**
  * Safely deletes UploadedFile rows for the given URLs ONLY if no remaining
  * Order.referenceImages or User.avatarUrl still references them.
+ * When ownerUserId is provided (all normal user endpoints), strictly scopes deletion to that user to prevent cross-tenant IDOR.
  */
-export async function cleanupOrphanUploadedFiles(candidateUrls: string[]): Promise<number> {
+export async function cleanupOrphanUploadedFiles(candidateUrls: string[], ownerUserId?: string): Promise<number> {
   const filenames = Array.from(
     new Set(candidateUrls.map(extractUploadFilename).filter((f): f is string => Boolean(f)))
   );
@@ -18,8 +19,14 @@ export async function cleanupOrphanUploadedFiles(candidateUrls: string[]): Promi
 
   try {
     const [users, orders] = await Promise.all([
-      prisma.user.findMany({ where: { avatarUrl: { not: null } }, select: { avatarUrl: true } }),
-      prisma.order.findMany({ select: { referenceImages: true } }),
+      prisma.user.findMany({
+        where: { avatarUrl: { not: null }, ...(ownerUserId ? { id: ownerUserId } : {}) },
+        select: { avatarUrl: true },
+      }),
+      prisma.order.findMany({
+        where: ownerUserId ? { userId: ownerUserId } : undefined,
+        select: { referenceImages: true },
+      }),
     ]);
 
     const stillReferenced = new Set<string>();
@@ -46,7 +53,10 @@ export async function cleanupOrphanUploadedFiles(candidateUrls: string[]): Promi
     if (toDelete.length === 0) return 0;
 
     const res = await prisma.uploadedFile.deleteMany({
-      where: { filename: { in: toDelete } },
+      where: {
+        filename: { in: toDelete },
+        ...(ownerUserId ? { userId: ownerUserId } : {}),
+      },
     });
     return res.count;
   } catch (err) {

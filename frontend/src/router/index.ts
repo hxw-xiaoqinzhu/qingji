@@ -68,6 +68,10 @@ const router = createRouter({
       name: 'ClientDetail',
       component: () => import('@/views/ClientDetailView.vue'),
     },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/calendar',
+    },
   ],
   scrollBehavior() {
     return { top: 0 };

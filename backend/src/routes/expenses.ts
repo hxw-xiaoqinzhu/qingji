@@ -124,11 +124,13 @@ router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) =>
 
     const user = await prisma.user.findUnique({
       where: { shortcutToken: token },
-      select: { id: true },
+      select: { id: true, disabled: true },
     });
-    if (!user) {
-      const msg = '❌ 快捷指令密钥无效，请在「晴记 → 工作室」重新复制';
-      res.status(401).json({ ok: false, error: msg, message: msg });
+    if (!user || user.disabled) {
+      const msg = user?.disabled
+        ? '❌ 该账号已被管理员禁用，请联系管理员'
+        : '❌ 快捷指令密钥无效，请在「晴记 → 工作室」重新复制';
+      res.status(user?.disabled ? 403 : 401).json({ ok: false, error: msg, message: msg });
       return;
     }
 
@@ -163,11 +165,12 @@ router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) =>
       ? rawCategory
       : inferCategory(`${note} ${rawText}`);
 
-    const incurredAt = req.body?.incurredAt
+    const parsedShortcutDate = req.body?.incurredAt
       ? /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.incurredAt))
-        ? dayjs(`${req.body.incurredAt}T12:00:00`).toDate()
-        : dayjs(req.body.incurredAt).toDate()
-      : new Date();
+        ? dayjs(`${req.body.incurredAt}T12:00:00`)
+        : dayjs(req.body.incurredAt)
+      : dayjs();
+    const incurredAt = parsedShortcutDate.isValid() ? parsedShortcutDate.toDate() : new Date();
 
     // 60-second deduplication guard (prevents accidental double back-tap duplicate entries)
     const recentDup = await prisma.expense.findFirst({
@@ -217,11 +220,19 @@ router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) =>
 router.use(requireAuth);
 
 router.get('/', async (req: AuthRequest, res: Response) => {
-  const expenses = await prisma.expense.findMany({
-    where: { userId: req.user!.userId },
-    orderBy: { incurredAt: 'desc' },
-  });
-  res.json({ expenses });
+  try {
+    const expenses = await prisma.expense.findMany({
+      where: {
+        userId: req.user!.userId,
+        OR: [{ orderId: null }, { order: { deletedAt: null } }],
+      },
+      orderBy: { incurredAt: 'desc' },
+    });
+    res.json({ expenses });
+  } catch (err) {
+    console.error('List expenses error:', err);
+    res.status(500).json({ error: '获取支出记录失败' });
+  }
 });
 
 router.post('/', async (req: AuthRequest, res: Response) => {
@@ -233,11 +244,11 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    // Prevent cross-tenant IDOR: verify linked order belongs to the authenticated user
+    // Prevent cross-tenant IDOR & soft-deleted order links
     let verifiedOrderId: string | null = null;
     if (orderId) {
       const ownOrder = await prisma.order.findFirst({
-        where: { id: String(orderId), userId: req.user!.userId },
+        where: { id: String(orderId), userId: req.user!.userId, deletedAt: null },
         select: { id: true },
       });
       if (!ownOrder) {
@@ -247,17 +258,23 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       verifiedOrderId = ownOrder.id;
     }
 
+    const parsedDate = incurredAt
+      ? /^\d{4}-\d{2}-\d{2}$/.test(String(incurredAt))
+        ? dayjs(`${incurredAt}T12:00:00`)
+        : dayjs(incurredAt)
+      : dayjs();
+    if (!parsedDate.isValid()) {
+      res.status(400).json({ error: '支出日期格式无效' });
+      return;
+    }
+
     const expense = await prisma.expense.create({
       data: {
         userId: req.user!.userId,
         orderId: verifiedOrderId,
         category: String(category).trim().slice(0, 40),
-        amount: numAmount,
-        incurredAt: incurredAt
-          ? /^\d{4}-\d{2}-\d{2}$/.test(String(incurredAt))
-            ? dayjs(`${incurredAt}T12:00:00`).toDate()
-            : dayjs(incurredAt).toDate()
-          : new Date(),
+        amount: Number(numAmount.toFixed(2)),
+        incurredAt: parsedDate.toDate(),
         note: String(note || '').trim().slice(0, 500),
       },
     });
@@ -268,10 +285,15 @@ router.post('/', async (req: AuthRequest, res: Response) => {
 });
 
 router.delete('/:id', async (req: AuthRequest, res: Response) => {
-  await prisma.expense.deleteMany({
-    where: { id: String(req.params.id), userId: req.user!.userId },
-  });
-  res.json({ success: true });
+  try {
+    await prisma.expense.deleteMany({
+      where: { id: String(req.params.id), userId: req.user!.userId },
+    });
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete expense error:', err);
+    res.status(500).json({ error: '删除支出记录失败' });
+  }
 });
 
 export default router;

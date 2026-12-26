@@ -2,14 +2,15 @@ import { Router, Response } from 'express';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
+import { sanitizeCsvCell } from '../lib/securityUtils';
 
 const router = Router();
 router.use(requireAuth);
 
 router.get('/overview', async (req: AuthRequest, res: Response) => {
   try {
-    const year = Number(req.query.year) || dayjs().year();
-    const month = Number(req.query.month) || dayjs().month() + 1;
+    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || dayjs().year())));
+    const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || dayjs().month() + 1)));
     const rawMode = String(req.query.mode || 'service_date');
     const mode = rawMode === 'all' ? 'all' : rawMode === 'cash_date' ? 'cash_date' : 'service_date';
 
@@ -57,23 +58,25 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
       }),
     ]);
 
-    const expenseTotal = periodExpenses.reduce((s, e) => s + e.amount, 0);
-    const assistantAndCommission = periodOrders.reduce(
-      (s, o) => s + (o.assistantFee || 0) + (o.channelCommission || 0),
-      0
+    const expenseTotal = Number(periodExpenses.reduce((s, e) => s + e.amount, 0).toFixed(2));
+    // Only accrue unpaid assistant fees here — paid assistant fees already created an Expense row in expenseTotal!
+    const assistantAndCommission = Number(
+      periodOrders
+        .reduce((s, o) => s + (o.assistantPaid ? 0 : o.assistantFee || 0) + (o.channelCommission || 0), 0)
+        .toFixed(2)
     );
 
     // Objective order totals for the selected month or year
-    const grossOrderRevenue = periodOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
-    const receivedAmount = periodOrders.reduce((s, o) => s + (o.depositPaid || 0), 0);
-    const pendingBalance = periodOrders.reduce((s, o) => s + (o.balanceDue || 0), 0);
+    const grossOrderRevenue = Number(periodOrders.reduce((s, o) => s + (o.totalAmount || 0), 0).toFixed(2));
+    const receivedAmount = Number(periodOrders.reduce((s, o) => s + (o.depositPaid || 0), 0).toFixed(2));
+    const pendingBalance = Number(periodOrders.reduce((s, o) => s + (o.balanceDue || 0), 0).toFixed(2));
 
     // Primary headline metric:
     // - 'all' (全年全部) & 'service_date' (月总营收): Gross contract revenue (sum of totalAmount)
     // - 'cash_date' (月实际收款): Actual received amount (sum of depositPaid)
     const totalRevenue = mode === 'cash_date' ? receivedAmount : grossOrderRevenue;
 
-    const netProfit = Math.max(0, receivedAmount - expenseTotal - assistantAndCommission);
+    const netProfit = Number((receivedAmount - expenseTotal - assistantAndCommission).toFixed(2));
     const monthlyTarget = user?.monthlyTarget || 20000;
 
     // Trend:
@@ -214,8 +217,8 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
 
 router.get('/export', async (req: AuthRequest, res: Response) => {
   try {
-    const year = Number(req.query.year) || dayjs().year();
-    const month = Number(req.query.month) || dayjs().month() + 1;
+    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || dayjs().year())));
+    const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || dayjs().month() + 1)));
     const isYearScope = req.query.mode === 'all';
     const targetMonth = dayjs(`${year}-${String(month).padStart(2, '0')}-01`);
     const targetYear = dayjs(`${year}-01-01`);
@@ -243,23 +246,21 @@ router.get('/export', async (req: AuthRequest, res: Response) => {
       }),
     ]);
 
-    const escapeCsv = (val: any) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-
     const lines: string[] = [
-      ['类型', '日期', '客户/项目', '妆型/分类', '状态', '总金额', '已收金额', '待收尾款', '备注'].map(escapeCsv).join(','),
+      ['类型', '日期', '客户/项目', '妆型/分类', '状态', '总金额', '已收金额', '待收尾款', '备注'].map(sanitizeCsvCell).join(','),
     ];
 
     for (const o of orders) {
       lines.push(
         ['订单', o.serviceDate, o.clientName, o.serviceType, o.status, o.totalAmount, o.depositPaid, o.balanceDue, o.notes]
-          .map(escapeCsv)
+          .map(sanitizeCsvCell)
           .join(',')
       );
     }
     for (const e of expenses) {
       lines.push(
         ['支出', dayjs(e.incurredAt).format('YYYY-MM-DD'), e.category, '支出', '-', -e.amount, -e.amount, 0, e.note]
-          .map(escapeCsv)
+          .map(sanitizeCsvCell)
           .join(',')
       );
     }
@@ -277,7 +278,7 @@ router.get('/export', async (req: AuthRequest, res: Response) => {
 // Annual Makeup Artist Recap Poster Data (Recycle-bin excluded)
 router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
   try {
-    const year = Number(req.query.year) || dayjs().year();
+    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || dayjs().year())));
     const startStr = `${year}-01-01`;
     const endStr = `${year}-12-31`;
     const startDate = dayjs(startStr).startOf('year').toDate();
@@ -307,14 +308,15 @@ router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
     ]);
 
     const totalOrders = orders.length;
-    const totalRevenue = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
-    const receivedAmount = orders.reduce((s, o) => s + (o.depositPaid || 0), 0);
-    const expenseTotal = expenses.reduce((s, e) => s + (e.amount || 0), 0);
-    const assistantAndCommission = orders.reduce(
-      (s, o) => s + (o.assistantFee || 0) + (o.channelCommission || 0),
-      0
+    const totalRevenue = Number(orders.reduce((s, o) => s + (o.totalAmount || 0), 0).toFixed(2));
+    const receivedAmount = Number(orders.reduce((s, o) => s + (o.depositPaid || 0), 0).toFixed(2));
+    const expenseTotal = Number(expenses.reduce((s, e) => s + (e.amount || 0), 0).toFixed(2));
+    const assistantAndCommission = Number(
+      orders
+        .reduce((s, o) => s + (o.assistantPaid ? 0 : o.assistantFee || 0) + (o.channelCommission || 0), 0)
+        .toFixed(2)
     );
-    const netProfit = Math.max(0, receivedAmount - expenseTotal - assistantAndCommission);
+    const netProfit = Number((receivedAmount - expenseTotal - assistantAndCommission).toFixed(2));
 
     const clientSet = new Set<string>();
     const daySet = new Set<string>();

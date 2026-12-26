@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
+import { isValidYmd, safeClientIp } from '../lib/securityUtils';
 
 const router = Router();
 
@@ -26,10 +27,10 @@ router.get('/schedule/:shareToken', publicLimiter, async (req: Request, res: Res
   try {
     const user = await prisma.user.findUnique({
       where: { shareToken: String(req.params.shareToken) },
-      select: { id: true, studioName: true, allowBookingInquiry: true },
+      select: { id: true, studioName: true, disabled: true, allowBookingInquiry: true },
     });
 
-    if (!user) {
+    if (!user || user.disabled) {
       res.status(404).json({ error: '档期链接不存在或已失效' });
       return;
     }
@@ -69,12 +70,18 @@ router.get('/schedule/:shareToken', publicLimiter, async (req: Request, res: Res
       }),
     ]);
 
+    const monthStart = target.startOf('month');
+    const monthEnd = target.endOf('month');
     const busySet = new Set<string>();
     for (const o of orders) {
       const start = dayjs(o.serviceDate);
-      const end = o.endDate ? dayjs(o.endDate) : start;
-      let cur = start;
-      while (!cur.isAfter(end)) {
+      if (!start.isValid()) continue;
+      const rawEnd = o.endDate ? dayjs(o.endDate) : start;
+      const end = rawEnd.isValid() && !rawEnd.isBefore(start) ? rawEnd : start;
+      const clampedStart = start.isBefore(monthStart) ? monthStart : start;
+      const clampedEnd = end.isAfter(monthEnd) ? monthEnd : end;
+      let cur = clampedStart;
+      for (let guard = 0; guard <= daysInMonth && !cur.isAfter(clampedEnd); guard++) {
         busySet.add(cur.format('YYYY-MM-DD'));
         cur = cur.add(1, 'day');
       }
@@ -141,12 +148,12 @@ router.post('/schedule/:shareToken/inquiries', inquiryLimiter, async (req: Reque
       res.status(400).json({ error: '请至少填写手机号或微信号以便化妆师联系您' });
       return;
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) {
+    if (!isValidYmd(serviceDate)) {
       res.status(400).json({ error: '请选择有效的预约日期' });
       return;
     }
 
-    const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '';
+    const ip = safeClientIp(req);
     const inquiry = await prisma.bookingInquiry.create({
       data: {
         userId: user.id,
@@ -181,10 +188,10 @@ router.get('/calendar/:tokenWithExt', publicLimiter, async (req: Request, res: R
     }
     const user = await prisma.user.findUnique({
       where: { calendarToken },
-      select: { id: true, studioName: true },
+      select: { id: true, studioName: true, disabled: true },
     });
 
-    if (!user) {
+    if (!user || user.disabled) {
       res.status(404).send('Not Found');
       return;
     }
@@ -206,6 +213,9 @@ router.get('/calendar/:tokenWithExt', publicLimiter, async (req: Request, res: R
 
     const escapeIcs = (s: string) =>
       String(s || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
         .replace(/\\/g, '\\\\')
         .replace(/;/g, '\\;')
         .replace(/,/g, '\\,')
@@ -221,11 +231,16 @@ router.get('/calendar/:tokenWithExt', publicLimiter, async (req: Request, res: R
       'METHOD:PUBLISH',
     ];
 
+    const toUtcStamp = (dt: Date) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const safeHm = (t?: string | null, fallback = '0600') =>
+      t && /^\d{2}:\d{2}$/.test(t) ? t.replace(':', '') : fallback;
+
     for (const o of orders) {
-      const dtStart = `${o.serviceDate.replace(/-/g, '')}T${o.startTime.replace(':', '')}00`;
-      const endDateStr = (o.endDate || o.serviceDate).replace(/-/g, '');
-      const dtEnd = `${endDateStr}T${o.endTime.replace(':', '')}00`;
-      const dtStamp = dayjs(o.updatedAt).format('YYYYMMDDTHHmmss') + 'Z';
+      if (!isValidYmd(o.serviceDate)) continue;
+      const dtStart = `${o.serviceDate.replace(/-/g, '')}T${safeHm(o.startTime, '0600')}00`;
+      const endYmd = o.endDate && isValidYmd(o.endDate) ? o.endDate : o.serviceDate;
+      const dtEnd = `${endYmd.replace(/-/g, '')}T${safeHm(o.endTime, '1400')}00`;
+      const dtStamp = toUtcStamp(o.updatedAt);
 
       lines.push(
         'BEGIN:VEVENT',
@@ -235,7 +250,7 @@ router.get('/calendar/:tokenWithExt', publicLimiter, async (req: Request, res: R
         `DTEND;TZID=Asia/Shanghai:${dtEnd}`,
         `SUMMARY:${escapeIcs(`${o.clientName} · ${o.serviceType}`)}`,
         `LOCATION:${escapeIcs(o.location || '待定地点')}`,
-        `DESCRIPTION:${escapeIcs(`状态: ${o.status}\\n备注: ${o.notes || '无'}`)}`,
+        `DESCRIPTION:${escapeIcs(`状态: ${o.status}\n备注: ${o.notes || '无'}`)}`,
         'END:VEVENT'
       );
     }
@@ -243,8 +258,9 @@ router.get('/calendar/:tokenWithExt', publicLimiter, async (req: Request, res: R
     // Include personal reminders / birthdays / anniversaries with native iOS VALARM alerts
     const typeEmoji = (t: string) => (t === 'BIRTHDAY' ? '🎂 ' : t === 'ANNIVERSARY' ? '💝 ' : '🔔 ');
     for (const r of reminders) {
+      if (!isValidYmd(r.solarDate)) continue;
       const ymd = r.solarDate.replace(/-/g, '');
-      const dtStamp = dayjs(r.updatedAt).format('YYYYMMDDTHHmmss') + 'Z';
+      const dtStamp = toUtcStamp(r.updatedAt);
       const timeStr = r.remindTime && /^\d{2}:\d{2}$/.test(r.remindTime) ? r.remindTime.replace(':', '') + '00' : '090000';
       const dtStart = `${ymd}T${timeStr}`;
       const endHour = String(Math.min(23, Number(timeStr.slice(0, 2)) + 1)).padStart(2, '0');

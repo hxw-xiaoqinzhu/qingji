@@ -17,6 +17,7 @@ import {
 import { APP_THEME_IDS, getSystemConfig, isValidAppTheme, normalizeAppTheme, updateSystemConfig } from '../lib/systemConfig';
 import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
 import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
+import { isValidTimeHm, sanitizeCsvCell, validateOrderDates } from '../lib/securityUtils';
 
 const router = Router();
 
@@ -27,6 +28,14 @@ const adminLoginLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: '超管登录尝试过于频繁，请 15 分钟后再试' },
+});
+
+const adminPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '密码修改操作过于频繁，请 15 分钟后再试' },
 });
 
 // Per-account brute-force lockout (5 consecutive wrong passwords -> 30 min lock)
@@ -61,9 +70,7 @@ function clearAdminFailed(key: string) {
 }
 
 function csvCell(v: unknown): string {
-  const raw = String(v ?? '');
-  const safe = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replace(/"/g, '""')}"`;
+  return sanitizeCsvCell(v);
 }
 
 function dedupeSessionsByDevice<T extends { userId: string; deviceId?: string | null; ip: string; lastActiveAt: Date }>(
@@ -173,25 +180,30 @@ router.post('/login', adminLoginLimiter, async (req: Request, res: Response) => 
 });
 
 router.get('/me', requireAdminAuth({ allowPwdChangeOnly: true }), async (req: AdminRequest, res: Response) => {
-  const admin = await prisma.adminAccount.findUnique({
-    where: { id: req.admin!.adminId },
-    select: {
-      id: true,
-      username: true,
-      mustChangePassword: true,
-      lastLoginAt: true,
-      lastLoginIp: true,
-      createdAt: true,
-    },
-  });
-  if (!admin) {
-    res.status(401).json({ error: '管理员账号不存在' });
-    return;
+  try {
+    const admin = await prisma.adminAccount.findUnique({
+      where: { id: req.admin!.adminId },
+      select: {
+        id: true,
+        username: true,
+        mustChangePassword: true,
+        lastLoginAt: true,
+        lastLoginIp: true,
+        createdAt: true,
+      },
+    });
+    if (!admin) {
+      res.status(401).json({ error: '管理员账号不存在' });
+      return;
+    }
+    res.json({ admin });
+  } catch (err) {
+    console.error('Admin me error:', err);
+    res.status(500).json({ error: '获取管理员状态失败' });
   }
-  res.json({ admin });
 });
 
-router.post('/change-password', requireAdminAuth({ allowPwdChangeOnly: true }), async (req: AdminRequest, res: Response) => {
+router.post('/change-password', adminPasswordLimiter, requireAdminAuth({ allowPwdChangeOnly: true }), async (req: AdminRequest, res: Response) => {
   try {
     const oldPassword = String(req.body?.oldPassword || '');
     const newPassword = String(req.body?.newPassword || '');
@@ -256,17 +268,31 @@ router.post('/change-password', requireAdminAuth({ allowPwdChangeOnly: true }), 
 });
 
 router.post('/logout', requireAdminAuth({ allowPwdChangeOnly: true }), async (req: AdminRequest, res: Response) => {
-  await logAdminAudit(req.admin!.adminId, 'ADMIN_LOGOUT', 'AdminAccount', req.admin!.adminId, '退出超管后台', req);
-  res.json({ success: true });
+  try {
+    await prisma.adminAccount.update({
+      where: { id: req.admin!.adminId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+    await logAdminAudit(req.admin!.adminId, 'ADMIN_LOGOUT', 'AdminAccount', req.admin!.adminId, '退出超管后台并作废当前会话令牌', req);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin logout error:', err);
+    res.status(500).json({ error: '退出后台失败' });
+  }
 });
 
 // Public admin appearance bootstrap (safe non-sensitive theme preference for login screen)
 router.get('/appearance', async (_req: Request, res: Response) => {
-  const cfg = await getSystemConfig();
-  res.json({
-    adminTheme: cfg.adminTheme,
-    adminSnowEnabled: cfg.adminSnowEnabled,
-  });
+  try {
+    const cfg = await getSystemConfig();
+    res.json({
+      adminTheme: cfg.adminTheme,
+      adminSnowEnabled: cfg.adminSnowEnabled,
+    });
+  } catch (err) {
+    console.error('Admin appearance error:', err);
+    res.status(500).json({ error: '读取外观配置失败' });
+  }
 });
 
 // ============================================================
@@ -1113,19 +1139,24 @@ router.delete('/users/:id/sessions', async (req: AdminRequest, res: Response) =>
 
 router.post('/sessions/revoke-all', async (req: AdminRequest, res: Response) => {
   try {
-    const del = await prisma.userSession.deleteMany({});
+    const targetUserId = typeof req.body?.userId === 'string' ? req.body.userId.trim() : '';
+    const del = await prisma.userSession.deleteMany({
+      where: targetUserId ? { userId: targetUserId } : {},
+    });
     await logAdminAudit(
       req.admin!.adminId,
-      'SESSION_REVOKE_ALL',
-      'UserSession',
-      '*',
-      `执行全局紧急下线，清除全部 ${del.count} 个用户登录会话`,
+      targetUserId ? 'USER_KICK_ALL_SESSIONS' : 'SESSION_REVOKE_ALL',
+      targetUserId ? 'User' : 'UserSession',
+      targetUserId || '*',
+      targetUserId
+        ? `批量下线指定账号的全部 ${del.count} 个登录会话`
+        : `执行全局紧急下线，清除全部 ${del.count} 个用户登录会话`,
       req
     );
     res.json({ success: true, count: del.count });
   } catch (err) {
     console.error('Admin revoke all sessions error:', err);
-    res.status(500).json({ error: '全局下线失败' });
+    res.status(500).json({ error: '批量下线失败' });
   }
 });
 
@@ -1138,39 +1169,51 @@ router.get('/orders', async (req: AdminRequest, res: Response) => {
     const userId = String(req.query.userId || '').trim();
     const status = String(req.query.status || '').trim();
     const includeDeleted = req.query.includeDeleted === 'true';
-    const q = String(req.query.q || '').trim().toLowerCase();
+    const q = String(req.query.q || '').trim();
     const limit = Math.min(500, Math.max(10, Number(req.query.limit) || 200));
 
-    const orders = await prisma.order.findMany({
-      where: {
-        ...(userId ? { userId } : {}),
-        ...(status && status !== 'ALL' ? { status } : {}),
-        ...(includeDeleted ? {} : { deletedAt: null }),
-      },
-      orderBy: [{ serviceDate: 'desc' }, { createdAt: 'desc' }],
-      take: limit,
-      include: {
-        user: { select: { id: true, username: true, studioName: true } },
-        _count: { select: { payments: true, extraItems: true } },
-      },
-    });
+    const whereClause: any = {
+      ...(userId ? { userId } : {}),
+      ...(status && status !== 'ALL' ? { status } : {}),
+      ...(includeDeleted ? {} : { deletedAt: null }),
+      ...(q
+        ? {
+            OR: [
+              { title: { contains: q, mode: 'insensitive' } },
+              { clientName: { contains: q, mode: 'insensitive' } },
+              { clientPhone: { contains: q, mode: 'insensitive' } },
+              { location: { contains: q, mode: 'insensitive' } },
+              { user: { username: { contains: q, mode: 'insensitive' } } },
+              { user: { studioName: { contains: q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    };
 
-    const filtered = q
-      ? orders.filter((o) => {
-          const hay = `${o.title} ${o.clientName} ${o.clientPhone || ''} ${o.location} ${o.user.username} ${o.user.studioName}`.toLowerCase();
-          return hay.includes(q);
-        })
-      : orders;
+    const [orders, totalMatched] = await Promise.all([
+      prisma.order.findMany({
+        where: whereClause,
+        orderBy: [{ serviceDate: 'desc' }, { createdAt: 'desc' }],
+        take: limit,
+        include: {
+          user: { select: { id: true, username: true, studioName: true } },
+          _count: { select: { payments: true, extraItems: true } },
+        },
+      }),
+      prisma.order.count({ where: whereClause }),
+    ]);
 
-    const valid = filtered.filter((o) => !o.deletedAt && o.status !== 'CANCELLED');
+    const valid = orders.filter((o) => !o.deletedAt && o.status !== 'CANCELLED');
     const summary = {
-      count: filtered.length,
+      count: orders.length,
+      totalMatched,
+      truncated: totalMatched > orders.length,
       totalAmount: Number(valid.reduce((s, o) => s + o.totalAmount, 0).toFixed(2)),
       depositPaid: Number(valid.reduce((s, o) => s + o.depositPaid, 0).toFixed(2)),
       balanceDue: Number(valid.reduce((s, o) => s + Math.max(0, o.balanceDue), 0).toFixed(2)),
     };
 
-    res.json({ orders: filtered, summary });
+    res.json({ orders, summary });
   } catch (err) {
     console.error('Admin global orders error:', err);
     res.status(500).json({ error: '获取全局订单失败' });
@@ -1181,31 +1224,48 @@ router.get('/expenses', async (req: AdminRequest, res: Response) => {
   try {
     const userId = String(req.query.userId || '').trim();
     const category = String(req.query.category || '').trim();
-    const q = String(req.query.q || '').trim().toLowerCase();
+    const q = String(req.query.q || '').trim();
     const limit = Math.min(500, Math.max(10, Number(req.query.limit) || 200));
 
-    const expenses = await prisma.expense.findMany({
-      where: {
-        ...(userId ? { userId } : {}),
-        ...(category && category !== 'ALL' ? { category } : {}),
-      },
-      orderBy: { incurredAt: 'desc' },
-      take: limit,
-      include: {
-        user: { select: { id: true, username: true, studioName: true } },
-        order: { select: { id: true, title: true, clientName: true } },
-      },
+    const whereClause: any = {
+      ...(userId ? { userId } : {}),
+      ...(category && category !== 'ALL' ? { category } : {}),
+      AND: [
+        { OR: [{ orderId: null }, { order: { deletedAt: null } }] },
+        ...(q
+          ? [
+              {
+                OR: [
+                  { category: { contains: q, mode: 'insensitive' } },
+                  { note: { contains: q, mode: 'insensitive' } },
+                  { user: { username: { contains: q, mode: 'insensitive' } } },
+                  { user: { studioName: { contains: q, mode: 'insensitive' } } },
+                  { order: { title: { contains: q, mode: 'insensitive' } } },
+                ],
+              },
+            ]
+          : []),
+      ],
+    };
+
+    const [expenses, totalMatched] = await Promise.all([
+      prisma.expense.findMany({
+        where: whereClause,
+        orderBy: { incurredAt: 'desc' },
+        take: limit,
+        include: {
+          user: { select: { id: true, username: true, studioName: true } },
+          order: { select: { id: true, title: true, clientName: true } },
+        },
+      }),
+      prisma.expense.count({ where: whereClause }),
+    ]);
+
+    const totalAmount = Number(expenses.reduce((s, e) => s + e.amount, 0).toFixed(2));
+    res.json({
+      expenses,
+      summary: { count: expenses.length, totalMatched, truncated: totalMatched > expenses.length, totalAmount },
     });
-
-    const filtered = q
-      ? expenses.filter((e) => {
-          const hay = `${e.category} ${e.note} ${e.user.username} ${e.user.studioName} ${e.order?.title || ''}`.toLowerCase();
-          return hay.includes(q);
-        })
-      : expenses;
-
-    const totalAmount = Number(filtered.reduce((s, e) => s + e.amount, 0).toFixed(2));
-    res.json({ expenses: filtered, summary: { count: filtered.length, totalAmount } });
   } catch (err) {
     console.error('Admin global expenses error:', err);
     res.status(500).json({ error: '获取全局开支失败' });
@@ -1216,10 +1276,29 @@ router.get('/export', async (req: AdminRequest, res: Response) => {
   try {
     const type = String(req.query.type || 'orders');
     const userId = String(req.query.userId || '').trim();
+    const status = String(req.query.status || '').trim();
+    const q = String(req.query.q || '').trim();
 
     if (type === 'expenses') {
       const expenses = await prisma.expense.findMany({
-        where: userId ? { userId } : undefined,
+        where: {
+          ...(userId ? { userId } : {}),
+          AND: [
+            { OR: [{ orderId: null }, { order: { deletedAt: null } }] },
+            ...(q
+              ? [
+                  {
+                    OR: [
+                      { category: { contains: q, mode: 'insensitive' as const } },
+                      { note: { contains: q, mode: 'insensitive' as const } },
+                      { user: { username: { contains: q, mode: 'insensitive' as const } } },
+                      { user: { studioName: { contains: q, mode: 'insensitive' as const } } },
+                    ],
+                  },
+                ]
+              : []),
+          ],
+        },
         orderBy: { incurredAt: 'desc' },
         include: { user: { select: { username: true, studioName: true } } },
       });
@@ -1243,6 +1322,19 @@ router.get('/export', async (req: AdminRequest, res: Response) => {
       where: {
         deletedAt: null,
         ...(userId ? { userId } : {}),
+        ...(status && status !== 'ALL' ? { status } : {}),
+        ...(q
+          ? {
+              OR: [
+                { title: { contains: q, mode: 'insensitive' as const } },
+                { clientName: { contains: q, mode: 'insensitive' as const } },
+                { clientPhone: { contains: q, mode: 'insensitive' as const } },
+                { location: { contains: q, mode: 'insensitive' as const } },
+                { user: { username: { contains: q, mode: 'insensitive' as const } } },
+                { user: { studioName: { contains: q, mode: 'insensitive' as const } } },
+              ],
+            }
+          : {}),
       },
       orderBy: { serviceDate: 'desc' },
       include: { user: { select: { username: true, studioName: true } } },
@@ -1372,8 +1464,12 @@ router.delete('/uploads/:id', async (req: AdminRequest, res: Response) => {
 
 router.post('/uploads/clean-orphans', async (req: AdminRequest, res: Response) => {
   try {
+    const targetUserId = typeof req.body?.userId === 'string' ? req.body.userId.trim() : '';
     const [files, refs] = await Promise.all([
-      prisma.uploadedFile.findMany({ select: { id: true, filename: true, size: true } }),
+      prisma.uploadedFile.findMany({
+        where: targetUserId ? { userId: targetUserId } : undefined,
+        select: { id: true, filename: true, size: true },
+      }),
       getReferencedFilenames(),
     ]);
     const orphans = files.filter((f) => !refs.has(f.filename));
@@ -1391,8 +1487,8 @@ router.post('/uploads/clean-orphans', async (req: AdminRequest, res: Response) =
       req.admin!.adminId,
       'UPLOAD_CLEAN_ORPHANS',
       'UploadedFile',
-      '*',
-      `清理 ${del.count} 个孤儿图片，释放 ${(freedBytes / 1024 / 1024).toFixed(2)} MB`,
+      targetUserId || '*',
+      `${targetUserId ? '按账号' : '全站'}清理 ${del.count} 个孤儿图片，释放 ${(freedBytes / 1024 / 1024).toFixed(2)} MB`,
       req
     );
 
@@ -1427,16 +1523,21 @@ router.put('/appearance', async (req: AdminRequest, res: Response) => {
 });
 
 router.get('/config', async (_req: AdminRequest, res: Response) => {
-  const [config, themeGroups] = await Promise.all([
-    getSystemConfig(),
-    prisma.user.groupBy({ by: ['theme'], _count: { _all: true } }),
-  ]);
-  const themeStats = Object.fromEntries(APP_THEME_IDS.map((k) => [k, 0])) as Record<string, number>;
-  for (const g of themeGroups) {
-    const normalized = normalizeAppTheme(g.theme);
-    themeStats[normalized] = (themeStats[normalized] || 0) + g._count._all;
+  try {
+    const [config, themeGroups] = await Promise.all([
+      getSystemConfig(),
+      prisma.user.groupBy({ by: ['theme'], _count: { _all: true } }),
+    ]);
+    const themeStats = Object.fromEntries(APP_THEME_IDS.map((k) => [k, 0])) as Record<string, number>;
+    for (const g of themeGroups) {
+      const normalized = normalizeAppTheme(g.theme);
+      themeStats[normalized] = (themeStats[normalized] || 0) + g._count._all;
+    }
+    res.json({ config, themeStats });
+  } catch (err) {
+    console.error('Admin get config error:', err);
+    res.status(500).json({ error: '获取系统配置失败' });
   }
-  res.json({ config, themeStats });
 });
 
 router.put('/config', async (req: AdminRequest, res: Response) => {
@@ -1512,7 +1613,24 @@ router.put('/users/:userId/profile', async (req: AdminRequest, res: Response) =>
     }
     if (typeof bio === 'string') data.bio = bio.trim().slice(0, 120);
 
-    const updated = await prisma.user.update({ where: { id: userId }, data });
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data,
+      select: {
+        id: true,
+        username: true,
+        studioName: true,
+        phone: true,
+        monthlyTarget: true,
+        bio: true,
+        avatarUrl: true,
+        disabled: true,
+        theme: true,
+        snowEnabled: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
     await logAdminAudit(req.admin!.adminId, 'USER_PROFILE_UPDATE', 'User', userId, `修改用户 ${updated.username} 的基础资料`, req);
     res.json({ user: updated });
   } catch (err: any) {
@@ -1528,15 +1646,21 @@ router.post('/users/:userId/orders', async (req: AdminRequest, res: Response) =>
     const b = req.body || {};
     const clientName = String(b.clientName || '').trim();
     const title = String(b.title || '').trim();
-    const serviceDate = String(b.serviceDate || '').trim();
-    if (!clientName || !title || !serviceDate) {
-      res.status(400).json({ error: '请填写客户姓名、服务标题和档期日期' });
+    const dateCheck = validateOrderDates(b.serviceDate, b.endDate);
+    if (!clientName || !title) {
+      res.status(400).json({ error: '请填写客户姓名和服务标题' });
+      return;
+    }
+    if (!dateCheck.ok) {
+      res.status(400).json({ error: dateCheck.error });
       return;
     }
 
-    const totalAmount = Math.max(0, Number(b.totalAmount) || 0);
-    const depositPaid = Math.max(0, Number(b.depositPaid) || 0);
+    const totalAmount = Number(Math.max(0, Number.isFinite(Number(b.totalAmount)) ? Number(b.totalAmount) : 0).toFixed(2));
+    const depositPaid = Number(Math.max(0, Number.isFinite(Number(b.depositPaid)) ? Number(b.depositPaid) : 0).toFixed(2));
     const balanceDue = Number(Math.max(0, totalAmount - depositPaid).toFixed(2));
+    const safeStart = isValidTimeHm(b.startTime) ? b.startTime.trim() : '06:00';
+    const safeEnd = isValidTimeHm(b.endTime) ? b.endTime.trim() : '14:00';
 
     const order = await prisma.order.create({
       data: {
@@ -1545,10 +1669,10 @@ router.post('/users/:userId/orders', async (req: AdminRequest, res: Response) =>
         clientPhone: b.clientPhone ? String(b.clientPhone).trim() : null,
         title,
         serviceType: String(b.serviceType || '新娘全天跟妆').trim(),
-        serviceDate,
-        endDate: b.endDate ? String(b.endDate).trim() : null,
-        startTime: String(b.startTime || '06:00').trim(),
-        endTime: String(b.endTime || '14:00').trim(),
+        serviceDate: dateCheck.serviceDate,
+        endDate: dateCheck.endDate,
+        startTime: safeStart,
+        endTime: safeEnd,
         location: String(b.location || '').trim(),
         status: String(b.status || 'RESERVED'),
         basePrice: totalAmount,
@@ -1591,9 +1715,31 @@ router.put('/users/:userId/orders/:orderId', async (req: AdminRequest, res: Resp
     }
 
     const b = req.body || {};
-    const totalAmount = b.totalAmount !== undefined ? Math.max(0, Number(b.totalAmount) || 0) : existing.totalAmount;
-    const depositPaid = b.depositPaid !== undefined ? Math.max(0, Number(b.depositPaid) || 0) : existing.depositPaid;
+    if (b.serviceDate !== undefined || b.endDate !== undefined) {
+      const dateCheck = validateOrderDates(
+        b.serviceDate !== undefined ? b.serviceDate : existing.serviceDate,
+        b.endDate !== undefined ? b.endDate : existing.endDate
+      );
+      if (!dateCheck.ok) {
+        res.status(400).json({ error: dateCheck.error });
+        return;
+      }
+    }
+
+    const totalAmount =
+      b.totalAmount !== undefined
+        ? Number(Math.max(0, Number.isFinite(Number(b.totalAmount)) ? Number(b.totalAmount) : existing.totalAmount).toFixed(2))
+        : existing.totalAmount;
+    const depositPaid =
+      b.depositPaid !== undefined
+        ? Number(Math.max(0, Number.isFinite(Number(b.depositPaid)) ? Number(b.depositPaid) : existing.depositPaid).toFixed(2))
+        : existing.depositPaid;
     const balanceDue = Number(Math.max(0, totalAmount - depositPaid).toFixed(2));
+    // Preserve extraItems/discount relationship so editing notes/location never double-charges extras later!
+    const nextBasePrice =
+      b.totalAmount !== undefined && Math.abs(totalAmount - existing.totalAmount) > 0.005
+        ? Number(Math.max(0, totalAmount - (existing.extraTotal || 0) + (existing.discount || 0)).toFixed(2))
+        : existing.basePrice;
 
     const updated = await prisma.order.update({
       where: { id: orderId },
@@ -1603,12 +1749,13 @@ router.put('/users/:userId/orders/:orderId', async (req: AdminRequest, res: Resp
         ...(b.title !== undefined ? { title: String(b.title).trim() } : {}),
         ...(b.serviceType !== undefined ? { serviceType: String(b.serviceType).trim() } : {}),
         ...(b.serviceDate !== undefined ? { serviceDate: String(b.serviceDate).trim() } : {}),
-        ...(b.startTime !== undefined ? { startTime: String(b.startTime).trim() } : {}),
-        ...(b.endTime !== undefined ? { endTime: String(b.endTime).trim() } : {}),
+        ...(b.endDate !== undefined ? { endDate: b.endDate ? String(b.endDate).trim() : null } : {}),
+        ...(b.startTime !== undefined && isValidTimeHm(b.startTime) ? { startTime: String(b.startTime).trim() } : {}),
+        ...(b.endTime !== undefined && isValidTimeHm(b.endTime) ? { endTime: String(b.endTime).trim() } : {}),
         ...(b.location !== undefined ? { location: String(b.location).trim() } : {}),
         ...(b.status !== undefined ? { status: String(b.status) } : {}),
         ...(b.notes !== undefined ? { notes: String(b.notes).trim() } : {}),
-        basePrice: totalAmount,
+        basePrice: nextBasePrice,
         totalAmount,
         depositPaid,
         balanceDue,

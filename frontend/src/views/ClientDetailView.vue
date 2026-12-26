@@ -280,7 +280,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showImagePreview, showToast } from 'vant';
 import { ChevronLeft, Copy, Pencil, Phone, X } from 'lucide-vue-next';
@@ -324,6 +324,14 @@ async function loadClient() {
 }
 
 onMounted(loadClient);
+watch(
+  () => route.params.id,
+  (nextId, prevId) => {
+    if (nextId && nextId !== prevId) {
+      void loadClient();
+    }
+  }
+);
 
 function openEdit() {
   if (!client.value) return;

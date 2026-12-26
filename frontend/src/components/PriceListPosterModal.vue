@@ -25,8 +25,7 @@
           <img
             :src="posterDataUrl"
             alt="报价单海报"
-            class="w-full max-w-[346px] rounded-[26px] shadow-[0_18px_42px_-14px_rgba(186,118,140,0.34)] select-none pointer-events-none"
-            style="-webkit-touch-callout: none"
+            class="w-full max-w-[346px] rounded-[26px] shadow-[0_18px_42px_-14px_rgba(186,118,140,0.34)]"
           />
         </div>
 

@@ -52,11 +52,11 @@ export function signRefreshToken(payload: AuthPayload): string {
 }
 
 export function verifyAccessToken(token: string): AuthPayload {
-  return jwt.verify(token, ACCESS_SECRET) as AuthPayload;
+  return jwt.verify(token, ACCESS_SECRET, { algorithms: ['HS256'] }) as AuthPayload;
 }
 
 export function verifyRefreshToken(token: string): AuthPayload {
-  return jwt.verify(token, REFRESH_SECRET) as AuthPayload;
+  return jwt.verify(token, REFRESH_SECRET, { algorithms: ['HS256'] }) as AuthPayload;
 }
 
 export function parseDeviceInfo(userAgent?: string): string {

@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from './prisma';
+import { safeClientIp } from './securityUtils';
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 
@@ -36,11 +37,7 @@ export interface AdminRequest extends Request {
 }
 
 export function getClientIp(req: Request): string {
-  return (
-    (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
-    req.socket.remoteAddress ||
-    '127.0.0.1'
-  );
+  return safeClientIp(req);
 }
 
 export async function hashAdminPassword(password: string): Promise<string> {
@@ -58,7 +55,7 @@ export function signAdminToken(payload: Omit<AdminTokenPayload, 'role'>): string
 }
 
 export function verifyAdminToken(token: string): AdminTokenPayload {
-  const decoded = jwt.verify(token, ADMIN_JWT_SECRET) as AdminTokenPayload;
+  const decoded = jwt.verify(token, ADMIN_JWT_SECRET, { algorithms: ['HS256'] }) as AdminTokenPayload;
   if (!decoded || decoded.role !== 'SUPER_ADMIN' || !decoded.adminId) {
     throw new Error('Invalid admin token');
   }
@@ -120,8 +117,8 @@ export function requireAdminAuth(options?: { allowPwdChangeOnly?: boolean }) {
         return;
       }
 
-      // Server-side JWT revocation: changing password or revoking sessions increments tokenVersion
-      if (typeof payload.tokenVersion === 'number' && payload.tokenVersion !== admin.tokenVersion) {
+      // Server-side JWT revocation: strictly enforce tokenVersion match (blocks legacy/revoked JWTs)
+      if (payload.tokenVersion !== admin.tokenVersion) {
         res.status(401).json({ error: '管理员会话已失效，请重新登录' });
         return;
       }

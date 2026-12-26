@@ -409,7 +409,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { triggerMicroCelebration } from '@/utils/celebration';
 import { useRoute, useRouter } from 'vue-router';
 import { showImagePreview, showToast } from 'vant';
 import { ChevronLeft, FileImage, MessageCircleHeart, Pencil, Phone, Check } from 'lucide-vue-next';
@@ -449,27 +450,43 @@ const loading = ref(true);
 const showConfirmPoster = ref(false);
 const showReceiptModal = ref(false);
 
-onMounted(async () => {
+const settlingBalance = ref(false);
+
+async function fetchOrderDetail(orderId: string) {
+  loading.value = true;
   try {
-    const { data } = await http.get(`/orders/${route.params.id}`);
+    const { data } = await http.get(`/orders/${orderId}`);
     order.value = data.order;
   } catch {
     showToast('加载订单失败');
   } finally {
     loading.value = false;
   }
+}
+
+onMounted(() => {
+  void fetchOrderDetail(String(route.params.id));
 });
 
+watch(
+  () => route.params.id,
+  (nextId, prevId) => {
+    if (nextId && nextId !== prevId) {
+      void fetchOrderDetail(String(nextId));
+    }
+  }
+);
+
 const leaveTime = computed(() =>
-  order.value ? subtractMinutes(order.value.startTime, (order.value.commuteMinutes || 45) + 15) : '--:--'
+  order.value ? subtractMinutes(order.value.startTime, (order.value.commuteMinutes ?? 45) + 15) : '--:--'
 );
 const wakeUpTime = computed(() =>
-  order.value ? subtractMinutes(order.value.startTime, (order.value.commuteMinutes || 45) + 60) : '--:--'
+  order.value ? subtractMinutes(order.value.startTime, (order.value.commuteMinutes ?? 45) + 60) : '--:--'
 );
 const mapUrl = computed(() =>
   order.value?.location
     ? `https://uri.amap.com/search?keyword=${encodeURIComponent(order.value.location)}`
-    : '#'
+    : ''
 );
 const checkedCount = computed(() => order.value?.checklist.filter((c) => c.checked).length || 0);
 
@@ -486,6 +503,10 @@ function previewImages(startPosition: number) {
 async function toggleChecklist(item: ChecklistItem) {
   if (!order.value) return;
   item.checked = !item.checked;
+  const allDone = order.value.checklist.length > 0 && order.value.checklist.every((c) => c.checked);
+  if (item.checked && allDone) {
+    triggerMicroCelebration(ui.themeConfig.swatches);
+  }
   try {
     await http.put(`/orders/${order.value.id}`, {
       checklist: order.value.checklist,
@@ -497,7 +518,8 @@ async function toggleChecklist(item: ChecklistItem) {
 }
 
 async function settleBalance() {
-  if (!order.value || order.value.balanceDue <= 0) return;
+  if (!order.value || order.value.balanceDue <= 0 || settlingBalance.value) return;
+  settlingBalance.value = true;
   const amt = order.value.balanceDue;
   const prevPaid = order.value.depositPaid;
   const prevStatus = order.value.status;
@@ -513,12 +535,15 @@ async function settleBalance() {
       channel: 'WECHAT',
       note: '详情页一键结清尾款',
     });
-    showToast('尾款已结清');
+    triggerMicroCelebration(ui.themeConfig.swatches);
+    showToast('尾款已结清 ✨');
   } catch {
     order.value.depositPaid = prevPaid;
     order.value.balanceDue = amt;
     order.value.status = prevStatus;
     showToast('结清失败，已回滚');
+  } finally {
+    settlingBalance.value = false;
   }
 }
 

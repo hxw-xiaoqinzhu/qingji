@@ -18,7 +18,18 @@
       </div>
     </div>
 
-    <!-- Panoramic Executive Midnight Christmas Hero Banner (Shown in Christmas theme) -->
+      <!-- Error Banner (Shown if dashboard API fails) -->
+      <div
+        v-if="loadError && !loading"
+        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 flex items-center justify-between gap-3"
+      >
+        <span>{{ loadError }}</span>
+        <button type="button" class="shadcn-btn-outline h-7 px-2.5 text-xs shrink-0" @click="loadData">
+          重新加载
+        </button>
+      </div>
+
+      <!-- Panoramic Executive Midnight Christmas Hero Banner (Shown in Christmas theme) -->
     <section
       v-if="adminTheme.isChristmas"
       class="relative overflow-hidden rounded-2xl border border-[#EBBF7C]/30 p-5 sm:p-6 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)]"
@@ -363,12 +374,16 @@ import dayjs from 'dayjs';
 import { Activity, Database, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 import { useAdminThemeStore } from '@/stores/adminTheme';
+import { adminToast } from '@/composables/useAdminDialog';
+import { extractAdminApiError } from '@/utils/apiError';
 
 const adminTheme = useAdminThemeStore();
 const loading = ref(true);
+const loadError = ref('');
 const data = ref<any>(null);
 const chartEl = ref<HTMLElement | null>(null);
 let chartInstance: echarts.ECharts | null = null;
+let chartResizeObserver: ResizeObserver | null = null;
 
 function fmtMoney(v?: number) {
   return Number(v || 0).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -400,6 +415,13 @@ function renderChart() {
   }
   if (!chartInstance) {
     chartInstance = echarts.init(chartEl.value);
+    chartResizeObserver?.disconnect();
+    if (typeof ResizeObserver !== 'undefined') {
+      chartResizeObserver = new ResizeObserver(() => {
+        chartInstance?.resize();
+      });
+      chartResizeObserver.observe(chartEl.value);
+    }
   }
   const trend = data.value.trend as Array<{ date: string; income: number; expense: number; orders: number }>;
   const mode = adminTheme.theme;
@@ -413,8 +435,24 @@ function renderChart() {
       borderColor: isXmas ? 'rgba(235, 191, 124, 0.35)' : '#27272A',
       borderWidth: 1,
       textStyle: { color: '#FAFAFA', fontSize: 12 },
+      formatter: (params: any) => {
+        const list = Array.isArray(params) ? params : [params];
+        const idx = list[0]?.dataIndex ?? 0;
+        const row = trend[idx];
+        if (!row) return '';
+        const net = Number(row.income || 0) - Number(row.expense || 0);
+        const netSign = net >= 0 ? '+' : '-';
+        const netColor = net >= 0 ? '#34D399' : '#F87171';
+        return [
+          `<div style="font-weight:600;margin-bottom:4px;">${row.date}</div>`,
+          `<div>实收：<span style="font-weight:600;">¥${fmtMoney(row.income)}</span></div>`,
+          `<div>开支：<span style="font-weight:600;">¥${fmtMoney(row.expense)}</span></div>`,
+          `<div>净流：<span style="font-weight:600;color:${netColor};">${netSign}¥${fmtMoney(Math.abs(net))}</span></div>`,
+          `<div style="margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,0.12);color:#A1A1AA;">当日档期：${row.orders} 单</div>`,
+        ].join('');
+      },
     },
-    grid: { left: 46, right: 16, top: 14, bottom: 26 },
+    grid: { left: 16, right: 16, top: 14, bottom: 26, containLabel: true },
     xAxis: {
       type: 'category',
       data: trend.map((t) => t.date.slice(5)),
@@ -468,11 +506,15 @@ function handleResize() {
 
 async function loadData() {
   loading.value = true;
+  loadError.value = '';
   try {
     const res = await adminHttp.get('/dashboard');
     data.value = res.data;
     await nextTick();
     renderChart();
+  } catch (err) {
+    loadError.value = extractAdminApiError(err, '加载工作台数据失败，请点击重试');
+    adminToast(loadError.value, 'error');
   } finally {
     loading.value = false;
   }
@@ -485,6 +527,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize);
+  chartResizeObserver?.disconnect();
+  chartResizeObserver = null;
   chartInstance?.dispose();
   chartInstance = null;
 });

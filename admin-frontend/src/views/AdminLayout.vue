@@ -157,6 +157,20 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs text-zinc-500">
+          <!-- Command Palette Trigger (⌘K / Ctrl+K) -->
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
+            title="打开快捷指令面板 (⌘K / Ctrl+K)"
+            @click="commandPaletteOpen = true"
+          >
+            <Search class="w-3.5 h-3.5 shrink-0" />
+            <span class="hidden md:inline text-xs">快捷跳转 / 搜索账号</span>
+            <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded border border-zinc-200 bg-white text-[10px] font-mono text-zinc-500">
+              ⌘K
+            </kbd>
+          </button>
+
           <!-- 3-Theme Switcher Pill (Light / Dark / Midnight Christmas — Persisted to DB) -->
           <div
             class="inline-flex items-center p-0.5 rounded-lg border border-zinc-200 bg-zinc-50"
@@ -217,17 +231,21 @@
       <!-- Scrollable Route Content (scrollbar-gutter: stable prevents horizontal jump when data loads) -->
       <main class="flex-1 overflow-y-auto p-4 lg:p-6" style="scrollbar-gutter: stable;">
         <div class="max-w-[1440px] mx-auto">
-          <router-view />
+          <router-view v-slot="{ Component }">
+            <transition name="admin-route-fade" mode="out-in">
+              <component :is="Component" />
+            </transition>
+          </router-view>
         </div>
       </main>
     </div>
 
-    <AdminDialogHost />
+    <AdminCommandPalette v-model:open="commandPaletteOpen" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   ChevronRight,
@@ -239,6 +257,7 @@ import {
   MonitorSmartphone,
   Moon,
   ReceiptText,
+  Search,
   Settings,
   ShieldCheck,
   Snowflake,
@@ -247,10 +266,11 @@ import {
   Users,
   X,
 } from 'lucide-vue-next';
+import { ADMIN_TOKEN_KEY } from '@/api/adminHttp';
 import { useAdminAuthStore } from '@/stores/adminAuth';
 import { useAdminThemeStore, type AdminThemeId } from '@/stores/adminTheme';
 import { adminToast } from '@/composables/useAdminDialog';
-import AdminDialogHost from '@/components/AdminDialogHost.vue';
+import AdminCommandPalette from '@/components/AdminCommandPalette.vue';
 import AdminSnowCanvas from '@/components/AdminSnowCanvas.vue';
 
 const route = useRoute();
@@ -258,6 +278,7 @@ const router = useRouter();
 const adminAuth = useAdminAuthStore();
 const adminTheme = useAdminThemeStore();
 const mobileMenuOpen = ref(false);
+const commandPaletteOpen = ref(false);
 
 const navItems = [
   { to: '/dashboard', label: '工作台总览', icon: LayoutDashboard },
@@ -270,14 +291,26 @@ const navItems = [
 
 const pageTitle = computed(() => String(route.meta.title || '超管后台'));
 
+function onStorageSync(e: StorageEvent) {
+  if (e.key === ADMIN_TOKEN_KEY && !e.newValue) {
+    adminAuth.clearSession();
+    router.replace('/login');
+  }
+}
+
 onMounted(async () => {
+  window.addEventListener('storage', onStorageSync);
   void adminTheme.loadPublicAppearance();
   const me = await adminAuth.fetchMe();
-  if (!me) {
+  if (!me && !adminAuth.isAuthenticated) {
     router.replace('/login');
-  } else if (me.mustChangePassword) {
+  } else if (me?.mustChangePassword) {
     router.replace('/login?forceChange=1');
   }
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('storage', onStorageSync);
 });
 
 async function switchTheme(next: AdminThemeId) {

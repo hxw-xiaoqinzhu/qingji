@@ -125,11 +125,16 @@ export function useViewportLock() {
     }
   }
 
+  let focusTimerA: ReturnType<typeof setTimeout> | null = null;
+  let focusTimerB: ReturnType<typeof setTimeout> | null = null;
+
   function onFocusIn(e: FocusEvent) {
     if (!isTextInput(e.target as Element)) return;
     pinWindowTop();
-    setTimeout(syncViewport, 80);
-    setTimeout(syncViewport, 280);
+    if (focusTimerA) clearTimeout(focusTimerA);
+    if (focusTimerB) clearTimeout(focusTimerB);
+    focusTimerA = setTimeout(syncViewport, 80);
+    focusTimerB = setTimeout(syncViewport, 280);
   }
 
   function onFocusOut() {
@@ -157,6 +162,8 @@ export function useViewportLock() {
 
   onBeforeUnmount(() => {
     if (settleTimer) clearTimeout(settleTimer);
+    if (focusTimerA) clearTimeout(focusTimerA);
+    if (focusTimerB) clearTimeout(focusTimerB);
     window.removeEventListener('resize', syncViewport);
     window.removeEventListener('scroll', pinWindowTop);
     window.removeEventListener('focusin', onFocusIn);

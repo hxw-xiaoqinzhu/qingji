@@ -11,9 +11,9 @@
           <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
-        <button class="shadcn-btn-primary" @click="exportCsv">
+        <button class="shadcn-btn-primary" :disabled="exporting" @click="exportCsv">
           <Download class="w-4 h-4 shrink-0" />
-          <span>导出当前 CSV</span>
+          <span>{{ exporting ? '导出中...' : '导出当前 CSV' }}</span>
         </button>
       </div>
     </div>
@@ -112,6 +112,17 @@
       </template>
     </div>
 
+    <!-- Truncation Notice -->
+    <div
+      v-if="activeTab === 'orders' ? orderSummary.truncated : expenseSummary.truncated"
+      class="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-800 flex items-center justify-between gap-2"
+    >
+      <span>
+        当前仅展示最新 {{ activeTab === 'orders' ? orderSummary.count : expenseSummary.count }} 条记录（共匹配
+        {{ activeTab === 'orders' ? orderSummary.totalMatched : expenseSummary.totalMatched }} 条），点击「导出当前 CSV」可获取全量筛选明细。
+      </span>
+    </div>
+
     <!-- Orders Table -->
     <div v-if="activeTab === 'orders'" class="shadcn-card overflow-hidden">
       <div class="overflow-x-auto">
@@ -141,8 +152,10 @@
             </template>
             <tr v-for="o in orders" v-else :key="o.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3 px-4">
-                <div class="font-medium text-zinc-900">{{ o.user.studioName }}</div>
-                <div class="text-xs font-mono text-zinc-500">@{{ o.user.username }}</div>
+                <router-link :to="`/users/${o.user.id}`" class="group block">
+                  <div class="font-medium text-zinc-900 group-hover:underline">{{ o.user.studioName }}</div>
+                  <div class="text-xs font-mono text-zinc-500">@{{ o.user.username }}</div>
+                </router-link>
               </td>
               <td class="py-3 px-4 tabular-nums whitespace-nowrap">
                 <div>{{ o.serviceDate }}</div>
@@ -194,8 +207,10 @@
             </template>
             <tr v-for="e in expenses" v-else :key="e.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3 px-4">
-                <div class="font-medium text-zinc-900">{{ e.user.studioName }}</div>
-                <div class="text-xs font-mono text-zinc-500">@{{ e.user.username }}</div>
+                <router-link :to="`/users/${e.user.id}`" class="group block">
+                  <div class="font-medium text-zinc-900 group-hover:underline">{{ e.user.studioName }}</div>
+                  <div class="text-xs font-mono text-zinc-500">@{{ e.user.username }}</div>
+                </router-link>
               </td>
               <td class="py-3 px-4 text-xs tabular-nums text-zinc-600">{{ fmtTime(e.incurredAt) }}</td>
               <td class="py-3 px-4">
@@ -215,13 +230,16 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { Download, RefreshCw, Search } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import { adminToast } from '@/composables/useAdminDialog';
+import { extractAdminApiError } from '@/utils/apiError';
 
 const loading = ref(true);
 const initialized = ref(false);
+const exporting = ref(false);
 const activeTab = ref<'orders' | 'expenses'>('orders');
 const users = ref<any[]>([]);
 const selectedUserId = ref('');
@@ -229,9 +247,9 @@ const orderStatus = ref('ALL');
 const q = ref('');
 
 const orders = ref<any[]>([]);
-const orderSummary = reactive({ count: 0, totalAmount: 0, depositPaid: 0, balanceDue: 0 });
+const orderSummary = reactive({ count: 0, totalMatched: 0, truncated: false, totalAmount: 0, depositPaid: 0, balanceDue: 0 });
 const expenses = ref<any[]>([]);
-const expenseSummary = reactive({ count: 0, totalAmount: 0 });
+const expenseSummary = reactive({ count: 0, totalMatched: 0, truncated: false, totalAmount: 0 });
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 function debouncedLoad() {
@@ -270,7 +288,15 @@ async function loadOrders() {
     },
   });
   orders.value = data.orders || [];
-  Object.assign(orderSummary, data.summary || { count: 0, totalAmount: 0, depositPaid: 0, balanceDue: 0 });
+  Object.assign(orderSummary, {
+    count: 0,
+    totalMatched: 0,
+    truncated: false,
+    totalAmount: 0,
+    depositPaid: 0,
+    balanceDue: 0,
+    ...(data.summary || {}),
+  });
 }
 
 async function loadExpenses() {
@@ -281,7 +307,13 @@ async function loadExpenses() {
     },
   });
   expenses.value = data.expenses || [];
-  Object.assign(expenseSummary, data.summary || { count: 0, totalAmount: 0 });
+  Object.assign(expenseSummary, {
+    count: 0,
+    totalMatched: 0,
+    truncated: false,
+    totalAmount: 0,
+    ...(data.summary || {}),
+  });
 }
 
 async function loadActive() {
@@ -289,32 +321,56 @@ async function loadActive() {
   try {
     if (activeTab.value === 'orders') await loadOrders();
     else await loadExpenses();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载账务数据失败'), 'error');
   } finally {
     loading.value = false;
   }
 }
 
 async function exportCsv() {
-  const res = await adminHttp.get('/export', {
-    params: { type: activeTab.value, userId: selectedUserId.value || undefined },
-    responseType: 'blob',
-  });
-  const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `qingji-${activeTab.value}-${dayjs().format('YYYYMMDD')}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  if (exporting.value) return;
+  exporting.value = true;
+  try {
+    const res = await adminHttp.get('/export', {
+      params: {
+        type: activeTab.value,
+        userId: selectedUserId.value || undefined,
+        status: activeTab.value === 'orders' ? orderStatus.value : undefined,
+        q: q.value.trim() || undefined,
+      },
+      responseType: 'blob',
+    });
+    const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `qingji-${activeTab.value}-${dayjs().format('YYYYMMDD')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    adminToast('CSV 明细已开始下载');
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '导出 CSV 失败'), 'error');
+  } finally {
+    exporting.value = false;
+  }
 }
 
 onMounted(async () => {
   loading.value = true;
   try {
     await Promise.all([loadUsers(), loadOrders(), loadExpenses()]);
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载全局账务数据失败'), 'error');
   } finally {
     initialized.value = true;
     loading.value = false;
   }
+});
+
+onBeforeUnmount(() => {
+  if (timer) clearTimeout(timer);
 });
 </script>

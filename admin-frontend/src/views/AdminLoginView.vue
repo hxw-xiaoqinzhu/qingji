@@ -235,15 +235,22 @@ const pwdForm = reactive({
   confirmPassword: '',
 });
 
+function resolveSafeRedirect(raw: unknown): string {
+  if (typeof raw !== 'string') return '/dashboard';
+  const trimmed = raw.trim();
+  if (!/^\/(?!\/|login(?:\b|\/|\?|#))/.test(trimmed)) return '/dashboard';
+  return trimmed;
+}
+
 onMounted(async () => {
   void adminTheme.loadPublicAppearance();
   if (adminAuth.token) {
     const me = await adminAuth.fetchMe();
     if (me) {
-      if (me.mustChangePassword || route.query.forceChange === '1') {
+      if (me.mustChangePassword) {
         isForceChangeMode.value = true;
       } else {
-        router.replace('/dashboard');
+        router.replace(resolveSafeRedirect(route.query.redirect));
       }
     }
   }
@@ -254,15 +261,13 @@ async function handleLogin() {
   submitting.value = true;
   try {
     const res = await adminAuth.login(form.username.trim(), form.password);
+    void adminTheme.syncPendingTheme();
     if (res.admin?.mustChangePassword) {
       pwdForm.oldPassword = form.password;
       isForceChangeMode.value = true;
       return;
     }
-    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
-      ? route.query.redirect
-      : '/dashboard';
-    router.replace(redirect);
+    router.replace(resolveSafeRedirect(route.query.redirect));
   } catch (err: any) {
     errorMsg.value = err?.response?.data?.error || '登录失败，请检查账号密码';
   } finally {
@@ -279,9 +284,16 @@ async function handleForceChange() {
   submitting.value = true;
   try {
     await adminAuth.changePassword(pwdForm.oldPassword, pwdForm.newPassword);
-    router.replace('/dashboard');
+    void adminTheme.syncPendingTheme();
+    router.replace(resolveSafeRedirect(route.query.redirect));
   } catch (err: any) {
-    errorMsg.value = err?.response?.data?.error || '修改密码失败，请重试';
+    if (err?.response?.status === 401) {
+      adminAuth.clearSession();
+      isForceChangeMode.value = false;
+      errorMsg.value = '会话已过期，请重新登录';
+    } else {
+      errorMsg.value = err?.response?.data?.error || '修改密码失败，请重试';
+    }
   } finally {
     submitting.value = false;
   }

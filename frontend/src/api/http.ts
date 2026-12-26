@@ -42,6 +42,7 @@ axiosClient.interceptors.response.use(
       }
 
       if (isRefreshing) {
+        original._retry = true;
         return new Promise((resolve, reject) => {
           pendingQueue.push((newToken) => {
             if (newToken) {
@@ -62,6 +63,7 @@ axiosClient.interceptors.response.use(
           `${API_BASE_URL}/auth/refresh`,
           { refreshToken },
           {
+            timeout: 12000,
             headers: {
               'X-Device-Id': getPersistentDeviceId(),
               'X-Device-Name': encodeURIComponent(getFriendlyDeviceName()),
@@ -96,14 +98,18 @@ export function notifySessionRevoked() {
   const hadToken = Boolean(localStorage.getItem('ms_access_token'));
   localStorage.removeItem('ms_access_token');
   localStorage.removeItem('ms_refresh_token');
+  const currentPath =
+    import.meta.env.VITE_HASH_ROUTER === 'true'
+      ? (window.location.hash.replace(/^#/, '') || '/')
+      : window.location.pathname;
   if (hadToken) {
     window.dispatchEvent(new CustomEvent('qingji:session-revoked'));
   } else if (
-    !window.location.pathname.startsWith('/login') &&
-    !window.location.pathname.startsWith('/s/') &&
-    !window.location.pathname.startsWith('/admin')
+    !currentPath.startsWith('/login') &&
+    !currentPath.startsWith('/s/') &&
+    !currentPath.startsWith('/admin')
   ) {
-    window.location.href = '/login';
+    window.location.href = import.meta.env.VITE_HASH_ROUTER === 'true' ? '/#/login' : '/login';
   }
 }
 

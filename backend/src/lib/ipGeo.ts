@@ -1,5 +1,8 @@
+import net from 'net';
+
 const geoCache = new Map<string, { label: string; expiresAt: number }>();
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_GEO_CACHE = 2000;
 
 function isPrivateOrLocalIp(ip: string): boolean {
   const clean = ip.replace(/^::ffff:/, '').trim();
@@ -14,6 +17,7 @@ export async function resolveIpLocation(rawIp: string): Promise<string> {
   const ip = rawIp.replace(/^::ffff:/, '').trim();
   if (!ip) return '';
   if (isPrivateOrLocalIp(ip)) return '本地网络';
+  if (net.isIP(ip) === 0) return '';
 
   const cached = geoCache.get(ip);
   if (cached && cached.expiresAt > Date.now()) {
@@ -46,6 +50,10 @@ export async function resolveIpLocation(rawIp: string): Promise<string> {
     }
 
     if (label) {
+      if (geoCache.size >= MAX_GEO_CACHE) {
+        const oldestKey = geoCache.keys().next().value;
+        if (oldestKey) geoCache.delete(oldestKey);
+      }
       geoCache.set(ip, { label, expiresAt: Date.now() + CACHE_TTL_MS });
     }
     return label;

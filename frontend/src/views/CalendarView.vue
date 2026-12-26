@@ -159,6 +159,7 @@
             class="flex w-[300%] cal-track"
             style="transform: translate3d(-33.333333%, 0, 0)"
             @transitionend="onTrackTransitionEnd"
+            @transitioncancel="onTrackTransitionEnd"
           >
             <div
               v-for="panel in threeMonthPanels"
@@ -238,7 +239,7 @@
                     🎄
                   </span>
                   <span
-                    v-else-if="ui.isCny && cell.inCurrentMonth && (cell.lunarLabel === '春节' || cell.lunarLabel === '除夕' || cell.lunarLabel === '元宵' || cell.date.endsWith('-01-01')) && !cell.tagLabel"
+                    v-else-if="ui.isCny && cell.inCurrentMonth && (cell.lunarLabel === '春节' || cell.lunarLabel === '除夕' || cell.lunarLabel === '元宵' || cell.lunarLabel === '正月' || cell.lunarLabel === '三十' || cell.date.endsWith('-01-01')) && !cell.tagLabel"
                     class="pointer-events-none absolute top-[4px] right-[4px] text-[9px] leading-none"
                   >
                     🏮
@@ -843,6 +844,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   cancelCellLongPress();
+  clearAnimGuard();
   document.removeEventListener('selectionchange', clearNativeSelection);
 });
 
@@ -1055,33 +1057,26 @@ function onTouchMove(e: TouchEvent) {
   }
 }
 
-function onTouchEnd(e: TouchEvent) {
-  if (isAnimating || !trackRef.value || !draggingHorizontal) {
-    draggingHorizontal = null;
-    return;
-  }
-  const dx = e.changedTouches[0].clientX - startX;
-  const elapsed = Math.max(1, performance.now() - startTime);
-  const velocity = Math.abs(dx) / elapsed;
-  const shouldFlip = Math.abs(dx) > cachedPanelW * 0.20 || (Math.abs(dx) > 24 && velocity > 0.30);
+let animSafetyTimer: ReturnType<typeof setTimeout> | null = null;
 
-  trackRef.value.style.transition = SILKY_EASE;
-  if (shouldFlip) {
-    isAnimating = true;
-    pendingDelta = dx < 0 ? 1 : -1;
-    const targetX = pendingDelta > 0 ? -cachedPanelW * 2 : 0;
-    trackRef.value.style.transform = `translate3d(${targetX}px, 0, 0)`;
-  } else {
-    isAnimating = true;
-    pendingDelta = 0;
-    trackRef.value.style.transform = `translate3d(${-cachedPanelW}px, 0, 0)`;
+function clearAnimGuard() {
+  if (animSafetyTimer) {
+    clearTimeout(animSafetyTimer);
+    animSafetyTimer = null;
   }
-  draggingHorizontal = null;
 }
 
-function onTrackTransitionEnd(e: TransitionEvent) {
-  // Ignore any bubbled transition events from child nodes!
-  if (e.target !== trackRef.value || !isAnimating) return;
+function scheduleAnimGuard() {
+  clearAnimGuard();
+  animSafetyTimer = setTimeout(() => {
+    animSafetyTimer = null;
+    if (isAnimating) finishTrackTransition();
+  }, 520);
+}
+
+function finishTrackTransition() {
+  clearAnimGuard();
+  if (!isAnimating) return;
   isAnimating = false;
   if (pendingDelta !== 0) {
     const next = dayjs(`${ymKey(currentYear.value, currentMonth.value)}-01`).add(pendingDelta, 'month');
@@ -1092,6 +1087,45 @@ function onTrackTransitionEnd(e: TransitionEvent) {
     pendingDelta = 0;
   }
   requestAnimationFrame(resetTrackInstant);
+}
+
+function onTouchEnd(e: TouchEvent) {
+  if (isAnimating || !trackRef.value || !draggingHorizontal) {
+    draggingHorizontal = null;
+    return;
+  }
+  const dx = e.changedTouches[0].clientX - startX;
+  const elapsed = Math.max(1, performance.now() - startTime);
+  const velocity = Math.abs(dx) / elapsed;
+  const shouldFlip = Math.abs(dx) > cachedPanelW * 0.20 || (Math.abs(dx) > 24 && velocity > 0.30);
+
+  // If user dragged back near 0 without crossing threshold, snap instantly (avoids transitionend never firing!)
+  if (!shouldFlip && Math.abs(dx) < 2) {
+    draggingHorizontal = null;
+    resetTrackInstant();
+    return;
+  }
+
+  trackRef.value.style.transition = SILKY_EASE;
+  if (shouldFlip) {
+    isAnimating = true;
+    pendingDelta = dx < 0 ? 1 : -1;
+    const targetX = pendingDelta > 0 ? -cachedPanelW * 2 : 0;
+    trackRef.value.style.transform = `translate3d(${targetX}px, 0, 0)`;
+    scheduleAnimGuard();
+  } else {
+    isAnimating = true;
+    pendingDelta = 0;
+    trackRef.value.style.transform = `translate3d(${-cachedPanelW}px, 0, 0)`;
+    scheduleAnimGuard();
+  }
+  draggingHorizontal = null;
+}
+
+function onTrackTransitionEnd(e: TransitionEvent) {
+  // Ignore any bubbled transition events from child nodes!
+  if (e.target !== trackRef.value || !isAnimating) return;
+  finishTrackTransition();
 }
 
 function selectDate(dateStr: string) {
@@ -1170,8 +1204,10 @@ async function deleteCalendarOrder(order: Order) {
       confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/orders/${order.id}`);
-    const key = ymKey(currentYear.value, currentMonth.value);
-    ordersCache[key] = (ordersCache[key] || []).filter((o) => o.id !== order.id);
+    // Clear deleted order across ALL cached months (handles multi-day & adjacent-month panels)
+    for (const k of Object.keys(ordersCache)) {
+      ordersCache[k] = (ordersCache[k] || []).filter((o) => o.id !== order.id);
+    }
     if (selectedDayOrders.value.length === 0 && selectedDayReminders.value.length === 0) {
       showDayScheduleSheet.value = false;
     }
@@ -1199,6 +1235,7 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
     pendingDelta = delta;
     trackRef.value.style.transition = SILKY_EASE;
     trackRef.value.style.transform = `translate3d(${delta > 0 ? -cachedPanelW * 2 : 0}px, 0, 0)`;
+    scheduleAnimGuard();
     return;
   }
   currentYear.value = y;

@@ -33,6 +33,7 @@ export const useAdminThemeStore = defineStore('adminTheme', () => {
   const theme = ref<AdminThemeId>(sanitizeTheme(localStorage.getItem(THEME_KEY)));
   const snowEnabled = ref<boolean>(localStorage.getItem(SNOW_KEY) !== '0');
   const saving = ref(false);
+  const pendingLocalChoice = ref(false);
 
   const isDark = computed(() => theme.value === 'dark');
   const isChristmas = computed(() => theme.value === 'christmas');
@@ -40,8 +41,10 @@ export const useAdminThemeStore = defineStore('adminTheme', () => {
   applyAdminThemeToDom(theme.value);
 
   async function loadPublicAppearance() {
+    if (pendingLocalChoice.value) return;
     try {
       const { data } = await adminHttp.get('/appearance');
+      if (pendingLocalChoice.value) return;
       if (data?.adminTheme) {
         const next = sanitizeTheme(data.adminTheme);
         theme.value = next;
@@ -63,7 +66,11 @@ export const useAdminThemeStore = defineStore('adminTheme', () => {
     localStorage.setItem(THEME_KEY, valid);
     applyAdminThemeToDom(valid);
 
-    if (!localStorage.getItem(ADMIN_TOKEN_KEY)) return;
+    if (!localStorage.getItem(ADMIN_TOKEN_KEY)) {
+      pendingLocalChoice.value = true;
+      return;
+    }
+    pendingLocalChoice.value = false;
     saving.value = true;
     try {
       await adminHttp.put('/appearance', { adminTheme: valid });
@@ -71,6 +78,16 @@ export const useAdminThemeStore = defineStore('adminTheme', () => {
       // local preference already applied
     } finally {
       saving.value = false;
+    }
+  }
+
+  async function syncPendingTheme() {
+    if (!pendingLocalChoice.value || !localStorage.getItem(ADMIN_TOKEN_KEY)) return;
+    pendingLocalChoice.value = false;
+    try {
+      await adminHttp.put('/appearance', { adminTheme: theme.value });
+    } catch {
+      // non-fatal
     }
   }
 
@@ -94,6 +111,7 @@ export const useAdminThemeStore = defineStore('adminTheme', () => {
     isChristmas,
     loadPublicAppearance,
     setTheme,
+    syncPendingTheme,
     setSnowEnabled,
   };
 });

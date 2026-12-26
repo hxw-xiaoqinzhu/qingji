@@ -264,8 +264,13 @@ html.admin-dark .bg-white\/90 {
 }
 html.admin-dark .bg-zinc-50,
 html.admin-dark .bg-zinc-50\/80,
-html.admin-dark .bg-zinc-50\/70 {
+html.admin-dark .bg-zinc-50\/70,
+html.admin-dark .bg-zinc-50\/50 {
   background-color: #18181B !important;
+}
+html.admin-dark select option {
+  background-color: #18181B;
+  color: #FAFAFA;
 }
 html.admin-dark .bg-zinc-100 {
   background-color: #222226 !important;
@@ -303,37 +308,65 @@ html.admin-dark .text-zinc-600 {
 html.admin-dark .text-zinc-500 {
   color: #8E8E98 !important;
 }
+html.admin-dark .border-zinc-950 {
+  border-color: #FAFAFA !important;
+}
 html.admin-dark .text-zinc-400 {
   color: #71717A !important;
+}
+html.admin-dark .text-zinc-300 {
+  color: #52525B !important;
 }
 html.admin-dark .hover\:bg-zinc-50\/70:hover,
 html.admin-dark .hover\:bg-zinc-100:hover {
   background-color: #1E1E22 !important;
 }
-html.admin-dark .hover\:text-zinc-950:hover {
+html.admin-dark .hover\:text-zinc-950:hover,
+html.admin-dark .hover\:text-zinc-900:hover {
   color: #FFFFFF !important;
+}
+html.admin-dark .hover\:text-zinc-700:hover {
+  color: #E4E4E7 !important;
 }
 html.admin-dark .bg-emerald-50 {
   background-color: rgba(16, 185, 129, 0.14) !important;
 }
+html.admin-dark .bg-emerald-50\/95 {
+  background-color: rgba(16, 46, 36, 0.92) !important;
+}
+html.admin-dark .hover\:bg-emerald-50:hover {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+}
 html.admin-dark .border-emerald-200 {
   border-color: rgba(16, 185, 129, 0.3) !important;
 }
-html.admin-dark .text-emerald-700 {
+html.admin-dark .text-emerald-700,
+html.admin-dark .text-emerald-600 {
   color: #34D399 !important;
 }
 html.admin-dark .bg-red-50 {
   background-color: rgba(239, 68, 68, 0.14) !important;
 }
-html.admin-dark .border-red-200 {
-  border-color: rgba(239, 68, 68, 0.32) !important;
+html.admin-dark .hover\:bg-red-50:hover {
+  background-color: rgba(239, 68, 68, 0.22) !important;
+}
+html.admin-dark .border-red-200,
+html.admin-dark .hover\:border-red-200:hover {
+  border-color: rgba(239, 68, 68, 0.36) !important;
 }
 html.admin-dark .text-red-700,
-html.admin-dark .text-red-600 {
+html.admin-dark .text-red-600,
+html.admin-dark .hover\:text-red-700:hover {
   color: #F87171 !important;
 }
 html.admin-dark .bg-amber-50 {
   background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.admin-dark .bg-amber-50\/95 {
+  background-color: rgba(54, 38, 12, 0.92) !important;
+}
+html.admin-dark .hover\:bg-amber-50:hover {
+  background-color: rgba(245, 158, 11, 0.22) !important;
 }
 html.admin-dark .border-amber-200 {
   border-color: rgba(245, 158, 11, 0.32) !important;
@@ -347,6 +380,9 @@ html.admin-dark .shadcn-switch-knob {
 }
 html.admin-dark button[aria-checked='true'] .shadcn-switch-knob {
   background-color: #09090B !important;
+}
+html.admin-dark button[aria-checked='true'].bg-red-600 .shadcn-switch-knob {
+  background-color: #FFFFFF !important;
 }
 
 /* ============================================================================
@@ -425,8 +461,13 @@ html.admin-christmas .bg-white\/90 {
 }
 html.admin-christmas .bg-zinc-50,
 html.admin-christmas .bg-zinc-50\/80,
-html.admin-christmas .bg-zinc-50\/70 {
+html.admin-christmas .bg-zinc-50\/70,
+html.admin-christmas .bg-zinc-50\/50 {
   background-color: #1E2536 !important;
+}
+html.admin-christmas select option {
+  background-color: #191F2E;
+  color: #F5EFE8;
 }
 html.admin-christmas .bg-zinc-100 {
   background-color: #252D42 !important;
@@ -460,37 +501,65 @@ html.admin-christmas .text-zinc-600 {
 html.admin-christmas .text-zinc-500 {
   color: #959DB5 !important;
 }
+html.admin-christmas .border-zinc-950 {
+  border-color: #EBBF7C !important;
+}
 html.admin-christmas .text-zinc-400 {
   color: #7D86A0 !important;
+}
+html.admin-christmas .text-zinc-300 {
+  color: #5E6782 !important;
 }
 html.admin-christmas .hover\:bg-zinc-50\/70:hover,
 html.admin-christmas .hover\:bg-zinc-100:hover {
   background-color: rgba(235, 191, 124, 0.08) !important;
 }
-html.admin-christmas .hover\:text-zinc-950:hover {
+html.admin-christmas .hover\:text-zinc-950:hover,
+html.admin-christmas .hover\:text-zinc-900:hover {
   color: #F5CE93 !important;
+}
+html.admin-christmas .hover\:text-zinc-700:hover {
+  color: #EBD4AE !important;
 }
 html.admin-christmas .bg-emerald-50 {
   background-color: rgba(94, 176, 134, 0.15) !important;
 }
+html.admin-christmas .bg-emerald-50\/95 {
+  background-color: rgba(22, 52, 42, 0.92) !important;
+}
+html.admin-christmas .hover\:bg-emerald-50:hover {
+  background-color: rgba(94, 176, 134, 0.24) !important;
+}
 html.admin-christmas .border-emerald-200 {
   border-color: rgba(110, 176, 138, 0.34) !important;
 }
-html.admin-christmas .text-emerald-700 {
+html.admin-christmas .text-emerald-700,
+html.admin-christmas .text-emerald-600 {
   color: #7EE0A6 !important;
 }
 html.admin-christmas .bg-red-50 {
   background-color: rgba(218, 88, 110, 0.16) !important;
 }
-html.admin-christmas .border-red-200 {
-  border-color: rgba(218, 88, 110, 0.36) !important;
+html.admin-christmas .hover\:bg-red-50:hover {
+  background-color: rgba(218, 88, 110, 0.25) !important;
+}
+html.admin-christmas .border-red-200,
+html.admin-christmas .hover\:border-red-200:hover {
+  border-color: rgba(218, 88, 110, 0.4) !important;
 }
 html.admin-christmas .text-red-700,
-html.admin-christmas .text-red-600 {
+html.admin-christmas .text-red-600,
+html.admin-christmas .hover\:text-red-700:hover {
   color: #FB8598 !important;
 }
 html.admin-christmas .bg-amber-50 {
   background-color: rgba(235, 191, 124, 0.15) !important;
+}
+html.admin-christmas .bg-amber-50\/95 {
+  background-color: rgba(56, 42, 22, 0.92) !important;
+}
+html.admin-christmas .hover\:bg-amber-50:hover {
+  background-color: rgba(235, 191, 124, 0.24) !important;
 }
 html.admin-christmas .border-amber-200 {
   border-color: rgba(235, 191, 124, 0.35) !important;
@@ -498,6 +567,18 @@ html.admin-christmas .border-amber-200 {
 html.admin-christmas .text-amber-800,
 html.admin-christmas .text-amber-700 {
   color: #F2C98A !important;
+}
+
+.admin-route-fade-enter-active,
+.admin-route-fade-leave-active {
+  transition: opacity 130ms ease, transform 130ms ease;
+}
+.admin-route-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.admin-route-fade-leave-to {
+  opacity: 0;
 }
 
 @keyframes adminFadeIn {

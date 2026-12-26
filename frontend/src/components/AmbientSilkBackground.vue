@@ -126,6 +126,7 @@ function stopParticles() {
 
 function startParticles() {
   stopParticles();
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const mode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : ui.isPersimmon ? 'persimmon' : null;
   if (!mode || !ui.snowEnabled || paused.value) return;
   const canvas = particleCanvas.value;
@@ -329,12 +330,18 @@ function startParticles() {
     ctx.restore();
   }
 
-  function tick() {
+  let lastTs = performance.now();
+
+  function tick(now: number) {
     const activeMode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : ui.isPersimmon ? 'persimmon' : null;
     if (!ctx || !canvas || paused.value || !activeMode || !ui.snowEnabled) {
       rafId = null;
       return;
     }
+    // Delta-time normalized to 60fps so 120Hz ProMotion iPhones glide at exact 1x speed!
+    const dt = Math.min(2.5, Math.max(0.25, (now - lastTs) / 16.667));
+    lastTs = now;
+
     if (canvas.clientWidth && Math.abs(canvas.clientWidth - W) > 4) {
       W = canvas.clientWidth;
       H = canvas.clientHeight || window.innerHeight;
@@ -349,7 +356,7 @@ function startParticles() {
     if (activeMode === 'cny') {
       for (let idx = 0; idx < bursts.length; idx++) {
         const b = bursts[idx];
-        b.life += 1;
+        b.life += dt;
         if (b.life >= b.maxLife) {
           bursts[idx] = spawnFirework(b.tier, 0);
         } else {
@@ -359,10 +366,10 @@ function startParticles() {
     }
 
     for (const f of items) {
-      f.phase += 0.018;
-      f.rot += f.vrot;
-      f.x += f.vx + Math.sin(f.phase) * f.sway;
-      f.y += f.vy;
+      f.phase += 0.018 * dt;
+      f.rot += f.vrot * dt;
+      f.x += (f.vx + Math.sin(f.phase) * f.sway) * dt;
+      f.y += f.vy * dt;
       if (f.y > H + 12) {
         f.y = -10;
         f.x = Math.random() * W;

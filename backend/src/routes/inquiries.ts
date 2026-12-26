@@ -30,57 +30,80 @@ router.get('/', async (req: AuthRequest, res: Response) => {
 router.post('/:id/convert', async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
-    const inquiry = await prisma.bookingInquiry.findFirst({
-      where: { id: String(req.params.id), userId },
+    const inquiryId = String(req.params.id);
+
+    const result = await prisma.$transaction(async (tx) => {
+      const inquiry = await tx.bookingInquiry.findFirst({
+        where: { id: inquiryId, userId },
+      });
+      if (!inquiry) return { kind: 'not_found' as const };
+      if (inquiry.status !== 'PENDING') {
+        return { kind: 'already_handled' as const, status: inquiry.status };
+      }
+
+      // Atomically claim PENDING -> CONVERTED so parallel clicks can never double-create orders
+      const claimed = await tx.bookingInquiry.updateMany({
+        where: { id: inquiry.id, userId, status: 'PENDING' },
+        data: { status: 'CONVERTED' },
+      });
+      if (claimed.count === 0) {
+        return { kind: 'already_handled' as const, status: 'CONVERTED' };
+      }
+
+      let client = await tx.client.findFirst({
+        where: {
+          userId,
+          ...(inquiry.clientPhone
+            ? { OR: [{ phone: inquiry.clientPhone }, { name: inquiry.clientName }] }
+            : { name: inquiry.clientName }),
+        },
+      });
+      if (!client) {
+        client = await tx.client.create({
+          data: {
+            userId,
+            name: inquiry.clientName,
+            phone: inquiry.clientPhone,
+            wechat: inquiry.clientWechat,
+            source: '档期表预约',
+          },
+        });
+      }
+
+      const order = await tx.order.create({
+        data: {
+          userId,
+          clientId: client.id,
+          clientName: inquiry.clientName,
+          clientPhone: inquiry.clientPhone,
+          title: `${inquiry.clientName} · ${inquiry.serviceType}`,
+          serviceType: inquiry.serviceType,
+          serviceDate: inquiry.serviceDate,
+          startTime: '06:00',
+          endTime: '14:00',
+          status: 'RESERVED',
+          notes: [inquiry.notes, inquiry.clientWechat ? `微信: ${inquiry.clientWechat}` : ''].filter(Boolean).join(' · '),
+        },
+      });
+
+      await tx.bookingInquiry.update({
+        where: { id: inquiry.id },
+        data: { convertedOrderId: order.id },
+      });
+
+      return { kind: 'ok' as const, order };
     });
-    if (!inquiry) {
+
+    if (result.kind === 'not_found') {
       res.status(404).json({ error: '预约意向不存在' });
       return;
     }
-
-    // Find or create Client
-    let client = await prisma.client.findFirst({
-      where: {
-        userId,
-        ...(inquiry.clientPhone
-          ? { OR: [{ phone: inquiry.clientPhone }, { name: inquiry.clientName }] }
-          : { name: inquiry.clientName }),
-      },
-    });
-    if (!client) {
-      client = await prisma.client.create({
-        data: {
-          userId,
-          name: inquiry.clientName,
-          phone: inquiry.clientPhone,
-          wechat: inquiry.clientWechat,
-          source: '档期表预约',
-        },
-      });
+    if (result.kind === 'already_handled') {
+      res.status(409).json({ error: '该预约意向已处理，无需重复转单' });
+      return;
     }
 
-    const order = await prisma.order.create({
-      data: {
-        userId,
-        clientId: client.id,
-        clientName: inquiry.clientName,
-        clientPhone: inquiry.clientPhone,
-        title: `${inquiry.clientName} · ${inquiry.serviceType}`,
-        serviceType: inquiry.serviceType,
-        serviceDate: inquiry.serviceDate,
-        startTime: '06:00',
-        endTime: '14:00',
-        status: 'RESERVED',
-        notes: [inquiry.notes, inquiry.clientWechat ? `微信: ${inquiry.clientWechat}` : ''].filter(Boolean).join(' · '),
-      },
-    });
-
-    await prisma.bookingInquiry.update({
-      where: { id: inquiry.id },
-      data: { status: 'CONVERTED', convertedOrderId: order.id },
-    });
-
-    res.status(201).json({ order });
+    res.status(201).json({ order: result.order });
   } catch (err) {
     console.error('Convert inquiry error:', err);
     res.status(500).json({ error: '转为正式订单失败' });

@@ -71,6 +71,7 @@
   --t-skeleton-sheen: rgba(255, 255, 255, 0.72);
   --t-dialog-confirm: #18181B;
   --t-popup-bg: #FFFFFF;
+  --van-popup-background: var(--t-popup-bg);
   --t-dialog-bg: #FFFFFF;
   --t-autofill-bg: #FFFFFF;
 
@@ -686,6 +687,7 @@ html.theme-persimmon {
   --t-dock-bg: rgba(255, 249, 246, 0.95);
   --t-dock-border: rgba(240, 198, 186, 0.78);
   --t-skeleton-bg: #F8E2DA;
+  --t-popup-bg: #FFF8F4;
   --t-dialog-confirm: #D85E49;
   --t-legacy-soft-bg: #FCEAE4;
   --t-legacy-bar-bg: #EB7660;
@@ -1809,5 +1811,52 @@ html.admin-mode textarea::placeholder {
   .shadcn-btn-destructive:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+}
+
+/* Native Radial View Transition (Circular Ink-Spread Theme Reveal) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Ensure all Vant popups inherit active theme surface background cleanly */
+html.theme-cny {
+  --t-popup-bg: #FFF7E8;
+}
+.van-popup {
+  background-color: var(--t-popup-bg, #FFFFFF);
+}
+
+/* Delicate Diagonal Champagne Foil Specular Sheen on Hero & Revenue Cards */
+@keyframes foilSheenSweep {
+  0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  25% { opacity: 0.24; }
+  100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+}
+.card-velvet::after,
+.hero-studio-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: foilSheenSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.18s 1 both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-velvet::after,
+  .hero-studio-card::after {
+    animation: none;
+    display: none;
   }
 }

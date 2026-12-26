@@ -25,33 +25,56 @@ export function parseWechatBookingText(raw: string): ParsedWechatOrder {
     result.clientPhone = phoneMatch[1];
   }
 
-  // 2. Date: YYYY-MM-DD / YYYY.MM.DD / YYYY年M月D日 / M月D日
+  // 2. Date: YYYY-MM-DD / YYYY.MM.DD / YYYY年M月D日 / M月D日 (validates real month/day to avoid matching room/price numbers)
   const fullDateMatch = text.match(/(\d{4})[-./年](\d{1,2})[-./月](\d{1,2})/);
   if (fullDateMatch) {
     const [, y, m, d] = fullDateMatch;
-    result.serviceDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    const mn = Number(m);
+    const dn = Number(d);
+    if (mn >= 1 && mn <= 12 && dn >= 1 && dn <= 31) {
+      result.serviceDate = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    }
   } else {
-    const mdMatch = text.match(/(\d{1,2})[月./-](\d{1,2})[日号]?/);
+    const mdMatch =
+      text.match(/(\d{1,2})月(\d{1,2})[日号]?/) ||
+      text.match(/(?:^|[\s，,：:])(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])(?![\d])/);
     if (mdMatch) {
-      const year = dayjs().year();
-      const [, m, d] = mdMatch;
-      result.serviceDate = `${year}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+      const mn = Number(mdMatch[1]);
+      const dn = Number(mdMatch[2]);
+      if (mn >= 1 && mn <= 12 && dn >= 1 && dn <= 31) {
+        const now = dayjs();
+        let candidate = dayjs(`${now.year()}-${String(mn).padStart(2, '0')}-${String(dn).padStart(2, '0')}`);
+        if (candidate.isValid() && candidate.isBefore(now.subtract(7, 'day'), 'day')) {
+          candidate = candidate.add(1, 'year');
+        }
+        if (candidate.isValid()) {
+          result.serviceDate = candidate.format('YYYY-MM-DD');
+        }
+      }
     }
   }
 
-  // 3. Time: HH:mm or X点半 / X点XX分
-  const colonTime = text.match(/(\d{1,2})[:：](\d{2})/);
+  // 3. Time: HH:mm or X点半 / X点XX分 (scope 下午/晚上 strictly to the time expression)
+  const colonTime = text.match(/(?:(下午|晚上|傍晚)\s*)?(\d{1,2})[:：](\d{2})/);
   if (colonTime) {
-    result.startTime = `${colonTime[1].padStart(2, '0')}:${colonTime[2]}`;
+    let h = Number(colonTime[2]);
+    const min = Number(colonTime[3]);
+    if (h >= 0 && h <= 23 && min >= 0 && min <= 59) {
+      if (colonTime[1] && h < 12) h += 12;
+      result.startTime = `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+    }
   } else {
-    const cnTime = text.match(/(?:凌晨|早上|上午|下午)?(\d{1,2})点(半|\d{1,2}分?)?/);
+    const cnTime = text.match(/(凌晨|早上|上午|中午|下午|晚上|傍晚)?(\d{1,2})点(半|\d{1,2}分?)?/);
     if (cnTime) {
-      let h = Number(cnTime[1]);
-      if (text.includes('下午') && h < 12) h += 12;
-      let m = '00';
-      if (cnTime[2] === '半') m = '30';
-      else if (cnTime[2]) m = cnTime[2].replace('分', '').padStart(2, '0');
-      result.startTime = `${String(h).padStart(2, '0')}:${m}`;
+      let h = Number(cnTime[2]);
+      const period = cnTime[1] || '';
+      if ((period === '下午' || period === '晚上' || period === '傍晚') && h < 12) h += 12;
+      if (h >= 0 && h <= 23) {
+        let m = '00';
+        if (cnTime[3] === '半') m = '30';
+        else if (cnTime[3]) m = cnTime[3].replace('分', '').padStart(2, '0');
+        result.startTime = `${String(h).padStart(2, '0')}:${m}`;
+      }
     }
   }
 

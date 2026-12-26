@@ -99,11 +99,13 @@
               :class="[
                 item.status === 'BUSY'
                   ? ui.isDarkSurface
-                    ? 'bg-brand/25 text-brand-deep border border-brand/40'
+                    ? 'btn-rose text-white shadow-sm'
                     : 'bg-brand-soft text-brand-deep'
-                  : selectedDate === item.date
-                    ? 'bg-brand text-white shadow-sm'
-                    : 'bg-white text-ink border border-brand/15',
+                  : item.status === 'BLOCKED'
+                    ? 'bg-status-rest-bg text-status-rest-text border border-ink-muted/20'
+                    : selectedDate === item.date
+                      ? 'bg-brand text-white shadow-sm'
+                      : 'bg-white text-ink border border-brand/15',
                 item.status === 'AVAILABLE' && allowBookingInquiry ? 'cursor-pointer active:scale-95' : '',
               ]"
               @click="onSelectDate(item)"
@@ -246,7 +248,7 @@ const leadingBlanks = computed(() => {
   return dow === 0 ? 6 : dow - 1;
 });
 
-const availableCount = computed(() => days.value.filter((d) => d.status !== 'BUSY').length);
+const availableCount = computed(() => days.value.filter((d) => d.status === 'AVAILABLE').length);
 
 async function fetchPublicSchedule() {
   loading.value = true;
@@ -316,7 +318,7 @@ async function submitInquiry() {
   }
 }
 
-watch([year, month], fetchPublicSchedule);
+watch([year, month, () => route.params.shareToken], fetchPublicSchedule);
 onMounted(() => {
   void fetchPublicSchedule();
 });

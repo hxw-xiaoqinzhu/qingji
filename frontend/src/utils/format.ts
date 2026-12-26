@@ -121,6 +121,16 @@ export function downloadSingleOrderIcs(order: {
   location: string;
   notes: string;
 }) {
+  const escapeIcs = (s: string) =>
+    String(s || '')
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\n/g, '\\n');
+
   const dtStart = `${order.serviceDate.replace(/-/g, '')}T${order.startTime.replace(':', '')}00`;
   const dtEnd = `${(order.endDate || order.serviceDate).replace(/-/g, '')}T${order.endTime.replace(':', '')}00`;
   const ics = [
@@ -131,9 +141,9 @@ export function downloadSingleOrderIcs(order: {
     `UID:${order.id}@qingji`,
     `DTSTART;TZID=Asia/Shanghai:${dtStart}`,
     `DTEND;TZID=Asia/Shanghai:${dtEnd}`,
-    `SUMMARY:${order.clientName} · ${order.serviceType}`,
-    `LOCATION:${order.location || '待定地点'}`,
-    `DESCRIPTION:${(order.notes || '').replace(/\n/g, '\\n')}`,
+    `SUMMARY:${escapeIcs(`${order.clientName} · ${order.serviceType}`)}`,
+    `LOCATION:${escapeIcs(order.location || '待定地点')}`,
+    `DESCRIPTION:${escapeIcs(order.notes || '')}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
@@ -146,5 +156,5 @@ export function downloadSingleOrderIcs(order: {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
 }

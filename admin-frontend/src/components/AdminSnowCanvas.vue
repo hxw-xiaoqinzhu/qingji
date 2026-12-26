@@ -8,13 +8,13 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useAdminThemeStore } from '@/stores/adminTheme';
 
 const adminTheme = useAdminThemeStore();
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 let rafId: number | null = null;
-let stopResize: (() => void) | null = null;
+let stopListeners: (() => void) | null = null;
 
 interface Flake {
   x: number;
@@ -32,14 +32,17 @@ function stopSnow() {
     cancelAnimationFrame(rafId);
     rafId = null;
   }
-  if (stopResize) {
-    stopResize();
-    stopResize = null;
+  if (stopListeners) {
+    stopListeners();
+    stopListeners = null;
   }
 }
 
 function startSnow() {
   stopSnow();
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
   const canvas = canvasRef.value;
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -47,18 +50,16 @@ function startSnow() {
 
   let w = window.innerWidth;
   let h = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   const resize = () => {
     w = window.innerWidth;
     h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
-  window.addEventListener('resize', resize, { passive: true });
-  stopResize = () => window.removeEventListener('resize', resize);
 
   const count = Math.min(48, Math.max(26, Math.floor(w / 32)));
   const flakes: Flake[] = Array.from({ length: count }, (_, idx) => ({
@@ -73,16 +74,19 @@ function startSnow() {
   }));
 
   let t = 0;
-  const tick = () => {
-    if (document.hidden) {
-      rafId = requestAnimationFrame(tick);
-      return;
-    }
-    t += 0.014;
+  let lastTs = 0;
+
+  const tick = (ts: number) => {
+    rafId = null;
+    if (document.hidden) return;
+    const dt = lastTs ? Math.min(2.5, Math.max(0.25, (ts - lastTs) / 16.6667)) : 1;
+    lastTs = ts;
+    t += 0.014 * dt;
+
     ctx.clearRect(0, 0, w, h);
     for (const f of flakes) {
-      f.y += f.vy;
-      f.x += f.vx + Math.sin(t + f.phase) * 0.26;
+      f.y += f.vy * dt;
+      f.x += (f.vx + Math.sin(t + f.phase) * 0.26) * dt;
       if (f.y > h + 8) {
         f.y = -8;
         f.x = Math.random() * w;
@@ -99,7 +103,30 @@ function startSnow() {
     }
     rafId = requestAnimationFrame(tick);
   };
-  rafId = requestAnimationFrame(tick);
+
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTs = 0;
+    } else if (rafId === null) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  stopListeners = () => {
+    window.removeEventListener('resize', resize);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+  };
+
+  if (!document.hidden) {
+    rafId = requestAnimationFrame(tick);
+  }
 }
 
 watch(
@@ -114,12 +141,6 @@ watch(
   },
   { immediate: true }
 );
-
-onMounted(() => {
-  if (adminTheme.isChristmas && adminTheme.snowEnabled) {
-    startSnow();
-  }
-});
 
 onBeforeUnmount(stopSnow);
 </script>

@@ -30,7 +30,8 @@
         <div class="flex items-center gap-2.5 text-[12.5px]">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 text-ink-secondary font-medium active:opacity-70"
+            class="inline-flex items-center gap-1.5 font-medium active:opacity-70"
+            :class="ui.isCny ? 'cny-on-red-title' : 'text-ink-secondary'"
             @click="toggleSelectAll"
           >
             <span
