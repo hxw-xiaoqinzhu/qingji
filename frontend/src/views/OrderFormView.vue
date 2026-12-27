@@ -56,6 +56,27 @@
             />
           </template>
           <div class="relative z-10 space-y-4">
+          <!-- Reminder Category Selector (Task / Birthday / Anniversary) -->
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-2 font-medium">提醒类型</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                v-for="rt in reminderTypes"
+                :key="rt.value"
+                type="button"
+                class="h-[36px] rounded-2xl text-[12.5px] font-medium transition-colors pressable"
+                :class="
+                  reminderForm.type === rt.value
+                    ? 'bg-brand text-white'
+                    : 'bg-[#FAF2F5] text-ink-secondary'
+                "
+                @click="selectReminderType(rt.value)"
+              >
+                {{ rt.label }}
+              </button>
+            </div>
+          </div>
+
           <!-- Custom Manual Title -->
           <div>
             <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">事项标题 *</label>
@@ -63,7 +84,7 @@
               v-model.trim="reminderForm.title"
               type="text"
               maxlength="40"
-              placeholder="如：闺蜜生日、结婚纪念日、交房租..."
+              :placeholder="reminderTitlePlaceholder"
               class="w-full input-silk px-3.5 h-[44px]"
             />
           </div>
@@ -295,28 +316,32 @@
           />
         </button>
 
-        <div v-if="showWechatParser" class="relative z-10 px-4 pb-4 space-y-2.5 stagger-item">
-          <textarea
-            v-model="wechatText"
-            rows="3"
-            placeholder="粘贴微信预约消息，如：11月30日早上5点半 柏悦酒店1808 新娘沈清梨 13988776655 全天跟妆"
-            class="w-full input-silk !bg-white p-3.5"
-          />
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="btn-unified btn-glass text-[12px]"
-              @click="fillSampleWechat"
-            >
-              填入示例试试
-            </button>
-            <button
-              type="button"
-              class="btn-unified flex-1 btn-rose text-white text-[13px]"
-              @click="applyWechatParse"
-            >
-              智能识别并填入
-            </button>
+        <div class="accordion-shell relative z-10" :class="{ 'is-open': showWechatParser }">
+          <div class="accordion-inner">
+            <div class="px-4 pb-4 space-y-2.5">
+              <textarea
+                v-model="wechatText"
+                rows="3"
+                placeholder="粘贴微信预约消息，如：11月30日早上5点半 柏悦酒店1808 新娘沈清梨 13988776655 全天跟妆"
+                class="w-full input-silk !bg-white p-3.5"
+              />
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="btn-unified btn-glass text-[12px]"
+                  @click="fillSampleWechat"
+                >
+                  填入示例试试
+                </button>
+                <button
+                  type="button"
+                  class="btn-unified flex-1 btn-rose text-white text-[13px]"
+                  @click="applyWechatParse"
+                >
+                  智能识别并填入
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -425,6 +450,19 @@
                 class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
             </label>
+          </div>
+        </div>
+
+        <!-- Live Pre-Flight Conflict & Rest-Day Banner -->
+        <div
+          v-if="liveConflicts.length > 0 || liveBlockedDates.length > 0"
+          class="rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed bg-[#FEF3C7]/90 border border-[#F59E0B]/30 text-[#92400E] space-y-1"
+        >
+          <div v-if="liveBlockedDates.length > 0" class="font-semibold">
+            🌙 提醒：{{ liveBlockedDates.map((b) => b.date).join('、') }} 已标记为休息日
+          </div>
+          <div v-for="(c, ci) in liveConflicts" :key="ci">
+            ⚠️ 档期紧凑：{{ c.serviceDate }} {{ c.startTime }}-{{ c.endTime }} {{ c.clientName }}（{{ c.reason }}）
           </div>
         </div>
 
@@ -573,7 +611,9 @@
           />
         </button>
 
-        <div v-if="showAdvanced" class="px-4 pb-5 space-y-4 stagger-item">
+        <div class="accordion-shell" :class="{ 'is-open': showAdvanced }">
+          <div class="accordion-inner">
+            <div class="px-4 pb-5 space-y-4">
           <div>
             <div class="flex items-center justify-between mb-2">
               <label class="text-[12px] text-ink-secondary font-medium">增项明细（妈妈妆 / 伴娘妆 / 早起费）</label>
@@ -701,6 +741,8 @@
               </label>
             </div>
           </div>
+            </div>
+          </div>
         </div>
       </section>
         </div>
@@ -780,13 +822,15 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import { watchDebounced } from '@vueuse/core';
 import dayjs from 'dayjs';
 import Compressor from 'compressorjs';
 import { showConfirmDialog, showToast } from 'vant';
 import { ChevronLeft, ChevronDown, Clock, X, ImagePlus } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { useScrollHeader } from '@/composables/useScrollHeader';
 import { parseWechatBookingText } from '@/utils/wechatParser';
 import {
@@ -802,7 +846,15 @@ import type { CalendarReminder, OrderExtraItem, PackageTemplate } from '@/types'
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+const dataSync = useDataSyncStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
+
+let skipLeaveGuard = false;
+const initialFormSnapshot = ref('');
+const initialReminderSnapshot = ref('');
+const liveConflicts = ref<any[]>([]);
+const liveBlockedDates = ref<Array<{ date: string; reason?: string }>>([]);
+let conflictReqSeq = 0;
 
 const isEdit = computed(() => Boolean(route.params.id));
 const editingReminderId = computed(() => (route.query.reminderId as string) || '');
@@ -902,6 +954,8 @@ async function submitReminder() {
       await http.post('/reminders', payload);
       showToast('提醒已保存');
     }
+    dataSync.bump('reminders');
+    skipLeaveGuard = true;
     router.replace('/calendar');
   } catch (err: any) {
     showToast(err?.response?.data?.error || '保存提醒失败');
@@ -1063,6 +1117,63 @@ onMounted(async () => {
       loadingOrder.value = false;
     }
   }
+
+  initialFormSnapshot.value = JSON.stringify(form);
+  initialReminderSnapshot.value = JSON.stringify(reminderForm);
+  void checkLiveConflicts();
+});
+
+async function checkLiveConflicts() {
+  if (activeTab.value !== 'order' || !form.serviceDate) return;
+  const seq = ++conflictReqSeq;
+  try {
+    const { data } = await http.get('/orders/conflicts', {
+      params: {
+        serviceDate: form.serviceDate,
+        endDate: form.endDate || undefined,
+        startTime: form.startTime,
+        endTime: form.endTime,
+        excludeId: isEdit.value ? String(route.params.id) : undefined,
+      },
+    });
+    if (seq !== conflictReqSeq) return;
+    liveConflicts.value = data?.conflicts || [];
+    liveBlockedDates.value = data?.blockedDates || [];
+  } catch {
+    if (seq === conflictReqSeq) {
+      liveConflicts.value = [];
+      liveBlockedDates.value = [];
+    }
+  }
+}
+
+watchDebounced(
+  [() => form.serviceDate, () => form.endDate, () => form.startTime, () => form.endTime, () => activeTab.value],
+  () => {
+    void checkLiveConflicts();
+  },
+  { debounce: 260 }
+);
+
+onBeforeRouteLeave(async () => {
+  if (skipLeaveGuard) return true;
+  const isDirty =
+    activeTab.value === 'reminder'
+      ? Boolean(initialReminderSnapshot.value && JSON.stringify(reminderForm) !== initialReminderSnapshot.value)
+      : Boolean(initialFormSnapshot.value && JSON.stringify(form) !== initialFormSnapshot.value);
+  if (!isDirty) return true;
+  try {
+    await showConfirmDialog({
+      title: '放弃未保存的编辑？',
+      message: '当前表单已有修改尚未保存，离开后将不会保留',
+      confirmButtonText: '确认离开',
+      cancelButtonText: '继续编辑',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
+    });
+    return true;
+  } catch {
+    return false;
+  }
 });
 
 function addExtraItem(name = '', unitPrice = 0) {
@@ -1129,8 +1240,21 @@ async function submitOrder(force = false) {
     showToast('跨天结束日不能早于服务日期');
     return;
   }
+  if ((!form.endDate || form.endDate === form.serviceDate) && form.endTime && form.startTime && form.endTime <= form.startTime) {
+    showToast('单日行程的结束时间需晚于开始时间');
+    return;
+  }
   if (form.basePrice < 0 || form.depositPaid < 0 || form.discount < 0) {
     showToast('金额不能为负数');
+    return;
+  }
+  const subtotal = (Number(form.basePrice) || 0) + extraTotal.value;
+  if ((Number(form.discount) || 0) > subtotal) {
+    showToast('优惠减免不能大于原价合计');
+    return;
+  }
+  if ((Number(form.depositPaid) || 0) > computedTotal.value) {
+    showToast('已收定金不能大于订单总额');
     return;
   }
   saving.value = true;
@@ -1148,10 +1272,14 @@ async function submitOrder(force = false) {
     };
     if (isEdit.value) {
       await http.put(`/orders/${route.params.id}`, payload);
+      dataSync.bump('orders', 'finance', 'clients');
+      skipLeaveGuard = true;
       showToast('修改已保存');
       router.replace(`/orders/${route.params.id}`);
     } else {
       const { data } = await http.post('/orders', payload);
+      dataSync.bump('orders', 'finance', 'clients');
+      skipLeaveGuard = true;
       showToast('档期已锁定');
       router.replace(`/orders/${data.order.id}`);
     }

@@ -22,7 +22,7 @@
             <ShieldCheck class="w-4 h-4" />
             <img
               v-if="adminTheme.isChristmas"
-              src="/themes/christmas/santa-hat.png"
+              :src="adminAsset('themes/christmas/santa-hat.png')"
               alt=""
               class="pointer-events-none absolute -top-3.5 -right-2.5 w-6 h-6 object-contain rotate-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
             />
@@ -71,7 +71,7 @@
           style="background: linear-gradient(145deg, #1E2436 0%, #151925 100%);"
         >
           <img
-            src="/themes/christmas/night-gifts-square.jpg"
+            :src="adminAsset('themes/christmas/night-gifts-square.jpg')"
             alt=""
             class="pointer-events-none absolute right-0 top-0 h-full w-24 object-cover opacity-55"
           />
@@ -97,7 +97,7 @@
               </button>
             </div>
             <img
-              src="/themes/christmas/mini-tree.png"
+              :src="adminAsset('themes/christmas/mini-tree.png')"
               alt=""
               class="w-10 h-11 object-contain shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
             />
@@ -150,8 +150,16 @@
             <Menu class="w-4 h-4" />
           </button>
           <div class="flex items-center gap-2 text-sm min-w-0">
-            <span class="text-zinc-400 hidden sm:inline">晴记控制台</span>
-            <ChevronRight class="w-3.5 h-3.5 text-zinc-300 hidden sm:inline" />
+            <router-link to="/dashboard" class="text-zinc-400 hover:text-zinc-700 transition-colors hidden sm:inline shrink-0">
+              晴记控制台
+            </router-link>
+            <ChevronRight class="w-3.5 h-3.5 text-zinc-300 hidden sm:inline shrink-0" />
+            <template v-if="isUserDetailRoute">
+              <router-link to="/users" class="text-zinc-500 hover:text-zinc-900 transition-colors hidden md:inline shrink-0">
+                用户与全账号数据
+              </router-link>
+              <ChevronRight class="w-3.5 h-3.5 text-zinc-300 hidden md:inline shrink-0" />
+            </template>
             <span class="font-semibold text-zinc-950 truncate">{{ pageTitle }}</span>
           </div>
         </div>
@@ -221,8 +229,8 @@
             </button>
           </div>
 
-          <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span class="hidden xl:inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+            <span class="status-beacon relative w-2 h-2 rounded-full bg-emerald-500 text-emerald-500" />
             Neon PostgreSQL 已连接
           </span>
         </div>
@@ -270,6 +278,7 @@ import { ADMIN_TOKEN_KEY } from '@/api/adminHttp';
 import { useAdminAuthStore } from '@/stores/adminAuth';
 import { useAdminThemeStore, type AdminThemeId } from '@/stores/adminTheme';
 import { adminToast } from '@/composables/useAdminDialog';
+import { adminAsset } from '@/utils/safeUrl';
 import AdminCommandPalette from '@/components/AdminCommandPalette.vue';
 import AdminSnowCanvas from '@/components/AdminSnowCanvas.vue';
 
@@ -290,6 +299,7 @@ const navItems = [
 ];
 
 const pageTitle = computed(() => String(route.meta.title || '超管后台'));
+const isUserDetailRoute = computed(() => /^\/users\/[^/]+/.test(route.path));
 
 function onStorageSync(e: StorageEvent) {
   if (e.key === ADMIN_TOKEN_KEY && !e.newValue) {

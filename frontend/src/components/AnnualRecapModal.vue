@@ -271,7 +271,6 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
-import html2canvas from 'html2canvas';
 import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
 import http from '@/api/http';
@@ -375,6 +374,7 @@ async function generatePoster() {
   generating.value = true;
   try {
     await nextTick();
+    const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(posterEl.value, {
       scale: 2,
       useCORS: true,

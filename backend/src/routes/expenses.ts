@@ -3,6 +3,8 @@ import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
+import { safeClientIp } from '../lib/securityUtils';
+import { logSecurityEvent } from '../lib/securityLock';
 
 const router = Router();
 
@@ -127,6 +129,15 @@ router.post('/shortcut', shortcutLimiter, async (req: Request, res: Response) =>
       select: { id: true, disabled: true },
     });
     if (!user || user.disabled) {
+      if (!user) {
+        void logSecurityEvent({
+          scope: 'USER_LOGIN',
+          account: 'shortcut_token',
+          eventType: 'LOGIN_FAILED',
+          ip: safeClientIp(req),
+          detail: '快捷记账使用无效 X-Shortcut-Token',
+        });
+      }
       const msg = user?.disabled
         ? '❌ 该账号已被管理员禁用，请联系管理员'
         : '❌ 快捷指令密钥无效，请在「晴记 → 工作室」重新复制';
@@ -284,10 +295,80 @@ router.post('/', async (req: AuthRequest, res: Response) => {
   }
 });
 
+router.put('/:id', async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const existing = await prisma.expense.findFirst({
+      where: { id: String(req.params.id), userId },
+    });
+    if (!existing) {
+      res.status(404).json({ error: '支出记录不存在' });
+      return;
+    }
+
+    const { category, amount, incurredAt, note } = req.body || {};
+    const data: Record<string, any> = {};
+    if (category !== undefined) {
+      const c = String(category).trim().slice(0, 40);
+      if (!c) {
+        res.status(400).json({ error: '支出分类不能为空' });
+        return;
+      }
+      data.category = c;
+    }
+    if (amount !== undefined) {
+      const numAmount = Number(amount);
+      if (!Number.isFinite(numAmount) || numAmount <= 0 || numAmount > 10_000_000) {
+        res.status(400).json({ error: '支出金额必须大于 0' });
+        return;
+      }
+      data.amount = Number(numAmount.toFixed(2));
+    }
+    if (incurredAt !== undefined) {
+      const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(String(incurredAt))
+        ? dayjs(`${incurredAt}T12:00:00`)
+        : dayjs(incurredAt);
+      if (!parsedDate.isValid()) {
+        res.status(400).json({ error: '支出日期格式无效' });
+        return;
+      }
+      data.incurredAt = parsedDate.toDate();
+    }
+    if (note !== undefined) {
+      data.note = String(note || '').trim().slice(0, 500);
+    }
+
+    const expense = await prisma.expense.update({
+      where: { id: existing.id },
+      data,
+    });
+    res.json({ expense });
+  } catch (err) {
+    console.error('Update expense error:', err);
+    res.status(500).json({ error: '更新支出记录失败' });
+  }
+});
+
 router.delete('/:id', async (req: AuthRequest, res: Response) => {
   try {
-    await prisma.expense.deleteMany({
-      where: { id: String(req.params.id), userId: req.user!.userId },
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
+    await prisma.$transaction(async (tx) => {
+      const existing = await tx.expense.findFirst({ where: { id, userId } });
+      if (!existing) return;
+      await tx.expense.delete({ where: { id: existing.id } });
+      // If deleting a settled assistant-fee expense linked to an order, restore assistantPaid=false so cost isn't lost
+      if (existing.orderId && existing.category === '助理费用') {
+        const remaining = await tx.expense.count({
+          where: { userId, orderId: existing.orderId, category: '助理费用' },
+        });
+        if (remaining === 0) {
+          await tx.order.updateMany({
+            where: { id: existing.orderId, userId },
+            data: { assistantPaid: false },
+          });
+        }
+      }
     });
     res.json({ success: true });
   } catch (err) {

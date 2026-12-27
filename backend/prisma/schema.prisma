@@ -55,6 +55,8 @@ model UserSession {
 
   @@index([userId])
   @@index([userId, deviceId])
+  @@index([expiresAt])
+  @@index([userId, expiresAt])
 }
 
 model Client {
@@ -116,8 +118,13 @@ model Order {
   payments          PaymentRecord[]
   expenses          Expense[]
 
+  @@index([clientId])
   @@index([userId, serviceDate])
   @@index([userId, status])
+  @@index([userId, deletedAt, serviceDate])
+  @@index([userId, deletedAt, status])
+  @@index([userId, deletedAt, endDate])
+  @@index([userId, deletedAt, balanceDue])
 }
 
 model OrderExtraItem {
@@ -160,6 +167,8 @@ model Expense {
   note       String   @default("")
 
   @@index([userId, incurredAt])
+  @@index([userId, category])
+  @@index([orderId])
 }
 
 model BlockedDate {
@@ -171,7 +180,6 @@ model BlockedDate {
   createdAt DateTime @default(now())
 
   @@unique([userId, date])
-  @@index([userId, date])
 }
 
 model PackageTemplate {
@@ -207,6 +215,7 @@ model CalendarReminder {
   updatedAt    DateTime @updatedAt
 
   @@index([userId])
+  @@index([userId, deletedAt])
 }
 
 model UploadedFile {
@@ -219,6 +228,7 @@ model UploadedFile {
   createdAt DateTime @default(now())
 
   @@index([userId])
+  @@index([createdAt])
 }
 
 model AdminAccount {
@@ -264,6 +274,7 @@ model SecurityEvent {
   createdAt DateTime @default(now())
 
   @@index([scope, account, createdAt])
+  @@index([scope, account, eventType, createdAt])
   @@index([createdAt])
 }
 

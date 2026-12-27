@@ -95,12 +95,14 @@
               :class="
                 cell.status === 'BUSY'
                   ? 'btn-rose text-white'
-                  : 'bg-white text-ink border border-brand/15'
+                  : cell.status === 'REST'
+                    ? 'bg-status-rest-bg text-status-rest-text border border-brand/10'
+                    : 'bg-white text-ink border border-brand/15'
               "
             >
               <span class="text-[13px] font-semibold leading-none">{{ cell.day }}</span>
               <span class="text-[9px] mt-1 leading-none">
-                {{ cell.status === 'BUSY' ? '已定' : '可约' }}
+                {{ cell.status === 'BUSY' ? '已定' : cell.status === 'REST' ? '休息' : '可约' }}
               </span>
             </div>
           </div>
@@ -109,12 +111,15 @@
             class="mt-5 pt-4 flex items-center justify-between text-[11px] text-ink-secondary relative z-10"
             :style="{ borderTop: ui.themeConfig.dashedBorder }"
           >
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
               <span class="flex items-center gap-1">
                 <i class="w-2 h-2 rounded-full border border-brand bg-white inline-block" />可约
               </span>
               <span class="flex items-center gap-1">
                 <i class="w-2 h-2 rounded-full bg-brand inline-block" />已定
+              </span>
+              <span class="flex items-center gap-1">
+                <i class="w-2 h-2 rounded-full bg-status-rest-text/45 inline-block" />休息
               </span>
             </div>
             <span class="text-brand-deep font-medium">私信试妆 · 定金锁档</span>
@@ -149,12 +154,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import dayjs from 'dayjs';
-import html2canvas from 'html2canvas';
 import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
+import { copyToClipboard } from '@/utils/clipboard';
 import type { Order } from '@/types';
 
 const ui = useUiStore();
@@ -166,6 +171,7 @@ const props = defineProps<{
   studioName: string;
   shareToken: string;
   orders: Order[];
+  blockedDates?: string[];
 }>();
 
 const emit = defineEmits<{ (e: 'update:show', val: boolean): void }>();
@@ -173,6 +179,13 @@ const emit = defineEmits<{ (e: 'update:show', val: boolean): void }>();
 const posterRef = ref<HTMLElement | null>(null);
 const rendering = ref(false);
 const generatedUrl = ref('');
+
+watch(
+  [() => props.show, () => props.year, () => props.month, () => ui.activeTheme],
+  () => {
+    generatedUrl.value = '';
+  }
+);
 
 const firstDay = computed(() => dayjs(`${props.year}-${String(props.month).padStart(2, '0')}-01`));
 const leadingBlanks = computed(() => {
@@ -183,6 +196,7 @@ const leadingBlanks = computed(() => {
 const posterDays = computed(() => {
   const daysInMonth = firstDay.value.daysInMonth();
   const busySet = new Set<string>();
+  const restSet = new Set<string>(props.blockedDates || []);
 
   for (const o of props.orders) {
     if (o.status === 'CANCELLED') continue;
@@ -197,10 +211,11 @@ const posterDays = computed(() => {
     }
   }
 
-  const list: Array<{ date: string; day: number; status: 'AVAILABLE' | 'BUSY' }> = [];
+  const list: Array<{ date: string; day: number; status: 'AVAILABLE' | 'BUSY' | 'REST' }> = [];
   for (let d = 1; d <= daysInMonth; d++) {
     const date = firstDay.value.date(d).format('YYYY-MM-DD');
-    list.push({ date, day: d, status: busySet.has(date) ? 'BUSY' : 'AVAILABLE' });
+    const status = busySet.has(date) ? 'BUSY' : restSet.has(date) ? 'REST' : 'AVAILABLE';
+    list.push({ date, day: d, status });
   }
   return list;
 });
@@ -211,6 +226,7 @@ async function generatePoster() {
   if (!posterRef.value) return;
   rendering.value = true;
   try {
+    const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(posterRef.value, {
       scale: 3,
       useCORS: true,
@@ -235,11 +251,6 @@ async function generatePoster() {
 
 async function copyShareLink() {
   const link = `${window.location.origin}/s/${props.shareToken}`;
-  try {
-    await navigator.clipboard.writeText(link);
-    showToast('已复制脱敏档期链接');
-  } catch {
-    showToast(link);
-  }
+  await copyToClipboard(link, '已复制脱敏档期链接');
 }
 </script>

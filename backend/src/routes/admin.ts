@@ -17,7 +17,17 @@ import {
 import { APP_THEME_IDS, getSystemConfig, isValidAppTheme, normalizeAppTheme, updateSystemConfig } from '../lib/systemConfig';
 import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
 import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
-import { isValidTimeHm, sanitizeCsvCell, validateOrderDates } from '../lib/securityUtils';
+import {
+  ALLOWED_ORDER_STATUSES,
+  ALLOWED_PAYMENT_CHANNELS,
+  ALLOWED_PAYMENT_TYPES,
+  isValidTimeHm,
+  isValidYmd,
+  safeMoney,
+  safeShortStr,
+  sanitizeCsvCell,
+  validateOrderDates,
+} from '../lib/securityUtils';
 
 const router = Router();
 
@@ -56,6 +66,10 @@ function checkAdminLock(key: string): number {
 }
 
 function recordAdminFailed(key: string) {
+  if (adminFailedLogins.size >= 2000 && !adminFailedLogins.has(key)) {
+    const firstKey = adminFailedLogins.keys().next().value;
+    if (firstKey) adminFailedLogins.delete(firstKey);
+  }
   const cur = adminFailedLogins.get(key) || { count: 0, lockUntil: 0 };
   cur.count += 1;
   if (cur.count >= ADMIN_MAX_FAILED) {
@@ -96,9 +110,15 @@ async function recalcOrderPayments(orderId: string) {
   });
   const depositPaid = Number((agg._sum.amount || 0).toFixed(2));
   const balanceDue = Number(Math.max(0, order.totalAmount - depositPaid).toFixed(2));
+  let status = order.status;
+  if (order.status !== 'CANCELLED') {
+    if (order.totalAmount > 0 && balanceDue === 0) status = 'SETTLED';
+    else if (depositPaid > 0 && (order.status === 'RESERVED' || order.status === 'SETTLED')) status = 'LOCKED';
+    else if (depositPaid <= 0 && (order.status === 'LOCKED' || order.status === 'SETTLED')) status = 'RESERVED';
+  }
   await prisma.order.update({
     where: { id: orderId },
-    data: { depositPaid, balanceDue },
+    data: { depositPaid, balanceDue, status },
   });
 }
 
@@ -324,6 +344,7 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       remindersCount,
       uploadAgg,
       recentAuditLogs,
+      uploadsByUser,
     ] = await Promise.all([
       prisma.user.findMany({
         select: {
@@ -356,12 +377,16 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
           totalAmount: true,
           depositPaid: true,
           balanceDue: true,
+          assistantFee: true,
+          assistantPaid: true,
+          channelCommission: true,
           deletedAt: true,
           createdAt: true,
         },
       }),
       prisma.paymentRecord.findMany({
         where: {
+          paidAt: { gte: thirtyDaysAgo },
           order: {
             deletedAt: null,
             status: { not: 'CANCELLED' },
@@ -381,6 +406,8 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
         select: {
           id: true,
           userId: true,
+          orderId: true,
+          category: true,
           amount: true,
           incurredAt: true,
         },
@@ -390,6 +417,11 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       prisma.calendarReminder.count({ where: { deletedAt: null } }),
       prisma.uploadedFile.aggregate({ _count: { id: true }, _sum: { size: true } }),
       prisma.adminAuditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 8 }),
+      prisma.uploadedFile.groupBy({
+        by: ['userId'],
+        _count: { id: true },
+        _sum: { size: true },
+      }),
     ]);
 
     const dedupedSessions = dedupeSessionsByDevice(activeSessionsRaw);
@@ -399,30 +431,30 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       sessionCountMap.set(s.userId, (sessionCountMap.get(s.userId) || 0) + 1);
     }
 
-    const uploadsByUser = await prisma.uploadedFile.groupBy({
-      by: ['userId'],
-      _count: { id: true },
-      _sum: { size: true },
-    });
     const uploadMap = new Map(
       uploadsByUser.map((u) => [u.userId || '', { count: u._count.id, bytes: u._sum.size || 0 }])
     );
 
-    // Global totals (exclude deleted and cancelled from revenue)
+    // Global totals (exclude deleted and cancelled from revenue; align netProfit with H5 stats)
     let totalOrders = 0;
     let deletedOrders = 0;
     let totalRevenue = 0;
     let totalReceived = 0;
     let totalBalanceDue = 0;
+    let totalUnpaidCosts = 0;
+
+    const ordersWithAssistantExpense = new Set(
+      expenses.filter((e) => e.orderId && e.category === '助理费用').map((e) => e.orderId as string)
+    );
 
     const userStats = new Map<
       string,
-      { orders: number; revenue: number; received: number; balanceDue: number; expenses: number }
+      { orders: number; revenue: number; received: number; balanceDue: number; expenses: number; unpaidCosts: number }
     >();
     const ensureUserStat = (uid: string) => {
       let s = userStats.get(uid);
       if (!s) {
-        s = { orders: 0, revenue: 0, received: 0, balanceDue: 0, expenses: 0 };
+        s = { orders: 0, revenue: 0, received: 0, balanceDue: 0, expenses: 0, unpaidCosts: 0 };
         userStats.set(uid, s);
       }
       return s;
@@ -437,12 +469,17 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       const st = ensureUserStat(o.userId);
       st.orders += 1;
       if (o.status !== 'CANCELLED') {
+        const extraCost =
+          (o.assistantPaid && ordersWithAssistantExpense.has(o.id) ? 0 : o.assistantFee || 0) +
+          (o.channelCommission || 0);
         totalRevenue += o.totalAmount;
         totalReceived += o.depositPaid;
         totalBalanceDue += Math.max(0, o.balanceDue);
+        totalUnpaidCosts += extraCost;
         st.revenue += o.totalAmount;
         st.received += o.depositPaid;
         st.balanceDue += Math.max(0, o.balanceDue);
+        st.unpaidCosts += extraCost;
       }
     }
 
@@ -452,14 +489,14 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
       ensureUserStat(e.userId).expenses += e.amount;
     }
 
-    // 30-day trend
+    // 30-day trend (exclude CANCELLED orders consistently with income)
     const trendMap = new Map<string, { date: string; orders: number; income: number; expense: number }>();
     for (let i = 0; i < 30; i++) {
       const d = dayjs(thirtyDaysAgo).add(i, 'day').format('YYYY-MM-DD');
       trendMap.set(d, { date: d, orders: 0, income: 0, expense: 0 });
     }
     for (const o of orders) {
-      if (o.deletedAt || o.createdAt < thirtyDaysAgo) continue;
+      if (o.deletedAt || o.status === 'CANCELLED' || o.createdAt < thirtyDaysAgo) continue;
       const key = dayjs(o.createdAt).format('YYYY-MM-DD');
       const slot = trendMap.get(key);
       if (slot) slot.orders += 1;
@@ -479,7 +516,7 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
 
     const userBreakdown = users
       .map((u) => {
-        const st = userStats.get(u.id) || { orders: 0, revenue: 0, received: 0, balanceDue: 0, expenses: 0 };
+        const st = userStats.get(u.id) || { orders: 0, revenue: 0, received: 0, balanceDue: 0, expenses: 0, unpaidCosts: 0 };
         const up = uploadMap.get(u.id) || { count: 0, bytes: 0 };
         return {
           id: u.id,
@@ -491,7 +528,7 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
           received: Number(st.received.toFixed(2)),
           balanceDue: Number(st.balanceDue.toFixed(2)),
           expenses: Number(st.expenses.toFixed(2)),
-          netProfit: Number((st.received - st.expenses).toFixed(2)),
+          netProfit: Number((st.received - st.expenses - st.unpaidCosts).toFixed(2)),
           clientsCount: u._count.clients,
           activeSessions: sessionCountMap.get(u.id) || 0,
           uploadsCount: up.count,
@@ -512,7 +549,7 @@ router.get('/dashboard', async (_req: AdminRequest, res: Response) => {
         totalReceived: Number(totalReceived.toFixed(2)),
         totalBalanceDue: Number(totalBalanceDue.toFixed(2)),
         totalExpenses: Number(totalExpenses.toFixed(2)),
-        netProfit: Number((totalReceived - totalExpenses).toFixed(2)),
+        netProfit: Number((totalReceived - totalExpenses - totalUnpaidCosts).toFixed(2)),
         totalClients: clientsCount,
         totalPackages: packagesCount,
         totalReminders: remindersCount,
@@ -550,32 +587,44 @@ router.get('/users', async (req: AdminRequest, res: Response) => {
     const status = String(req.query.status || 'all');
     const now = new Date();
 
-    const users = await prisma.user.findMany({
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        username: true,
-        phone: true,
-        studioName: true,
-        avatarUrl: true,
-        monthlyTarget: true,
-        disabled: true,
-        shareToken: true,
-        createdAt: true,
-        updatedAt: true,
-        _count: {
-          select: {
-            clients: true,
-            packages: true,
-            reminders: true,
-            payments: true,
-            expenses: true,
+    const userWhere: any = {};
+    if (status === 'active') userWhere.disabled = false;
+    else if (status === 'disabled') userWhere.disabled = true;
+    if (q) {
+      userWhere.OR = [
+        { username: { contains: q, mode: 'insensitive' as const } },
+        { studioName: { contains: q, mode: 'insensitive' as const } },
+        { phone: { contains: q, mode: 'insensitive' as const } },
+        { id: { contains: q, mode: 'insensitive' as const } },
+      ];
+    }
+
+    const [users, orders, expenses, activeSessionsRaw, uploads] = await Promise.all([
+      prisma.user.findMany({
+        where: userWhere,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          username: true,
+          phone: true,
+          studioName: true,
+          avatarUrl: true,
+          monthlyTarget: true,
+          disabled: true,
+          shareToken: true,
+          createdAt: true,
+          updatedAt: true,
+          _count: {
+            select: {
+              clients: true,
+              packages: true,
+              reminders: true,
+              payments: true,
+              expenses: true,
+            },
           },
         },
-      },
-    });
-
-    const [orders, expenses, activeSessionsRaw, uploads] = await Promise.all([
+      }),
       prisma.order.findMany({
         select: { userId: true, status: true, totalAmount: true, depositPaid: true, balanceDue: true, deletedAt: true },
       }),
@@ -801,7 +850,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
         },
       }),
       prisma.paymentRecord.findMany({
-        where: { userId, order: { deletedAt: null } },
+        where: { userId, order: { deletedAt: null, status: { not: 'CANCELLED' } } },
         orderBy: { paidAt: 'desc' },
         include: {
           order: { select: { id: true, title: true, clientName: true, serviceDate: true } },
@@ -846,6 +895,13 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
     const received = validOrders.reduce((s, o) => s + o.depositPaid, 0);
     const balanceDue = validOrders.reduce((s, o) => s + Math.max(0, o.balanceDue), 0);
     const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
+    const userOrdersWithAssistExp = new Set(
+      expenses.filter((e) => e.orderId && e.category === '助理费用').map((e) => e.orderId as string)
+    );
+    const unpaidCosts = validOrders.reduce(
+      (s, o) => s + (o.assistantPaid && userOrdersWithAssistExp.has(o.id) ? 0 : o.assistantFee || 0) + (o.channelCommission || 0),
+      0
+    );
     const uploadsBytes = uploads.reduce((s, f) => s + f.size, 0);
 
     res.json({
@@ -863,7 +919,7 @@ router.get('/users/:id/data', async (req: AdminRequest, res: Response) => {
         received: Number(received.toFixed(2)),
         balanceDue: Number(balanceDue.toFixed(2)),
         expenses: Number(totalExpenses.toFixed(2)),
-        netProfit: Number((received - totalExpenses).toFixed(2)),
+        netProfit: Number((received - totalExpenses - unpaidCosts).toFixed(2)),
         clientsCount: clients.length,
         packagesCount: packages.length,
         remindersCount: reminders.filter((r) => !r.deletedAt).length,
@@ -1013,8 +1069,10 @@ router.delete('/users/:id', async (req: AdminRequest, res: Response) => {
       return;
     }
 
-    await prisma.uploadedFile.deleteMany({ where: { userId } });
-    await prisma.user.delete({ where: { id: userId } });
+    await prisma.$transaction([
+      prisma.uploadedFile.deleteMany({ where: { userId } }),
+      prisma.user.delete({ where: { id: userId } }),
+    ]);
 
     await logAdminAudit(
       req.admin!.adminId,
@@ -1607,7 +1665,10 @@ router.put('/users/:userId/profile', async (req: AdminRequest, res: Response) =>
     const { studioName, phone, monthlyTarget, bio } = req.body || {};
     const data: any = {};
     if (typeof studioName === 'string' && studioName.trim()) data.studioName = studioName.trim().slice(0, 50);
-    if (typeof phone === 'string' || phone === null) data.phone = phone ? String(phone).trim().slice(0, 20) : null;
+    if (typeof phone === 'string' || phone === null) {
+      const cleaned = typeof phone === 'string' ? phone.trim().slice(0, 20) : '';
+      data.phone = cleaned || null;
+    }
     if (typeof monthlyTarget === 'number' && Number.isFinite(monthlyTarget) && monthlyTarget >= 0) {
       data.monthlyTarget = monthlyTarget;
     }
@@ -1644,8 +1705,9 @@ router.post('/users/:userId/orders', async (req: AdminRequest, res: Response) =>
   try {
     const userId = String(req.params.userId);
     const b = req.body || {};
-    const clientName = String(b.clientName || '').trim();
-    const title = String(b.title || '').trim();
+    const clientName = safeShortStr(b.clientName, 60);
+    const clientPhone = safeShortStr(b.clientPhone, 30) || null;
+    const title = safeShortStr(b.title, 120);
     const dateCheck = validateOrderDates(b.serviceDate, b.endDate);
     if (!clientName || !title) {
       res.status(400).json({ error: '请填写客户姓名和服务标题' });
@@ -1656,45 +1718,72 @@ router.post('/users/:userId/orders', async (req: AdminRequest, res: Response) =>
       return;
     }
 
-    const totalAmount = Number(Math.max(0, Number.isFinite(Number(b.totalAmount)) ? Number(b.totalAmount) : 0).toFixed(2));
-    const depositPaid = Number(Math.max(0, Number.isFinite(Number(b.depositPaid)) ? Number(b.depositPaid) : 0).toFixed(2));
-    const balanceDue = Number(Math.max(0, totalAmount - depositPaid).toFixed(2));
+    const totalAmount = safeMoney(b.totalAmount, 0);
+    const depositPaid = safeMoney(b.depositPaid, 0);
+    const balanceDue = safeMoney(Math.max(0, totalAmount - depositPaid), 0);
     const safeStart = isValidTimeHm(b.startTime) ? b.startTime.trim() : '06:00';
     const safeEnd = isValidTimeHm(b.endTime) ? b.endTime.trim() : '14:00';
+    const safeStatus =
+      typeof b.status === 'string' && ALLOWED_ORDER_STATUSES.has(b.status)
+        ? b.status
+        : totalAmount > 0 && balanceDue === 0
+          ? 'SETTLED'
+          : depositPaid > 0
+            ? 'LOCKED'
+            : 'RESERVED';
 
-    const order = await prisma.order.create({
-      data: {
-        userId,
-        clientName,
-        clientPhone: b.clientPhone ? String(b.clientPhone).trim() : null,
-        title,
-        serviceType: String(b.serviceType || '新娘全天跟妆').trim(),
-        serviceDate: dateCheck.serviceDate,
-        endDate: dateCheck.endDate,
-        startTime: safeStart,
-        endTime: safeEnd,
-        location: String(b.location || '').trim(),
-        status: String(b.status || 'RESERVED'),
-        basePrice: totalAmount,
-        totalAmount,
-        depositPaid,
-        balanceDue,
-        notes: String(b.notes || '').trim(),
-      },
-    });
+    const order = await prisma.$transaction(async (tx) => {
+      // Link/create Client record so admin-created orders stay in sync with H5 CRM
+      let client = clientPhone
+        ? await tx.client.findFirst({ where: { userId, phone: clientPhone } })
+        : null;
+      if (!client) {
+        client = await tx.client.findFirst({
+          where: { userId, name: clientName, ...(clientPhone ? { phone: null } : {}) },
+        });
+      }
+      if (!client) {
+        client = await tx.client.create({
+          data: { userId, name: clientName, phone: clientPhone },
+        });
+      }
 
-    if (depositPaid > 0) {
-      await prisma.paymentRecord.create({
+      const created = await tx.order.create({
         data: {
           userId,
-          orderId: order.id,
-          type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
-          amount: depositPaid,
-          channel: 'WECHAT',
-          note: '超管后台建单记录',
+          clientId: client.id,
+          clientName,
+          clientPhone,
+          title,
+          serviceType: safeShortStr(b.serviceType, 60) || '新娘全天跟妆',
+          serviceDate: dateCheck.serviceDate,
+          endDate: dateCheck.endDate,
+          startTime: safeStart,
+          endTime: safeEnd,
+          location: safeShortStr(b.location, 200),
+          status: safeStatus,
+          basePrice: totalAmount,
+          totalAmount,
+          depositPaid,
+          balanceDue,
+          notes: safeShortStr(b.notes, 2000),
         },
       });
-    }
+
+      if (depositPaid > 0) {
+        await tx.paymentRecord.create({
+          data: {
+            userId,
+            orderId: created.id,
+            type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
+            amount: depositPaid,
+            channel: 'WECHAT',
+            note: '超管后台建单记录',
+          },
+        });
+      }
+      return created;
+    });
 
     await logAdminAudit(req.admin!.adminId, 'ORDER_CREATE', 'Order', order.id, `为用户新建订单：${clientName} · ${title} (¥${totalAmount})`, req);
     res.status(201).json({ order });
@@ -1715,6 +1804,8 @@ router.put('/users/:userId/orders/:orderId', async (req: AdminRequest, res: Resp
     }
 
     const b = req.body || {};
+    let nextServiceDate = existing.serviceDate;
+    let nextEndDate = existing.endDate;
     if (b.serviceDate !== undefined || b.endDate !== undefined) {
       const dateCheck = validateOrderDates(
         b.serviceDate !== undefined ? b.serviceDate : existing.serviceDate,
@@ -1724,78 +1815,93 @@ router.put('/users/:userId/orders/:orderId', async (req: AdminRequest, res: Resp
         res.status(400).json({ error: dateCheck.error });
         return;
       }
+      nextServiceDate = dateCheck.serviceDate;
+      nextEndDate = dateCheck.endDate;
     }
 
-    const totalAmount =
-      b.totalAmount !== undefined
-        ? Number(Math.max(0, Number.isFinite(Number(b.totalAmount)) ? Number(b.totalAmount) : existing.totalAmount).toFixed(2))
-        : existing.totalAmount;
-    const depositPaid =
-      b.depositPaid !== undefined
-        ? Number(Math.max(0, Number.isFinite(Number(b.depositPaid)) ? Number(b.depositPaid) : existing.depositPaid).toFixed(2))
-        : existing.depositPaid;
-    const balanceDue = Number(Math.max(0, totalAmount - depositPaid).toFixed(2));
-    // Preserve extraItems/discount relationship so editing notes/location never double-charges extras later!
+    if (b.clientName !== undefined && !safeShortStr(b.clientName, 60)) {
+      res.status(400).json({ error: '客户姓名不能为空' });
+      return;
+    }
+    if (b.title !== undefined && !safeShortStr(b.title, 120)) {
+      res.status(400).json({ error: '服务标题不能为空' });
+      return;
+    }
+
+    const totalAmount = b.totalAmount !== undefined ? safeMoney(b.totalAmount, existing.totalAmount) : existing.totalAmount;
+    const depositPaid = b.depositPaid !== undefined ? safeMoney(b.depositPaid, existing.depositPaid) : existing.depositPaid;
+    const balanceDue = safeMoney(Math.max(0, totalAmount - depositPaid), 0);
     const nextBasePrice =
       b.totalAmount !== undefined && Math.abs(totalAmount - existing.totalAmount) > 0.005
-        ? Number(Math.max(0, totalAmount - (existing.extraTotal || 0) + (existing.discount || 0)).toFixed(2))
+        ? safeMoney(Math.max(0, totalAmount - (existing.extraTotal || 0) + (existing.discount || 0)), 0)
         : existing.basePrice;
 
-    const updated = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        ...(b.clientName !== undefined ? { clientName: String(b.clientName).trim() } : {}),
-        ...(b.clientPhone !== undefined ? { clientPhone: b.clientPhone ? String(b.clientPhone).trim() : null } : {}),
-        ...(b.title !== undefined ? { title: String(b.title).trim() } : {}),
-        ...(b.serviceType !== undefined ? { serviceType: String(b.serviceType).trim() } : {}),
-        ...(b.serviceDate !== undefined ? { serviceDate: String(b.serviceDate).trim() } : {}),
-        ...(b.endDate !== undefined ? { endDate: b.endDate ? String(b.endDate).trim() : null } : {}),
-        ...(b.startTime !== undefined && isValidTimeHm(b.startTime) ? { startTime: String(b.startTime).trim() } : {}),
-        ...(b.endTime !== undefined && isValidTimeHm(b.endTime) ? { endTime: String(b.endTime).trim() } : {}),
-        ...(b.location !== undefined ? { location: String(b.location).trim() } : {}),
-        ...(b.status !== undefined ? { status: String(b.status) } : {}),
-        ...(b.notes !== undefined ? { notes: String(b.notes).trim() } : {}),
-        basePrice: nextBasePrice,
-        totalAmount,
-        depositPaid,
-        balanceDue,
-      },
-    });
+    const requestedStatus =
+      typeof b.status === 'string' && ALLOWED_ORDER_STATUSES.has(b.status) ? b.status : undefined;
+    let nextStatus = requestedStatus ?? existing.status;
+    if (!requestedStatus && existing.status !== 'CANCELLED') {
+      if (totalAmount > 0 && balanceDue === 0) nextStatus = 'SETTLED';
+      else if (existing.status === 'SETTLED' && balanceDue > 0) nextStatus = depositPaid > 0 ? 'LOCKED' : 'RESERVED';
+    }
 
-    // Keep PaymentRecord strictly in sync when admin edits depositPaid
-    if (b.depositPaid !== undefined) {
-      const existingPayments = await prisma.paymentRecord.findMany({ where: { orderId } });
-      const currentPaidSum = existingPayments.reduce((s, p) => s + p.amount, 0);
-      const diff = Number((depositPaid - currentPaidSum).toFixed(2));
-      if (depositPaid <= 0 && existingPayments.length > 0) {
-        await prisma.paymentRecord.deleteMany({ where: { orderId } });
-      } else if (diff > 0.009) {
-        await prisma.paymentRecord.create({
-          data: {
-            userId,
-            orderId,
-            type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
-            amount: diff,
-            channel: 'WECHAT',
-            note: '超管后台调整已收款补差',
-          },
-        });
-      } else if (diff < -0.009) {
-        await prisma.paymentRecord.deleteMany({ where: { orderId } });
-        if (depositPaid > 0) {
-          await prisma.paymentRecord.create({
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          ...(b.clientName !== undefined ? { clientName: safeShortStr(b.clientName, 60) } : {}),
+          ...(b.clientPhone !== undefined ? { clientPhone: safeShortStr(b.clientPhone, 30) || null } : {}),
+          ...(b.title !== undefined ? { title: safeShortStr(b.title, 120) } : {}),
+          ...(b.serviceType !== undefined ? { serviceType: safeShortStr(b.serviceType, 60) || existing.serviceType } : {}),
+          ...(b.serviceDate !== undefined ? { serviceDate: nextServiceDate } : {}),
+          ...(b.endDate !== undefined ? { endDate: nextEndDate } : {}),
+          ...(b.startTime !== undefined && isValidTimeHm(b.startTime) ? { startTime: String(b.startTime).trim() } : {}),
+          ...(b.endTime !== undefined && isValidTimeHm(b.endTime) ? { endTime: String(b.endTime).trim() } : {}),
+          ...(b.location !== undefined ? { location: safeShortStr(b.location, 200) } : {}),
+          status: nextStatus,
+          ...(b.notes !== undefined ? { notes: safeShortStr(b.notes, 2000) } : {}),
+          basePrice: nextBasePrice,
+          totalAmount,
+          depositPaid,
+          balanceDue,
+        },
+      });
+
+      if (b.depositPaid !== undefined) {
+        const existingPayments = await tx.paymentRecord.findMany({ where: { orderId } });
+        const currentPaidSum = existingPayments.reduce((s, p) => s + p.amount, 0);
+        const diff = Number((depositPaid - currentPaidSum).toFixed(2));
+        if (depositPaid <= 0 && existingPayments.length > 0) {
+          await tx.paymentRecord.deleteMany({ where: { orderId } });
+        } else if (diff > 0.009) {
+          await tx.paymentRecord.create({
             data: {
               userId,
               orderId,
               type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
-              amount: depositPaid,
+              amount: diff,
               channel: 'WECHAT',
-              note: '超管后台重设已收款',
+              note: '超管后台调整已收款补差',
             },
           });
+        } else if (diff < -0.009) {
+          await tx.paymentRecord.deleteMany({ where: { orderId } });
+          if (depositPaid > 0) {
+            await tx.paymentRecord.create({
+              data: {
+                userId,
+                orderId,
+                type: balanceDue <= 0 ? 'BALANCE' : 'DEPOSIT',
+                amount: depositPaid,
+                channel: 'WECHAT',
+                note: '超管后台重设已收款',
+              },
+            });
+          }
         }
       }
-    }
+
+      return row;
+    });
 
     await logAdminAudit(req.admin!.adminId, 'ORDER_UPDATE', 'Order', orderId, `修改订单：${updated.clientName} · ${updated.title}`, req);
     res.json({ order: updated });
@@ -1824,7 +1930,11 @@ router.delete('/users/:userId/orders/:orderId', async (req: AdminRequest, res: R
       } catch {
         candidateImgs = [];
       }
-      await prisma.order.delete({ where: { id: orderId } });
+      await prisma.$transaction([
+        prisma.expense.deleteMany({ where: { userId, orderId } }),
+        prisma.bookingInquiry.updateMany({ where: { userId, convertedOrderId: orderId }, data: { convertedOrderId: null } }),
+        prisma.order.delete({ where: { id: orderId } }),
+      ]);
       if (candidateImgs.length > 0) {
         await cleanupOrphanUploadedFiles(candidateImgs);
       }
@@ -1864,26 +1974,37 @@ router.post('/users/:userId/payments', async (req: AdminRequest, res: Response) 
     const userId = String(req.params.userId);
     const b = req.body || {};
     const orderId = String(b.orderId || '').trim();
-    const amount = Number(b.amount);
-    if (!orderId || !Number.isFinite(amount) || amount <= 0) {
+    const amount = safeMoney(b.amount, 0);
+    if (!orderId || !Number.isFinite(Number(b.amount)) || amount <= 0) {
       res.status(400).json({ error: '请选择关联订单并填写有效收款金额' });
       return;
     }
-    const order = await prisma.order.findFirst({ where: { id: orderId, userId } });
+    const order = await prisma.order.findFirst({ where: { id: orderId, userId, deletedAt: null } });
     if (!order) {
-      res.status(404).json({ error: '关联订单不存在' });
+      res.status(404).json({ error: '关联订单不存在或已在回收站' });
       return;
     }
+    if (order.status === 'CANCELLED') {
+      res.status(400).json({ error: '已取消订单不能新增收款流水' });
+      return;
+    }
+    const paidAt = b.paidAt ? dayjs(b.paidAt) : dayjs();
+    if (!paidAt.isValid()) {
+      res.status(400).json({ error: '收款时间格式无效' });
+      return;
+    }
+    const safeType = ALLOWED_PAYMENT_TYPES.has(String(b.type)) ? String(b.type) : 'DEPOSIT';
+    const safeChannel = ALLOWED_PAYMENT_CHANNELS.has(String(b.channel)) ? String(b.channel) : 'WECHAT';
 
     const payment = await prisma.paymentRecord.create({
       data: {
         userId,
         orderId,
-        type: String(b.type || 'DEPOSIT'),
+        type: safeType,
         amount,
-        channel: String(b.channel || 'WECHAT'),
-        paidAt: b.paidAt ? new Date(b.paidAt) : new Date(),
-        note: String(b.note || '').trim(),
+        channel: safeChannel,
+        paidAt: paidAt.toDate(),
+        note: safeShortStr(b.note, 200),
       },
     });
     await recalcOrderPayments(orderId);
@@ -1906,9 +2027,14 @@ router.put('/users/:userId/payments/:paymentId', async (req: AdminRequest, res: 
     }
 
     const b = req.body || {};
-    const amount = b.amount !== undefined ? Number(b.amount) : existing.amount;
-    if (!Number.isFinite(amount) || amount <= 0) {
+    const amount = b.amount !== undefined ? safeMoney(b.amount, 0) : existing.amount;
+    if ((b.amount !== undefined && !Number.isFinite(Number(b.amount))) || amount <= 0) {
       res.status(400).json({ error: '收款金额必须大于 0' });
+      return;
+    }
+    const paidAt = b.paidAt ? dayjs(b.paidAt) : null;
+    if (paidAt && !paidAt.isValid()) {
+      res.status(400).json({ error: '收款时间格式无效' });
       return;
     }
 
@@ -1916,10 +2042,10 @@ router.put('/users/:userId/payments/:paymentId', async (req: AdminRequest, res: 
       where: { id: paymentId },
       data: {
         amount,
-        ...(b.type !== undefined ? { type: String(b.type) } : {}),
-        ...(b.channel !== undefined ? { channel: String(b.channel) } : {}),
-        ...(b.paidAt ? { paidAt: new Date(b.paidAt) } : {}),
-        ...(b.note !== undefined ? { note: String(b.note).trim() } : {}),
+        ...(b.type !== undefined && ALLOWED_PAYMENT_TYPES.has(String(b.type)) ? { type: String(b.type) } : {}),
+        ...(b.channel !== undefined && ALLOWED_PAYMENT_CHANNELS.has(String(b.channel)) ? { channel: String(b.channel) } : {}),
+        ...(paidAt ? { paidAt: paidAt.toDate() } : {}),
+        ...(b.note !== undefined ? { note: safeShortStr(b.note, 200) } : {}),
       },
     });
     await recalcOrderPayments(existing.orderId);
@@ -1955,18 +2081,23 @@ router.post('/users/:userId/expenses', async (req: AdminRequest, res: Response) 
   try {
     const userId = String(req.params.userId);
     const b = req.body || {};
-    const amount = Number(b.amount);
-    if (!Number.isFinite(amount) || amount <= 0) {
+    const amount = safeMoney(b.amount, 0);
+    if (!Number.isFinite(Number(b.amount)) || amount <= 0) {
       res.status(400).json({ error: '请填写有效的开支金额' });
+      return;
+    }
+    const incurredAt = b.incurredAt ? dayjs(b.incurredAt) : dayjs();
+    if (!incurredAt.isValid()) {
+      res.status(400).json({ error: '开支日期格式无效' });
       return;
     }
     const expense = await prisma.expense.create({
       data: {
         userId,
-        category: String(b.category || '其他').trim(),
+        category: safeShortStr(b.category, 40) || '其他',
         amount,
-        incurredAt: b.incurredAt ? new Date(b.incurredAt) : new Date(),
-        note: String(b.note || '').trim(),
+        incurredAt: incurredAt.toDate(),
+        note: safeShortStr(b.note, 500),
       },
     });
     await logAdminAudit(req.admin!.adminId, 'EXPENSE_CREATE', 'Expense', expense.id, `新增开支 ${expense.category} ¥${amount}`, req);
@@ -1987,18 +2118,23 @@ router.put('/users/:userId/expenses/:expenseId', async (req: AdminRequest, res: 
       return;
     }
     const b = req.body || {};
-    const amount = b.amount !== undefined ? Number(b.amount) : existing.amount;
-    if (!Number.isFinite(amount) || amount <= 0) {
+    const amount = b.amount !== undefined ? safeMoney(b.amount, 0) : existing.amount;
+    if ((b.amount !== undefined && !Number.isFinite(Number(b.amount))) || amount <= 0) {
       res.status(400).json({ error: '开支金额必须大于 0' });
+      return;
+    }
+    const incurredAt = b.incurredAt ? dayjs(b.incurredAt) : null;
+    if (incurredAt && !incurredAt.isValid()) {
+      res.status(400).json({ error: '开支日期格式无效' });
       return;
     }
     const updated = await prisma.expense.update({
       where: { id: expenseId },
       data: {
         amount,
-        ...(b.category !== undefined ? { category: String(b.category).trim() } : {}),
-        ...(b.incurredAt ? { incurredAt: new Date(b.incurredAt) } : {}),
-        ...(b.note !== undefined ? { note: String(b.note).trim() } : {}),
+        ...(b.category !== undefined ? { category: safeShortStr(b.category, 40) || existing.category } : {}),
+        ...(incurredAt ? { incurredAt: incurredAt.toDate() } : {}),
+        ...(b.note !== undefined ? { note: safeShortStr(b.note, 500) } : {}),
       },
     });
     await logAdminAudit(req.admin!.adminId, 'EXPENSE_UPDATE', 'Expense', expenseId, `修改开支为 ${updated.category} ¥${amount}`, req);
@@ -2018,7 +2154,20 @@ router.delete('/users/:userId/expenses/:expenseId', async (req: AdminRequest, re
       res.status(404).json({ error: '开支记录不存在' });
       return;
     }
-    await prisma.expense.delete({ where: { id: expenseId } });
+    await prisma.$transaction(async (tx) => {
+      await tx.expense.delete({ where: { id: expenseId } });
+      if (existing.orderId && existing.category === '助理费用') {
+        const remaining = await tx.expense.count({
+          where: { userId, orderId: existing.orderId, category: '助理费用' },
+        });
+        if (remaining === 0) {
+          await tx.order.updateMany({
+            where: { id: existing.orderId, userId },
+            data: { assistantPaid: false },
+          });
+        }
+      }
+    });
     await logAdminAudit(req.admin!.adminId, 'EXPENSE_DELETE', 'Expense', expenseId, `删除开支 ${existing.category} ¥${existing.amount}`, req);
     res.json({ success: true });
   } catch (err) {
@@ -2185,22 +2334,21 @@ router.post('/users/:userId/reminders', async (req: AdminRequest, res: Response)
   try {
     const userId = String(req.params.userId);
     const b = req.body || {};
-    const title = String(b.title || '').trim();
-    const solarDate = String(b.solarDate || '').trim();
-    if (!title || !solarDate) {
-      res.status(400).json({ error: '请填写提醒标题和日期' });
+    const title = safeShortStr(b.title, 100);
+    if (!title || !isValidYmd(b.solarDate)) {
+      res.status(400).json({ error: '请填写提醒标题和有效日期（YYYY-MM-DD）' });
       return;
     }
     const reminder = await prisma.calendarReminder.create({
       data: {
         userId,
-        type: String(b.type || 'TASK'),
+        type: ['TASK', 'BIRTHDAY', 'ANNIVERSARY'].includes(String(b.type)) ? String(b.type) : 'TASK',
         title,
-        calendarType: String(b.calendarType || 'SOLAR'),
-        solarDate,
-        repeatType: String(b.repeatType || 'NONE'),
-        remindTime: b.remindTime ? String(b.remindTime).trim() : null,
-        note: String(b.note || '').trim(),
+        calendarType: b.calendarType === 'LUNAR' ? 'LUNAR' : 'SOLAR',
+        solarDate: b.solarDate.trim(),
+        repeatType: ['NONE', 'MONTHLY', 'YEARLY'].includes(String(b.repeatType)) ? String(b.repeatType) : 'NONE',
+        remindTime: b.remindTime && isValidTimeHm(b.remindTime) ? b.remindTime.trim() : null,
+        note: safeShortStr(b.note, 500),
       },
     });
     await logAdminAudit(req.admin!.adminId, 'REMINDER_CREATE', 'CalendarReminder', reminder.id, `新增提醒：${title}`, req);
@@ -2221,16 +2369,25 @@ router.put('/users/:userId/reminders/:reminderId', async (req: AdminRequest, res
       return;
     }
     const b = req.body || {};
+    if (b.solarDate !== undefined && !isValidYmd(b.solarDate)) {
+      res.status(400).json({ error: '请填写有效日期（YYYY-MM-DD）' });
+      return;
+    }
+    const cleanTitle = b.title !== undefined ? safeShortStr(b.title, 100) : undefined;
+    if (cleanTitle !== undefined && !cleanTitle) {
+      res.status(400).json({ error: '提醒标题不能为空' });
+      return;
+    }
     const updated = await prisma.calendarReminder.update({
       where: { id: reminderId },
       data: {
-        ...(b.title !== undefined ? { title: String(b.title).trim() } : {}),
-        ...(b.type !== undefined ? { type: String(b.type) } : {}),
-        ...(b.calendarType !== undefined ? { calendarType: String(b.calendarType) } : {}),
+        ...(cleanTitle !== undefined ? { title: cleanTitle } : {}),
+        ...(b.type !== undefined && ['TASK', 'BIRTHDAY', 'ANNIVERSARY'].includes(String(b.type)) ? { type: String(b.type) } : {}),
+        ...(b.calendarType !== undefined ? { calendarType: b.calendarType === 'LUNAR' ? 'LUNAR' : 'SOLAR' } : {}),
         ...(b.solarDate !== undefined ? { solarDate: String(b.solarDate).trim() } : {}),
-        ...(b.repeatType !== undefined ? { repeatType: String(b.repeatType) } : {}),
-        ...(b.remindTime !== undefined ? { remindTime: b.remindTime ? String(b.remindTime).trim() : null } : {}),
-        ...(b.note !== undefined ? { note: String(b.note).trim() } : {}),
+        ...(b.repeatType !== undefined && ['NONE', 'MONTHLY', 'YEARLY'].includes(String(b.repeatType)) ? { repeatType: String(b.repeatType) } : {}),
+        ...(b.remindTime !== undefined ? { remindTime: b.remindTime && isValidTimeHm(b.remindTime) ? b.remindTime.trim() : null } : {}),
+        ...(b.note !== undefined ? { note: safeShortStr(b.note, 500) } : {}),
       },
     });
     await logAdminAudit(req.admin!.adminId, 'REMINDER_UPDATE', 'CalendarReminder', reminderId, `修改提醒：${updated.title}`, req);
@@ -2384,7 +2541,8 @@ router.get('/backup', async (req: AdminRequest, res: Response) => {
       req
     );
 
-    const filename = `qingji-backup-${userId ? userId.slice(0, 8) : 'all'}-${dayjs().format('YYYYMMDD-HHmm')}.json`;
+    const safeFileTag = userId ? userId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 12) || 'user' : 'all';
+    const filename = `qingji-backup-${safeFileTag}-${dayjs().format('YYYYMMDD-HHmm')}.json`;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(JSON.stringify(snapshot, null, 2));
@@ -2403,7 +2561,7 @@ router.get('/diagnostics', async (_req: AdminRequest, res: Response) => {
       prisma.userSession.count({ where: { expiresAt: { lte: now } } }),
       prisma.client.count({ where: { orders: { none: {} } } }),
       prisma.order.findMany({
-        where: { deletedAt: null },
+        where: { deletedAt: null, status: { not: 'CANCELLED' } },
         select: { id: true, clientName: true, title: true, depositPaid: true, payments: { select: { amount: true } } },
       }),
     ]);
@@ -2464,7 +2622,7 @@ router.post('/diagnostics/fix', async (req: AdminRequest, res: Response) => {
 
     if (target === 'all' || target === 'paymentMismatches') {
       const orders = await prisma.order.findMany({
-        where: { deletedAt: null },
+        where: { deletedAt: null, status: { not: 'CANCELLED' } },
         select: { id: true, userId: true, depositPaid: true, balanceDue: true, payments: { select: { amount: true } } },
       });
       let fixed = 0;

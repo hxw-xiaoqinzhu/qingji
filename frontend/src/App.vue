@@ -59,8 +59,10 @@
     <!-- Each page manages its own fixed header + scrollable body -->
     <div class="relative z-10 flex-1 min-h-0 w-full overflow-hidden flex flex-col">
       <router-view v-slot="{ Component }">
-        <transition name="fade-up" mode="out-in" @after-leave="onRouteAfterLeave">
-          <component :is="Component" class="flex-1 min-h-0" />
+        <transition :name="routeTransitionName" mode="out-in" @after-leave="onRouteAfterLeave">
+          <keep-alive :include="KEEP_ALIVE_VIEWS" :key="keepAliveKey">
+            <component :is="Component" class="flex-1 min-h-0" />
+          </keep-alive>
         </transition>
       </router-view>
     </div>
@@ -76,24 +78,43 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import { showToast } from 'vant';
 import http from '@/api/http';
-import { isFirebaseMode } from '@/lib/firebase';
-import { waitForFirebaseUser, watchFirebaseSessionRevoked } from '@/api/firebaseBackend';
+import { isFirebaseMode } from '@/lib/mode';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { useViewportLock } from '@/composables/useViewportLock';
 import { useAutoUpdate } from '@/composables/useAutoUpdate';
 import AmbientSilkBackground from '@/components/AmbientSilkBackground.vue';
 import FloatingTabbar from '@/components/FloatingTabbar.vue';
 
+const KEEP_ALIVE_VIEWS = ['CalendarView', 'OrdersView', 'FinanceView', 'ProfileView'];
+
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
+const dataSync = useDataSyncStore();
 
 useViewportLock();
 const { hasPendingUpdate, applyUpdateNow } = useAutoUpdate();
 
 const showTabbar = computed(() => Boolean(route.meta.showTabbar) && !ui.loginThemeLocked);
+const keepAliveKey = computed(() => auth.user?.id || (auth.accessToken ? 'authed' : 'anon'));
+
+const routeTransitionName = ref<'tab-crossfade' | 'page-push' | 'page-pop' | 'fade-up'>('tab-crossfade');
+const removeAfterEach = router.afterEach((to, from) => {
+  const toTab = Boolean(to.meta?.showTabbar);
+  const fromTab = Boolean(from.meta?.showTabbar);
+  if (toTab && fromTab) {
+    routeTransitionName.value = 'tab-crossfade';
+  } else if (!toTab && fromTab) {
+    routeTransitionName.value = 'page-push';
+  } else if (toTab && !fromTab && from.path !== '/login' && from.path !== '/') {
+    routeTransitionName.value = 'page-pop';
+  } else {
+    routeTransitionName.value = 'fade-up';
+  }
+});
 
 let loginUnlockFallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -184,18 +205,22 @@ function startSessionWatch(token: string | null) {
 
   if (isFirebaseMode) {
     // 1. Real-time Firestore onSnapshot listener for instant multi-device kick
-    waitForFirebaseUser().then((u) => {
-      if (!u || !auth.accessToken || gen !== fbSessionWatchGen) return;
-      fbSessionUnsub = watchFirebaseSessionRevoked(() => {
-        handleForcedLogout();
+    import('@/api/firebaseBackend').then(({ waitForFirebaseUser, watchFirebaseSessionRevoked }) => {
+      waitForFirebaseUser().then((u) => {
+        if (!u || !auth.accessToken || gen !== fbSessionWatchGen) return;
+        fbSessionUnsub = watchFirebaseSessionRevoked(() => {
+          handleForcedLogout();
+        });
       });
     });
+    return;
   }
 
   // Periodic liveness pulse via Authorization header (never passes JWT in URL query params)
+  // 50s interval avoids unnecessary Neon PostgreSQL wakeups while visibility/focus checks stay instant
   pulseTimer = setInterval(() => {
     checkSessionAlive();
-  }, 8000);
+  }, 50000);
 }
 
 function stopSessionWatch() {
@@ -224,9 +249,22 @@ function onTokensRefreshed(e: Event) {
 }
 
 function onStorageSync(e: StorageEvent) {
-  if (e.key === 'ms_access_token' && !e.newValue && auth.accessToken) {
-    handleForcedLogout();
+  if (e.key === 'ms_access_token') {
+    if (!e.newValue && auth.accessToken) {
+      handleForcedLogout();
+    } else if (e.newValue && e.newValue !== auth.accessToken) {
+      const rt = localStorage.getItem('ms_refresh_token') || auth.refreshToken || '';
+      auth.setTokens(e.newValue, rt);
+    }
+  } else if (e.key === 'ms_refresh_token' && e.newValue && auth.accessToken && e.newValue !== auth.refreshToken) {
+    auth.setTokens(auth.accessToken, e.newValue);
   }
+}
+
+function onMaintenanceEvent(e: Event) {
+  const detail = (e as CustomEvent).detail;
+  siteStatus.maintenanceMode = true;
+  if (detail?.message) siteStatus.maintenanceMessage = detail.message;
 }
 
 // Block iOS Safari / Standalone PWA left-edge swipe-back gesture on top-level Tab pages & Login
@@ -251,6 +289,15 @@ watch(
   { immediate: true }
 );
 
+watch(
+  () => auth.user?.id,
+  (newId, oldId) => {
+    if (newId && oldId && newId !== oldId) {
+      dataSync.resetAll();
+    }
+  }
+);
+
 onMounted(() => {
   fetchSiteStatus();
   if (auth.isAuthenticated && !auth.user) {
@@ -258,6 +305,7 @@ onMounted(() => {
   }
   window.addEventListener('qingji:session-revoked', handleForcedLogout);
   window.addEventListener('qingji:tokens-refreshed', onTokensRefreshed);
+  window.addEventListener('qingji:maintenance', onMaintenanceEvent);
   document.addEventListener('visibilitychange', onVisibilityOrFocus);
   window.addEventListener('focus', onVisibilityOrFocus);
   window.addEventListener('storage', onStorageSync);
@@ -265,6 +313,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  removeAfterEach();
   if (loginUnlockFallbackTimer) {
     clearTimeout(loginUnlockFallbackTimer);
     loginUnlockFallbackTimer = null;
@@ -272,6 +321,7 @@ onBeforeUnmount(() => {
   stopSessionWatch();
   window.removeEventListener('qingji:session-revoked', handleForcedLogout);
   window.removeEventListener('qingji:tokens-refreshed', onTokensRefreshed);
+  window.removeEventListener('qingji:maintenance', onMaintenanceEvent);
   document.removeEventListener('visibilitychange', onVisibilityOrFocus);
   window.removeEventListener('focus', onVisibilityOrFocus);
   window.removeEventListener('storage', onStorageSync);

@@ -141,8 +141,10 @@
                 </div>
               </div>
 
-              <!-- Expanded Detail & Manual Add-ons Management (Only shown when expanded) -->
-              <div v-if="expandedIds.has(pkg.id)" class="mt-3.5 pt-3 border-t border-[#F4E8EC] space-y-3">
+              <!-- Expanded Detail & Manual Add-ons Management (Silky CSS-Grid Accordion) -->
+              <div class="accordion-shell" :class="{ 'is-open': expandedIds.has(pkg.id) }">
+                <div class="accordion-inner">
+                  <div class="mt-3.5 pt-3 border-t border-[#F4E8EC] space-y-3">
                 <!-- Main Makeup Base Price Summary -->
                 <div class="bg-[#FAF5F7] rounded-[16px] px-3.5 py-2.5 flex items-center justify-between gap-2">
                   <div>
@@ -277,6 +279,8 @@
                     <span class="font-semibold text-brand-deep">
                       本套餐合计 ¥{{ formatMoneyNum(packageTotal(pkg)) }}
                     </span>
+                  </div>
+                </div>
                   </div>
                 </div>
               </div>
@@ -499,6 +503,7 @@ import http from '@/api/http';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { copyToClipboard } from '@/utils/clipboard';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import PriceListPosterModal from '@/components/PriceListPosterModal.vue';
 import type { PackageAddon, PackageTemplate } from '@/types';
@@ -618,6 +623,8 @@ async function fetchPackages() {
       ...p,
       addons: Array.isArray(p.addons) ? p.addons : [],
     }));
+  } catch {
+    showToast('加载套餐列表失败');
   } finally {
     loading.value = false;
   }
@@ -645,18 +652,24 @@ async function savePackage() {
       showToast('套餐已添加');
     }
     showEditorSheet.value = false;
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '保存套餐失败');
   } finally {
     saving.value = false;
   }
 }
 
 async function persistPackageAddons(pkg: PackageTemplate, nextAddons: PackageAddon[], toastMsg?: string) {
-  const { data } = await http.put(`/packages/${pkg.id}`, { addons: nextAddons });
-  const idx = packages.value.findIndex((p) => p.id === pkg.id);
-  if (idx !== -1) {
-    packages.value[idx] = { ...data.package, addons: data.package.addons || [] };
+  try {
+    const { data } = await http.put(`/packages/${pkg.id}`, { addons: nextAddons });
+    const idx = packages.value.findIndex((p) => p.id === pkg.id);
+    if (idx !== -1) {
+      packages.value[idx] = { ...data.package, addons: data.package.addons || [] };
+    }
+    if (toastMsg) showToast(toastMsg);
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '更新增项失败，请重试');
   }
-  if (toastMsg) showToast(toastMsg);
 }
 
 async function addAddonToPackage(pkg: PackageTemplate) {
@@ -751,12 +764,7 @@ async function copySelectedPriceList() {
   lines.push('', `💰 报价总计：¥${formatMoneyNum(selectedGrandTotal.value)}`);
 
   const text = lines.join('\n');
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast('已复制已选套餐报价文案');
-  } catch {
-    showToast('复制失败，请手动截图');
-  }
+  await copyToClipboard(text, '已复制已选套餐报价文案');
 }
 
 onMounted(fetchPackages);

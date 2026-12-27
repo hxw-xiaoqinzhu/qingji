@@ -8,7 +8,9 @@ import { getSystemConfig, isValidAppTheme, normalizeAppTheme } from '../lib/syst
 import { resolveIpLocation } from '../lib/ipGeo';
 import { checkPersistentLock, logSecurityEvent, recordPersistentFailure } from '../lib/securityLock';
 import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
-import { safeClientIp, sanitizeAvatarUrl } from '../lib/securityUtils';
+import { safeClientIp, sanitizeAvatarUrl, timingSafeStringEqual } from '../lib/securityUtils';
+
+const DUMMY_PASSWORD_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 import {
   AuthRequest,
   comparePassword,
@@ -75,6 +77,10 @@ function checkAccountLock(key: string): number {
 }
 
 function recordFailedLogin(key: string) {
+  if (failedLogins.size >= 5000 && !failedLogins.has(key)) {
+    const firstKey = failedLogins.keys().next().value;
+    if (firstKey) failedLogins.delete(firstKey);
+  }
   const cur = failedLogins.get(key) || { count: 0, lockUntil: 0 };
   cur.count += 1;
   if (cur.count >= MAX_FAILED_ATTEMPTS) {
@@ -162,36 +168,22 @@ async function createSessionTokens(userId: string, req: Request) {
   const deviceId = readDeviceId(req);
   const deviceInfo = readDeviceName(req);
   const ip = safeClientIp(req);
-  const ipLocation = await resolveIpLocation(ip);
 
-  // Detect brand-new deviceId login for security telemetry
-  if (deviceId) {
-    const known = await prisma.userSession.findFirst({
-      where: { userId, deviceId },
-      select: { id: true, deviceLabel: true },
-    });
-    if (!known) {
-      const userRec = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } });
-      await logSecurityEvent({
-        scope: 'USER_LOGIN',
-        account: userRec?.username || userId,
-        eventType: 'NEW_DEVICE_LOGIN',
-        ip,
-        location: ipLocation,
-        detail: `新设备登录：${deviceInfo}`,
-      });
-    }
-  }
-
-  // Preserve custom deviceLabel if this deviceId was previously named
-  const prevLabeled = deviceId
-    ? await prisma.userSession.findFirst({
-        where: { userId, deviceId, deviceLabel: { not: '' } },
-        select: { deviceLabel: true },
+  // Single lookup for prior device session (detects new device AND preserves custom deviceLabel)
+  const existingDeviceSessions = deviceId
+    ? await prisma.userSession.findMany({
+        where: { userId, deviceId },
+        select: { id: true, deviceLabel: true, ip: true, ipLocation: true },
+        orderBy: { lastActiveAt: 'desc' },
+        take: 5,
       })
-    : null;
+    : [];
 
-  // Clean up expired sessions AND any prior session for the same Device ID (fallback to same IP for legacy clients without Device ID)
+  const isBrandNewDevice = Boolean(deviceId && existingDeviceSessions.length === 0);
+  const preservedLabel = existingDeviceSessions.find((s) => s.deviceLabel)?.deviceLabel || '';
+  const cachedSameIpLoc = existingDeviceSessions.find((s) => s.ip === ip && s.ipLocation)?.ipLocation || '';
+
+  // Clean up expired sessions AND any prior session for the same Device ID (fallback to same IP for legacy clients)
   await prisma.userSession.deleteMany({
     where: {
       userId,
@@ -202,29 +194,53 @@ async function createSessionTokens(userId: string, req: Request) {
     },
   });
 
-  const session = await prisma.userSession.create({
+  // Pre-generate session ID so access/refresh tokens and hash persist in a SINGLE insert
+  const sessionId = crypto.randomUUID();
+  const payload = { userId, sessionId };
+  const accessToken = signAccessToken(payload);
+  const refreshToken = signRefreshToken(payload);
+
+  await prisma.userSession.create({
     data: {
+      id: sessionId,
       userId,
-      refreshTokenHash: 'pending',
+      refreshTokenHash: hashToken(refreshToken),
       deviceId,
       deviceInfo,
-      deviceLabel: prevLabeled?.deviceLabel || '',
+      deviceLabel: preservedLabel,
       ip,
-      ipLocation,
+      ipLocation: cachedSameIpLoc,
       expiresAt,
     },
   });
 
-  const payload = { userId, sessionId: session.id };
-  const accessToken = signAccessToken(payload);
-  const refreshToken = signRefreshToken(payload);
+  // Resolve GeoIP & new-device telemetry asynchronously so login never stalls up to 2.5s
+  void (async () => {
+    try {
+      const ipLocation = cachedSameIpLoc || (await resolveIpLocation(ip));
+      if (ipLocation && ipLocation !== cachedSameIpLoc) {
+        await prisma.userSession.updateMany({
+          where: { id: sessionId, userId },
+          data: { ipLocation },
+        });
+      }
+      if (isBrandNewDevice) {
+        const userRec = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } });
+        await logSecurityEvent({
+          scope: 'USER_LOGIN',
+          account: userRec?.username || userId,
+          eventType: 'NEW_DEVICE_LOGIN',
+          ip,
+          location: ipLocation,
+          detail: `新设备登录：${deviceInfo}`,
+        });
+      }
+    } catch {
+      // non-fatal background enrichment
+    }
+  })();
 
-  await prisma.userSession.update({
-    where: { id: session.id },
-    data: { refreshTokenHash: hashToken(refreshToken) },
-  });
-
-  return { accessToken, refreshToken, sessionId: session.id };
+  return { accessToken, refreshToken, sessionId };
 }
 
 router.post('/register', registerLimiter, async (req: Request, res: Response) => {
@@ -319,9 +335,13 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
       },
     });
 
-    if (!user || !(await comparePassword(password, user.passwordHash))) {
+    const passwordValid = user
+      ? await comparePassword(password, user.passwordHash)
+      : await comparePassword(password, DUMMY_PASSWORD_HASH).then(() => false);
+
+    if (!user || !passwordValid) {
       recordFailedLogin(lockKey);
-      const reqIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.socket.remoteAddress || '127.0.0.1';
+      const reqIp = safeClientIp(req);
       void recordPersistentFailure({
         scope: 'USER_LOGIN',
         account: lockKey,
@@ -362,16 +382,24 @@ router.post('/refresh', refreshLimiter, async (req: Request, res: Response) => {
     const payload = verifyRefreshToken(refreshToken);
     const session = await prisma.userSession.findUnique({
       where: { id: payload.sessionId },
-      include: { user: { select: { disabled: true } } },
+      include: { user: { select: { disabled: true, username: true } } },
     });
 
-    if (
-      !session ||
-      session.user?.disabled ||
-      session.userId !== payload.userId ||
-      session.refreshTokenHash !== hashToken(refreshToken) ||
-      session.expiresAt < new Date()
-    ) {
+    const presentedHash = hashToken(refreshToken);
+    if (!session || session.user?.disabled || session.userId !== payload.userId || session.expiresAt < new Date()) {
+      res.status(401).json({ error: '登录已失效，请重新登录' });
+      return;
+    }
+    if (!timingSafeStringEqual(session.refreshTokenHash, presentedHash)) {
+      // Refresh token reuse detected — revoke session immediately and record telemetry
+      await prisma.userSession.deleteMany({ where: { id: session.id } });
+      void logSecurityEvent({
+        scope: 'USER_LOGIN',
+        account: session.user?.username || session.userId,
+        eventType: 'LOGIN_FAILED',
+        ip: safeClientIp(req),
+        detail: '检测到已轮换 Refresh Token 异常复用，已自动吊销该会话',
+      });
       res.status(401).json({ error: '登录已失效，请重新登录' });
       return;
     }
@@ -379,10 +407,7 @@ router.post('/refresh', refreshLimiter, async (req: Request, res: Response) => {
     const newAccessToken = signAccessToken({ userId: payload.userId, sessionId: session.id });
     const newRefreshToken = signRefreshToken({ userId: payload.userId, sessionId: session.id });
     const currentIp = safeClientIp(req) || session.ip;
-    const nextLocation =
-      currentIp !== session.ip || !session.ipLocation
-        ? await resolveIpLocation(currentIp)
-        : session.ipLocation;
+    const needsGeo = currentIp !== session.ip || !session.ipLocation;
     const nextDeviceId = readDeviceId(req) || session.deviceId;
     const nextDeviceInfo = req.headers['x-device-name'] ? readDeviceName(req) : session.deviceInfo;
 
@@ -393,11 +418,18 @@ router.post('/refresh', refreshLimiter, async (req: Request, res: Response) => {
         deviceId: nextDeviceId,
         deviceInfo: nextDeviceInfo,
         ip: currentIp,
-        ipLocation: nextLocation,
         lastActiveAt: new Date(),
         expiresAt: dayjs().add(30, 'day').toDate(),
       },
     });
+
+    if (needsGeo) {
+      void resolveIpLocation(currentIp)
+        .then((loc) =>
+          loc ? prisma.userSession.updateMany({ where: { id: session.id }, data: { ipLocation: loc } }) : null
+        )
+        .catch(() => {});
+    }
 
     res.json({
       accessToken: newAccessToken,
@@ -451,7 +483,10 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     } = req.body;
     const data: any = {};
     if (typeof studioName === 'string' && studioName.trim()) data.studioName = studioName.trim().slice(0, 50);
-    if (typeof phone === 'string' || phone === null) data.phone = phone ? phone.trim().slice(0, 20) : null;
+    if (typeof phone === 'string' || phone === null) {
+      const cleanedPhone = typeof phone === 'string' ? phone.trim().slice(0, 20) : '';
+      data.phone = cleanedPhone || null;
+    }
     if (typeof monthlyTarget === 'number' && Number.isFinite(monthlyTarget) && monthlyTarget >= 0 && monthlyTarget <= 100_000_000) {
       data.monthlyTarget = monthlyTarget;
     }
@@ -491,8 +526,12 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
       void cleanupOrphanUploadedFiles([prevAvatarToClean], req.user!.userId);
     }
     res.json({ user: sanitizeUser(user) });
-  } catch (err) {
+  } catch (err: any) {
     console.error('Update profile error:', err);
+    if (err?.code === 'P2002') {
+      res.status(409).json({ error: '该手机号已被其他账号绑定' });
+      return;
+    }
     res.status(500).json({ error: '更新资料失败' });
   }
 });
@@ -555,14 +594,20 @@ router.post('/change-password', passwordChangeLimiter, requireAuth, async (req: 
 
 // Public site announcement, maintenance & global theme status for H5
 router.get('/site-status', async (_req: Request, res: Response) => {
-  const cfg = await getSystemConfig();
-  res.json({
-    announcement: cfg.siteAnnouncement,
-    maintenanceMode: cfg.maintenanceMode,
-    maintenanceMessage: cfg.maintenanceMessage,
-    defaultTheme: cfg.defaultTheme,
-    forceTheme: cfg.forceTheme,
-  });
+  try {
+    const cfg = await getSystemConfig();
+    res.setHeader('Cache-Control', 'public, max-age=15');
+    res.json({
+      announcement: cfg.siteAnnouncement,
+      maintenanceMode: cfg.maintenanceMode,
+      maintenanceMessage: cfg.maintenanceMessage,
+      defaultTheme: cfg.defaultTheme,
+      forceTheme: cfg.forceTheme,
+    });
+  } catch (err) {
+    console.error('Site status error:', err);
+    res.status(500).json({ error: '获取站点状态失败' });
+  }
 });
 
 // Lightweight session liveness check (used on visibilitychange / background pulse via Authorization header)
@@ -571,74 +616,89 @@ router.get('/ping', requireAuth, (req: AuthRequest, res: Response) => {
 });
 
 router.get('/sessions', requireAuth, async (req: AuthRequest, res: Response) => {
-  const sessions = await prisma.userSession.findMany({
-    where: {
-      userId: req.user!.userId,
-      expiresAt: { gt: new Date() },
-    },
-    orderBy: { lastActiveAt: 'desc' },
-    select: {
-      id: true,
-      deviceId: true,
-      deviceInfo: true,
-      deviceLabel: true,
-      ip: true,
-      ipLocation: true,
-      lastActiveAt: true,
-      createdAt: true,
-    },
-  });
+  try {
+    const sessions = await prisma.userSession.findMany({
+      where: {
+        userId: req.user!.userId,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { lastActiveAt: 'desc' },
+      select: {
+        id: true,
+        deviceId: true,
+        deviceInfo: true,
+        deviceLabel: true,
+        ip: true,
+        ipLocation: true,
+        lastActiveAt: true,
+        createdAt: true,
+      },
+    });
 
-  // Deduplicate by persistent deviceId (fallback to IP for legacy sessions without deviceId)
-  const byKey = new Map<string, typeof sessions[number] & { isCurrent: boolean }>();
-  for (const s of sessions) {
-    const key = s.deviceId ? `dev:${s.deviceId}` : `ip:${s.ip}`;
-    const isCurrent = s.id === req.user!.sessionId;
-    const prev = byKey.get(key);
-    if (!prev || isCurrent) {
-      byKey.set(key, { ...s, isCurrent });
+    // Deduplicate by persistent deviceId (fallback to IP for legacy sessions without deviceId)
+    const byKey = new Map<string, typeof sessions[number] & { isCurrent: boolean }>();
+    for (const s of sessions) {
+      const key = s.deviceId ? `dev:${s.deviceId}` : `ip:${s.ip}`;
+      const isCurrent = s.id === req.user!.sessionId;
+      const prev = byKey.get(key);
+      if (!prev || isCurrent) {
+        byKey.set(key, { ...s, isCurrent });
+      }
     }
+
+    const sorted = Array.from(byKey.values()).sort((a, b) =>
+      a.isCurrent === b.isCurrent ? 0 : a.isCurrent ? -1 : 1
+    );
+
+    res.json({ sessions: sorted });
+  } catch (err) {
+    console.error('List sessions error:', err);
+    res.status(500).json({ error: '加载登录设备列表失败' });
   }
-
-  const sorted = Array.from(byKey.values()).sort((a, b) =>
-    a.isCurrent === b.isCurrent ? 0 : a.isCurrent ? -1 : 1
-  );
-
-  res.json({ sessions: sorted });
 });
 
 router.patch('/sessions/:id/label', requireAuth, async (req: AuthRequest, res: Response) => {
-  const targetId = String(req.params.id);
-  const label = String(req.body?.label ?? '').trim().slice(0, 32);
-  const target = await prisma.userSession.findFirst({
-    where: { id: targetId, userId: req.user!.userId },
-  });
-  if (!target) {
-    res.status(404).json({ error: '设备会话不存在' });
-    return;
+  try {
+    const targetId = String(req.params.id);
+    const label = String(req.body?.label ?? '').trim().slice(0, 32);
+    const target = await prisma.userSession.findFirst({
+      where: { id: targetId, userId: req.user!.userId },
+    });
+    if (!target) {
+      res.status(404).json({ error: '设备会话不存在' });
+      return;
+    }
+    await prisma.userSession.updateMany({
+      where: target.deviceId
+        ? { userId: req.user!.userId, deviceId: target.deviceId }
+        : { id: target.id },
+      data: { deviceLabel: label },
+    });
+    res.json({ success: true, deviceLabel: label });
+  } catch (err) {
+    console.error('Update session label error:', err);
+    res.status(500).json({ error: '更新设备备注失败' });
   }
-  await prisma.userSession.updateMany({
-    where: target.deviceId
-      ? { userId: req.user!.userId, deviceId: target.deviceId }
-      : { id: target.id },
-    data: { deviceLabel: label },
-  });
-  res.json({ success: true, deviceLabel: label });
 });
 
 router.delete('/sessions/:id', requireAuth, async (req: AuthRequest, res: Response) => {
-  const targetId = String(req.params.id);
-  const target = await prisma.userSession.findFirst({
-    where: { id: targetId, userId: req.user!.userId },
-  });
-  if (target) {
-    await prisma.userSession.deleteMany({
-      where: target.deviceId
-        ? { userId: req.user!.userId, deviceId: target.deviceId }
-        : { userId: req.user!.userId, ip: target.ip },
+  try {
+    const targetId = String(req.params.id);
+    const target = await prisma.userSession.findFirst({
+      where: { id: targetId, userId: req.user!.userId },
     });
+    if (target) {
+      await prisma.userSession.deleteMany({
+        where: target.deviceId
+          ? { userId: req.user!.userId, deviceId: target.deviceId }
+          : { userId: req.user!.userId, ip: target.ip },
+      });
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete session error:', err);
+    res.status(500).json({ error: '移除设备失败' });
   }
-  res.json({ success: true });
 });
 
 export default router;

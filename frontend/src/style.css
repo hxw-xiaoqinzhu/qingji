@@ -1567,6 +1567,111 @@ html.kb-open .van-popup--bottom {
   transform: translate3d(0, -4px, 0);
 }
 
+/* Instant silky crossfade between peer bottom tabs */
+.tab-crossfade-enter-active {
+  transition: opacity 140ms var(--ios-ease);
+}
+.tab-crossfade-leave-active {
+  transition: opacity 90ms var(--ios-ease);
+}
+.tab-crossfade-enter-from,
+.tab-crossfade-leave-to {
+  opacity: 0;
+}
+
+/* Native-feeling iOS horizontal push/pop when drilling into/out of subpages */
+.page-push-enter-active,
+.page-push-leave-active,
+.page-pop-enter-active,
+.page-pop-leave-active {
+  transition: opacity 190ms var(--ios-ease), transform 220ms var(--ios-ease);
+}
+.page-push-enter-from {
+  opacity: 0;
+  transform: translate3d(18px, 0, 0);
+}
+.page-push-leave-to {
+  opacity: 0;
+  transform: translate3d(-10px, 0, 0);
+}
+.page-pop-enter-from {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+}
+.page-pop-leave-to {
+  opacity: 0;
+  transform: translate3d(16px, 0, 0);
+}
+
+/* Silky iOS Spring Bottom Sheet + Soft Frosted Backdrop */
+.van-overlay {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.van-popup-slide-bottom-enter-active {
+  transition: transform 310ms cubic-bezier(0.22, 1.04, 0.36, 1) !important;
+}
+.van-popup-slide-bottom-leave-active {
+  transition: transform 210ms cubic-bezier(0.32, 0, 0.67, 0) !important;
+}
+
+/* GPU-composited Smooth CSS-Grid Accordion (no layout jank) */
+.accordion-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--ios-ease),
+    opacity 200ms var(--ios-ease);
+}
+.accordion-shell.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Tactile Privacy Blur Morph */
+.privacy-value {
+  display: inline-block;
+  transition: filter 220ms var(--ios-ease), opacity 220ms var(--ios-ease);
+}
+.privacy-value.is-masked {
+  letter-spacing: 0.06em;
+}
+
+/* Smooth image decode fade-in */
+.img-fade-in {
+  animation: imgReveal 240ms var(--ios-ease) both;
+}
+@keyframes imgReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-push-enter-from,
+  .page-push-leave-to,
+  .page-pop-enter-from,
+  .page-pop-leave-to,
+  .fade-up-enter-from,
+  .fade-up-leave-to {
+    transform: none;
+  }
+  .stagger-item,
+  .spring-pop {
+    animation: none;
+  }
+  .pressable:active,
+  .btn-unified:active,
+  .icon-btn-white:active,
+  .ios27-icon-btn:active {
+    transform: none;
+  }
+}
+
 .tabbar-fade-enter-active,
 .tabbar-fade-leave-active {
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);

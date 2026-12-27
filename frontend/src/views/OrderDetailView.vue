@@ -96,45 +96,48 @@
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
             />
           </template>
-          <div class="relative z-10 flex items-start justify-between">
-            <div class="flex items-center gap-3">
+          <div class="relative z-10 flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
               <button
                 type="button"
-                class="w-12 h-12 rounded-[18px] bg-gradient-to-br flex items-center justify-center text-[18px] font-semibold shadow-sm pressable"
+                class="w-12 h-12 rounded-[18px] bg-gradient-to-br flex items-center justify-center text-[18px] font-semibold shadow-sm pressable shrink-0"
                 :class="serviceCategoryVisual(order.serviceType).avatarBg"
                 @click="openClientArchive"
               >
                 {{ order.clientName.slice(0, 1) }}
               </button>
-              <div>
-                <div class="flex items-center gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
-                    class="text-[19px] font-semibold text-ink hover:text-brand-deep transition-colors"
+                    class="text-[19px] font-semibold text-ink hover:text-brand-deep transition-colors truncate"
                     @click="openClientArchive"
                   >
                     {{ order.clientName }}
                   </button>
-                  <span class="px-2 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-medium shadow-sm">
+                  <span class="px-2 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-medium shadow-sm shrink-0">
                     {{ getRelativeDayLabel(order.serviceDate) }}
                   </span>
                 </div>
-                <p class="text-[13px] text-ink-secondary mt-0.5">
+                <p class="text-[13px] text-ink-secondary mt-0.5 break-words">
                   {{ order.serviceType }}
-                  <span v-if="order.clientId" class="text-[11px] text-brand-deep/80 ml-1" @click="openClientArchive">· 查看档案 ›</span>
+                  <span v-if="order.clientId" class="text-[11px] text-brand-deep/80 ml-1 whitespace-nowrap" @click="openClientArchive">· 查看档案 ›</span>
                 </p>
               </div>
             </div>
 
-            <span
-              class="px-3 py-1 rounded-full text-[11px] font-semibold"
+            <button
+              type="button"
+              class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-semibold pressable inline-flex items-center gap-1"
               :class="[statusMeta(order.status, order.balanceDue).bgClass, statusMeta(order.status, order.balanceDue).textClass]"
+              @click="showStatusSheet = true"
             >
-              {{ statusMeta(order.status, order.balanceDue).label }}
-            </span>
+              <span>{{ statusMeta(order.status, order.balanceDue).label }}</span>
+              <ChevronDown class="w-3 h-3 opacity-75 shrink-0" />
+            </button>
           </div>
 
-          <div class="mt-3.5 text-[13px] text-ink-secondary tabular-nums flex items-center gap-2">
+          <div class="relative z-10 mt-3.5 text-[13px] text-ink-secondary tabular-nums flex items-center gap-2">
             <IconTabCalendar :size="16" class="text-brand" />
             <span>
               {{ order.serviceDate }}{{ order.endDate ? ` 至 ${order.endDate}` : '' }} · {{ order.startTime }} - {{ order.endTime }}
@@ -192,24 +195,36 @@
             </div>
           </div>
 
-          <!-- One-Tap Navigation, Call & WeChat Next-Day Bridal Reminder -->
+          <!-- One-Tap Navigation, Copy Address, Call & WeChat Next-Day Bridal Reminder -->
           <div class="relative z-10 grid grid-cols-2 gap-2.5 mt-4">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <a
+                :href="mapUrl || undefined"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-unified btn-glass text-[13px] px-3 flex-1 min-w-0"
+                :class="!mapUrl ? 'opacity-50 pointer-events-none' : ''"
+              >
+                <IconPearlPin :size="15" class="text-brand shrink-0" />
+                <span class="truncate">{{ order.location || '待填地点' }}</span>
+              </a>
+              <button
+                v-if="order.location"
+                type="button"
+                class="ios27-icon-btn !w-[38px] !h-[40px] shrink-0"
+                aria-label="复制地址"
+                @click="copyLocation"
+              >
+                <Copy class="w-3.5 h-3.5" />
+              </button>
+            </div>
             <a
-              :href="mapUrl"
-              target="_blank"
-              rel="noopener"
+              :href="safeTelHref(order.clientPhone)"
               class="btn-unified btn-glass text-[13px] px-3"
-            >
-              <IconPearlPin :size="15" class="text-brand shrink-0" />
-              <span class="truncate">{{ order.location || '导航出妆点' }}</span>
-            </a>
-            <a
-              :href="order.clientPhone ? `tel:${order.clientPhone}` : undefined"
-              class="btn-unified btn-glass text-[13px] px-3"
-              :class="!order.clientPhone ? 'opacity-50 pointer-events-none' : ''"
+              :class="!safeTelHref(order.clientPhone) ? 'opacity-50 pointer-events-none' : ''"
             >
               <Phone class="w-4 h-4 text-brand shrink-0" />
-              <span class="tabular-nums">{{ order.clientPhone || '未留电话' }}</span>
+              <span class="tabular-nums truncate">{{ order.clientPhone || '未留电话' }}</span>
             </a>
           </div>
 
@@ -272,6 +287,49 @@
           <div v-if="order.assistantName || order.assistantFee > 0" class="flex justify-between text-[12px] text-ink-muted pt-1">
             <span>跟妆助理：{{ order.assistantName || '未命名' }}</span>
             <span>助理费 {{ ui.formatMoney(order.assistantFee) }}</span>
+          </div>
+
+          <!-- Recorded Payments History (Closed-Loop View & Delete) -->
+          <div
+            v-if="order.payments && order.payments.length > 0"
+            class="pt-3 mt-2 space-y-1.5"
+            :style="{ borderTop: ui.themeConfig.dashedBorder }"
+          >
+            <div class="flex items-center justify-between text-[11.5px] text-ink-muted mb-1">
+              <span class="font-medium">收款记录明细（{{ order.payments.length }} 笔）</span>
+              <button
+                v-if="order.balanceDue > 0"
+                type="button"
+                class="text-brand-deep font-semibold pressable"
+                @click="openPaymentSheet"
+              >
+                + 记一笔
+              </button>
+            </div>
+            <div
+              v-for="p in order.payments"
+              :key="p.id"
+              class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-canvas/80 text-[12px]"
+            >
+              <div class="min-w-0">
+                <div class="text-ink font-medium truncate">
+                  {{ paymentTypeLabel(p.type) }} · {{ paymentChannelLabel(p.channel) }}
+                  <span v-if="p.note" class="text-ink-muted font-normal">({{ p.note }})</span>
+                </div>
+                <div class="text-[10.5px] text-ink-muted tabular-nums">{{ formatPayTime(p.paidAt) }}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-semibold text-status-locked-text tabular-nums">+{{ ui.formatMoney(p.amount) }}</span>
+                <button
+                  type="button"
+                  class="w-6 h-6 rounded-full bg-status-danger-bg/80 text-status-danger-text flex items-center justify-center pressable"
+                  aria-label="删除收款记录"
+                  @click="deletePaymentRecord(p)"
+                >
+                  <Trash2 class="w-3 h-3" />
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -378,19 +436,163 @@
         </button>
         <button
           type="button"
-          :disabled="order.balanceDue <= 0"
+          :disabled="order.balanceDue <= 0 || order.status === 'CANCELLED'"
           class="btn-unified flex-1 tabular-nums"
           :class="
-            order.balanceDue > 0
+            order.balanceDue > 0 && order.status !== 'CANCELLED'
               ? 'btn-rose text-white'
               : 'btn-glass text-status-locked-text'
           "
-          @click="settleBalance"
+          @click="openPaymentSheet"
         >
-          {{ order.balanceDue > 0 ? `结清尾款 (${ui.formatMoney(order.balanceDue)})` : '✓ 款项已结清' }}
+          {{
+            order.status === 'CANCELLED'
+              ? '订单已取消'
+              : order.balanceDue > 0
+                ? `登记收款 (${ui.formatMoney(order.balanceDue)})`
+                : '✓ 款项已结清'
+          }}
         </button>
       </div>
     </div>
+
+    <!-- Quick Payment Sheet (Supports Partial or Full Settlement + Payment Channel) -->
+    <van-popup
+      v-model:show="showPaymentSheet"
+      position="bottom"
+      teleport="body"
+      round
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
+      <div v-if="order" class="p-5 pb-safe-sheet space-y-4">
+        <div class="sheet-grabber" />
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-[17px] font-semibold text-ink">登记收款 / 结清尾款</h3>
+            <p class="text-[11.5px] text-ink-muted mt-0.5 tabular-nums">
+              当前待收尾款 {{ ui.formatMoney(order.balanceDue) }}，支持全额或分次收款
+            </p>
+          </div>
+          <button type="button" class="icon-btn-white" @click="showPaymentSheet = false">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            v-for="pt in paymentTypeOptions"
+            :key="pt.value"
+            type="button"
+            class="h-9 rounded-2xl text-[13px] font-medium pressable"
+            :class="payForm.type === pt.value ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
+            @click="payForm.type = pt.value"
+          >
+            {{ pt.label }}
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[12px] text-ink-secondary font-medium">本次收款金额</label>
+            <button
+              type="button"
+              class="text-[11.5px] text-brand-deep font-semibold pressable"
+              @click="payForm.amount = order.balanceDue"
+            >
+              填入全部尾款 ¥{{ order.balanceDue }}
+            </button>
+          </div>
+          <div class="input-affix-wrap !h-[46px]">
+            <span class="input-affix-unit mr-1.5">¥</span>
+            <input
+              v-model.number="payForm.amount"
+              type="number"
+              inputmode="decimal"
+              placeholder="0"
+              class="text-[16px] font-semibold tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[12px] text-ink-secondary mb-2 font-medium">收款方式</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button
+              v-for="ch in paymentChannels"
+              :key="ch.value"
+              type="button"
+              class="h-9 rounded-2xl text-[12px] font-medium pressable"
+              :class="payForm.channel === ch.value ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
+              @click="payForm.channel = ch.value"
+            >
+              {{ ch.label }}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">备注（选填）</label>
+          <input
+            v-model.trim="payForm.note"
+            type="text"
+            placeholder="如：尾款微信转账、现场现金结算..."
+            class="w-full input-silk px-3.5 h-[42px]"
+          />
+        </div>
+
+        <button
+          type="button"
+          :disabled="settlingBalance"
+          class="btn-unified w-full btn-rose text-white disabled:opacity-60"
+          @click="submitPayment"
+        >
+          {{ settlingBalance ? '正在入账...' : '确认收款入账' }}
+        </button>
+      </div>
+    </van-popup>
+
+    <!-- Order Status Switcher Sheet -->
+    <van-popup
+      v-model:show="showStatusSheet"
+      position="bottom"
+      teleport="body"
+      round
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
+      <div v-if="order" class="p-5 pb-safe-sheet space-y-3">
+        <div class="sheet-grabber" />
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-[16.5px] font-semibold text-ink">修改订单状态</h3>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">切换状态后将自动同步至档期日历与账本</p>
+          </div>
+          <button type="button" class="icon-btn-white" @click="showStatusSheet = false">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+        <div class="space-y-2">
+          <button
+            v-for="st in orderStatusChoices"
+            :key="st.value"
+            type="button"
+            :disabled="updatingStatus"
+            class="w-full px-4 py-3 rounded-2xl flex items-center justify-between text-left pressable border transition-colors"
+            :class="
+              order.status === st.value
+                ? 'bg-brand-soft border-brand/35 text-brand-deep font-semibold'
+                : 'bg-white border-brand/10 text-ink'
+            "
+            @click="changeOrderStatus(st.value)"
+          >
+            <div>
+              <div class="text-[14px]">{{ st.label }}</div>
+              <div class="text-[11px] text-ink-muted mt-0.5">{{ st.desc }}</div>
+            </div>
+            <Check v-if="order.status === st.value" class="w-4 h-4 text-brand shrink-0" />
+          </button>
+        </div>
+      </div>
+    </van-popup>
 
     <OrderConfirmPosterModal
       v-model:show="showConfirmPoster"
@@ -409,15 +611,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import dayjs from 'dayjs';
 import { triggerMicroCelebration } from '@/utils/celebration';
 import { useRoute, useRouter } from 'vue-router';
-import { showImagePreview, showToast } from 'vant';
-import { ChevronLeft, FileImage, MessageCircleHeart, Pencil, Phone, Check } from 'lucide-vue-next';
+import { showConfirmDialog, showImagePreview, showToast } from 'vant';
+import { ChevronDown, ChevronLeft, Copy, FileImage, MessageCircleHeart, Pencil, Phone, Check, Trash2, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { copyToClipboard } from '@/utils/clipboard';
+import { safeTelHref } from '@/utils/safeUrl';
+import { hapticLight, hapticSuccess } from '@/utils/haptics';
 import {
   downloadSingleOrderIcs,
   getRelativeDayLabel,
@@ -443,24 +650,76 @@ const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
 const auth = useAuthStore();
+const dataSync = useDataSyncStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
 
 const order = ref<Order | null>(null);
 const loading = ref(true);
 const showConfirmPoster = ref(false);
 const showReceiptModal = ref(false);
-
+const showPaymentSheet = ref(false);
+const showStatusSheet = ref(false);
 const settlingBalance = ref(false);
+const updatingStatus = ref(false);
+let detailReqSeq = 0;
+let checklistSyncPromise: Promise<void> = Promise.resolve();
+
+const paymentTypeOptions = [
+  { value: 'BALANCE', label: '收尾款' },
+  { value: 'DEPOSIT', label: '收定金' },
+] as const;
+
+const paymentChannels = [
+  { value: 'WECHAT', label: '微信' },
+  { value: 'ALIPAY', label: '支付宝' },
+  { value: 'BANK', label: '银行卡' },
+  { value: 'CASH', label: '现金' },
+] as const;
+
+const orderStatusChoices = [
+  { value: 'RESERVED', label: '待付定金', desc: '暂定意向档期，待新娘支付定金' },
+  { value: 'LOCKED', label: '已锁档', desc: '定金已收，档期已专属锁定' },
+  { value: 'COMPLETED', label: '已完工', desc: '妆造服务已完成' },
+  { value: 'SETTLED', label: '已结清', desc: '全部款项均已收齐' },
+  { value: 'CANCELLED', label: '已取消', desc: '释放当日档期，不计入账本营收' },
+] as const;
+
+const payForm = reactive({
+  amount: 0,
+  type: 'BALANCE' as 'BALANCE' | 'DEPOSIT',
+  channel: 'WECHAT' as 'WECHAT' | 'ALIPAY' | 'BANK' | 'CASH',
+  note: '',
+});
+
+function paymentTypeLabel(t: string) {
+  if (t === 'DEPOSIT') return '定金';
+  if (t === 'BALANCE') return '尾款';
+  return '其他收款';
+}
+
+function paymentChannelLabel(c: string) {
+  if (c === 'WECHAT') return '微信';
+  if (c === 'ALIPAY') return '支付宝';
+  if (c === 'BANK') return '银行卡';
+  if (c === 'CASH') return '现金';
+  return c || '微信';
+}
+
+function formatPayTime(dt: string) {
+  return dt ? dayjs(dt).format('YYYY-MM-DD HH:mm') : '';
+}
 
 async function fetchOrderDetail(orderId: string) {
+  const seq = ++detailReqSeq;
   loading.value = true;
   try {
     const { data } = await http.get(`/orders/${orderId}`);
+    if (seq !== detailReqSeq) return;
     order.value = data.order;
   } catch {
-    showToast('加载订单失败');
+    if (seq === detailReqSeq) showToast('加载订单失败');
   } finally {
-    loading.value = false;
+    if (seq === detailReqSeq) loading.value = false;
   }
 }
 
@@ -500,51 +759,114 @@ function previewImages(startPosition: number) {
   showImagePreview({ images: order.value.referenceImages, startPosition });
 }
 
-async function toggleChecklist(item: ChecklistItem) {
+function toggleChecklist(item: ChecklistItem) {
   if (!order.value) return;
+  hapticLight();
   item.checked = !item.checked;
   const allDone = order.value.checklist.length > 0 && order.value.checklist.every((c) => c.checked);
   if (item.checked && allDone) {
+    hapticSuccess();
     triggerMicroCelebration(ui.themeConfig.swatches);
   }
-  try {
-    await http.put(`/orders/${order.value.id}`, {
-      checklist: order.value.checklist,
-    });
-  } catch {
-    item.checked = !item.checked;
-    showToast('同步清单失败');
-  }
+  const orderId = order.value.id;
+  const snapshot = order.value.checklist.map((c) => ({ ...c }));
+  checklistSyncPromise = checklistSyncPromise.then(async () => {
+    try {
+      await http.patch(`/orders/${orderId}/checklist`, { checklist: snapshot });
+    } catch {
+      showToast('同步清单失败');
+    }
+  });
 }
 
-async function settleBalance() {
-  if (!order.value || order.value.balanceDue <= 0 || settlingBalance.value) return;
+function openPaymentSheet() {
+  if (!order.value || order.value.balanceDue <= 0 || order.value.status === 'CANCELLED') return;
+  payForm.amount = Number(order.value.balanceDue || 0);
+  payForm.type = order.value.depositPaid > 0 ? 'BALANCE' : 'DEPOSIT';
+  payForm.channel = 'WECHAT';
+  payForm.note = '';
+  showPaymentSheet.value = true;
+}
+
+async function submitPayment() {
+  if (!order.value || settlingBalance.value) return;
+  const amt = Number(payForm.amount);
+  if (!Number.isFinite(amt) || amt <= 0) {
+    showToast('请输入大于 0 的收款金额');
+    return;
+  }
+  if (amt > Number(order.value.balanceDue || 0) + 0.01) {
+    showToast(`收款金额不能超过待收尾款 ¥${order.value.balanceDue}`);
+    return;
+  }
+  const orderId = order.value.id;
   settlingBalance.value = true;
-  const amt = order.value.balanceDue;
-  const prevPaid = order.value.depositPaid;
-  const prevStatus = order.value.status;
-
-  order.value.depositPaid += amt;
-  order.value.balanceDue = 0;
-  order.value.status = 'SETTLED';
-
   try {
-    await http.post(`/orders/${order.value.id}/payments`, {
+    const { data } = await http.post(`/orders/${orderId}/payments`, {
       amount: amt,
-      type: 'BALANCE',
-      channel: 'WECHAT',
-      note: '详情页一键结清尾款',
+      type: payForm.type,
+      channel: payForm.channel,
+      note: payForm.note || (amt >= order.value.balanceDue ? '详情页结清尾款' : '详情页登记收款'),
     });
+    if (data?.order && order.value) {
+      order.value = { ...order.value, ...data.order };
+      void fetchOrderDetail(orderId);
+    }
+    showPaymentSheet.value = false;
+    hapticSuccess();
     triggerMicroCelebration(ui.themeConfig.swatches);
-    showToast('尾款已结清 ✨');
-  } catch {
-    order.value.depositPaid = prevPaid;
-    order.value.balanceDue = amt;
-    order.value.status = prevStatus;
-    showToast('结清失败，已回滚');
+    dataSync.bump('orders', 'finance');
+    showToast(amt >= Number(order.value?.balanceDue || 0) ? '收款已入账 ✨' : '部分收款已入账 ✨');
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '登记收款失败');
   } finally {
     settlingBalance.value = false;
   }
+}
+
+async function deletePaymentRecord(p: any) {
+  if (!order.value) return;
+  try {
+    await showConfirmDialog({
+      title: '删除收款记录',
+      message: `确认删除这笔 ¥${p.amount} 的收款记录吗？删除后将自动重算订单待收尾款。`,
+      confirmButtonColor: '#C93B5B',
+    });
+    await http.delete(`/orders/${order.value.id}/payments/${p.id}`);
+    dataSync.bump('orders', 'finance');
+    showToast('收款记录已删除');
+    await fetchOrderDetail(order.value.id);
+  } catch {
+    // cancelled
+  }
+}
+
+async function changeOrderStatus(nextStatus: string) {
+  if (!order.value || updatingStatus.value || order.value.status === nextStatus) {
+    showStatusSheet.value = false;
+    return;
+  }
+  updatingStatus.value = true;
+  try {
+    const { data } = await http.put(`/orders/${order.value.id}`, { status: nextStatus });
+    if (data?.order) {
+      order.value = { ...order.value, ...data.order };
+    } else {
+      order.value.status = nextStatus as any;
+    }
+    dataSync.bump('orders', 'finance');
+    showStatusSheet.value = false;
+    showToast('状态已更新');
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '修改状态失败');
+  } finally {
+    updatingStatus.value = false;
+  }
+}
+
+async function copyLocation() {
+  if (!order.value?.location) return;
+  await copyToClipboard(order.value.location, '已复制出妆地点');
 }
 
 function openClientArchive() {
@@ -579,20 +901,7 @@ async function copyWechatReminder() {
         ? '祝您圣诞快乐，期待为您打造最闪耀的妆容 🎄✨'
         : '期待相见，祝您拥有最闪耀的一天 ✨'
   );
-  const msg = lines.join('\n');
-
-  try {
-    await navigator.clipboard.writeText(msg);
-    showToast('已复制温馨提醒文案，可直接发微信 💬');
-  } catch {
-    const ta = document.createElement('textarea');
-    ta.value = msg;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast('已复制温馨提醒文案，可直接发微信 💬');
-  }
+  await copyToClipboard(lines.join('\n'), '已复制温馨提醒文案，可直接发微信 💬');
 }
 
 function exportIcs() {

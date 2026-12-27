@@ -28,6 +28,24 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('echarts') || id.includes('zrender')) return 'echarts-vendor';
+          if (
+            id.includes('/vue/') ||
+            id.includes('/@vue/') ||
+            id.includes('/vue-router/') ||
+            id.includes('/pinia/')
+          ) {
+            return 'vue-vendor';
+          }
+        },
+      },
+    },
+  },
   server: {
     port: 5174,
     proxy: {

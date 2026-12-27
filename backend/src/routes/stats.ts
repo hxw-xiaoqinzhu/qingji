@@ -2,15 +2,16 @@ import { Router, Response } from 'express';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
-import { sanitizeCsvCell } from '../lib/securityUtils';
+import { nowChina, sanitizeCsvCell } from '../lib/securityUtils';
 
 const router = Router();
 router.use(requireAuth);
 
 router.get('/overview', async (req: AuthRequest, res: Response) => {
   try {
-    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || dayjs().year())));
-    const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || dayjs().month() + 1)));
+    const now = nowChina();
+    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || now.year())));
+    const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || now.month() + 1)));
     const rawMode = String(req.query.mode || 'service_date');
     const mode = rawMode === 'all' ? 'all' : rawMode === 'cash_date' ? 'cash_date' : 'service_date';
 
@@ -21,16 +22,30 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
     const rangeEndStr = mode === 'all' ? `${year}-12-31` : targetMonth.endOf('month').format('YYYY-MM-DD');
     const rangeStartDate = mode === 'all' ? targetYearStart.startOf('year').toDate() : targetMonth.startOf('month').toDate();
     const rangeEndDate = mode === 'all' ? targetYearStart.endOf('year').toDate() : targetMonth.endOf('month').toDate();
+    const sixStartStr = targetMonth.subtract(5, 'month').startOf('month').format('YYYY-MM-DD');
+    const sixEndStr = targetMonth.endOf('month').format('YYYY-MM-DD');
 
     // All 3 tabs align strictly to the selected month/year's scheduled orders (serviceDate) + expenses
-    const [user, periodOrders, periodPayments, periodExpenses] = await Promise.all([
-      prisma.user.findUnique({ where: { id: req.user!.userId } }),
+    const [user, periodOrders, periodPayments, periodExpenses, sixOrders] = await Promise.all([
+      prisma.user.findUnique({ where: { id: req.user!.userId }, select: { monthlyTarget: true } }),
       prisma.order.findMany({
         where: {
           userId: req.user!.userId,
           deletedAt: null,
           status: { not: 'CANCELLED' },
           serviceDate: { gte: rangeStartStr, lte: rangeEndStr },
+        },
+        select: {
+          id: true,
+          clientName: true,
+          serviceType: true,
+          serviceDate: true,
+          totalAmount: true,
+          depositPaid: true,
+          balanceDue: true,
+          assistantFee: true,
+          assistantPaid: true,
+          channelCommission: true,
         },
         orderBy: { serviceDate: 'desc' },
       }),
@@ -56,13 +71,33 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
         },
         orderBy: { incurredAt: 'desc' },
       }),
+      mode === 'all'
+        ? Promise.resolve([])
+        : prisma.order.findMany({
+            where: {
+              userId: req.user!.userId,
+              deletedAt: null,
+              status: { not: 'CANCELLED' },
+              serviceDate: { gte: sixStartStr, lte: sixEndStr },
+            },
+            select: { serviceDate: true, totalAmount: true, depositPaid: true },
+          }),
     ]);
 
     const expenseTotal = Number(periodExpenses.reduce((s, e) => s + e.amount, 0).toFixed(2));
-    // Only accrue unpaid assistant fees here — paid assistant fees already created an Expense row in expenseTotal!
+    // Only exclude o.assistantFee if an actual '助理费用' expense row exists for that order (never let settled fees vanish)
+    const ordersWithAssistantExpense = new Set(
+      periodExpenses.filter((e) => e.orderId && e.category === '助理费用').map((e) => e.orderId as string)
+    );
     const assistantAndCommission = Number(
       periodOrders
-        .reduce((s, o) => s + (o.assistantPaid ? 0 : o.assistantFee || 0) + (o.channelCommission || 0), 0)
+        .reduce(
+          (s, o) =>
+            s +
+            (o.assistantPaid && ordersWithAssistantExpense.has(o.id) ? 0 : o.assistantFee || 0) +
+            (o.channelCommission || 0),
+          0
+        )
         .toFixed(2)
     );
 
@@ -102,18 +137,6 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
       }
       trend.push(...monthBuckets);
     } else {
-      const sixStartStr = targetMonth.subtract(5, 'month').startOf('month').format('YYYY-MM-DD');
-      const sixEndStr = targetMonth.endOf('month').format('YYYY-MM-DD');
-      const sixOrders = await prisma.order.findMany({
-        where: {
-          userId: req.user!.userId,
-          deletedAt: null,
-          status: { not: 'CANCELLED' },
-          serviceDate: { gte: sixStartStr, lte: sixEndStr },
-        },
-        select: { serviceDate: true, totalAmount: true, depositPaid: true },
-      });
-
       for (let i = 5; i >= 0; i--) {
         const m = targetMonth.subtract(i, 'month');
         const ym = m.format('YYYY-MM');
@@ -152,7 +175,7 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
       id: `pay-${p.id}`,
       rawId: p.id,
       kind: 'INCOME' as const,
-      title: `${p.order.clientName} · ${p.type === 'DEPOSIT' ? '定金' : '尾款'}`,
+      title: `${p.order.clientName} · ${p.type === 'DEPOSIT' ? '定金' : p.type === 'REFERRAL' ? '其他' : '尾款'}`,
       subtitle: `${p.order.serviceType} · ${p.channel}`,
       amount: p.amount,
       date: p.order.serviceDate,
@@ -188,7 +211,9 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
         date: dayjs(e.incurredAt).format('YYYY-MM-DD'),
         orderId: e.orderId,
       })),
-    ].sort((a, b) => (a.date < b.date ? 1 : -1));
+    ].sort((a, b) => b.date.localeCompare(a.date));
+
+    const effectiveTarget = mode === 'all' ? monthlyTarget * 12 : monthlyTarget;
 
     res.json({
       year,
@@ -196,8 +221,8 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
       mode,
       summary: {
         totalRevenue,
-        monthlyTarget,
-        targetProgress: monthlyTarget > 0 ? Math.min(100, Math.round((totalRevenue / monthlyTarget) * 100)) : 0,
+        monthlyTarget: effectiveTarget,
+        targetProgress: effectiveTarget > 0 ? Math.min(100, Math.round((totalRevenue / effectiveTarget) * 100)) : 0,
         receivedAmount,
         pendingBalance,
         expenseTotal,
@@ -217,8 +242,9 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
 
 router.get('/export', async (req: AuthRequest, res: Response) => {
   try {
-    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || dayjs().year())));
-    const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || dayjs().month() + 1)));
+    const now = nowChina();
+    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || now.year())));
+    const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || now.month() + 1)));
     const isYearScope = req.query.mode === 'all';
     const targetMonth = dayjs(`${year}-${String(month).padStart(2, '0')}-01`);
     const targetYear = dayjs(`${year}-01-01`);
@@ -232,6 +258,7 @@ router.get('/export', async (req: AuthRequest, res: Response) => {
         where: {
           userId: req.user!.userId,
           deletedAt: null,
+          status: { not: 'CANCELLED' },
           serviceDate: { gte: startStr, lte: endStr },
         },
         orderBy: { serviceDate: 'asc' },
@@ -278,7 +305,7 @@ router.get('/export', async (req: AuthRequest, res: Response) => {
 // Annual Makeup Artist Recap Poster Data (Recycle-bin excluded)
 router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
   try {
-    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || dayjs().year())));
+    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || nowChina().year())));
     const startStr = `${year}-01-01`;
     const endStr = `${year}-12-31`;
     const startDate = dayjs(startStr).startOf('year').toDate();
@@ -296,6 +323,21 @@ router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
           status: { not: 'CANCELLED' },
           serviceDate: { gte: startStr, lte: endStr },
         },
+        select: {
+          id: true,
+          clientId: true,
+          clientName: true,
+          serviceDate: true,
+          endDate: true,
+          startTime: true,
+          serviceType: true,
+          location: true,
+          totalAmount: true,
+          depositPaid: true,
+          assistantFee: true,
+          assistantPaid: true,
+          channelCommission: true,
+        },
         orderBy: { serviceDate: 'asc' },
       }),
       prisma.expense.findMany({
@@ -304,6 +346,7 @@ router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
           incurredAt: { gte: startDate, lte: endDate },
           OR: [{ orderId: null }, { order: { deletedAt: null } }],
         },
+        select: { amount: true, orderId: true, category: true },
       }),
     ]);
 
@@ -311,9 +354,18 @@ router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
     const totalRevenue = Number(orders.reduce((s, o) => s + (o.totalAmount || 0), 0).toFixed(2));
     const receivedAmount = Number(orders.reduce((s, o) => s + (o.depositPaid || 0), 0).toFixed(2));
     const expenseTotal = Number(expenses.reduce((s, e) => s + (e.amount || 0), 0).toFixed(2));
+    const ordersWithAssistantExpense = new Set(
+      expenses.filter((e) => e.orderId && e.category === '助理费用').map((e) => e.orderId as string)
+    );
     const assistantAndCommission = Number(
       orders
-        .reduce((s, o) => s + (o.assistantPaid ? 0 : o.assistantFee || 0) + (o.channelCommission || 0), 0)
+        .reduce(
+          (s, o) =>
+            s +
+            (o.assistantPaid && ordersWithAssistantExpense.has(o.id) ? 0 : o.assistantFee || 0) +
+            (o.channelCommission || 0),
+          0
+        )
         .toFixed(2)
     );
     const netProfit = Number((receivedAmount - expenseTotal - assistantAndCommission).toFixed(2));
@@ -334,6 +386,14 @@ router.get('/annual-recap', async (req: AuthRequest, res: Response) => {
     for (const o of orders) {
       clientSet.add(o.clientId || o.clientName.trim());
       daySet.add(o.serviceDate);
+      if (o.endDate && o.endDate > o.serviceDate) {
+        let cur = dayjs(o.serviceDate).add(1, 'day');
+        const end = dayjs(o.endDate);
+        for (let g = 0; g < 90 && !cur.isAfter(end); g++) {
+          if (cur.year() === year) daySet.add(cur.format('YYYY-MM-DD'));
+          cur = cur.add(1, 'day');
+        }
+      }
       const mIdx = Number(o.serviceDate.slice(5, 7)) - 1;
       if (mIdx >= 0 && mIdx < 12) {
         monthBuckets[mIdx].count += 1;

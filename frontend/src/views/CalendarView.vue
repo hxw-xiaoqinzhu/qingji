@@ -209,9 +209,11 @@
                       :class="
                         cell.tagLabel
                           ? cell.lunarTextClass
-                          : cell.isToday || cell.date === selectedDate
+                          : cell.isToday
                             ? (cell.lunarTextClass || 'opacity-80')
-                            : cell.lunarTextClass
+                            : cell.date === selectedDate
+                              ? 'opacity-80'
+                              : cell.lunarTextClass
                       "
                     >
                       {{ cell.lunarLabel }}
@@ -314,13 +316,22 @@
             </span>
           </div>
 
-          <button
-            type="button"
-            class="shrink-0 px-2.5 h-[26px] rounded-full bg-[#FEF4E6] text-[#B56D28] text-[11px] font-semibold pressable"
-            @click="createReminderOnSelectedDate"
-          >
-            + 记提醒
-          </button>
+          <div class="shrink-0 flex items-center gap-1.5">
+            <button
+              type="button"
+              class="px-2.5 h-[26px] rounded-full bg-[#FEF4E6] text-[#B56D28] text-[11px] font-semibold pressable"
+              @click="createReminderOnSelectedDate"
+            >
+              + 记提醒
+            </button>
+            <button
+              type="button"
+              class="px-2.5 h-[26px] rounded-full btn-rose text-white text-[11px] font-semibold pressable"
+              @click="createOrderOnSelectedDate"
+            >
+              + 排新单
+            </button>
+          </div>
         </div>
 
         <div class="relative z-10 pt-2 border-t border-[#F4EAEF] space-y-1.5 text-[12px]">
@@ -427,6 +438,14 @@
               </article>
               <template #right>
                 <div class="flex h-full pl-2 gap-1.5">
+                  <button
+                    v-if="order.balanceDue > 0"
+                    type="button"
+                    class="h-full px-3.5 rounded-[18px] bg-white text-[#3E9B76] text-[13px] font-medium"
+                    @click.stop="quickSettleCalendarOrder(order)"
+                  >
+                    结清尾款
+                  </button>
                   <button
                     type="button"
                     class="h-full px-4 rounded-[18px] bg-white text-[#5B9BD5] text-[13px] font-medium"
@@ -587,12 +606,13 @@
       :studio-name="auth.user?.studioName || '嘻嘻化妆室'"
       :share-token="auth.user?.shareToken || ''"
       :orders="currentMonthOrders"
+      :blocked-dates="Array.from(blockedDatesSet)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onActivated, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import dayjs from 'dayjs';
 import { Solar } from 'lunar-javascript';
@@ -601,8 +621,13 @@ import { X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { triggerMicroCelebration } from '@/utils/celebration';
+import { hapticLight, hapticSuccess } from '@/utils/haptics';
 import { statusMeta } from '@/utils/format';
+
+defineOptions({ name: 'CalendarView' });
 import {
   formatLunarMonthDay,
   getDayAlmanac,
@@ -672,7 +697,12 @@ interface CalendarCell {
 const router = useRouter();
 const ui = useUiStore();
 const auth = useAuthStore();
+const dataSync = useDataSyncStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
+
+let seenOrdersVer = dataSync.ordersVer;
+let seenRemindersVer = dataSync.remindersVer;
+let seenBlockedVer = dataSync.blockedVer;
 
 const todayStr = dayjs().format('YYYY-MM-DD');
 const currentYear = ref(dayjs().year());
@@ -766,17 +796,26 @@ function quickCreateReminder() {
 async function toggleRestDay() {
   const dateStr = quickActionDate.value;
   showQuickActionSheet.value = false;
+  const wasBlocked = blockedDatesSet.has(dateStr);
+  hapticLight();
+  if (wasBlocked) {
+    blockedDatesSet.delete(dateStr);
+  } else {
+    blockedDatesSet.add(dateStr);
+  }
   try {
-    if (blockedDatesSet.has(dateStr)) {
+    if (wasBlocked) {
       await http.delete(`/calendar/block/${dateStr}`);
-      blockedDatesSet.delete(dateStr);
       showToast('已取消休息日标记');
     } else {
       await http.post('/calendar/block', { date: dateStr, reason: '休息日' });
-      blockedDatesSet.add(dateStr);
       showToast('已标记为休息日 🌙');
     }
+    dataSync.bump('blocked');
+    seenBlockedVer = dataSync.blockedVer;
   } catch {
+    if (wasBlocked) blockedDatesSet.add(dateStr);
+    else blockedDatesSet.delete(dateStr);
     showToast('操作失败，请稍后重试');
   }
 }
@@ -798,6 +837,13 @@ async function loadMonthIntoCache(y: number, m: number) {
     const { data } = await http.get('/calendar/month', { params: { year: y, month: m } });
     ordersCache[key] = data.orders || [];
     if (Array.isArray(data.blockedDates)) {
+      const monthFirst = `${key}-01`;
+      const monthLast = `${key}-${String(dayjs(monthFirst).daysInMonth()).padStart(2, '0')}`;
+      for (const existing of Array.from(blockedDatesSet)) {
+        if (existing >= monthFirst && existing <= monthLast) {
+          blockedDatesSet.delete(existing);
+        }
+      }
       for (const b of data.blockedDates) {
         if (b?.date) blockedDatesSet.add(b.date);
       }
@@ -807,15 +853,15 @@ async function loadMonthIntoCache(y: number, m: number) {
   }
 }
 
-async function ensureThreeMonthsLoaded(y: number, m: number) {
+async function ensureThreeMonthsLoaded(y: number, m: number, forceAll = false) {
   const base = dayjs(`${ymKey(y, m)}-01`);
   const prev = base.subtract(1, 'month');
   const next = base.add(1, 'month');
   await loadMonthIntoCache(y, m);
   const prevKey = ymKey(prev.year(), prev.month() + 1);
   const nextKey = ymKey(next.year(), next.month() + 1);
-  if (!ordersCache[prevKey]) loadMonthIntoCache(prev.year(), prev.month() + 1);
-  if (!ordersCache[nextKey]) loadMonthIntoCache(next.year(), next.month() + 1);
+  if (forceAll || !ordersCache[prevKey]) loadMonthIntoCache(prev.year(), prev.month() + 1);
+  if (forceAll || !ordersCache[nextKey]) loadMonthIntoCache(next.year(), next.month() + 1);
 }
 
 watch([currentYear, currentMonth], ([y, m]) => {
@@ -837,8 +883,25 @@ onMounted(async () => {
       ensureThreeMonthsLoaded(currentYear.value, currentMonth.value),
       loadReminders(),
     ]);
+    seenOrdersVer = dataSync.ordersVer;
+    seenRemindersVer = dataSync.remindersVer;
+    seenBlockedVer = dataSync.blockedVer;
   } finally {
     initialLoading.value = false;
+  }
+});
+
+onActivated(() => {
+  const needOrders = dataSync.ordersVer !== seenOrdersVer || dataSync.blockedVer !== seenBlockedVer;
+  const needReminders = dataSync.remindersVer !== seenRemindersVer;
+  if (needOrders) {
+    seenOrdersVer = dataSync.ordersVer;
+    seenBlockedVer = dataSync.blockedVer;
+    void ensureThreeMonthsLoaded(currentYear.value, currentMonth.value, true);
+  }
+  if (needReminders) {
+    seenRemindersVer = dataSync.remindersVer;
+    void loadReminders();
   }
 });
 
@@ -937,8 +1000,6 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
     } else if (dateStr === todayStr) {
       dayTextClass = ui.themeConfig.calendar.todayDayTextClass || '';
       lunarTextClass = ui.themeConfig.calendar.todayLunarTextClass || 'opacity-80';
-    } else if (dateStr === selectedDate.value) {
-      lunarTextClass = 'opacity-80';
     }
 
     const { lunarLabel, isGoodWedding } = getCachedLunar(dateStr);
@@ -1178,6 +1239,41 @@ function editReminderFromSheet(id: string) {
   router.push({ path: '/orders/new', query: { date: selectedDate.value, tab: 'reminder', reminderId: id } });
 }
 
+async function quickSettleCalendarOrder(order: Order) {
+  const settleAmt = order.balanceDue;
+  if (!settleAmt || settleAmt <= 0) return;
+  const backup = { depositPaid: order.depositPaid, balanceDue: order.balanceDue, status: order.status };
+  for (const k of Object.keys(ordersCache)) {
+    for (const o of ordersCache[k] || []) {
+      if (o.id === order.id) {
+        o.depositPaid += settleAmt;
+        o.balanceDue = 0;
+        o.status = 'SETTLED';
+      }
+    }
+  }
+  try {
+    await http.post(`/orders/${order.id}/payments`, {
+      amount: settleAmt,
+      type: 'BALANCE',
+      channel: 'WECHAT',
+      note: '日历左滑一键结清尾款',
+    });
+    hapticSuccess();
+    triggerMicroCelebration(ui.themeConfig.swatches);
+    showToast('尾款已结清 ✨');
+    dataSync.bump('orders', 'finance');
+    seenOrdersVer = dataSync.ordersVer;
+  } catch {
+    for (const k of Object.keys(ordersCache)) {
+      for (const o of ordersCache[k] || []) {
+        if (o.id === order.id) Object.assign(o, backup);
+      }
+    }
+    showToast('结清失败，已回滚');
+  }
+}
+
 async function deleteCalendarReminder(rem: CalendarReminder) {
   try {
     await showConfirmDialog({
@@ -1187,6 +1283,8 @@ async function deleteCalendarReminder(rem: CalendarReminder) {
     });
     await http.delete(`/reminders/${rem.id}`);
     reminders.value = reminders.value.filter((r) => r.id !== rem.id);
+    dataSync.bump('reminders');
+    seenRemindersVer = dataSync.remindersVer;
     if (selectedDayOrders.value.length === 0 && selectedDayReminders.value.length === 0) {
       showDayScheduleSheet.value = false;
     }
@@ -1208,6 +1306,8 @@ async function deleteCalendarOrder(order: Order) {
     for (const k of Object.keys(ordersCache)) {
       ordersCache[k] = (ordersCache[k] || []).filter((o) => o.id !== order.id);
     }
+    dataSync.bump('orders', 'finance');
+    seenOrdersVer = dataSync.ordersVer;
     if (selectedDayOrders.value.length === 0 && selectedDayReminders.value.length === 0) {
       showDayScheduleSheet.value = false;
     }
@@ -1218,6 +1318,7 @@ async function deleteCalendarOrder(order: Order) {
 }
 
 function jumpToToday() {
+  if (isAnimating) finishTrackTransition();
   const now = dayjs();
   currentYear.value = now.year();
   currentMonth.value = now.month() + 1;
@@ -1225,7 +1326,10 @@ function jumpToToday() {
 }
 
 function onMonthStep({ year: y, month: m, delta }: { year: number; month: number; delta: number }) {
-  if (trackRef.value && viewportRef.value && !isAnimating) {
+  if (isAnimating) {
+    finishTrackTransition();
+  }
+  if (trackRef.value && viewportRef.value) {
     cachedPanelW = viewportRef.value.offsetWidth || 340;
     trackRef.value.style.transition = 'none';
     trackRef.value.style.transform = `translate3d(${-cachedPanelW}px, 0, 0)`;

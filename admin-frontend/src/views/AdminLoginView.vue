@@ -3,7 +3,7 @@
     <!-- Midnight Christmas Full-Bleed Scenic Login Backdrop -->
     <template v-if="adminTheme.isChristmas">
       <img
-        src="/themes/christmas/night-village-banner.jpg"
+        :src="adminAsset('themes/christmas/night-village-banner.jpg')"
         alt=""
         class="pointer-events-none fixed inset-0 w-full h-full object-cover object-center opacity-70 z-0"
       />
@@ -12,7 +12,7 @@
         style="background: radial-gradient(circle at 50% 42%, rgba(19, 23, 34, 0.56) 0%, rgba(17, 21, 31, 0.88) 72%, #131722 100%);"
       />
       <img
-        src="/themes/christmas/night-lantern.png"
+        :src="adminAsset('themes/christmas/night-lantern.png')"
         alt=""
         class="pointer-events-none fixed top-0 left-8 w-[84px] opacity-85 z-[1] hidden md:block drop-shadow-[0_8px_20px_rgba(240,190,108,0.45)]"
       />
@@ -57,7 +57,7 @@
           <ShieldCheck class="w-5 h-5" />
           <img
             v-if="adminTheme.isChristmas"
-            src="/themes/christmas/santa-hat.png"
+            :src="adminAsset('themes/christmas/santa-hat.png')"
             alt=""
             class="pointer-events-none absolute -top-5 -right-3.5 w-9 h-9 object-contain rotate-12 drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]"
           />
@@ -93,14 +93,25 @@
 
           <div class="space-y-1.5">
             <label class="block text-xs font-medium text-zinc-700">密码</label>
-            <input
-              v-model="form.password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="请输入管理员密码"
-              class="shadcn-input w-full"
-              required
-            />
+            <div class="relative">
+              <input
+                v-model="form.password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="请输入管理员密码"
+                class="shadcn-input w-full pr-9"
+                required
+              />
+              <button
+                type="button"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 transition-colors"
+                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                @click="showPassword = !showPassword"
+              >
+                <EyeOff v-if="showPassword" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <div
@@ -210,9 +221,10 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { AlertCircle, CheckCircle2, KeyRound, Loader2, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-vue-next';
 import { useAdminAuthStore } from '@/stores/adminAuth';
 import { useAdminThemeStore } from '@/stores/adminTheme';
+import { adminAsset } from '@/utils/safeUrl';
 import AdminSnowCanvas from '@/components/AdminSnowCanvas.vue';
 
 const route = useRoute();
@@ -221,6 +233,7 @@ const adminAuth = useAdminAuthStore();
 const adminTheme = useAdminThemeStore();
 
 const isForceChangeMode = ref(false);
+const showPassword = ref(false);
 const submitting = ref(false);
 const errorMsg = ref('');
 

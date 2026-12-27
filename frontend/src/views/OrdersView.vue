@@ -163,10 +163,10 @@
           >
             <div class="min-w-0">
               <div class="text-[12px] font-semibold text-[#A16207]">
-                💰 {{ overdueBalanceOrders.length }} 笔已到期尾款待收（共 ¥{{ overdueBalanceTotal }}）
+                💰 {{ overdueBalanceOrders.length }} 笔已到期尾款待收（共 {{ ui.formatMoney(overdueBalanceTotal) }}）
               </div>
               <div class="text-[11px] text-ink-muted truncate">
-                {{ overdueBalanceOrders[0].clientName }} · 待收 ¥{{ overdueBalanceOrders[0].balanceDue }}
+                {{ overdueBalanceOrders[0].clientName }} · 待收 {{ ui.formatMoney(overdueBalanceOrders[0].balanceDue) }}
               </div>
             </div>
             <button
@@ -431,25 +431,36 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onActivated, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { watchDebounced } from '@vueuse/core';
 import dayjs from 'dayjs';
 import { showConfirmDialog, showToast } from 'vant';
 import { Search, X } from 'lucide-vue-next';
 import http from '@/api/http';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { triggerMicroCelebration } from '@/utils/celebration';
+import { copyToClipboard } from '@/utils/clipboard';
+import { hapticSuccess } from '@/utils/haptics';
 import { useScrollHeader } from '@/composables/useScrollHeader';
 import { getRelativeDayLabel, serviceCategoryVisual, statusMeta } from '@/utils/format';
 import { IconPearlPin } from '@/components/icons/BeautyIcons';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import type { Order } from '@/types';
 
+defineOptions({ name: 'OrdersView' });
+
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
 const ui = useUiStore();
+const dataSync = useDataSyncStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
+
+let seenOrdersVer = dataSync.ordersVer;
+let ordersReqSeq = 0;
 
 const searchQuery = ref('');
 const activeStatus = ref<string>((route.query.status as string) || 'ALL');
@@ -474,6 +485,7 @@ const statusPills = [
 ];
 
 async function fetchOrders() {
+  const seq = ++ordersReqSeq;
   loading.value = true;
   try {
     const { data } = await http.get('/orders', {
@@ -482,12 +494,13 @@ async function fetchOrders() {
         search: searchQuery.value || undefined,
       },
     });
+    if (seq !== ordersReqSeq) return;
     orders.value = data.orders || [];
     pendingBalanceCount.value = data.pendingBalanceCount || 0;
   } catch {
-    showToast('加载行程失败');
+    if (seq === ordersReqSeq) showToast('加载行程失败');
   } finally {
-    loading.value = false;
+    if (seq === ordersReqSeq) loading.value = false;
   }
 }
 
@@ -507,24 +520,16 @@ async function fetchSmartWidgets() {
 }
 
 async function copyTomorrowNotice() {
-  try {
-    const { data } = await http.get('/auth/me');
-    const text = data?.user?.noticeTemplate || '亲爱的新娘，明天见！今晚记得早点休息敷一片补水面膜哦✨';
-    await navigator.clipboard.writeText(text);
-    showToast('已复制妆前注意事项，可直接粘贴发微信');
-  } catch {
-    showToast('复制失败，请手动复制');
+  if (!auth.user) {
+    await auth.fetchMe();
   }
+  const text = auth.user?.noticeTemplate || '亲爱的新娘，明天见！今晚记得早点休息敷一片补水面膜哦✨';
+  await copyToClipboard(text, '已复制妆前注意事项，可直接粘贴发微信');
 }
 
 async function copyBalanceReminder(o: any) {
   const text = `亲爱的${o.clientName}，感谢选择我们的跟妆服务 ✨ 您 ${o.serviceDate} 的档期尚有尾款 ¥${o.balanceDue} 待结清，方便的时候微信或支付宝转账即可，祝您新婚快乐！`;
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast('已复制尾款确认话术');
-  } catch {
-    showToast('复制失败');
-  }
+  await copyToClipboard(text, '已复制尾款确认话术');
 }
 
 function openInquiriesSheet() {
@@ -540,6 +545,8 @@ async function convertInquiry(inq: any) {
     const { data } = await http.post(`/inquiries/${inq.id}/convert`);
     showToast('已转为正式预约订单 ✨');
     inquiriesSheetOpen.value = false;
+    dataSync.bump('orders', 'finance', 'clients');
+    seenOrdersVer = dataSync.ordersVer;
     await Promise.all([fetchOrders(), fetchSmartWidgets()]);
     if (data?.order?.id) {
       router.push(`/orders/${data.order.id}/edit`);
@@ -564,7 +571,22 @@ async function dismissInquiry(inq: any) {
 watch(activeStatus, fetchOrders);
 watchDebounced(searchQuery, fetchOrders, { debounce: 240 });
 onMounted(() => {
+  seenOrdersVer = dataSync.ordersVer;
   void Promise.all([fetchOrders(), fetchSmartWidgets()]);
+});
+
+onActivated(() => {
+  const qStatus = typeof route.query.status === 'string' ? route.query.status : '';
+  let triggeredByQuery = false;
+  if (qStatus && ['ALL', 'PENDING_SERVICE', 'PENDING_BALANCE', 'COMPLETED'].includes(qStatus) && qStatus !== activeStatus.value) {
+    activeStatus.value = qStatus;
+    triggeredByQuery = true;
+  }
+  if (dataSync.ordersVer !== seenOrdersVer) {
+    seenOrdersVer = dataSync.ordersVer;
+    if (!triggeredByQuery) void fetchOrders();
+    void fetchSmartWidgets();
+  }
 });
 
 const groupedOrders = computed(() => {
@@ -598,6 +620,8 @@ async function quickSettle(order: Order) {
   order.balanceDue = 0;
   order.status = 'SETTLED';
   pendingBalanceCount.value = Math.max(0, pendingBalanceCount.value - 1);
+  const prevOverdue = [...overdueBalanceOrders.value];
+  overdueBalanceOrders.value = overdueBalanceOrders.value.filter((x) => x.id !== order.id);
 
   try {
     await http.post(`/orders/${order.id}/payments`, {
@@ -606,11 +630,15 @@ async function quickSettle(order: Order) {
       channel: 'WECHAT',
       note: '左滑一键结清尾款',
     });
+    hapticSuccess();
     triggerMicroCelebration(ui.themeConfig.swatches);
     showToast('尾款已结清 ✨');
+    dataSync.bump('orders', 'finance');
+    seenOrdersVer = dataSync.ordersVer;
   } catch {
     Object.assign(order, backup);
     pendingBalanceCount.value += 1;
+    overdueBalanceOrders.value = prevOverdue;
     showToast('结清失败，已回滚');
   }
 }
@@ -623,8 +651,14 @@ async function softDelete(order: Order) {
       confirmButtonText: '移入回收站',
       confirmButtonColor: '#C93B5B',
     });
+    const hadBalance = Number(order.balanceDue || 0) > 0;
     orders.value = orders.value.filter((o) => o.id !== order.id);
+    tomorrowOrders.value = tomorrowOrders.value.filter((o) => o.id !== order.id);
+    overdueBalanceOrders.value = overdueBalanceOrders.value.filter((o) => o.id !== order.id);
+    if (hadBalance) pendingBalanceCount.value = Math.max(0, pendingBalanceCount.value - 1);
     await http.delete(`/orders/${order.id}`);
+    dataSync.bump('orders', 'finance');
+    seenOrdersVer = dataSync.ordersVer;
     showToast('已移入回收站');
   } catch {
     // cancelled

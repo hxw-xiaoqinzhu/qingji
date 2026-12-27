@@ -209,11 +209,11 @@ import dayjs from 'dayjs';
 import axios from 'axios';
 import { showToast } from 'vant';
 import { ChevronLeft, Copy } from 'lucide-vue-next';
-import { isFirebaseMode } from '@/lib/firebase';
+import { isFirebaseMode } from '@/lib/mode';
 import { API_BASE_URL } from '@/api/http';
-import { fetchFirebasePublicSchedule } from '@/api/firebaseBackend';
 import { useUiStore } from '@/stores/ui';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { copyToClipboard } from '@/utils/clipboard';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
 
@@ -250,24 +250,33 @@ const leadingBlanks = computed(() => {
 
 const availableCount = computed(() => days.value.filter((d) => d.status === 'AVAILABLE').length);
 
+let pubReqSeq = 0;
+
 async function fetchPublicSchedule() {
+  const seq = ++pubReqSeq;
   loading.value = true;
   errorMsg.value = '';
   try {
     const data = isFirebaseMode
-      ? await fetchFirebasePublicSchedule(String(route.params.shareToken), year.value, month.value)
+      ? await (await import('@/api/firebaseBackend')).fetchFirebasePublicSchedule(
+          String(route.params.shareToken),
+          year.value,
+          month.value
+        )
       : (
           await axios.get(`${API_BASE_URL}/public/schedule/${route.params.shareToken}`, {
             params: { year: year.value, month: month.value },
           })
         ).data;
+    if (seq !== pubReqSeq) return;
     studioName.value = data.studioName;
     allowBookingInquiry.value = Boolean(data.allowBookingInquiry);
     days.value = data.days || [];
   } catch (err: any) {
+    if (seq !== pubReqSeq) return;
     errorMsg.value = err?.response?.data?.error || '档期链接不存在或已失效';
   } finally {
-    loading.value = false;
+    if (seq === pubReqSeq) loading.value = false;
   }
 }
 
@@ -278,12 +287,7 @@ function onMonthStep({ year: y, month: m }: { year: number; month: number }) {
 
 async function copyScheduleLink() {
   const url = `${window.location.origin}/s/${route.params.shareToken}`;
-  try {
-    await navigator.clipboard.writeText(url);
-    showToast('已复制公开档期链接');
-  } catch {
-    showToast(url);
-  }
+  await copyToClipboard(url, '已复制公开档期链接');
 }
 
 function onSelectDate(item: { date: string; status: string }) {

@@ -1,15 +1,17 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
-import 'vant/lib/index.css';
+import 'vant/es/popup/style/index';
+import 'vant/es/toast/style/index';
+import 'vant/es/dialog/style/index';
+import 'vant/es/swipe-cell/style/index';
+import 'vant/es/switch/style/index';
+import 'vant/es/image-preview/style/index';
 import {
   Popup,
   Toast,
   Dialog,
   SwipeCell,
   Switch,
-  ActionSheet,
-  DatePicker,
-  Picker,
   ImagePreview,
 } from 'vant';
 import App from './App.vue';
@@ -25,9 +27,6 @@ app.use(Toast);
 app.use(Dialog);
 app.use(SwipeCell);
 app.use(Switch);
-app.use(ActionSheet);
-app.use(DatePicker);
-app.use(Picker);
 app.use(ImagePreview);
 
 app.mount('#app');

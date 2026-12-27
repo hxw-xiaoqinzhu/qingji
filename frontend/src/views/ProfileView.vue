@@ -330,6 +330,24 @@
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
 
+        <div class="menu-row cursor-default active:bg-transparent">
+          <div class="flex items-center gap-3 min-w-0 pr-2">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
+              <IconSilkLink :size="18" />
+            </span>
+            <div class="text-left min-w-0">
+              <div class="font-medium text-ink">公开页在线预约意向</div>
+              <div class="text-[11px] text-ink-muted truncate">允许客户在可约日期提交试妆/跟妆咨询</div>
+            </div>
+          </div>
+          <van-switch
+            :model-value="Boolean(auth.user?.allowBookingInquiry)"
+            size="20px"
+            :active-color="ui.themeConfig.switchActiveColor"
+            @update:model-value="toggleBookingInquiry"
+          />
+        </div>
+
         <button type="button" class="menu-row" @click="copyIcsLink">
           <div class="flex items-center gap-3">
             <span class="icon-squircle bg-brand-soft text-brand-deep">
@@ -584,213 +602,6 @@
       </div>
     </van-popup>
 
-    <!-- Sheet: Complete Packages CRUD (Filter + Edit + Description + Duration + Copy Quote + Quick Book) -->
-    <van-popup v-model:show="showPackagesSheet" position="bottom" teleport="body" round :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.62)', maxHeight: 'calc(var(--app-height, 100vh) * 0.88)' }">
-      <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.62); max-height: calc(var(--app-height, 100vh) * 0.88)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">报价套餐库 ({{ packages.length }})</h3>
-            <p class="text-[11px] text-ink-muted mt-0.5">编辑完成后可一键生成专属可爱报价海报</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              v-if="packages.length > 0"
-              type="button"
-              class="inline-flex items-center gap-1 px-3 h-8 rounded-full bg-[#FAF0F3] text-[#A46B7D] text-[12px] font-medium pressable"
-              @click="copyFullPriceList"
-            >
-              <Copy class="w-3.5 h-3.5" />
-              <span>复制文案</span>
-            </button>
-            <button type="button" class="icon-btn-white" @click="showPackagesSheet = false">
-              <X class="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        <!-- Category Filter Pills -->
-        <div v-if="packages.length > 0" class="flex gap-1.5 mb-3 shrink-0">
-          <button
-            v-for="tab in packageFilterTabs"
-            :key="tab.value"
-            type="button"
-            class="px-3 py-1 rounded-full text-[11.5px] font-medium transition-colors"
-            :class="pkgFilter === tab.value ? 'bg-brand text-white' : 'bg-[#FAF2F5] text-ink-secondary'"
-            @click="pkgFilter = tab.value"
-          >
-            {{ tab.label }}
-          </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto no-scrollbar space-y-4 pb-1">
-          <div class="relative min-h-[180px]">
-            <Transition name="skeleton-dissolve">
-              <div v-if="loadingPackages" class="absolute inset-0 z-10 bg-white space-y-2.5 pointer-events-none">
-                <div v-for="i in 3" :key="i" class="skeleton-box h-[84px] w-full rounded-2xl" />
-              </div>
-            </Transition>
-            <div v-if="filteredPackages.length > 0" class="space-y-2.5">
-              <div v-for="pkg in filteredPackages" :key="pkg.id" class="bg-canvas rounded-2xl p-3.5 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center flex-wrap gap-1.5">
-                      <span class="text-[14.5px] font-semibold text-ink">{{ pkg.name }}</span>
-                      <span
-                        class="text-[10.5px] px-2 py-0.5 rounded-full font-medium"
-                        :class="pkg.category === 'MAIN' ? 'bg-[#FAF0F3] text-[#AD7485]' : 'bg-white text-ink-secondary'"
-                      >
-                        {{ pkg.category === 'MAIN' ? '主套餐' : '增项' }}
-                      </span>
-                      <span
-                        v-if="pkg.defaultDurationMin > 0"
-                        class="text-[10.5px] px-2 py-0.5 rounded-full bg-white text-ink-muted tabular-nums"
-                      >
-                        约 {{ formatDurationLabel(pkg.defaultDurationMin) }}
-                      </span>
-                    </div>
-                    <div class="text-[15px] text-brand-deep font-semibold tabular-nums mt-1">¥{{ pkg.price }}</div>
-                    <p v-if="pkg.description" class="text-[11.5px] text-ink-secondary mt-1 leading-relaxed">
-                      {{ pkg.description }}
-                    </p>
-                  </div>
-
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      class="w-7 h-7 rounded-full bg-white text-ink-secondary flex items-center justify-center pressable"
-                      aria-label="编辑套餐"
-                      @click="startEditPackage(pkg)"
-                    >
-                      <Pencil class="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      class="w-7 h-7 rounded-full bg-white text-status-danger-text flex items-center justify-center pressable"
-                      aria-label="删除套餐"
-                      @click="deletePackage(pkg.id)"
-                    >
-                      <Trash2 class="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div v-if="pkg.category === 'MAIN'" class="pt-1 border-t border-[#EFE3E8]/80 flex justify-end">
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-[11.5px] font-medium text-[#A46B7D] pressable"
-                    @click="bookWithPackage(pkg)"
-                  >
-                    <span>用此套餐排单</span>
-                    <ChevronRight class="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            </div>
-            <CuteEmptyState
-              v-else-if="!loadingPackages"
-              variant="packages"
-              title="还没有保存的报价套餐"
-              description="在下方添加常用妆造套餐或增项，排单时可直接点选带入"
-              compact
-            />
-          </div>
-
-          <!-- Add / Edit Package Card -->
-          <div class="bg-[#FAF2F5]/80 border border-[#EFE2E6] rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="text-[12.5px] font-semibold text-brand-deep">
-                {{ editingPkgId ? '编辑套餐 / 增项' : '新增套餐 / 增项' }}
-              </div>
-              <button
-                v-if="editingPkgId"
-                type="button"
-                class="text-[11.5px] text-ink-muted"
-                @click="resetPkgForm"
-              >
-                取消编辑
-              </button>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <input v-model.trim="newPkg.name" type="text" placeholder="套餐名称 *" class="w-full input-silk !bg-white px-3.5 h-[40px]" />
-              <div class="input-affix-wrap !bg-white !h-[40px]">
-                <span class="input-affix-unit mr-1">¥</span>
-                <input v-model.number="newPkg.price" type="number" inputmode="decimal" placeholder="价格" class="tabular-nums font-medium" />
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="flex gap-1.5 items-center">
-                <button
-                  type="button"
-                  class="flex-1 h-[38px] rounded-xl text-[12px] font-medium transition-colors"
-                  :class="newPkg.category === 'MAIN' ? 'bg-brand text-white' : 'bg-white text-ink-secondary'"
-                  @click="newPkg.category = 'MAIN'"
-                >
-                  主套餐
-                </button>
-                <button
-                  type="button"
-                  class="flex-1 h-[38px] rounded-xl text-[12px] font-medium transition-colors"
-                  :class="newPkg.category === 'EXTRA' ? 'bg-brand text-white' : 'bg-white text-ink-secondary'"
-                  @click="newPkg.category = 'EXTRA'"
-                >
-                  增项
-                </button>
-              </div>
-              <div class="input-affix-wrap !bg-white !h-[38px]">
-                <input
-                  v-model.number="newPkg.durationHours"
-                  type="number"
-                  step="0.5"
-                  min="0"
-                  inputmode="decimal"
-                  placeholder="预计时长"
-                  class="tabular-nums"
-                />
-                <span class="input-affix-unit ml-1">小时</span>
-              </div>
-            </div>
-            <input
-              v-model.trim="newPkg.description"
-              type="text"
-              placeholder="服务包含内容说明（选填，如：含早妆+仪式+敬酒3套造型）"
-              class="w-full input-silk !bg-white px-3.5 h-[40px]"
-            />
-            <button
-              type="button"
-              class="btn-unified w-full btn-glass !text-brand-deep !h-[40px] !text-[13px]"
-              :disabled="savingPkg"
-              @click="savePackage"
-            >
-              {{ savingPkg ? '保存中...' : editingPkgId ? '保存套餐修改' : '添加到报价套餐库' }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Primary CTA: Confirm & Generate Cute Designer Price-List Poster -->
-        <div v-if="packages.length > 0" class="pt-3 shrink-0">
-          <button
-            type="button"
-            class="btn-unified w-full btn-rose text-white flex items-center justify-center gap-1.5"
-            @click="openPricePoster"
-          >
-            <Sparkles class="w-4 h-4" />
-            <span>确认生成可爱报价海报</span>
-          </button>
-        </div>
-      </div>
-    </van-popup>
-
-    <!-- Cute Designer Price-List Poster Modal (Long-Press Image to Save to Album) -->
-    <PriceListPosterModal
-      v-model:show="showPricePoster"
-      :studio-name="auth.user?.studioName || '嘻嘻化妆室'"
-      :avatar-url="auth.user?.avatarUrl"
-      :bio="auth.user?.bio"
-      :phone="auth.user?.phone"
-      :packages="packages"
-    />
-
     <!-- Sheet: Redesigned Bride Client Archive (Clean Search + Swipe-Left Edit/Delete + Balance Badge Top-Right) -->
     <van-popup
       v-model:show="showClientsSheet"
@@ -891,8 +702,8 @@
 
                       <div v-if="c.phone || c.wechat" class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5 text-[11.5px] text-ink-muted tabular-nums">
                         <a
-                          v-if="c.phone"
-                          :href="`tel:${c.phone}`"
+                          v-if="safeTelHref(c.phone)"
+                          :href="safeTelHref(c.phone)"
                           class="inline-flex items-center gap-1 active:opacity-70"
                         >
                           <Phone class="w-3 h-3 text-[#C28D9D] shrink-0" />
@@ -1438,7 +1249,7 @@
                     <div class="text-[11.5px] text-ink-muted mt-0.5 tabular-nums">{{ o.serviceDate }}</div>
                   </div>
                   <div class="text-[15px] font-semibold text-ink tabular-nums shrink-0">
-                    ¥{{ o.totalAmount }}
+                    {{ ui.formatMoney(o.totalAmount) }}
                   </div>
                 </div>
                 <template #right>
@@ -1908,6 +1719,53 @@
         </button>
       </div>
     </van-popup>
+
+    <!-- Sheet: Rename Online Device Label (Replaces native window.prompt) -->
+    <van-popup
+      v-model:show="showRenameSessionSheet"
+      position="bottom"
+      teleport="body"
+      round
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
+      <div class="p-5 pb-safe-sheet space-y-4">
+        <div class="sheet-grabber" />
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-[16.5px] font-semibold text-ink">修改设备备注名</h3>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">起个好记的名字方便多端识别，留空则清除备注</p>
+          </div>
+          <button type="button" class="icon-btn-white" @click="showRenameSessionSheet = false">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+        <input
+          v-model.trim="renameSessionForm.label"
+          type="text"
+          maxlength="30"
+          placeholder="如：主理人 iPhone、工作室 iPad..."
+          class="w-full input-silk px-3.5 h-[44px]"
+          @keyup.enter="submitRenameSession"
+        />
+        <div class="flex gap-2.5">
+          <button
+            type="button"
+            class="btn-unified btn-glass flex-1"
+            @click="showRenameSessionSheet = false"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            :disabled="savingSessionLabel"
+            class="btn-unified btn-rose text-white flex-1 disabled:opacity-60"
+            @click="submitRenameSession"
+          >
+            {{ savingSessionLabel ? '保存中...' : '保存备注' }}
+          </button>
+        </div>
+      </div>
+    </van-popup>
   </div>
 </template>
 
@@ -1915,6 +1773,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import dayjs from 'dayjs';
+import Compressor from 'compressorjs';
 import { showConfirmDialog, showToast } from 'vant';
 import {
   Camera,
@@ -1925,7 +1784,6 @@ import {
   Palette,
   Pencil,
   Phone,
-  RotateCcw,
   Search,
   Smartphone,
   Sparkles,
@@ -1934,12 +1792,14 @@ import {
   Zap,
 } from 'lucide-vue-next';
 import http, { API_BASE_URL } from '@/api/http';
-import { isFirebaseMode } from '@/lib/firebase';
-import { buildAllOrdersIcs } from '@/api/firebaseBackend';
+import { isFirebaseMode } from '@/lib/mode';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { statusMeta } from '@/utils/format';
-import { formatLunarMonthDay } from '@/utils/lunarReminder';
+import { formatLunarMonthDay } from '@/utils/lunarFormat';
+import { copyToClipboard } from '@/utils/clipboard';
+import { safeTelHref } from '@/utils/safeUrl';
 import {
   IconCalendarSync,
   IconCosmeticCase,
@@ -1950,14 +1810,16 @@ import {
   IconVanityMirror,
 } from '@/components/icons/BeautyIcons';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
-import PriceListPosterModal from '@/components/PriceListPosterModal.vue';
 import StudioAvatar from '@/components/StudioAvatar.vue';
 import { THEME_LIST, THEME_MAP } from '@/theme/themes';
-import type { AppThemeId, CalendarReminder, ClientItem, Order, PackageTemplate, UserSession } from '@/types';
+import type { AppThemeId, CalendarReminder, ClientItem, Order, UserSession } from '@/types';
+
+defineOptions({ name: 'ProfileView' });
 
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
+const dataSync = useDataSyncStore();
 
 const dailyThemes = THEME_LIST.filter((t) => t.group === 'daily');
 
@@ -2000,6 +1862,15 @@ async function toggleSnow(val: boolean) {
     await auth.updateProfile({ snowEnabled: val });
   } catch {
     // non-fatal
+  }
+}
+
+async function toggleBookingInquiry(val: boolean) {
+  try {
+    await auth.updateProfile({ allowBookingInquiry: val });
+    showToast(val ? '已开启公开页在线预约意向' : '已关闭公开页在线预约意向');
+  } catch {
+    showToast('设置保存失败，请稍后重试');
   }
 }
 
@@ -2051,25 +1922,35 @@ function openProfileEditor() {
   showProfileEditor.value = true;
 }
 
-async function onAvatarFileChange(e: Event) {
+function onAvatarFileChange(e: Event) {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
   uploadingAvatar.value = true;
-  try {
-    const fd = new FormData();
-    fd.append('file', file);
-    const { data } = await http.post('/upload', fd, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    profileForm.avatarUrl = data.url;
-    showToast('头像已上传');
-  } catch (err: any) {
-    showToast(err?.response?.data?.error || '头像上传失败');
-  } finally {
-    uploadingAvatar.value = false;
-    input.value = '';
-  }
+  new Compressor(file, {
+    quality: 0.82,
+    maxWidth: 512,
+    maxHeight: 512,
+    async success(compressed) {
+      try {
+        const fd = new FormData();
+        fd.append('file', compressed, file.name);
+        const { data } = await http.post('/upload', fd);
+        profileForm.avatarUrl = data.url;
+        showToast('头像已上传');
+      } catch (err: any) {
+        showToast(err?.response?.data?.error || '头像上传失败');
+      } finally {
+        uploadingAvatar.value = false;
+        input.value = '';
+      }
+    },
+    error() {
+      uploadingAvatar.value = false;
+      input.value = '';
+      showToast('头像压缩失败，请重试');
+    },
+  });
 }
 
 async function saveProfileCard() {
@@ -2086,91 +1967,11 @@ async function saveProfileCard() {
     });
     showProfileEditor.value = false;
     showToast('名片装扮已更新');
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '保存失败，请重试');
   } finally {
     savingProfile.value = false;
   }
-}
-
-// Packages
-const showPackagesSheet = ref(false);
-const showPricePoster = ref(false);
-const loadingPackages = ref(false);
-
-function openPricePoster() {
-  showPricePoster.value = true;
-}
-const savingPkg = ref(false);
-const packages = ref<PackageTemplate[]>([]);
-const pkgFilter = ref<'ALL' | 'MAIN' | 'EXTRA'>('ALL');
-const editingPkgId = ref<string | null>(null);
-const newPkg = reactive({
-  name: '',
-  price: 0,
-  category: 'MAIN' as 'MAIN' | 'EXTRA',
-  durationHours: 6,
-  description: '',
-});
-
-const packageFilterTabs = [
-  { value: 'ALL' as const, label: '全部报价' },
-  { value: 'MAIN' as const, label: '主套餐' },
-  { value: 'EXTRA' as const, label: '增项服务' },
-];
-
-const filteredPackages = computed(() => {
-  if (pkgFilter.value === 'ALL') return packages.value;
-  return packages.value.filter((p) => p.category === pkgFilter.value);
-});
-
-function formatDurationLabel(mins: number) {
-  if (!mins || mins <= 0) return '';
-  const h = mins / 60;
-  return Number.isInteger(h) ? `${h} 小时` : `${h.toFixed(1)} 小时`;
-}
-
-function resetPkgForm() {
-  editingPkgId.value = null;
-  newPkg.name = '';
-  newPkg.price = 0;
-  newPkg.category = 'MAIN';
-  newPkg.durationHours = 6;
-  newPkg.description = '';
-}
-
-function startEditPackage(pkg: PackageTemplate) {
-  editingPkgId.value = pkg.id;
-  newPkg.name = pkg.name;
-  newPkg.price = pkg.price;
-  newPkg.category = pkg.category;
-  newPkg.durationHours = pkg.defaultDurationMin ? Number((pkg.defaultDurationMin / 60).toFixed(1)) : 0;
-  newPkg.description = pkg.description || '';
-}
-
-function bookWithPackage(pkg: PackageTemplate) {
-  showPackagesSheet.value = false;
-  router.push({ path: '/orders/new', query: { packageId: pkg.id } });
-}
-
-async function copyFullPriceList() {
-  const studio = auth.user?.studioName || '嘻嘻化妆室';
-  const mains = packages.value.filter((p) => p.category === 'MAIN');
-  const extras = packages.value.filter((p) => p.category === 'EXTRA');
-  const lines: string[] = [`✨ 【${studio} · 妆造报价单】`];
-  if (mains.length) {
-    lines.push('', '🌸 主推妆造套餐');
-    for (const p of mains) {
-      const dur = p.defaultDurationMin ? `（约${formatDurationLabel(p.defaultDurationMin)}）` : '';
-      lines.push(`· ${p.name}${dur}：¥${p.price}`);
-      if (p.description) lines.push(`  ${p.description}`);
-    }
-  }
-  if (extras.length) {
-    lines.push('', '🌷 常用增项服务');
-    for (const p of extras) {
-      lines.push(`· ${p.name}：¥${p.price}${p.description ? `（${p.description}）` : ''}`);
-    }
-  }
-  await copyText(lines.join('\n'), '已复制格式化报价单，可直接粘贴发微信');
 }
 
 // Clients
@@ -2277,12 +2078,7 @@ async function deleteClientArchive(c: ClientItem) {
 }
 
 async function copyText(text: string, successMsg: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast(successMsg);
-  } catch {
-    showToast(text);
-  }
+  await copyToClipboard(text, successMsg);
 }
 
 const showChecklistSheet = ref(false);
@@ -2356,57 +2152,14 @@ async function handleLogout() {
   }
 }
 
-async function openPackages() {
-  showPackagesSheet.value = true;
-  loadingPackages.value = true;
-  try {
-    const { data } = await http.get('/packages');
-    packages.value = data.packages || [];
-  } finally {
-    loadingPackages.value = false;
-  }
-}
-
-async function savePackage() {
-  if (!newPkg.name) return showToast('请填写套餐名称');
-  savingPkg.value = true;
-  try {
-    const payload = {
-      name: newPkg.name,
-      price: Number(newPkg.price) || 0,
-      category: newPkg.category,
-      defaultDurationMin: Math.max(0, Math.round((Number(newPkg.durationHours) || 0) * 60)),
-      description: newPkg.description || '',
-    };
-    if (editingPkgId.value) {
-      const { data } = await http.put(`/packages/${editingPkgId.value}`, payload);
-      const idx = packages.value.findIndex((p) => p.id === editingPkgId.value);
-      if (idx !== -1) packages.value[idx] = data.package;
-      showToast('套餐已更新');
-    } else {
-      const { data } = await http.post('/packages', payload);
-      packages.value.push(data.package);
-      showToast('套餐已添加');
-    }
-    resetPkgForm();
-  } finally {
-    savingPkg.value = false;
-  }
-}
-
-async function deletePackage(id: string) {
-  await http.delete(`/packages/${id}`);
-  packages.value = packages.value.filter((p) => p.id !== id);
-  if (editingPkgId.value === id) resetPkgForm();
-  showToast('已删除');
-}
-
 async function openClients() {
   showClientsSheet.value = true;
   loadingClients.value = true;
   try {
     const { data } = await http.get('/clients');
     clients.value = data.clients || [];
+  } catch {
+    showToast('加载客户档案失败');
   } finally {
     loadingClients.value = false;
   }
@@ -2420,9 +2173,15 @@ function openChecklistTpl() {
 }
 
 async function persistChecklist(next: string[], toastMsg?: string) {
+  const prev = [...checklistItems.value];
   checklistItems.value = next;
-  await auth.updateProfile({ checklistTemplate: next });
-  if (toastMsg) showToast(toastMsg);
+  try {
+    await auth.updateProfile({ checklistTemplate: next });
+    if (toastMsg) showToast(toastMsg);
+  } catch {
+    checklistItems.value = prev;
+    showToast('保存清单失败，请重试');
+  }
 }
 
 async function addChecklistItem() {
@@ -2471,9 +2230,15 @@ function openNoticeTpl() {
 }
 
 async function persistNoticeItems(next: string[], toastMsg?: string) {
+  const prev = [...noticeItems.value];
   noticeItems.value = next;
-  await auth.updateProfile({ noticeTemplate: serializeNoticeItems(next) });
-  if (toastMsg) showToast(toastMsg);
+  try {
+    await auth.updateProfile({ noticeTemplate: serializeNoticeItems(next) });
+    if (toastMsg) showToast(toastMsg);
+  } catch {
+    noticeItems.value = prev;
+    showToast('保存妆前贴士失败，请重试');
+  }
 }
 
 async function addNoticeItem() {
@@ -2517,6 +2282,7 @@ function previewPublicSchedule() {
 async function copyIcsLink() {
   if (isFirebaseMode) {
     try {
+      const { buildAllOrdersIcs } = await import('@/api/firebaseBackend');
       const ics = await buildAllOrdersIcs();
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -2612,26 +2378,50 @@ async function openSessions() {
   try {
     const { data } = await http.get('/auth/sessions');
     sessions.value = data.sessions || [];
+  } catch {
+    showToast('加载在线设备失败');
   } finally {
     loadingSessions.value = false;
   }
 }
 
 async function kickSession(id: string) {
-  await http.delete(`/auth/sessions/${id}`);
-  sessions.value = sessions.value.filter((s) => s.id !== id);
-  showToast('已移除该设备');
+  try {
+    await http.delete(`/auth/sessions/${id}`);
+    sessions.value = sessions.value.filter((s) => s.id !== id);
+    showToast('已移除该设备');
+  } catch {
+    showToast('移除设备失败，请重试');
+  }
 }
 
-async function renameSession(s: any) {
-  const next = window.prompt('给这台设备起个好记的备注名（留空可清除）：', s.deviceLabel || '');
-  if (next === null) return;
+const showRenameSessionSheet = ref(false);
+const savingSessionLabel = ref(false);
+const renameSessionForm = reactive<{ target: UserSession | null; label: string }>({
+  target: null,
+  label: '',
+});
+
+function renameSession(s: UserSession) {
+  renameSessionForm.target = s;
+  renameSessionForm.label = s.deviceLabel || '';
+  showRenameSessionSheet.value = true;
+}
+
+async function submitRenameSession() {
+  const s = renameSessionForm.target;
+  if (!s || savingSessionLabel.value) return;
+  savingSessionLabel.value = true;
   try {
-    const { data } = await http.patch(`/auth/sessions/${s.id}/label`, { label: next.trim() });
-    s.deviceLabel = data?.deviceLabel ?? next.trim();
+    const label = renameSessionForm.label.trim();
+    const { data } = await http.patch(`/auth/sessions/${s.id}/label`, { label });
+    s.deviceLabel = data?.deviceLabel ?? label;
+    showRenameSessionSheet.value = false;
     showToast('设备备注已更新');
   } catch {
     showToast('更新备注失败');
+  } finally {
+    savingSessionLabel.value = false;
   }
 }
 
@@ -2645,6 +2435,8 @@ async function openRecycleBin() {
     ]);
     deletedOrders.value = ordersRes.data.orders || [];
     deletedReminders.value = remRes.data.reminders || [];
+  } catch {
+    showToast('加载回收站失败');
   } finally {
     loadingRecycle.value = false;
   }
@@ -2654,6 +2446,7 @@ async function restoreOrder(id: string) {
   try {
     await http.post(`/orders/${id}/restore`);
     deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
+    dataSync.bump('orders', 'finance');
     showToast('行程已恢复');
   } catch (err: any) {
     if (err?.response?.status === 409 && err?.response?.data?.code === 'SCHEDULE_CONFLICT') {
@@ -2667,6 +2460,7 @@ async function restoreOrder(id: string) {
         });
         await http.post(`/orders/${id}/restore`, { force: true });
         deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
+        dataSync.bump('orders', 'finance');
         showToast('已强制恢复行程');
       } catch {
         // cancelled
@@ -2678,35 +2472,72 @@ async function restoreOrder(id: string) {
 }
 
 async function editDeletedOrder(id: string) {
-  await http.post(`/orders/${id}/restore`);
-  deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
-  showRecycleSheet.value = false;
-  router.push(`/orders/${id}/edit`);
+  try {
+    await http.post(`/orders/${id}/restore`, { force: true });
+    deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
+    dataSync.bump('orders', 'finance');
+    showRecycleSheet.value = false;
+    router.push(`/orders/${id}/edit`);
+  } catch (err: any) {
+    showToast(err?.response?.data?.error || '恢复失败');
+  }
 }
 
 async function permanentDelete(id: string) {
-  await http.delete(`/orders/${id}?permanent=true`);
-  deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
-  showToast('已彻底删除');
+  try {
+    await showConfirmDialog({
+      title: '彻底删除行程',
+      message: '彻底删除后无法恢复，关联的助理费用记录也将同步清除，确认删除吗？',
+      confirmButtonText: '彻底删除',
+      confirmButtonColor: '#C93B5B',
+    });
+    await http.delete(`/orders/${id}?permanent=true`);
+    deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
+    dataSync.bump('orders', 'finance', 'clients');
+    showToast('已彻底删除');
+  } catch {
+    // cancelled
+  }
 }
 
 async function restoreReminder(id: string) {
-  await http.post(`/reminders/${id}/restore`);
-  deletedReminders.value = deletedReminders.value.filter((r) => r.id !== id);
-  showToast('提醒已恢复');
+  try {
+    await http.post(`/reminders/${id}/restore`);
+    deletedReminders.value = deletedReminders.value.filter((r) => r.id !== id);
+    dataSync.bump('reminders');
+    showToast('提醒已恢复');
+  } catch {
+    showToast('恢复提醒失败');
+  }
 }
 
 async function editDeletedReminder(rem: CalendarReminder) {
-  await http.post(`/reminders/${rem.id}/restore`);
-  deletedReminders.value = deletedReminders.value.filter((r) => r.id !== rem.id);
-  showRecycleSheet.value = false;
-  router.push({ path: '/orders/new', query: { date: rem.solarDate, tab: 'reminder', reminderId: rem.id } });
+  try {
+    await http.post(`/reminders/${rem.id}/restore`);
+    deletedReminders.value = deletedReminders.value.filter((r) => r.id !== rem.id);
+    dataSync.bump('reminders');
+    showRecycleSheet.value = false;
+    router.push({ path: '/orders/new', query: { date: rem.solarDate, tab: 'reminder', reminderId: rem.id } });
+  } catch {
+    showToast('恢复提醒失败');
+  }
 }
 
 async function permanentDeleteReminder(id: string) {
-  await http.delete(`/reminders/${id}?permanent=true`);
-  deletedReminders.value = deletedReminders.value.filter((r) => r.id !== id);
-  showToast('提醒已彻底删除');
+  try {
+    await showConfirmDialog({
+      title: '彻底删除提醒',
+      message: '彻底删除后无法恢复，确认删除这条提醒吗？',
+      confirmButtonText: '彻底删除',
+      confirmButtonColor: '#C93B5B',
+    });
+    await http.delete(`/reminders/${id}?permanent=true`);
+    deletedReminders.value = deletedReminders.value.filter((r) => r.id !== id);
+    dataSync.bump('reminders');
+    showToast('提醒已彻底删除');
+  } catch {
+    // cancelled
+  }
 }
 
 async function emptyRecycleBin() {
@@ -2720,6 +2551,7 @@ async function emptyRecycleBin() {
       });
       await http.delete('/orders/trash/empty');
       deletedOrders.value = [];
+      dataSync.bump('orders', 'finance', 'clients');
       showToast('订单回收站已清空');
     } else {
       await showConfirmDialog({
@@ -2730,6 +2562,7 @@ async function emptyRecycleBin() {
       });
       await http.delete('/reminders/trash/empty');
       deletedReminders.value = [];
+      dataSync.bump('reminders');
       showToast('提醒回收站已清空');
     }
   } catch {

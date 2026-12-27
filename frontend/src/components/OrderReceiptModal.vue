@@ -188,7 +188,6 @@
 
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
-import html2canvas from 'html2canvas';
 import { showToast } from 'vant';
 import { useUiStore } from '@/stores/ui';
 import { X } from 'lucide-vue-next';
@@ -221,6 +220,7 @@ async function generateImage() {
   try {
     await nextTick();
     if (!cardEl.value) return;
+    const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(cardEl.value, {
       scale: 2.5,
       useCORS: true,

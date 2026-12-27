@@ -1,5 +1,5 @@
 <template>
-  <transition name="cmd-fade">
+  <transition name="admin-modal">
     <div
       v-if="open"
       class="fixed inset-0 z-[95] flex items-start justify-center pt-[12vh] px-4"
@@ -9,7 +9,7 @@
     >
       <div class="fixed inset-0 bg-black/45 backdrop-blur-[2px]" @click="close" />
       <div
-        class="relative z-10 w-full max-w-[560px] bg-white border border-zinc-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+        class="admin-modal-panel relative z-10 w-full max-w-[560px] bg-white border border-zinc-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
       >
         <!-- Search Input Row -->
         <div class="flex items-center gap-2.5 px-4 h-12 border-b border-zinc-200">
@@ -18,11 +18,11 @@
             ref="inputRef"
             v-model="query"
             type="text"
-            placeholder="搜索页面、切换主题或输入账号名直达..."
+            placeholder="搜索页面、切换主题、快捷操作或输入账号名直达..."
             class="flex-1 bg-transparent text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none"
             @keydown.down.prevent="moveSelection(1)"
             @keydown.up.prevent="moveSelection(-1)"
-            @keydown.enter.prevent="runSelected"
+            @keydown.enter="onEnterKey"
             @keydown.escape.prevent="close"
           />
           <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded border border-zinc-200 bg-zinc-50 text-[10px] font-mono text-zinc-500">
@@ -31,7 +31,7 @@
         </div>
 
         <!-- Result List -->
-        <div class="max-h-[380px] overflow-y-auto p-2 space-y-2">
+        <div ref="listRef" class="max-h-[380px] overflow-y-auto p-2 space-y-2">
           <template v-if="flatItems.length > 0">
             <div v-for="group in groupedItems" :key="group.title" class="space-y-0.5">
               <div class="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -40,6 +40,7 @@
               <button
                 v-for="item in group.items"
                 :key="item.id"
+                :data-cmd-idx="item.flatIndex"
                 type="button"
                 class="w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors"
                 :class="
@@ -68,7 +69,7 @@
                   class="text-[10.5px] px-1.5 py-0.5 rounded font-mono shrink-0"
                   :class="
                     item.flatIndex === activeIndex
-                      ? 'bg-white/15 text-current'
+                      ? 'cmd-badge-active bg-white/15 text-current'
                       : 'bg-zinc-100 text-zinc-500'
                   "
                 >
@@ -90,7 +91,7 @@
             <span>↵ 执行</span>
             <span>ESC 关闭</span>
           </div>
-          <span>{{ loadingUsers ? '正在索引账号...' : `已索引 ${users.length} 个工作室账号` }}</span>
+          <span>{{ usersCache.loading ? '正在索引账号...' : `已索引 ${usersCache.users.length} 个工作室账号` }}</span>
         </div>
       </div>
     </div>
@@ -107,15 +108,17 @@ import {
   MonitorSmartphone,
   Moon,
   ReceiptText,
+  RefreshCw,
   Search,
   Settings,
+  Snowflake,
   Sparkles,
   Sun,
   UserCheck,
   Users,
 } from 'lucide-vue-next';
-import adminHttp from '@/api/adminHttp';
 import { useAdminThemeStore, type AdminThemeId } from '@/stores/adminTheme';
+import { useAdminUsersCacheStore } from '@/stores/adminUsersCache';
 import { adminToast } from '@/composables/useAdminDialog';
 
 interface PaletteItem {
@@ -134,35 +137,14 @@ const emit = defineEmits<{ (e: 'update:open', val: boolean): void }>();
 
 const router = useRouter();
 const adminTheme = useAdminThemeStore();
+const usersCache = useAdminUsersCacheStore();
 const inputRef = ref<HTMLInputElement | null>(null);
+const listRef = ref<HTMLElement | null>(null);
 const query = ref('');
 const activeIndex = ref(0);
-const users = ref<Array<{ id: string; username: string; studioName: string; disabled: boolean }>>([]);
-const loadingUsers = ref(false);
-let usersLoadedAt = 0;
 
 function close() {
   emit('update:open', false);
-}
-
-async function ensureUsersLoaded() {
-  if (loadingUsers.value) return;
-  if (users.value.length > 0 && Date.now() - usersLoadedAt < 60_000) return;
-  loadingUsers.value = true;
-  try {
-    const { data } = await adminHttp.get('/users');
-    users.value = (data?.users || []).map((u: any) => ({
-      id: u.id,
-      username: u.username,
-      studioName: u.studioName,
-      disabled: Boolean(u.disabled),
-    }));
-    usersLoadedAt = Date.now();
-  } catch {
-    // non-fatal; static commands still work
-  } finally {
-    loadingUsers.value = false;
-  }
 }
 
 async function switchTheme(t: AdminThemeId, title: string) {
@@ -245,7 +227,7 @@ const baseItems = computed<PaletteItem[]>(() => [
   },
   {
     id: 'open-h5',
-    group: '快捷导航',
+    group: '快捷操作',
     label: '在新标签页打开 H5 用户端',
     hint: '/calendar',
     badge: 'H5',
@@ -255,6 +237,35 @@ const baseItems = computed<PaletteItem[]>(() => [
       window.open('/calendar', '_blank', 'noopener,noreferrer');
     },
   },
+  {
+    id: 'refresh-users-index',
+    group: '快捷操作',
+    label: '刷新工作室账号索引缓存',
+    hint: '强制从后端同步最新工作室账号列表',
+    badge: 'Sync',
+    keywords: 'refresh sync 刷新 同步 缓存',
+    icon: RefreshCw,
+    action: async () => {
+      await usersCache.ensureLoaded(true);
+      adminToast(`已同步 ${usersCache.users.length} 个工作室账号`);
+    },
+  },
+  ...(adminTheme.isChristmas
+    ? [
+        {
+          id: 'toggle-snow',
+          group: '外观主题',
+          label: adminTheme.snowEnabled ? '关闭圣诞飘雪动画' : '开启圣诞飘雪动画',
+          badge: adminTheme.snowEnabled ? '已开' : '已关',
+          keywords: 'snow 飘雪 特效 圣诞',
+          icon: Snowflake,
+          action: () => {
+            adminTheme.setSnowEnabled(!adminTheme.snowEnabled);
+            adminToast(adminTheme.snowEnabled ? '已开启圣诞飘雪 ❄️' : '已关闭圣诞飘雪');
+          },
+        } as PaletteItem,
+      ]
+    : []),
   {
     id: 'theme-light',
     group: '外观主题',
@@ -285,7 +296,7 @@ const baseItems = computed<PaletteItem[]>(() => [
 ]);
 
 const userItems = computed<PaletteItem[]>(() =>
-  users.value.map((u) => ({
+  usersCache.users.map((u) => ({
     id: `user-${u.id}`,
     group: '直达账号数据',
     label: u.studioName || u.username,
@@ -328,13 +339,19 @@ watch(flatItems, (list) => {
   }
 });
 
+watch(activeIndex, async (idx) => {
+  await nextTick();
+  const btn = listRef.value?.querySelector(`[data-cmd-idx="${idx}"]`) as HTMLElement | null;
+  btn?.scrollIntoView({ block: 'nearest' });
+});
+
 watch(
   () => props.open,
   async (val) => {
     if (val) {
       query.value = '';
       activeIndex.value = 0;
-      void ensureUsersLoaded();
+      void usersCache.ensureLoaded();
       await nextTick();
       inputRef.value?.focus();
     }
@@ -352,7 +369,9 @@ function executeItem(item: PaletteItem) {
   void item.action();
 }
 
-function runSelected() {
+function onEnterKey(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
   const target = flatItems.value[activeIndex.value];
   if (target) executeItem(target);
 }
@@ -367,14 +386,3 @@ function onGlobalKeydown(e: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onGlobalKeydown));
 onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown));
 </script>
-
-<style scoped>
-.cmd-fade-enter-active,
-.cmd-fade-leave-active {
-  transition: opacity 140ms ease;
-}
-.cmd-fade-enter-from,
-.cmd-fade-leave-to {
-  opacity: 0;
-}
-</style>

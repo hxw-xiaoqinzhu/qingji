@@ -27,16 +27,17 @@
       <div class="relative flex-1">
         <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
+          ref="searchInputRef"
           v-model="q"
           type="text"
-          placeholder="搜索账号、设备型号或 IP 地址..."
+          placeholder="按 / 搜索账号、设备型号或 IP 地址..."
           class="shadcn-input shadcn-input-search w-full"
           @input="debouncedLoad"
         />
       </div>
       <select v-model="selectedUserId" class="shadcn-input sm:w-56" @change="loadSessions">
         <option value="">全部账号</option>
-        <option v-for="u in users" :key="u.id" :value="u.id">
+        <option v-for="u in usersCache.users" :key="u.id" :value="u.id">
           {{ u.studioName }} (@{{ u.username }})
         </option>
       </select>
@@ -127,7 +128,17 @@
               </td>
             </tr>
             <tr v-if="!loading && sessions.length === 0">
-              <td colspan="6" class="py-12 text-center text-sm text-zinc-400">当前没有活跃的在线设备</td>
+              <td colspan="6" class="py-12 text-center text-sm text-zinc-400">
+                <div>当前没有活跃的在线设备</div>
+                <button
+                  v-if="q || selectedUserId"
+                  type="button"
+                  class="shadcn-btn-outline h-8 px-3 text-xs mt-3"
+                  @click="clearFilters"
+                >
+                  清空筛选条件
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -135,20 +146,23 @@
     </div>
 
     <!-- Device Label Modal -->
-    <div v-if="labelModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="labelModal.open = false" />
-      <div class="relative z-10 w-full max-w-sm shadcn-card p-6 bg-white">
-        <h3 class="text-base font-semibold text-zinc-950">设置设备备注</h3>
-        <p class="text-xs text-zinc-500 mt-1">给常用设备打个标签（例如：老板的 iPhone 15、工作室 iPad），留空可清除。</p>
-        <form class="space-y-4 mt-4" @submit.prevent="saveDeviceLabel">
-          <input v-model="labelModal.label" type="text" maxlength="32" class="shadcn-input w-full" placeholder="输入设备备注名..." />
-          <div class="flex justify-end gap-2">
-            <button type="button" class="shadcn-btn-outline" @click="labelModal.open = false">取消</button>
-            <button type="submit" class="shadcn-btn-primary">保存备注</button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <AdminModal
+      v-model:open="labelModal.open"
+      title="设置设备备注"
+      subtitle="给常用设备打个标签（例如：老板的 iPhone 15、工作室 iPad），留空可清除"
+      max-width-class="max-w-sm"
+      :busy="savingLabel"
+    >
+      <form class="space-y-4" @submit.prevent="saveDeviceLabel">
+        <input v-model="labelModal.label" type="text" maxlength="32" class="shadcn-input w-full" placeholder="输入设备备注名..." />
+        <div class="flex justify-end gap-2">
+          <button type="button" :disabled="savingLabel" class="shadcn-btn-outline" @click="labelModal.open = false">取消</button>
+          <button type="submit" :disabled="savingLabel" class="shadcn-btn-primary">
+            {{ savingLabel ? '保存中...' : '保存备注' }}
+          </button>
+        </div>
+      </form>
+    </AdminModal>
   </div>
 </template>
 
@@ -157,17 +171,32 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { LogOut, MonitorSmartphone, RefreshCw, Search, ShieldAlert } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import AdminModal from '@/components/AdminModal.vue';
+import { useAdminUsersCacheStore } from '@/stores/adminUsersCache';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
+import { useAdminShortcuts } from '@/composables/useAdminShortcuts';
 import { extractAdminApiError } from '@/utils/apiError';
 
+const usersCache = useAdminUsersCacheStore();
+const searchInputRef = ref<HTMLInputElement | null>(null);
 const loading = ref(true);
+const savingLabel = ref(false);
 const sessions = ref<any[]>([]);
-const users = ref<any[]>([]);
 const selectedUserId = ref('');
 const q = ref('');
 const labelModal = reactive({ open: false, sessionId: '', label: '' });
+let reqSeq = 0;
+let abortCtrl: AbortController | null = null;
 
-const selectedUser = computed(() => users.value.find((u) => u.id === selectedUserId.value) || null);
+useAdminShortcuts({ searchRef: searchInputRef, onRefresh: () => void loadSessions() });
+
+const selectedUser = computed(() => usersCache.users.find((u) => u.id === selectedUserId.value) || null);
+
+function clearFilters() {
+  q.value = '';
+  selectedUserId.value = '';
+  void loadSessions();
+}
 
 function openLabelModal(s: any) {
   labelModal.sessionId = s.id;
@@ -176,6 +205,8 @@ function openLabelModal(s: any) {
 }
 
 async function saveDeviceLabel() {
+  if (savingLabel.value) return;
+  savingLabel.value = true;
   try {
     await adminHttp.patch(`/sessions/${labelModal.sessionId}/label`, { label: labelModal.label.trim() });
     labelModal.open = false;
@@ -183,6 +214,8 @@ async function saveDeviceLabel() {
     loadSessions();
   } catch (err) {
     adminToast(extractAdminApiError(err, '更新设备备注失败'), 'error');
+  } finally {
+    savingLabel.value = false;
   }
 }
 
@@ -196,26 +229,23 @@ function fmtTime(t: string) {
   return dayjs(t).format('YYYY-MM-DD HH:mm:ss');
 }
 
-async function loadUsers() {
-  try {
-    const { data } = await adminHttp.get('/users');
-    users.value = data.users || [];
-  } catch (err) {
-    adminToast(extractAdminApiError(err, '加载账号筛选列表失败'), 'error');
-  }
-}
-
 async function loadSessions() {
+  const seq = ++reqSeq;
+  abortCtrl?.abort();
+  abortCtrl = new AbortController();
   loading.value = true;
   try {
     const { data } = await adminHttp.get('/sessions', {
       params: { userId: selectedUserId.value || undefined, q: q.value.trim() || undefined },
+      signal: abortCtrl.signal,
     });
+    if (seq !== reqSeq) return;
     sessions.value = data.sessions || [];
-  } catch (err) {
-    adminToast(extractAdminApiError(err, '加载在线设备列表失败'), 'error');
+  } catch (err: any) {
+    if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
+    if (seq === reqSeq) adminToast(extractAdminApiError(err, '加载在线设备列表失败'), 'error');
   } finally {
-    loading.value = false;
+    if (seq === reqSeq) loading.value = false;
   }
 }
 
@@ -273,18 +303,13 @@ async function revokeAllSessions() {
   }
 }
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && labelModal.open) labelModal.open = false;
-}
-
 onMounted(() => {
-  loadUsers();
-  loadSessions();
-  window.addEventListener('keydown', onKeydown);
+  void usersCache.ensureLoaded();
+  void loadSessions();
 });
 
 onBeforeUnmount(() => {
   if (timer) clearTimeout(timer);
-  window.removeEventListener('keydown', onKeydown);
+  abortCtrl?.abort();
 });
 </script>

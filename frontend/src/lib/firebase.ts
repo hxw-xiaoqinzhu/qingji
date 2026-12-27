@@ -1,6 +1,9 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
+import { isFirebaseMode } from '@/lib/mode';
+
+export { isFirebaseMode };
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
@@ -10,10 +13,6 @@ const firebaseConfig = {
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
   appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
 };
-
-export const isFirebaseMode = Boolean(
-  import.meta.env.VITE_BACKEND_MODE === 'firebase' && firebaseConfig.apiKey && firebaseConfig.projectId
-);
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;

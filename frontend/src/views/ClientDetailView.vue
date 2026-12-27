@@ -81,7 +81,7 @@
                   </span>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[12px] text-ink-secondary tabular-nums">
-                  <a v-if="client.phone" :href="`tel:${client.phone}`" class="inline-flex items-center gap-1 text-brand-deep">
+                  <a v-if="safeTelHref(client.phone)" :href="safeTelHref(client.phone)" class="inline-flex items-center gap-1 text-brand-deep">
                     <Phone class="w-3.5 h-3.5" />
                     <span>{{ client.phone }}</span>
                   </a>
@@ -286,7 +286,10 @@ import { showImagePreview, showToast } from 'vant';
 import { ChevronLeft, Copy, Pencil, Phone, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { copyToClipboard } from '@/utils/clipboard';
+import { safeTelHref } from '@/utils/safeUrl';
 import { statusMeta } from '@/utils/format';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import type { ClientItem } from '@/types';
@@ -294,12 +297,14 @@ import type { ClientItem } from '@/types';
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+const dataSync = useDataSyncStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
 
 const client = ref<ClientItem | null>(null);
 const loading = ref(true);
 const showEdit = ref(false);
 const saving = ref(false);
+let clientReqSeq = 0;
 
 const editForm = reactive({
   name: '',
@@ -312,14 +317,16 @@ const editForm = reactive({
 });
 
 async function loadClient() {
+  const seq = ++clientReqSeq;
   loading.value = true;
   try {
     const { data } = await http.get(`/clients/${route.params.id}/history`);
+    if (seq !== clientReqSeq) return;
     client.value = data.client;
   } catch {
-    showToast('加载客户档案失败');
+    if (seq === clientReqSeq) showToast('加载客户档案失败');
   } finally {
-    loading.value = false;
+    if (seq === clientReqSeq) loading.value = false;
   }
 }
 
@@ -359,6 +366,7 @@ async function saveEdit() {
       allergyNote: editForm.allergyNote.trim() || null,
     });
     showEdit.value = false;
+    dataSync.bump('clients');
     showToast('档案已更新');
     await loadClient();
   } catch {
@@ -378,12 +386,7 @@ function previewGallery(startPosition: number) {
 
 async function copyWechat() {
   if (!client.value?.wechat) return;
-  try {
-    await navigator.clipboard.writeText(client.value.wechat);
-    showToast('已复制微信号');
-  } catch {
-    showToast('复制失败');
-  }
+  await copyToClipboard(client.value.wechat, '已复制微信号');
 }
 
 function createRepeatOrder() {

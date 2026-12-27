@@ -163,11 +163,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import html2canvas from 'html2canvas';
+import { ref, watch } from 'vue';
 import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
+import { copyToClipboard } from '@/utils/clipboard';
 import type { Order } from '@/types';
 
 const ui = useUiStore();
@@ -183,6 +183,13 @@ const emit = defineEmits<{ (e: 'update:show', val: boolean): void }>();
 const cardRef = ref<HTMLElement | null>(null);
 const rendering = ref(false);
 const generatedUrl = ref('');
+
+watch(
+  [() => props.show, () => props.order?.id, () => ui.activeTheme],
+  () => {
+    generatedUrl.value = '';
+  }
+);
 
 async function copyConfirmText() {
   if (!props.order) return;
@@ -200,18 +207,14 @@ async function copyConfirmText() {
   if (props.noticeTemplate?.trim()) {
     lines.push('', '🌷 妆前护肤与准备贴士：', props.noticeTemplate.trim());
   }
-  try {
-    await navigator.clipboard.writeText(lines.join('\n'));
-    showToast('已复制确认函文案，可直接粘贴发给新娘');
-  } catch {
-    showToast('复制失败，请手动复制');
-  }
+  await copyToClipboard(lines.join('\n'), '已复制确认函文案，可直接粘贴发给新娘');
 }
 
 async function generateImage() {
   if (!cardRef.value || !props.order) return;
   rendering.value = true;
   try {
+    const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(cardRef.value, {
       scale: 3,
       useCORS: true,

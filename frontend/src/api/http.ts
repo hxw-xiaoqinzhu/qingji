@@ -1,6 +1,5 @@
 import axios, { type AxiosRequestConfig } from 'axios';
-import { isFirebaseMode } from '@/lib/firebase';
-import { firebaseRequest } from '@/api/firebaseBackend';
+import { isFirebaseMode } from '@/lib/mode';
 import { getFriendlyDeviceName, getPersistentDeviceId } from '@/lib/device';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
@@ -34,6 +33,14 @@ axiosClient.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
+    if (error.response?.status === 503 && error.response?.data?.code === 'MAINTENANCE_MODE') {
+      window.dispatchEvent(
+        new CustomEvent('qingji:maintenance', {
+          detail: { message: error.response?.data?.message || '系统正在例行升级维护中，请稍后再试' },
+        })
+      );
+      return Promise.reject(error);
+    }
     if (error.response?.status === 401 && original && !original._retry && !isPublicAuthCall(original.url)) {
       const refreshToken = localStorage.getItem('ms_refresh_token');
       if (!refreshToken) {
@@ -120,6 +127,7 @@ async function runFirebaseCall(
   config?: AxiosRequestConfig
 ) {
   try {
+    const { firebaseRequest } = await import('@/api/firebaseBackend');
     return await firebaseRequest(method, url, data, {
       params: config?.params,
       responseType: config?.responseType,

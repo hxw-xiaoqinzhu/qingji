@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
+import { sanitizeChecklist } from '../lib/securityUtils';
 
 const router = Router();
 router.use(requireAuth);
@@ -9,17 +10,19 @@ router.get('/', async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
     const status = String(req.query.status || 'ALL');
-    const inquiries = await prisma.bookingInquiry.findMany({
-      where: {
-        userId,
-        ...(status !== 'ALL' ? { status } : {}),
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
-    const pendingCount = await prisma.bookingInquiry.count({
-      where: { userId, status: 'PENDING' },
-    });
+    const [inquiries, pendingCount] = await Promise.all([
+      prisma.bookingInquiry.findMany({
+        where: {
+          userId,
+          ...(status !== 'ALL' ? { status } : {}),
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }),
+      prisma.bookingInquiry.count({
+        where: { userId, status: 'PENDING' },
+      }),
+    ]);
     res.json({ inquiries, pendingCount });
   } catch (err) {
     console.error('List inquiries error:', err);
@@ -50,14 +53,19 @@ router.post('/:id/convert', async (req: AuthRequest, res: Response) => {
         return { kind: 'already_handled' as const, status: 'CONVERTED' };
       }
 
-      let client = await tx.client.findFirst({
-        where: {
-          userId,
-          ...(inquiry.clientPhone
-            ? { OR: [{ phone: inquiry.clientPhone }, { name: inquiry.clientName }] }
-            : { name: inquiry.clientName }),
-        },
-      });
+      // Safe client lookup: match exact phone first so same-name customers never merge
+      let client = inquiry.clientPhone
+        ? await tx.client.findFirst({ where: { userId, phone: inquiry.clientPhone } })
+        : null;
+      if (!client) {
+        client = await tx.client.findFirst({
+          where: {
+            userId,
+            name: inquiry.clientName,
+            ...(inquiry.clientPhone ? { phone: null } : {}),
+          },
+        });
+      }
       if (!client) {
         client = await tx.client.create({
           data: {
@@ -68,7 +76,34 @@ router.post('/:id/convert', async (req: AuthRequest, res: Response) => {
             source: '档期表预约',
           },
         });
+      } else if ((inquiry.clientPhone && !client.phone) || (inquiry.clientWechat && !client.wechat)) {
+        client = await tx.client.update({
+          where: { id: client.id },
+          data: {
+            phone: client.phone || inquiry.clientPhone,
+            wechat: client.wechat || inquiry.clientWechat,
+          },
+        });
       }
+
+      // Populate user's checklist template + match PackageTemplate price if available
+      const [userRow, matchedPkg] = await Promise.all([
+        tx.user.findUnique({ where: { id: userId }, select: { checklistTemplate: true } }),
+        tx.packageTemplate.findFirst({
+          where: { userId, name: inquiry.serviceType },
+          select: { price: true },
+        }),
+      ]);
+      let checklistLabels: string[] = [];
+      try {
+        checklistLabels = JSON.parse(userRow?.checklistTemplate || '[]');
+      } catch {
+        checklistLabels = [];
+      }
+      const checklist = sanitizeChecklist(
+        checklistLabels.map((label, idx) => ({ id: `chk-${idx + 1}`, label: String(label), checked: false }))
+      );
+      const basePrice = matchedPkg && Number.isFinite(matchedPkg.price) && matchedPkg.price > 0 ? Number(matchedPkg.price.toFixed(2)) : 0;
 
       const order = await tx.order.create({
         data: {
@@ -82,6 +117,10 @@ router.post('/:id/convert', async (req: AuthRequest, res: Response) => {
           startTime: '06:00',
           endTime: '14:00',
           status: 'RESERVED',
+          basePrice,
+          totalAmount: basePrice,
+          balanceDue: basePrice,
+          checklistJson: JSON.stringify(checklist),
           notes: [inquiry.notes, inquiry.clientWechat ? `微信: ${inquiry.clientWechat}` : ''].filter(Boolean).join(' · '),
         },
       });

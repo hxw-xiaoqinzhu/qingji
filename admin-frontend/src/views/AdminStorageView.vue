@@ -49,10 +49,22 @@
     </div>
 
     <!-- Filter -->
-    <div class="shadcn-card p-4 flex items-center gap-3">
-      <select v-model="selectedUserId" class="shadcn-input w-64" @change="loadFiles">
+    <div class="shadcn-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-1 bg-zinc-100 p-1 rounded-lg w-fit">
+        <button
+          v-for="tab in usageTabs"
+          :key="tab.value"
+          type="button"
+          class="px-3 py-1 rounded-md text-xs font-medium transition-colors tabular-nums"
+          :class="usageFilter === tab.value ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-600 hover:text-zinc-950'"
+          @click="usageFilter = tab.value; visibleLimit = 24; closeLightbox()"
+        >
+          {{ tab.label }} ({{ tab.count }})
+        </button>
+      </div>
+      <select v-model="selectedUserId" class="shadcn-input sm:w-64" @change="loadFiles">
         <option value="">全部账号</option>
-        <option v-for="u in users" :key="u.id" :value="u.id">
+        <option v-for="u in usersCache.users" :key="u.id" :value="u.id">
           {{ u.studioName }} (@{{ u.username }})
         </option>
       </select>
@@ -72,13 +84,13 @@
           </div>
         </div>
       </template>
-      <div v-for="(f, idx) in files" v-else :key="f.id" class="shadcn-card overflow-hidden flex flex-col admin-fade-in">
+      <div v-for="(f, idx) in visibleFiles" v-else :key="f.id" class="shadcn-card shadcn-card-interactive overflow-hidden flex flex-col admin-fade-in">
         <button
           type="button"
           class="aspect-[4/3] bg-zinc-100 overflow-hidden relative block w-full text-left group cursor-zoom-in"
           @click="openLightbox(idx)"
         >
-          <img :src="f.url" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200" loading="lazy" />
+          <img :src="safeUploadUrl(f.url)" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200" loading="lazy" decoding="async" />
           <span
             class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[11px] font-medium border backdrop-blur-sm"
             :class="
@@ -105,12 +117,28 @@
         </div>
       </div>
 
-      <div v-if="!loading && files.length === 0" class="col-span-full shadcn-card py-14 text-center text-sm text-zinc-400">
-        当前没有上传的图片文件
+      <div v-if="!loading && filteredFiles.length === 0" class="col-span-full shadcn-card py-14 text-center text-sm text-zinc-400">
+        <div>{{ usageFilter === 'orphan' ? '太棒了，当前没有可清理的孤儿图片' : '当前没有符合条件的图片文件' }}</div>
+        <button
+          v-if="usageFilter !== 'all' || selectedUserId"
+          type="button"
+          class="shadcn-btn-outline h-8 px-3 text-xs mt-3"
+          @click="usageFilter = 'all'; selectedUserId = ''; loadFiles()"
+        >
+          查看全部图片
+        </button>
       </div>
     </div>
 
+    <!-- Load More Pagination -->
+    <div v-if="filteredFiles.length > visibleLimit" class="flex justify-center pt-1">
+      <button type="button" class="shadcn-btn-outline px-6 text-xs" @click="visibleLimit += 24">
+        加载更多（已显示 {{ visibleFiles.length }} / {{ filteredFiles.length }} 张）
+      </button>
+    </div>
+
     <!-- In-App Image Lightbox Modal -->
+    <transition name="admin-modal">
     <div
       v-if="lightboxFile"
       class="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6"
@@ -118,7 +146,7 @@
       aria-modal="true"
     >
       <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" @click="closeLightbox" />
-      <div class="relative z-10 w-full max-w-4xl flex flex-col items-center gap-3">
+      <div class="admin-modal-panel relative z-10 w-full max-w-4xl flex flex-col items-center gap-3">
         <!-- Top Info Bar -->
         <div class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-white text-xs">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -129,11 +157,11 @@
               {{ lightboxFile.inUse ? '使用中' : '孤儿文件' }}
             </span>
             <span class="font-mono truncate">{{ lightboxFile.filename }}</span>
-            <span class="text-zinc-400 shrink-0 tabular-nums">({{ lightboxIndex + 1 }} / {{ files.length }})</span>
+            <span class="text-zinc-400 shrink-0 tabular-nums">({{ lightboxIndex + 1 }} / {{ filteredFiles.length }})</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <a
-              :href="lightboxFile.url"
+              :href="safeUploadUrl(lightboxFile.url)"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 transition-colors"
@@ -163,7 +191,7 @@
         <!-- Stage with Prev/Next -->
         <div class="relative w-full flex items-center justify-center">
           <button
-            v-if="files.length > 1"
+            v-if="filteredFiles.length > 1"
             type="button"
             class="absolute left-2 sm:left-3 z-20 p-2 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/15 transition-colors"
             aria-label="上一张"
@@ -173,13 +201,13 @@
           </button>
 
           <img
-            :src="lightboxFile.url"
+            :src="safeUploadUrl(lightboxFile.url)"
             :alt="lightboxFile.filename"
             class="max-h-[72vh] max-w-full rounded-xl object-contain shadow-2xl bg-black/40"
           />
 
           <button
-            v-if="files.length > 1"
+            v-if="filteredFiles.length > 1"
             type="button"
             class="absolute right-2 sm:right-3 z-20 p-2 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/15 transition-colors"
             aria-label="下一张"
@@ -197,6 +225,7 @@
         </div>
       </div>
     </div>
+    </transition>
   </div>
 </template>
 
@@ -205,20 +234,44 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { ChevronLeft, ChevronRight, ExternalLink, RefreshCw, Trash2, X } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
-import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
+import { useAdminUsersCacheStore } from '@/stores/adminUsersCache';
+import { adminConfirm, adminDialogState, adminToast } from '@/composables/useAdminDialog';
+import { useAdminShortcuts } from '@/composables/useAdminShortcuts';
 import { extractAdminApiError } from '@/utils/apiError';
+import { safeUploadUrl } from '@/utils/safeUrl';
 
+const usersCache = useAdminUsersCacheStore();
 const loading = ref(true);
 const initialized = ref(false);
 const cleaning = ref(false);
 const files = ref<any[]>([]);
-const users = ref<any[]>([]);
 const selectedUserId = ref('');
+const usageFilter = ref<'all' | 'inUse' | 'orphan'>('all');
+const visibleLimit = ref(24);
 const summary = reactive({ totalCount: 0, totalBytes: 0, orphanCount: 0, orphanBytes: 0 });
 const lightboxIndex = ref(-1);
+let reqSeq = 0;
+let abortCtrl: AbortController | null = null;
 
-const selectedUser = computed(() => users.value.find((u) => u.id === selectedUserId.value) || null);
-const lightboxFile = computed(() => (lightboxIndex.value >= 0 ? files.value[lightboxIndex.value] || null : null));
+useAdminShortcuts({ onRefresh: () => void loadFiles() });
+
+const selectedUser = computed(() => usersCache.users.find((u) => u.id === selectedUserId.value) || null);
+const usageTabs = computed(() => {
+  const inUseCount = files.value.filter((f) => f.inUse).length;
+  const orphanCount = files.value.length - inUseCount;
+  return [
+    { value: 'all' as const, label: '全部', count: files.value.length },
+    { value: 'inUse' as const, label: '使用中', count: inUseCount },
+    { value: 'orphan' as const, label: '孤儿文件', count: orphanCount },
+  ];
+});
+const filteredFiles = computed(() => {
+  if (usageFilter.value === 'inUse') return files.value.filter((f) => f.inUse);
+  if (usageFilter.value === 'orphan') return files.value.filter((f) => !f.inUse);
+  return files.value;
+});
+const visibleFiles = computed(() => filteredFiles.value.slice(0, visibleLimit.value));
+const lightboxFile = computed(() => (lightboxIndex.value >= 0 ? filteredFiles.value[lightboxIndex.value] || null : null));
 
 function openLightbox(idx: number) {
   lightboxIndex.value = idx;
@@ -229,8 +282,9 @@ function closeLightbox() {
 }
 
 function stepLightbox(delta: number) {
-  if (files.value.length <= 1 || lightboxIndex.value < 0) return;
-  lightboxIndex.value = (lightboxIndex.value + delta + files.value.length) % files.value.length;
+  const len = filteredFiles.value.length;
+  if (len <= 1 || lightboxIndex.value < 0) return;
+  lightboxIndex.value = (lightboxIndex.value + delta + len) % len;
 }
 
 function fmtBytes(bytes?: number) {
@@ -243,31 +297,31 @@ function fmtTime(t: string) {
   return dayjs(t).format('YYYY-MM-DD HH:mm');
 }
 
-async function loadUsers() {
-  try {
-    const { data } = await adminHttp.get('/users');
-    users.value = data.users || [];
-  } catch (err) {
-    adminToast(extractAdminApiError(err, '加载账号列表失败'), 'error');
-  }
-}
-
 async function loadFiles() {
+  const seq = ++reqSeq;
+  abortCtrl?.abort();
+  abortCtrl = new AbortController();
   loading.value = true;
   try {
     const { data } = await adminHttp.get('/uploads', {
       params: { userId: selectedUserId.value || undefined },
+      signal: abortCtrl.signal,
     });
+    if (seq !== reqSeq) return;
     files.value = data.files || [];
+    visibleLimit.value = 24;
     Object.assign(summary, data.summary || { totalCount: 0, totalBytes: 0, orphanCount: 0, orphanBytes: 0 });
-    if (lightboxIndex.value >= files.value.length) {
-      lightboxIndex.value = files.value.length > 0 ? files.value.length - 1 : -1;
+    if (lightboxIndex.value >= filteredFiles.value.length) {
+      lightboxIndex.value = filteredFiles.value.length > 0 ? filteredFiles.value.length - 1 : -1;
     }
-  } catch (err) {
-    adminToast(extractAdminApiError(err, '加载图片存储列表失败'), 'error');
+  } catch (err: any) {
+    if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
+    if (seq === reqSeq) adminToast(extractAdminApiError(err, '加载图片存储列表失败'), 'error');
   } finally {
-    initialized.value = true;
-    loading.value = false;
+    if (seq === reqSeq) {
+      initialized.value = true;
+      loading.value = false;
+    }
   }
 }
 
@@ -303,8 +357,10 @@ async function cleanOrphans() {
   if (!ok) return;
   cleaning.value = true;
   try {
-    await adminHttp.post('/uploads/clean-orphans', scoped ? { userId: scoped.id } : {});
-    adminToast('孤儿图片清理完成');
+    const { data } = await adminHttp.post('/uploads/clean-orphans', scoped ? { userId: scoped.id } : {});
+    const count = Number(data?.deletedCount ?? summary.orphanCount);
+    const bytes = Number(data?.freedBytes ?? summary.orphanBytes);
+    adminToast(`已清理 ${count} 张孤儿图片，释放 ${fmtBytes(bytes)} 空间`);
     await loadFiles();
   } catch (err) {
     adminToast(extractAdminApiError(err, '清理孤儿图片失败'), 'error');
@@ -314,19 +370,20 @@ async function cleanOrphans() {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (lightboxIndex.value < 0) return;
+  if (lightboxIndex.value < 0 || adminDialogState.open) return;
   if (e.key === 'Escape') closeLightbox();
   else if (e.key === 'ArrowLeft') stepLightbox(-1);
   else if (e.key === 'ArrowRight') stepLightbox(1);
 }
 
 onMounted(() => {
-  loadUsers();
-  loadFiles();
+  void usersCache.ensureLoaded();
+  void loadFiles();
   window.addEventListener('keydown', onKeydown);
 });
 
 onBeforeUnmount(() => {
+  abortCtrl?.abort();
   window.removeEventListener('keydown', onKeydown);
 });
 </script>

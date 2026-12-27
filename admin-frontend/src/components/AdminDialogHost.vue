@@ -1,13 +1,13 @@
 <template>
-  <transition name="fade-dialog">
+  <transition name="admin-modal">
     <div
       v-if="adminDialogState.open"
       class="fixed inset-0 z-[100] flex items-center justify-center p-4"
       role="alertdialog"
       aria-modal="true"
     >
-      <div class="fixed inset-0 bg-black/45 backdrop-blur-[1px]" @click="resolveAdminConfirm(false)" />
-      <div class="relative z-10 w-full max-w-[420px] bg-white border border-zinc-200 rounded-xl shadow-xl p-6">
+      <div class="fixed inset-0 bg-black/45 backdrop-blur-[2px]" @click="resolveAdminConfirm(false)" />
+      <div class="admin-modal-panel relative z-10 w-full max-w-[420px] bg-white border border-zinc-200 rounded-xl shadow-2xl p-6">
         <div class="flex items-start gap-3">
           <div
             class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
@@ -47,7 +47,7 @@
       <div
         v-for="t in adminDialogState.toasts"
         :key="t.id"
-        class="pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-[13px] font-medium bg-white"
+        class="pointer-events-auto flex items-center gap-2.5 pl-4 pr-2.5 py-2.5 rounded-xl border shadow-lg text-[13px] font-medium bg-white"
         :class="
           t.type === 'error'
             ? 'border-red-200 text-red-700'
@@ -59,7 +59,15 @@
         <CheckCircle2 v-if="t.type === 'success'" class="w-4 h-4 text-emerald-600 shrink-0" />
         <AlertCircle v-else-if="t.type === 'error'" class="w-4 h-4 text-red-600 shrink-0" />
         <Info v-else class="w-4 h-4 text-zinc-500 shrink-0" />
-        <span>{{ t.message }}</span>
+        <span class="flex-1 leading-snug">{{ t.message }}</span>
+        <button
+          type="button"
+          class="w-6 h-6 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 flex items-center justify-center shrink-0 transition-colors"
+          aria-label="关闭通知"
+          @click="dismissAdminToast(t.id)"
+        >
+          <X class="w-3.5 h-3.5" />
+        </button>
       </div>
     </transition-group>
   </div>
@@ -67,8 +75,8 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue';
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-vue-next';
-import { adminDialogState, resolveAdminConfirm } from '@/composables/useAdminDialog';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-vue-next';
+import { adminDialogState, dismissAdminToast, resolveAdminConfirm } from '@/composables/useAdminDialog';
 
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && adminDialogState.open) {
@@ -81,18 +89,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 </script>
 
 <style scoped>
-.fade-dialog-enter-active,
-.fade-dialog-leave-active {
-  transition: opacity 150ms ease;
-}
-.fade-dialog-enter-from,
-.fade-dialog-leave-to {
-  opacity: 0;
-}
-
 .toast-slide-enter-active,
 .toast-slide-leave-active {
-  transition: all 200ms ease;
+  transition: all 210ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .toast-slide-enter-from {
   opacity: 0;

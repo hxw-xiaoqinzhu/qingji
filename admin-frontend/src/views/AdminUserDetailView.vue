@@ -42,13 +42,26 @@
           <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loading }" />
           <span>刷新</span>
         </button>
+        <button
+          class="shadcn-btn-outline h-9 px-3 text-xs"
+          :class="data.user.disabled ? 'text-emerald-700 border-emerald-200 hover:bg-emerald-50' : 'text-amber-700 border-amber-200 hover:bg-amber-50'"
+          @click="toggleAccountStatus"
+        >
+          <CheckCircle2 v-if="data.user.disabled" class="w-4 h-4 shrink-0" />
+          <Ban v-else class="w-4 h-4 shrink-0" />
+          <span>{{ data.user.disabled ? '启用账号' : '禁用账号' }}</span>
+        </button>
+        <button class="shadcn-btn-outline h-9 px-3 text-xs" @click="openResetPwdModal">
+          <Lock class="w-4 h-4 shrink-0" />
+          <span>重置密码</span>
+        </button>
         <button class="shadcn-btn-outline h-9 px-3 text-xs" @click="downloadUserBackup">
           <Download class="w-4 h-4 shrink-0" />
-          <span>导出 JSON 备份</span>
+          <span>导出 JSON</span>
         </button>
         <button class="shadcn-btn-outline h-9 px-3 text-xs" @click="resetTokens">
           <KeyRound class="w-4 h-4 shrink-0" />
-          <span>重置订阅/快捷密钥</span>
+          <span>重置密钥</span>
         </button>
         <button
           v-if="data.sessions?.length"
@@ -59,6 +72,17 @@
           <span>踢出全部设备 ({{ data.sessions.length }})</span>
         </button>
       </div>
+    </div>
+
+    <!-- Load Error Recovery Banner -->
+    <div
+      v-if="loadError && !loading"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 flex items-center justify-between gap-3"
+    >
+      <span>{{ loadError }}</span>
+      <button type="button" class="shadcn-btn-outline h-7 px-2.5 text-xs shrink-0" @click="loadData">
+        重新加载
+      </button>
     </div>
 
     <!-- KPI Strip -->
@@ -89,22 +113,32 @@
       </div>
     </div>
 
-    <!-- Tabs Bar (only shown once loaded; skeleton includes its own tab bar) -->
-    <div v-if="data" class="shadcn-card px-3 pt-1 flex items-center gap-1 overflow-x-auto admin-fade-in">
+    <!-- Tabs Bar with Silky Sliding Underline + URL ?tab= Sync -->
+    <div v-if="data" ref="tabStripRef" class="shadcn-card px-3 pt-1 relative flex items-center gap-1 overflow-x-auto admin-fade-in">
       <button
         v-for="tab in tabs"
         :key="tab.key"
-        class="px-3.5 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors"
+        :data-tab-key="tab.key"
+        class="px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition-colors relative"
         :class="
           activeTab === tab.key
-            ? 'border-zinc-950 text-zinc-950'
-            : 'border-transparent text-zinc-500 hover:text-zinc-900'
+            ? 'text-zinc-950 font-semibold'
+            : 'text-zinc-500 hover:text-zinc-900'
         "
-        @click="activeTab = tab.key"
+        @click="selectTab(tab.key)"
       >
         {{ tab.label }}
         <span v-if="tab.count !== undefined" class="ml-1 text-[11px] text-zinc-400">({{ tab.count }})</span>
       </button>
+      <span
+        aria-hidden="true"
+        class="admin-tab-indicator pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full transition-all duration-200 ease-out"
+        :style="{
+          transform: `translate3d(${tabIndicator.left}px, 0, 0)`,
+          width: `${tabIndicator.width}px`,
+          opacity: tabIndicator.width > 0 ? 1 : 0,
+        }"
+      />
     </div>
 
     <!-- Skeleton Screen while initial loading -->
@@ -185,6 +219,13 @@
                   <td class="py-3 px-4 text-right tabular-nums text-amber-700">¥{{ fmtMoney(o.balanceDue) }}</td>
                   <td class="py-3 px-4 text-right whitespace-nowrap">
                     <div class="inline-flex items-center gap-1.5">
+                      <button
+                        v-if="!o.deletedAt && o.status !== 'CANCELLED' && Number(o.balanceDue || 0) > 0"
+                        class="shadcn-btn-outline h-7 px-2 text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                        @click="openQuickPaymentForOrder(o)"
+                      >
+                        +记收款
+                      </button>
                       <button class="shadcn-btn-outline h-7 px-2 text-xs" @click="openOrderModal(o)">编辑</button>
                       <button
                         v-if="o.deletedAt"
@@ -441,9 +482,14 @@
               </td>
               <td class="py-3 px-4 text-xs tabular-nums text-zinc-500 whitespace-nowrap">{{ fmtDateTime(s.lastActiveAt) }}</td>
               <td class="py-3 px-4 text-right whitespace-nowrap">
-                <button class="shadcn-btn-outline h-7 px-2.5 text-xs text-red-600 hover:bg-red-50" @click="kickSession(s.id)">
-                  踢下线
-                </button>
+                <div class="inline-flex items-center gap-1.5">
+                  <button class="shadcn-btn-outline h-7 px-2.5 text-xs" @click="openSessionLabelModal(s)">
+                    备注
+                  </button>
+                  <button class="shadcn-btn-outline h-7 px-2.5 text-xs text-red-600 hover:bg-red-50" @click="kickSession(s.id)">
+                    踢下线
+                  </button>
+                </div>
               </td>
             </tr>
             <tr v-if="data.sessions.length === 0">
@@ -454,12 +500,16 @@
         </div>
       </div>
 
-      <!-- ==================== TAB 8: UPLOADS ==================== -->
+      <!-- ==================== TAB 8: UPLOADS (In-App Lightbox + Safe URLs) ==================== -->
       <div v-else-if="activeTab === 'uploads'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-        <div v-for="f in data.uploads" :key="f.id" class="shadcn-card overflow-hidden flex flex-col">
-          <a :href="f.url" target="_blank" rel="noopener noreferrer" class="aspect-square bg-zinc-100 block overflow-hidden">
-            <img :src="f.url" class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-200" loading="lazy" />
-          </a>
+        <div v-for="(f, idx) in data.uploads" :key="f.id" class="shadcn-card shadcn-card-interactive overflow-hidden flex flex-col">
+          <button
+            type="button"
+            class="aspect-square bg-zinc-100 block w-full overflow-hidden cursor-zoom-in"
+            @click="uploadLightboxIdx = idx"
+          >
+            <img :src="safeUploadUrl(f.url)" class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-200" loading="lazy" decoding="async" />
+          </button>
           <div class="p-2.5 flex items-center justify-between text-xs">
             <span class="text-zinc-500 tabular-nums">{{ (f.size / 1024).toFixed(1) }} KB</span>
             <button class="text-red-600 hover:underline font-medium" @click="deleteUpload(f.id)">删除</button>
@@ -469,136 +519,244 @@
       </div>
 
       <!-- ==================== TAB 9: PROFILE ==================== -->
-      <div v-else-if="activeTab === 'profile'" class="shadcn-card p-6 max-w-2xl">
-        <h2 class="text-sm font-semibold text-zinc-950">编辑账号基础资料</h2>
-        <form class="space-y-4 mt-4" @submit.prevent="saveProfile">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">工作室名称</label>
-              <input v-model="profileForm.studioName" type="text" required class="shadcn-input w-full" />
+      <div v-else-if="activeTab === 'profile'" class="space-y-4 max-w-2xl">
+        <div class="shadcn-card p-6">
+          <h2 class="text-sm font-semibold text-zinc-950">编辑账号基础资料</h2>
+          <form class="space-y-4 mt-4" @submit.prevent="saveProfile">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">工作室名称</label>
+                <input v-model="profileForm.studioName" type="text" required class="shadcn-input w-full" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">绑定手机号</label>
+                <input v-model="profileForm.phone" type="text" class="shadcn-input w-full" placeholder="选填" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">月度营收目标 (¥)</label>
+                <input v-model.number="profileForm.monthlyTarget" type="number" min="0" class="shadcn-input w-full" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">个人简介</label>
+                <input v-model="profileForm.bio" type="text" class="shadcn-input w-full" />
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">绑定手机号</label>
-              <input v-model="profileForm.phone" type="text" class="shadcn-input w-full" placeholder="选填" />
+            <div class="flex items-center justify-between pt-2">
+              <span v-if="profileMsg" class="text-xs text-emerald-700">{{ profileMsg }}</span>
+              <span v-else />
+              <button type="submit" :disabled="saving" class="shadcn-btn-primary">
+                {{ saving ? '保存中...' : '保存资料' }}
+              </button>
             </div>
+          </form>
+        </div>
+
+        <!-- Masked Integration Tokens (Read-Only + 1-Click Copy) -->
+        <div class="shadcn-card p-6 space-y-3">
+          <div class="flex items-center justify-between">
             <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">月度营收目标 (¥)</label>
-              <input v-model.number="profileForm.monthlyTarget" type="number" min="0" class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">个人简介</label>
-              <input v-model="profileForm.bio" type="text" class="shadcn-input w-full" />
+              <h3 class="text-sm font-semibold text-zinc-950">分享与集成密钥</h3>
+              <p class="text-xs text-zinc-500 mt-0.5">已脱敏展示，支持一键复制或点击顶部「重置密钥」吊销</p>
             </div>
           </div>
-          <div class="flex items-center justify-between pt-2">
-            <span v-if="profileMsg" class="text-xs text-emerald-700">{{ profileMsg }}</span>
-            <span v-else />
-            <button type="submit" :disabled="saving" class="shadcn-btn-primary">保存资料</button>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80">
+              <div class="min-w-0">
+                <div class="text-zinc-500">公开档期分享 Token</div>
+                <div class="font-mono text-zinc-900 mt-0.5 truncate">{{ maskToken(data.user.shareToken) }}</div>
+              </div>
+              <button
+                v-if="data.user.shareToken"
+                type="button"
+                class="shadcn-btn-outline h-7 px-2.5 text-xs shrink-0"
+                @click="copyToken(data.user.shareToken, '公开档期 Token')"
+              >
+                <Copy class="w-3.5 h-3.5" /> 复制
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80">
+              <div class="min-w-0">
+                <div class="text-zinc-500">苹果日历订阅 Token</div>
+                <div class="font-mono text-zinc-900 mt-0.5 truncate">{{ maskToken(data.user.calendarToken) }}</div>
+              </div>
+              <button
+                v-if="data.user.calendarToken"
+                type="button"
+                class="shadcn-btn-outline h-7 px-2.5 text-xs shrink-0"
+                @click="copyToken(data.user.calendarToken, '日历订阅 Token')"
+              >
+                <Copy class="w-3.5 h-3.5" /> 复制
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80">
+              <div class="min-w-0">
+                <div class="text-zinc-500">iPhone 快捷指令密钥</div>
+                <div class="font-mono text-zinc-900 mt-0.5 truncate">{{ maskToken(data.user.shortcutToken) }}</div>
+              </div>
+              <button
+                v-if="data.user.shortcutToken"
+                type="button"
+                class="shadcn-btn-outline h-7 px-2.5 text-xs shrink-0"
+                @click="copyToken(data.user.shortcutToken, '快捷指令密钥')"
+              >
+                <Copy class="w-3.5 h-3.5" /> 复制
+              </button>
+            </div>
           </div>
-        </form>
+        </div>
       </div>
     </template>
 
-    <!-- ==================== CRUD MODALS ==================== -->
+    <!-- In-App Uploads Lightbox -->
+    <transition name="admin-modal">
+      <div
+        v-if="activeUploadFile"
+        class="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" @click="uploadLightboxIdx = -1" />
+        <div class="admin-modal-panel relative z-10 w-full max-w-3xl flex flex-col items-center gap-3">
+          <div class="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-white text-xs">
+            <span class="font-mono truncate">{{ activeUploadFile.filename }} ({{ uploadLightboxIdx + 1 }} / {{ data.uploads.length }})</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <a
+                :href="safeUploadUrl(activeUploadFile.url)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20"
+              >
+                <ExternalLink class="w-3.5 h-3.5" /> 原图
+              </a>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/35"
+                @click="deleteUpload(activeUploadFile.id)"
+              >
+                删除
+              </button>
+              <button type="button" class="p-1 rounded-md bg-white/10 hover:bg-white/20" @click="uploadLightboxIdx = -1">
+                <X class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+          <div class="relative w-full flex items-center justify-center">
+            <button
+              v-if="data.uploads.length > 1"
+              type="button"
+              class="absolute left-2 z-20 p-2 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/15"
+              @click="stepUploadLightbox(-1)"
+            >
+              <ChevronLeft class="w-5 h-5" />
+            </button>
+            <img :src="safeUploadUrl(activeUploadFile.url)" :alt="activeUploadFile.filename" class="max-h-[72vh] max-w-full rounded-xl object-contain shadow-2xl bg-black/40" />
+            <button
+              v-if="data.uploads.length > 1"
+              type="button"
+              class="absolute right-2 z-20 p-2 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/15"
+              @click="stepUploadLightbox(1)"
+            >
+              <ChevronRight class="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ==================== CRUD MODALS (Spring AdminModal) ==================== -->
 
     <!-- Order Modal -->
-    <div v-if="orderModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="orderModal.open = false" />
-      <div class="relative z-10 w-full max-w-lg shadcn-card p-6 bg-white max-h-[90vh] overflow-y-auto">
-        <h3 class="text-base font-semibold text-zinc-950">{{ orderModal.id ? '编辑订单' : '新建订单' }}</h3>
-        <form class="space-y-3 mt-4" @submit.prevent="saveOrder">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">客户姓名 *</label>
-              <input v-model="orderModal.clientName" required class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">客户电话</label>
-              <input v-model="orderModal.clientPhone" class="shadcn-input w-full" />
-            </div>
+    <AdminModal v-model:open="orderModal.open" :title="orderModal.id ? '编辑订单' : '新建订单'" max-width-class="max-w-lg" :busy="saving">
+      <form class="space-y-3" @submit.prevent="saveOrder">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">客户姓名 *</label>
+            <input v-model="orderModal.clientName" required class="shadcn-input w-full" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">服务标题 *</label>
-            <input v-model="orderModal.title" required class="shadcn-input w-full" placeholder="例如: 新娘全天跟妆" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">客户电话</label>
+            <input v-model="orderModal.clientPhone" class="shadcn-input w-full" />
           </div>
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">档期日期 *</label>
-              <input v-model="orderModal.serviceDate" type="date" required class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">开始时间</label>
-              <input v-model="orderModal.startTime" type="time" class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">结束时间</label>
-              <input v-model="orderModal.endTime" type="time" class="shadcn-input w-full" />
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">状态</label>
-              <select v-model="orderModal.status" class="shadcn-input w-full">
-                <option value="RESERVED">已预约</option>
-                <option value="LOCKED">已锁档</option>
-                <option value="COMPLETED">已完成</option>
-                <option value="SETTLED">已结清</option>
-                <option value="CANCELLED">已取消</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">订单总价 (¥)</label>
-              <input v-model.number="orderModal.totalAmount" type="number" step="0.01" min="0" class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">已收金额 (¥)</label>
-              <input v-model.number="orderModal.depositPaid" type="number" step="0.01" min="0" class="shadcn-input w-full" />
-            </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">服务标题 *</label>
+          <input v-model="orderModal.title" required class="shadcn-input w-full" placeholder="例如: 新娘全天跟妆" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">档期日期 *</label>
+            <input v-model="orderModal.serviceDate" type="date" required class="shadcn-input w-full" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">服务地点</label>
-            <input v-model="orderModal.location" class="shadcn-input w-full" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">开始时间</label>
+            <input v-model="orderModal.startTime" type="time" class="shadcn-input w-full" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
-            <textarea v-model="orderModal.notes" rows="2" class="shadcn-input w-full h-auto py-2" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">结束时间</label>
+            <input v-model="orderModal.endTime" type="time" class="shadcn-input w-full" />
           </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" class="shadcn-btn-outline" @click="orderModal.open = false">取消</button>
-            <button type="submit" :disabled="saving" class="shadcn-btn-primary">保存订单</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Payment Modal -->
-    <div v-if="paymentModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="paymentModal.open = false" />
-      <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
-        <h3 class="text-base font-semibold text-zinc-950">{{ paymentModal.id ? '编辑收款流水' : '新增收款流水' }}</h3>
-        <form class="space-y-3 mt-4" @submit.prevent="savePayment">
-          <div v-if="!paymentModal.id">
-            <label class="block text-xs font-medium text-zinc-700 mb-1">关联订单 *</label>
-            <select v-model="paymentModal.orderId" required class="shadcn-input w-full">
-              <option v-for="o in activeOrders" :key="o.id" :value="o.id">
-                {{ o.serviceDate }} · {{ o.clientName }} · {{ o.title }}
-              </option>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">状态</label>
+            <select v-model="orderModal.status" class="shadcn-input w-full">
+              <option value="RESERVED">已预约</option>
+              <option value="LOCKED">已锁档</option>
+              <option value="COMPLETED">已完成</option>
+              <option value="SETTLED">已结清</option>
+              <option value="CANCELLED">已取消</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">金额 (¥) *</label>
-              <input v-model.number="paymentModal.amount" type="number" step="0.01" min="0.01" required class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">类型</label>
-              <select v-model="paymentModal.type" class="shadcn-input w-full">
-                <option value="DEPOSIT">定金 (DEPOSIT)</option>
-                <option value="BALANCE">尾款 (BALANCE)</option>
-                <option value="REFERRAL">其他 (REFERRAL)</option>
-              </select>
-            </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">订单总价 (¥)</label>
+            <input v-model.number="orderModal.totalAmount" type="number" step="0.01" min="0" class="shadcn-input w-full" />
           </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">已收金额 (¥)</label>
+            <input v-model.number="orderModal.depositPaid" type="number" step="0.01" min="0" class="shadcn-input w-full" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">服务地点</label>
+          <input v-model="orderModal.location" class="shadcn-input w-full" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
+          <textarea v-model="orderModal.notes" rows="2" class="shadcn-input w-full h-auto py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="orderModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '保存中...' : '保存订单' }}</button>
+        </div>
+      </form>
+    </AdminModal>
+
+    <!-- Payment Modal -->
+    <AdminModal v-model:open="paymentModal.open" :title="paymentModal.id ? '编辑收款流水' : '新增收款流水'" :busy="saving">
+      <form class="space-y-3" @submit.prevent="savePayment">
+        <div v-if="!paymentModal.id">
+          <label class="block text-xs font-medium text-zinc-700 mb-1">关联订单 *</label>
+          <select v-model="paymentModal.orderId" required class="shadcn-input w-full" @change="onPaymentOrderChange">
+            <option v-for="o in activeOrders" :key="o.id" :value="o.id">
+              {{ o.serviceDate }} · {{ o.clientName }} · {{ o.title }} (待收 ¥{{ fmtMoney(o.balanceDue) }})
+            </option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">金额 (¥) *</label>
+            <input v-model.number="paymentModal.amount" type="number" step="0.01" min="0.01" required class="shadcn-input w-full" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">类型</label>
+            <select v-model="paymentModal.type" class="shadcn-input w-full">
+              <option value="DEPOSIT">定金 (DEPOSIT)</option>
+              <option value="BALANCE">尾款 (BALANCE)</option>
+              <option value="REFERRAL">其他 (REFERRAL)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-zinc-700 mb-1">收款渠道</label>
             <select v-model="paymentModal.channel" class="shadcn-input w-full">
@@ -609,179 +767,219 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
-            <input v-model="paymentModal.note" class="shadcn-input w-full" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">收款日期</label>
+            <input v-model="paymentModal.paidDate" type="date" class="shadcn-input w-full" />
           </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" class="shadcn-btn-outline" @click="paymentModal.open = false">取消</button>
-            <button type="submit" :disabled="saving" class="shadcn-btn-primary">保存收款</button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
+          <input v-model="paymentModal.note" class="shadcn-input w-full" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="paymentModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '保存中...' : '保存收款' }}</button>
+        </div>
+      </form>
+    </AdminModal>
 
     <!-- Expense Modal -->
-    <div v-if="expenseModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="expenseModal.open = false" />
-      <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
-        <h3 class="text-base font-semibold text-zinc-950">{{ expenseModal.id ? '编辑开支' : '新增开支' }}</h3>
-        <form class="space-y-3 mt-4" @submit.prevent="saveExpense">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">分类</label>
-              <select v-model="expenseModal.category" class="shadcn-input w-full">
-                <option value="耗材采购">耗材采购</option>
-                <option value="交通打车">交通打车</option>
-                <option value="助理费用">助理费用</option>
-                <option value="推广返点">推广返点</option>
-                <option value="工作室杂费">工作室杂费</option>
-                <option value="其他">其他</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">金额 (¥) *</label>
-              <input v-model.number="expenseModal.amount" type="number" step="0.01" min="0.01" required class="shadcn-input w-full" />
-            </div>
+    <AdminModal v-model:open="expenseModal.open" :title="expenseModal.id ? '编辑开支' : '新增开支'" :busy="saving">
+      <form class="space-y-3" @submit.prevent="saveExpense">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">分类</label>
+            <select v-model="expenseModal.category" class="shadcn-input w-full">
+              <option v-for="cat in expenseCategoryOptions" :key="cat" :value="cat">{{ cat }}</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">发生日期</label>
-            <input v-model="expenseModal.date" type="date" class="shadcn-input w-full" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">金额 (¥) *</label>
+            <input v-model.number="expenseModal.amount" type="number" step="0.01" min="0.01" required class="shadcn-input w-full" />
           </div>
-          <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
-            <input v-model="expenseModal.note" class="shadcn-input w-full" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" class="shadcn-btn-outline" @click="expenseModal.open = false">取消</button>
-            <button type="submit" :disabled="saving" class="shadcn-btn-primary">保存开支</button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">发生日期</label>
+          <input v-model="expenseModal.date" type="date" class="shadcn-input w-full" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
+          <input v-model="expenseModal.note" class="shadcn-input w-full" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="expenseModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '保存中...' : '保存开支' }}</button>
+        </div>
+      </form>
+    </AdminModal>
 
     <!-- Client Modal -->
-    <div v-if="clientModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="clientModal.open = false" />
-      <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
-        <h3 class="text-base font-semibold text-zinc-950">{{ clientModal.id ? '编辑客户' : '新增客户' }}</h3>
-        <form class="space-y-3 mt-4" @submit.prevent="saveClient">
+    <AdminModal v-model:open="clientModal.open" :title="clientModal.id ? '编辑客户' : '新增客户'" :busy="saving">
+      <form class="space-y-3" @submit.prevent="saveClient">
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">客户姓名 *</label>
+          <input v-model="clientModal.name" required class="shadcn-input w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">客户姓名 *</label>
-            <input v-model="clientModal.name" required class="shadcn-input w-full" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">手机号</label>
+            <input v-model="clientModal.phone" class="shadcn-input w-full" />
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">手机号</label>
-              <input v-model="clientModal.phone" class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">微信号</label>
-              <input v-model="clientModal.wechat" class="shadcn-input w-full" />
-            </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">微信号</label>
+            <input v-model="clientModal.wechat" class="shadcn-input w-full" />
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">客源渠道</label>
-              <input v-model="clientModal.source" class="shadcn-input w-full" placeholder="小红书/转介绍" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">肤质</label>
-              <input v-model="clientModal.skinType" class="shadcn-input w-full" placeholder="干皮/油皮/混油" />
-            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">客源渠道</label>
+            <input v-model="clientModal.source" class="shadcn-input w-full" placeholder="小红书/转介绍" />
           </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" class="shadcn-btn-outline" @click="clientModal.open = false">取消</button>
-            <button type="submit" :disabled="saving" class="shadcn-btn-primary">保存客户</button>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">肤质</label>
+            <input v-model="clientModal.skinType" class="shadcn-input w-full" placeholder="干皮/油皮/混油" />
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="clientModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '保存中...' : '保存客户' }}</button>
+        </div>
+      </form>
+    </AdminModal>
 
     <!-- Package Modal -->
-    <div v-if="packageModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="packageModal.open = false" />
-      <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
-        <h3 class="text-base font-semibold text-zinc-950">{{ packageModal.id ? '编辑套餐' : '新增套餐' }}</h3>
-        <form class="space-y-3 mt-4" @submit.prevent="savePackage">
+    <AdminModal v-model:open="packageModal.open" :title="packageModal.id ? '编辑套餐' : '新增套餐'" :busy="saving">
+      <form class="space-y-3" @submit.prevent="savePackage">
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">套餐名称 *</label>
+          <input v-model="packageModal.name" required class="shadcn-input w-full" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">套餐名称 *</label>
-            <input v-model="packageModal.name" required class="shadcn-input w-full" />
-          </div>
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">分类</label>
-              <select v-model="packageModal.category" class="shadcn-input w-full">
-                <option value="MAIN">主套餐</option>
-                <option value="EXTRA">加项</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">价格 (¥) *</label>
-              <input v-model.number="packageModal.price" type="number" step="0.01" min="0" required class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">时长(分)</label>
-              <input v-model.number="packageModal.defaultDurationMin" type="number" min="0" class="shadcn-input w-full" />
-            </div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">分类</label>
+            <select v-model="packageModal.category" class="shadcn-input w-full">
+              <option value="MAIN">主套餐</option>
+              <option value="EXTRA">加项</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">描述</label>
-            <textarea v-model="packageModal.description" rows="2" class="shadcn-input w-full h-auto py-2" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">价格 (¥) *</label>
+            <input v-model.number="packageModal.price" type="number" step="0.01" min="0" required class="shadcn-input w-full" />
           </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" class="shadcn-btn-outline" @click="packageModal.open = false">取消</button>
-            <button type="submit" :disabled="saving" class="shadcn-btn-primary">保存套餐</button>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">时长(分)</label>
+            <input v-model.number="packageModal.defaultDurationMin" type="number" min="0" class="shadcn-input w-full" />
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">描述</label>
+          <textarea v-model="packageModal.description" rows="2" class="shadcn-input w-full h-auto py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="packageModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '保存中...' : '保存套餐' }}</button>
+        </div>
+      </form>
+    </AdminModal>
 
     <!-- Reminder Modal -->
-    <div v-if="reminderModal.open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="fixed inset-0 bg-black/40" @click="reminderModal.open = false" />
-      <div class="relative z-10 w-full max-w-md shadcn-card p-6 bg-white">
-        <h3 class="text-base font-semibold text-zinc-950">{{ reminderModal.id ? '编辑提醒' : '新增提醒' }}</h3>
-        <form class="space-y-3 mt-4" @submit.prevent="saveReminder">
+    <AdminModal v-model:open="reminderModal.open" :title="reminderModal.id ? '编辑提醒' : '新增提醒'" :busy="saving">
+      <form class="space-y-3" @submit.prevent="saveReminder">
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">提醒标题 *</label>
+          <input v-model="reminderModal.title" required class="shadcn-input w-full" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">提醒标题 *</label>
-            <input v-model="reminderModal.title" required class="shadcn-input w-full" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">日期 *</label>
-              <input v-model="reminderModal.solarDate" type="date" required class="shadcn-input w-full" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-zinc-700 mb-1">重复方式</label>
-              <select v-model="reminderModal.repeatType" class="shadcn-input w-full">
-                <option value="NONE">单次</option>
-                <option value="MONTHLY">每月</option>
-                <option value="YEARLY">每年</option>
-              </select>
-            </div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">日期 *</label>
+            <input v-model="reminderModal.solarDate" type="date" required class="shadcn-input w-full" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
-            <input v-model="reminderModal.note" class="shadcn-input w-full" />
+            <label class="block text-xs font-medium text-zinc-700 mb-1">历法</label>
+            <select v-model="reminderModal.calendarType" class="shadcn-input w-full">
+              <option value="SOLAR">公历</option>
+              <option value="LUNAR">农历</option>
+            </select>
           </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" class="shadcn-btn-outline" @click="reminderModal.open = false">取消</button>
-            <button type="submit" :disabled="saving" class="shadcn-btn-primary">保存提醒</button>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">重复方式</label>
+            <select v-model="reminderModal.repeatType" class="shadcn-input w-full">
+              <option value="NONE">单次</option>
+              <option value="MONTHLY">每月</option>
+              <option value="YEARLY">每年</option>
+            </select>
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">备注</label>
+          <input v-model="reminderModal.note" class="shadcn-input w-full" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="reminderModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '保存中...' : '保存提醒' }}</button>
+        </div>
+      </form>
+    </AdminModal>
+
+    <!-- Session Device Label Modal -->
+    <AdminModal v-model:open="sessionLabelModal.open" title="设置设备备注" max-width-class="max-w-sm" :busy="saving">
+      <form class="space-y-4" @submit.prevent="saveSessionLabel">
+        <input v-model="sessionLabelModal.label" type="text" maxlength="32" class="shadcn-input w-full" placeholder="输入设备备注名（留空清除）..." />
+        <div class="flex justify-end gap-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="sessionLabelModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '保存中...' : '保存备注' }}</button>
+        </div>
+      </form>
+    </AdminModal>
+
+    <!-- Inline Reset Password Modal -->
+    <AdminModal
+      v-model:open="resetPwdModal.open"
+      title="重置账号密码"
+      subtitle="重置后该账号全部在线设备将被强制下线"
+      max-width-class="max-w-sm"
+      :busy="saving"
+    >
+      <form class="space-y-4" @submit.prevent="submitResetPwd">
+        <div>
+          <label class="block text-xs font-medium text-zinc-700 mb-1">新密码 *</label>
+          <input v-model="resetPwdModal.newPassword" type="password" required minlength="6" autocomplete="new-password" class="shadcn-input w-full" placeholder="至少 6 位" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" :disabled="saving" class="shadcn-btn-outline" @click="resetPwdModal.open = false">取消</button>
+          <button type="submit" :disabled="saving" class="shadcn-btn-primary">{{ saving ? '重置中...' : '确认重置' }}</button>
+        </div>
+      </form>
+    </AdminModal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import dayjs from 'dayjs';
-import { ArrowLeft, Download, KeyRound, LogOut, Plus, RefreshCw, Search } from 'lucide-vue-next';
+import {
+  ArrowLeft,
+  Ban,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  ExternalLink,
+  KeyRound,
+  Lock,
+  LogOut,
+  Plus,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
-import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
+import AdminModal from '@/components/AdminModal.vue';
+import { useAdminUsersCacheStore } from '@/stores/adminUsersCache';
+import { adminConfirm, adminDialogState, adminToast } from '@/composables/useAdminDialog';
 import { extractAdminApiError } from '@/utils/apiError';
+import { copyAdminText, safeUploadUrl } from '@/utils/safeUrl';
 
 const VALID_TABS = new Set(['orders', 'payments', 'expenses', 'clients', 'packages', 'reminders', 'sessions', 'uploads', 'profile']);
 function resolveValidTab(raw: unknown): string {
@@ -790,14 +988,44 @@ function resolveValidTab(raw: unknown): string {
 }
 
 const route = useRoute();
+const router = useRouter();
+const usersCache = useAdminUsersCacheStore();
 const userId = computed(() => String(route.params.id));
 
 const loading = ref(true);
+const loadError = ref('');
 const saving = ref(false);
 const data = ref<any>(null);
 const activeTab = ref(resolveValidTab(route.query.tab));
 const orderSearch = ref('');
 const profileMsg = ref('');
+const tabStripRef = ref<HTMLElement | null>(null);
+const tabIndicator = reactive({ left: 0, width: 0 });
+const uploadLightboxIdx = ref(-1);
+
+let dataReqSeq = 0;
+let dataAbortCtrl: AbortController | null = null;
+
+function selectTab(key: string) {
+  if (activeTab.value === key) return;
+  activeTab.value = key;
+  void router.replace({ query: { ...route.query, tab: key } });
+}
+
+async function syncTabIndicator() {
+  await nextTick();
+  const strip = tabStripRef.value;
+  if (!strip) return;
+  const btn = strip.querySelector(`[data-tab-key="${activeTab.value}"]`) as HTMLElement | null;
+  if (btn) {
+    tabIndicator.left = btn.offsetLeft;
+    tabIndicator.width = btn.offsetWidth;
+  }
+}
+
+watch([activeTab, () => Boolean(data.value)], () => {
+  void syncTabIndicator();
+});
 
 const profileForm = reactive({ studioName: '', phone: '', monthlyTarget: 20000, bio: '' });
 
@@ -824,9 +1052,11 @@ const paymentModal = reactive({
   amount: 0,
   type: 'DEPOSIT',
   channel: 'WECHAT',
+  paidDate: dayjs().format('YYYY-MM-DD'),
   note: '',
 });
 
+const DEFAULT_EXPENSE_CATEGORIES = ['耗材采购', '交通打车', '助理费用', '推广返点', '工作室杂费', '其他'];
 const expenseModal = reactive({
   open: false,
   id: '',
@@ -834,6 +1064,13 @@ const expenseModal = reactive({
   amount: 0,
   date: dayjs().format('YYYY-MM-DD'),
   note: '',
+});
+const expenseCategoryOptions = computed(() => {
+  const cur = expenseModal.category;
+  if (cur && !DEFAULT_EXPENSE_CATEGORIES.includes(cur)) {
+    return [cur, ...DEFAULT_EXPENSE_CATEGORIES];
+  }
+  return DEFAULT_EXPENSE_CATEGORIES;
 });
 
 const clientModal = reactive({
@@ -861,9 +1098,35 @@ const reminderModal = reactive({
   id: '',
   title: '',
   solarDate: dayjs().format('YYYY-MM-DD'),
+  calendarType: 'SOLAR',
   repeatType: 'NONE',
   note: '',
 });
+
+const sessionLabelModal = reactive({ open: false, sessionId: '', label: '' });
+const resetPwdModal = reactive({ open: false, newPassword: '' });
+
+const activeUploadFile = computed(() => {
+  const list = data.value?.uploads || [];
+  return uploadLightboxIdx.value >= 0 ? list[uploadLightboxIdx.value] || null : null;
+});
+
+function stepUploadLightbox(delta: number) {
+  const len = data.value?.uploads?.length || 0;
+  if (len <= 1 || uploadLightboxIdx.value < 0) return;
+  uploadLightboxIdx.value = (uploadLightboxIdx.value + delta + len) % len;
+}
+
+function maskToken(t?: string | null) {
+  if (!t) return '未生成';
+  if (t.length <= 12) return '••••••••';
+  return `${t.slice(0, 6)}••••••••••••${t.slice(-6)}`;
+}
+
+async function copyToken(token: string, label: string) {
+  const ok = await copyAdminText(token);
+  adminToast(ok ? `已复制${label}` : '复制失败', ok ? 'success' : 'error');
+}
 
 const tabs = computed(() => [
   { key: 'orders', label: '订单档期', count: data.value?.orders?.length },
@@ -920,9 +1183,16 @@ function repeatTypeLabel(r: string) {
 }
 
 async function loadData() {
+  const seq = ++dataReqSeq;
+  dataAbortCtrl?.abort();
+  dataAbortCtrl = new AbortController();
   loading.value = true;
+  loadError.value = '';
   try {
-    const res = await adminHttp.get(`/users/${userId.value}/data`);
+    const res = await adminHttp.get(`/users/${userId.value}/data`, {
+      signal: dataAbortCtrl.signal,
+    });
+    if (seq !== dataReqSeq) return;
     data.value = res.data;
     if (res.data?.user) {
       profileForm.studioName = res.data.user.studioName || '';
@@ -930,10 +1200,82 @@ async function loadData() {
       profileForm.monthlyTarget = Number(res.data.user.monthlyTarget || 0);
       profileForm.bio = res.data.user.bio || '';
     }
-  } catch (err) {
-    adminToast(extractAdminApiError(err, '加载账号数据失败'), 'error');
+    if (uploadLightboxIdx.value >= (res.data?.uploads?.length || 0)) {
+      uploadLightboxIdx.value = -1;
+    }
+    void syncTabIndicator();
+  } catch (err: any) {
+    if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
+    if (seq === dataReqSeq) {
+      loadError.value = extractAdminApiError(err, '加载账号数据失败，请点击重试');
+      adminToast(loadError.value, 'error');
+    }
   } finally {
-    loading.value = false;
+    if (seq === dataReqSeq) loading.value = false;
+  }
+}
+
+async function toggleAccountStatus() {
+  const u = data.value?.user;
+  if (!u) return;
+  const nextDisabled = !u.disabled;
+  const ok = await adminConfirm({
+    title: nextDisabled ? `禁用账号 @${u.username}` : `启用账号 @${u.username}`,
+    description: nextDisabled
+      ? '禁用后将强制下线该账号全部在线设备，且禁止继续登录。'
+      : '启用后该账号可立即恢复正常登录与使用。',
+    confirmText: nextDisabled ? '确认禁用' : '确认启用',
+    destructive: nextDisabled,
+  });
+  if (!ok) return;
+  try {
+    await adminHttp.patch(`/users/${userId.value}/status`, { disabled: nextDisabled });
+    usersCache.invalidate();
+    adminToast(nextDisabled ? `已禁用账号 @${u.username}` : `已启用账号 @${u.username}`);
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '更新账号状态失败'), 'error');
+  }
+}
+
+function openResetPwdModal() {
+  resetPwdModal.newPassword = '';
+  resetPwdModal.open = true;
+}
+
+async function submitResetPwd() {
+  if (saving.value) return;
+  saving.value = true;
+  try {
+    await adminHttp.post(`/users/${userId.value}/reset-password`, { newPassword: resetPwdModal.newPassword });
+    resetPwdModal.open = false;
+    adminToast('密码已重置并强制下线其全部设备');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '重置密码失败'), 'error');
+  } finally {
+    saving.value = false;
+  }
+}
+
+function openSessionLabelModal(s: any) {
+  sessionLabelModal.sessionId = s.id;
+  sessionLabelModal.label = s.deviceLabel || '';
+  sessionLabelModal.open = true;
+}
+
+async function saveSessionLabel() {
+  if (saving.value) return;
+  saving.value = true;
+  try {
+    await adminHttp.patch(`/sessions/${sessionLabelModal.sessionId}/label`, { label: sessionLabelModal.label.trim() });
+    sessionLabelModal.open = false;
+    adminToast('设备备注已更新');
+    await loadData();
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '更新设备备注失败'), 'error');
+  } finally {
+    saving.value = false;
   }
 }
 
@@ -948,6 +1290,7 @@ async function saveProfile() {
       monthlyTarget: Number(profileForm.monthlyTarget || 0),
       bio: profileForm.bio,
     });
+    usersCache.invalidate();
     profileMsg.value = '资料已更新';
     adminToast('账号基础资料已保存');
     await loadData();
@@ -1036,12 +1379,34 @@ async function restoreOrder(o: any) {
 }
 
 // Payments
+function onPaymentOrderChange() {
+  if (paymentModal.id) return;
+  const target = activeOrders.value.find((o: any) => o.id === paymentModal.orderId);
+  if (target && Number(target.balanceDue || 0) > 0) {
+    paymentModal.amount = Number(target.balanceDue);
+    paymentModal.type = Number(target.depositPaid || 0) > 0 ? 'BALANCE' : 'DEPOSIT';
+  }
+}
+
+function openQuickPaymentForOrder(o: any) {
+  paymentModal.id = '';
+  paymentModal.orderId = o.id;
+  paymentModal.amount = Number(o.balanceDue || 0);
+  paymentModal.type = Number(o.depositPaid || 0) > 0 ? 'BALANCE' : 'DEPOSIT';
+  paymentModal.channel = 'WECHAT';
+  paymentModal.paidDate = dayjs().format('YYYY-MM-DD');
+  paymentModal.note = '超管后台补录收款';
+  paymentModal.open = true;
+}
+
 function openPaymentModal(p?: any) {
   paymentModal.id = p?.id || '';
-  paymentModal.orderId = p?.orderId || activeOrders.value[0]?.id || '';
-  paymentModal.amount = Number(p?.amount || 0);
-  paymentModal.type = p?.type || 'DEPOSIT';
+  const firstOrder = activeOrders.value[0];
+  paymentModal.orderId = p?.orderId || firstOrder?.id || '';
+  paymentModal.amount = p ? Number(p.amount || 0) : Number(firstOrder?.balanceDue || 0);
+  paymentModal.type = p?.type || (Number(firstOrder?.depositPaid || 0) > 0 ? 'BALANCE' : 'DEPOSIT');
   paymentModal.channel = p?.channel || 'WECHAT';
+  paymentModal.paidDate = p?.paidAt ? dayjs(p.paidAt).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
   paymentModal.note = p?.note || '';
   paymentModal.open = true;
 }
@@ -1054,6 +1419,7 @@ async function savePayment() {
       amount: Number(paymentModal.amount),
       type: paymentModal.type,
       channel: paymentModal.channel,
+      paidAt: paymentModal.paidDate ? new Date(`${paymentModal.paidDate}T12:00:00`).toISOString() : undefined,
       note: paymentModal.note,
     };
     if (paymentModal.id) {
@@ -1250,6 +1616,7 @@ function openReminderModal(r?: any) {
   reminderModal.id = r?.id || '';
   reminderModal.title = r?.title || '';
   reminderModal.solarDate = r?.solarDate || dayjs().format('YYYY-MM-DD');
+  reminderModal.calendarType = r?.calendarType || 'SOLAR';
   reminderModal.repeatType = r?.repeatType || 'NONE';
   reminderModal.note = r?.note || '';
   reminderModal.open = true;
@@ -1261,6 +1628,7 @@ async function saveReminder() {
     const payload = {
       title: reminderModal.title,
       solarDate: reminderModal.solarDate,
+      calendarType: reminderModal.calendarType,
       repeatType: reminderModal.repeatType,
       note: reminderModal.note,
     };
@@ -1391,15 +1759,22 @@ function closeAnyOpenModal() {
   clientModal.open = false;
   packageModal.open = false;
   reminderModal.open = false;
+  sessionLabelModal.open = false;
+  resetPwdModal.open = false;
+  uploadLightboxIdx.value = -1;
 }
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') closeAnyOpenModal();
+function onLightboxKeydown(e: KeyboardEvent) {
+  if (uploadLightboxIdx.value < 0 || adminDialogState.open) return;
+  if (e.key === 'Escape') uploadLightboxIdx.value = -1;
+  else if (e.key === 'ArrowLeft') stepUploadLightbox(-1);
+  else if (e.key === 'ArrowRight') stepUploadLightbox(1);
 }
 
 watch(userId, (nextId, prevId) => {
   if (nextId && nextId !== prevId) {
     data.value = null;
+    loadError.value = '';
     orderSearch.value = '';
     profileMsg.value = '';
     closeAnyOpenModal();
@@ -1417,10 +1792,13 @@ watch(
 
 onMounted(() => {
   loadData();
-  window.addEventListener('keydown', onKeydown);
+  window.addEventListener('keydown', onLightboxKeydown);
+  window.addEventListener('resize', syncTabIndicator, { passive: true });
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown);
+  dataAbortCtrl?.abort();
+  window.removeEventListener('keydown', onLightboxKeydown);
+  window.removeEventListener('resize', syncTabIndicator);
 });
 </script>

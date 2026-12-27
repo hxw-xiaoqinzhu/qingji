@@ -2,14 +2,16 @@ import { Router, Response } from 'express';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
+import { isValidYmd, nowChina, safeShortStr } from '../lib/securityUtils';
 
 const router = Router();
 router.use(requireAuth);
 
 router.get('/month', async (req: AuthRequest, res: Response) => {
   try {
-    const year = Number(req.query.year) || dayjs().year();
-    const month = Number(req.query.month) || dayjs().month() + 1;
+    const now = nowChina();
+    const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || now.year())));
+    const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || now.month() + 1)));
 
     const startOfMonth = dayjs(`${year}-${String(month).padStart(2, '0')}-01`);
     // Fetch slightly wider range to cover calendar leading/trailing days & multi-day spans
@@ -50,8 +52,20 @@ router.get('/month', async (req: AuthRequest, res: Response) => {
       month,
       orders: orders.map((o) => ({
         ...o,
-        referenceImages: JSON.parse(o.referenceImages || '[]'),
-        checklist: JSON.parse(o.checklistJson || '[]'),
+        referenceImages: (() => {
+          try {
+            return JSON.parse(o.referenceImages || '[]');
+          } catch {
+            return [];
+          }
+        })(),
+        checklist: (() => {
+          try {
+            return JSON.parse(o.checklistJson || '[]');
+          } catch {
+            return [];
+          }
+        })(),
       })),
       blockedDates,
     });
@@ -63,24 +77,26 @@ router.get('/month', async (req: AuthRequest, res: Response) => {
 
 router.post('/block', async (req: AuthRequest, res: Response) => {
   try {
-    const { date, reason } = req.body;
-    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      res.status(400).json({ error: '日期格式应为 YYYY-MM-DD' });
+    const { date, reason } = req.body || {};
+    if (!isValidYmd(date)) {
+      res.status(400).json({ error: '日期格式应为有效 YYYY-MM-DD' });
       return;
     }
+    const cleanDate = date.trim();
+    const cleanReason = safeShortStr(reason, 60) || '休息日';
 
     const blocked = await prisma.blockedDate.upsert({
       where: {
         userId_date: {
           userId: req.user!.userId,
-          date,
+          date: cleanDate,
         },
       },
-      update: { reason: reason || '休息日' },
+      update: { reason: cleanReason },
       create: {
         userId: req.user!.userId,
-        date,
-        reason: reason || '休息日',
+        date: cleanDate,
+        reason: cleanReason,
       },
     });
 

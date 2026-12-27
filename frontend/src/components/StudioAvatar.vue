@@ -9,6 +9,7 @@
       v-if="isImageUrl"
       :src="src || ''"
       alt="头像"
+      decoding="async"
       class="w-full h-full object-cover"
     />
 
@@ -86,8 +87,11 @@ const props = withDefaults(
 );
 
 const isImageUrl = computed(() => {
-  const s = props.src || '';
-  return s.startsWith('/') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('data:');
+  const s = (props.src || '').trim();
+  if (!s) return false;
+  if (s.startsWith('/') || s.startsWith('http://') || s.startsWith('https://')) return true;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,/i.test(s)) return true;
+  return false;
 });
 
 const bgStyle = computed(() => {

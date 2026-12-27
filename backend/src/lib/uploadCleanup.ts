@@ -24,7 +24,10 @@ export async function cleanupOrphanUploadedFiles(candidateUrls: string[], ownerU
         select: { avatarUrl: true },
       }),
       prisma.order.findMany({
-        where: ownerUserId ? { userId: ownerUserId } : undefined,
+        where: {
+          referenceImages: { not: '[]' },
+          ...(ownerUserId ? { userId: ownerUserId } : {}),
+        },
         select: { referenceImages: true },
       }),
     ]);

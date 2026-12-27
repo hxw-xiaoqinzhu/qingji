@@ -106,10 +106,13 @@
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
-    transition: background-color 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+    transition: background-color 150ms ease, opacity 150ms ease, box-shadow 150ms ease, transform 120ms ease;
   }
   .shadcn-btn-primary:hover:not(:disabled) {
     background: #27272A;
+  }
+  .shadcn-btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
   }
   .shadcn-btn-primary:disabled {
     opacity: 0.5;
@@ -130,10 +133,13 @@
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
   }
   .shadcn-btn-outline:hover:not(:disabled) {
     background: #F4F4F5;
+  }
+  .shadcn-btn-outline:active:not(:disabled) {
+    transform: scale(0.98);
   }
   .shadcn-btn-outline:disabled {
     opacity: 0.5;
@@ -152,10 +158,13 @@
     border: 1px solid #E4E4E7;
     color: #18181B;
     flex-shrink: 0;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
   }
   .shadcn-icon-btn:hover:not(:disabled) {
     background: #F4F4F5;
+  }
+  .shadcn-icon-btn:active:not(:disabled) {
+    transform: scale(0.96);
   }
 
   .shadcn-btn-destructive {
@@ -171,14 +180,26 @@
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
-    transition: background-color 150ms ease, opacity 150ms ease;
+    transition: background-color 150ms ease, opacity 150ms ease, transform 120ms ease;
   }
   .shadcn-btn-destructive:hover:not(:disabled) {
     background: #B91C1C;
   }
+  .shadcn-btn-destructive:active:not(:disabled) {
+    transform: scale(0.98);
+  }
   .shadcn-btn-destructive:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  .shadcn-card-interactive {
+    transition: border-color 160ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .shadcn-card-interactive:hover {
+    border-color: #D4D4D8;
+    box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.14);
+    transform: translateY(-1px);
   }
 
   /* shadcn/ui Skeleton shimmer block */
@@ -285,6 +306,14 @@ html.admin-dark .bg-zinc-900 {
 html.admin-dark .bg-zinc-900 .text-white,
 html.admin-dark .bg-zinc-900.text-white {
   color: #09090B !important;
+}
+html.admin-dark .bg-zinc-900 .cmd-badge-active {
+  background-color: rgba(9, 9, 11, 0.14) !important;
+  color: #09090B !important;
+}
+html.admin-dark .shadcn-card-interactive:hover {
+  border-color: #3F3F46;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.65);
 }
 html.admin-dark .border-zinc-200,
 html.admin-dark .border-zinc-200\/80 {
@@ -596,5 +625,128 @@ html.admin-christmas .text-amber-700 {
   }
   50% {
     opacity: 0.45;
+  }
+}
+
+/* Smooth Spring Modal Transitions */
+.admin-modal-enter-active,
+.admin-modal-leave-active {
+  transition: opacity 170ms ease;
+}
+.admin-modal-enter-active .admin-modal-panel {
+  transition: transform 220ms cubic-bezier(0.22, 1.04, 0.36, 1), opacity 170ms ease;
+}
+.admin-modal-leave-active .admin-modal-panel {
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+.admin-modal-enter-from,
+.admin-modal-leave-to {
+  opacity: 0;
+}
+.admin-modal-enter-from .admin-modal-panel {
+  opacity: 0;
+  transform: scale(0.96) translateY(6px);
+}
+.admin-modal-leave-to .admin-modal-panel {
+  opacity: 0;
+  transform: scale(0.97) translateY(4px);
+}
+
+/* Subtle Christmas interactive card hover */
+html.admin-christmas .shadcn-card-interactive:hover {
+  border-color: rgba(235, 191, 124, 0.38);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.68);
+}
+
+/* Modern Scrollbar Styling (Standard scrollbar-color/width + WebKit fallback) */
+:root {
+  --scrollbar-thumb: #A1A1AA;
+  --scrollbar-track: #F4F4F5;
+}
+html.admin-dark {
+  --scrollbar-thumb: #52525B;
+  --scrollbar-track: #121215;
+}
+html.admin-christmas {
+  --scrollbar-thumb: rgba(235, 191, 124, 0.46);
+  --scrollbar-track: #131722;
+}
+main,
+aside,
+.overflow-y-auto,
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+@supports not (scrollbar-color: auto) {
+  main,
+  aside,
+  .overflow-y-auto,
+  .overflow-x-auto {
+    scrollbar-width: auto;
+  }
+  main::-webkit-scrollbar,
+  aside::-webkit-scrollbar,
+  .overflow-y-auto::-webkit-scrollbar,
+  .overflow-x-auto::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  main::-webkit-scrollbar-thumb,
+  aside::-webkit-scrollbar-thumb,
+  .overflow-y-auto::-webkit-scrollbar-thumb,
+  .overflow-x-auto::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  main::-webkit-scrollbar-track,
+  aside::-webkit-scrollbar-track,
+  .overflow-y-auto::-webkit-scrollbar-track,
+  .overflow-x-auto::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Theme-Aware Sliding Tab Indicator */
+.admin-tab-indicator {
+  background-color: #09090B;
+}
+html.admin-dark .admin-tab-indicator {
+  background-color: #FAFAFA;
+}
+html.admin-christmas .admin-tab-indicator {
+  background-color: #EBBF7C;
+}
+
+/* Live Status Beacon */
+@keyframes beaconPing {
+  0% { transform: scale(1); opacity: 0.7; }
+  75%, 100% { transform: scale(2.2); opacity: 0; }
+}
+.status-beacon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: beaconPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-beacon::after {
+    animation: none;
+    display: none;
+  }
+  .shadcn-card-interactive:hover,
+  .shadcn-btn-primary:active:not(:disabled),
+  .shadcn-btn-outline:active:not(:disabled),
+  .shadcn-btn-destructive:active:not(:disabled),
+  .shadcn-icon-btn:active:not(:disabled) {
+    transform: none;
+  }
+  .admin-route-fade-enter-from,
+  .admin-modal-enter-from .admin-modal-panel,
+  .admin-modal-leave-to .admin-modal-panel {
+    transform: none;
   }
 }

@@ -36,7 +36,7 @@
       style="background: #171C28;"
     >
       <img
-        src="/themes/christmas/night-village-banner.jpg"
+        :src="adminAsset('themes/christmas/night-village-banner.jpg')"
         alt=""
         class="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-75"
       />
@@ -45,7 +45,7 @@
         style="background: linear-gradient(96deg, rgba(19, 23, 34, 0.96) 0%, rgba(19, 23, 34, 0.82) 52%, rgba(19, 23, 34, 0.28) 100%);"
       />
       <img
-        src="/themes/christmas/night-lantern.png"
+        :src="adminAsset('themes/christmas/night-lantern.png')"
         alt=""
         class="pointer-events-none absolute -top-1 right-4 w-[66px] opacity-90 drop-shadow-[0_6px_16px_rgba(240,190,108,0.45)]"
       />
@@ -69,14 +69,14 @@
         <div class="hidden sm:flex items-center gap-3 shrink-0 pr-10">
           <div class="w-[96px] h-[96px] rounded-2xl overflow-hidden border border-[#EBBF7C]/40 shadow-xl rotate-[-2deg]">
             <img
-              src="/themes/christmas/night-vanity-square.jpg"
+              :src="adminAsset('themes/christmas/night-vanity-square.jpg')"
               alt="圣诞烛光化妆台"
               class="w-full h-full object-cover"
             />
           </div>
           <div class="w-[96px] h-[96px] rounded-2xl overflow-hidden border border-[#EBBF7C]/40 shadow-xl rotate-[2deg]">
             <img
-              src="/themes/christmas/night-gifts-square.jpg"
+              :src="adminAsset('themes/christmas/night-gifts-square.jpg')"
               alt="圣诞红丝绒礼盒"
               class="w-full h-full object-cover"
             />
@@ -125,15 +125,15 @@
 
     <div v-else class="space-y-6 admin-fade-in">
 
-    <!-- Top KPI Grid -->
+    <!-- Top KPI Grid (Clickable Deep Links + Count-Up) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="shadcn-card p-5">
+      <router-link to="/users" class="shadcn-card shadcn-card-interactive p-5 block group">
         <div class="flex items-center justify-between text-xs font-medium text-zinc-500">
           <span>注册账号 / 在线设备</span>
-          <Users class="w-4 h-4 text-zinc-400" />
+          <Users class="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 transition-colors" />
         </div>
         <div class="mt-2.5 flex items-baseline gap-2 tabular-nums">
-          <span class="text-2xl font-bold text-zinc-950">{{ data?.kpis.totalUsers ?? '-' }}</span>
+          <span class="text-2xl font-bold text-zinc-950">{{ data ? animatedUsers : '-' }}</span>
           <span class="text-xs text-zinc-500">个账号</span>
           <span class="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
             {{ data?.kpis.activeSessions ?? 0 }} 在线
@@ -142,39 +142,39 @@
         <p class="text-xs text-zinc-500 mt-2">
           正常 {{ data?.kpis.activeUsers ?? 0 }} · 已禁用 {{ data?.kpis.disabledUsers ?? 0 }}
         </p>
-      </div>
+      </router-link>
 
-      <div class="shadcn-card p-5">
+      <router-link to="/ledger" class="shadcn-card shadcn-card-interactive p-5 block group">
         <div class="flex items-center justify-between text-xs font-medium text-zinc-500">
           <span>全平台总营收 / 实收</span>
-          <Wallet class="w-4 h-4 text-zinc-400" />
+          <Wallet class="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 transition-colors" />
         </div>
         <div class="mt-2.5 text-2xl font-bold text-zinc-950 tabular-nums">
-          ¥{{ fmtMoney(data?.kpis.totalRevenue) }}
+          ¥{{ fmtMoney(animatedRevenue) }}
         </div>
         <p class="text-xs text-zinc-500 mt-2 tabular-nums">
           已实收 <span class="font-medium text-emerald-700">¥{{ fmtMoney(data?.kpis.totalReceived) }}</span> · 待收
           <span class="font-medium text-amber-700">¥{{ fmtMoney(data?.kpis.totalBalanceDue) }}</span>
         </p>
-      </div>
+      </router-link>
 
-      <div class="shadcn-card p-5">
+      <router-link to="/ledger" class="shadcn-card shadcn-card-interactive p-5 block group">
         <div class="flex items-center justify-between text-xs font-medium text-zinc-500">
           <span>全平台开支 / 净收益</span>
-          <TrendingUp class="w-4 h-4 text-zinc-400" />
+          <TrendingUp class="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 transition-colors" />
         </div>
         <div class="mt-2.5 text-2xl font-bold text-zinc-950 tabular-nums">
-          ¥{{ fmtMoney(data?.kpis.netProfit) }}
+          ¥{{ fmtMoney(animatedNetProfit) }}
         </div>
         <p class="text-xs text-zinc-500 mt-2 tabular-nums">
           累计开支 ¥{{ fmtMoney(data?.kpis.totalExpenses) }} · 共 {{ data?.kpis.totalOrders ?? 0 }} 笔有效订单
         </p>
-      </div>
+      </router-link>
 
-      <div class="shadcn-card p-5">
+      <router-link to="/storage" class="shadcn-card shadcn-card-interactive p-5 block group">
         <div class="flex items-center justify-between text-xs font-medium text-zinc-500">
           <span>数据资产与系统健康</span>
-          <Activity class="w-4 h-4 text-zinc-400" />
+          <Activity class="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 transition-colors" />
         </div>
         <div class="mt-2.5 flex items-baseline gap-2 tabular-nums">
           <span class="text-2xl font-bold text-zinc-950">{{ fmtBytes(data?.kpis.uploadsBytes) }}</span>
@@ -183,7 +183,7 @@
         <p class="text-xs text-zinc-500 mt-2 tabular-nums">
           DB 延迟 {{ data?.system.dbLatencyMs ?? '-' }}ms · 内存 {{ data?.system.memoryRssMb ?? '-' }}MB · 运行 {{ fmtUptime(data?.system.uptimeSeconds) }}
         </p>
-      </div>
+      </router-link>
     </div>
 
     <!-- Chart + System Overview -->
@@ -281,8 +281,10 @@
               class="hover:bg-zinc-50/70 transition-colors"
             >
               <td class="py-3 px-4">
-                <div class="font-medium text-zinc-950">{{ u.studioName }}</div>
-                <div class="text-xs text-zinc-500 font-mono">@{{ u.username }}</div>
+                <router-link :to="`/users/${u.id}`" class="group block">
+                  <div class="font-medium text-zinc-950 group-hover:underline">{{ u.studioName }}</div>
+                  <div class="text-xs text-zinc-500 font-mono">@{{ u.username }}</div>
+                </router-link>
               </td>
               <td class="py-3 px-4">
                 <span
@@ -304,11 +306,16 @@
               <td class="py-3 px-4 text-right tabular-nums text-amber-700">¥{{ fmtMoney(u.balanceDue) }}</td>
               <td class="py-3 px-4 text-right tabular-nums text-zinc-600">¥{{ fmtMoney(u.expenses) }}</td>
               <td class="py-3 px-4 text-right tabular-nums">
-                <span
-                  class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium"
-                  :class="u.activeSessions > 0 ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-500'"
+                <router-link
+                  v-if="u.activeSessions > 0"
+                  :to="{ path: `/users/${u.id}`, query: { tab: 'sessions' } }"
+                  class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:opacity-85 transition-opacity"
+                  title="查看该账号在线设备"
                 >
                   {{ u.activeSessions }}
+                </router-link>
+                <span v-else class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-500">
+                  0
                 </span>
               </td>
               <td class="py-3 px-4 text-right tabular-nums text-xs text-zinc-500">
@@ -368,14 +375,22 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import * as echarts from 'echarts';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import * as echarts from 'echarts/core';
+import { BarChart } from 'echarts/charts';
+import { GridComponent, TooltipComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
 import dayjs from 'dayjs';
 import { Activity, Database, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
 import { useAdminThemeStore } from '@/stores/adminTheme';
 import { adminToast } from '@/composables/useAdminDialog';
+import { useCountUp } from '@/composables/useCountUp';
+import { useAdminShortcuts } from '@/composables/useAdminShortcuts';
 import { extractAdminApiError } from '@/utils/apiError';
+import { adminAsset, escapeHtml } from '@/utils/safeUrl';
+
+echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 const adminTheme = useAdminThemeStore();
 const loading = ref(true);
@@ -384,6 +399,12 @@ const data = ref<any>(null);
 const chartEl = ref<HTMLElement | null>(null);
 let chartInstance: echarts.ECharts | null = null;
 let chartResizeObserver: ResizeObserver | null = null;
+
+const animatedUsers = useCountUp(computed(() => Number(data.value?.kpis?.totalUsers || 0)));
+const animatedRevenue = useCountUp(computed(() => Number(data.value?.kpis?.totalRevenue || 0)));
+const animatedNetProfit = useCountUp(computed(() => Number(data.value?.kpis?.netProfit || 0)));
+
+useAdminShortcuts({ onRefresh: () => void loadData() });
 
 function fmtMoney(v?: number) {
   return Number(v || 0).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -444,11 +465,11 @@ function renderChart() {
         const netSign = net >= 0 ? '+' : '-';
         const netColor = net >= 0 ? '#34D399' : '#F87171';
         return [
-          `<div style="font-weight:600;margin-bottom:4px;">${row.date}</div>`,
+          `<div style="font-weight:600;margin-bottom:4px;">${escapeHtml(row.date)}</div>`,
           `<div>实收：<span style="font-weight:600;">¥${fmtMoney(row.income)}</span></div>`,
           `<div>开支：<span style="font-weight:600;">¥${fmtMoney(row.expense)}</span></div>`,
           `<div>净流：<span style="font-weight:600;color:${netColor};">${netSign}¥${fmtMoney(Math.abs(net))}</span></div>`,
-          `<div style="margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,0.12);color:#A1A1AA;">当日档期：${row.orders} 单</div>`,
+          `<div style="margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,0.12);color:#A1A1AA;">当日档期：${Number(row.orders) || 0} 单</div>`,
         ].join('');
       },
     },
@@ -500,10 +521,6 @@ watch(() => adminTheme.theme, () => {
   renderChart();
 });
 
-function handleResize() {
-  chartInstance?.resize();
-}
-
 async function loadData() {
   loading.value = true;
   loadError.value = '';
@@ -522,11 +539,9 @@ async function loadData() {
 
 onMounted(() => {
   loadData();
-  window.addEventListener('resize', handleResize);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', handleResize);
   chartResizeObserver?.disconnect();
   chartResizeObserver = null;
   chartInstance?.dispose();

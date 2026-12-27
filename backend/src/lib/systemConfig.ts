@@ -156,12 +156,16 @@ export async function updateSystemConfig(patch: Partial<AppSystemConfig>): Promi
     entries.push(['adminSnowEnabled', String(patch.adminSnowEnabled)]);
   }
 
-  for (const [key, value] of entries) {
-    await prisma.systemConfig.upsert({
-      where: { key },
-      update: { value },
-      create: { key, value },
-    });
+  if (entries.length > 0) {
+    await prisma.$transaction(
+      entries.map(([key, value]) =>
+        prisma.systemConfig.upsert({
+          where: { key },
+          update: { value },
+          create: { key, value },
+        })
+      )
+    );
   }
 
   invalidateSystemConfigCache();

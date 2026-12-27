@@ -16,8 +16,18 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <!-- Dynamic System Config -->
       <div class="shadcn-card p-6">
-        <h2 class="text-sm font-semibold text-zinc-950">平台动态配置 & 全站公告</h2>
-        <p class="text-xs text-zinc-500 mt-0.5">保存后 5 秒内在全站生效，无需重启服务</p>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-950">平台动态配置 & 全站公告</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">保存后 5 秒内在全站生效，无需重启服务</p>
+          </div>
+          <span
+            v-if="hasUnsavedConfig"
+            class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 shrink-0"
+          >
+            有未保存修改
+          </span>
+        </div>
 
         <div v-if="loadingConfig" class="space-y-4 mt-5">
           <div class="flex items-center justify-between py-2 border-b border-zinc-100">
@@ -137,84 +147,6 @@
             </div>
           </div>
 
-          <!-- Admin Console 3-Theme Visual Studio (Light / Dark / Midnight Christmas — Persisted to DB) -->
-          <div class="rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-semibold text-zinc-900">超管控制台外观主题（黑白 / 圣诞星夜）</div>
-                <div class="text-[11px] text-zinc-500 mt-0.5">云端持久化保存，下次登录或切换电脑自动生效</div>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2.5">
-              <button
-                type="button"
-                class="rounded-xl p-2.5 text-left border-2 transition-all"
-                :class="adminTheme.theme === 'light' ? 'border-zinc-900 shadow-sm' : 'border-zinc-200 opacity-85 hover:opacity-100'"
-                style="background: #FFFFFF; color: #09090B;"
-                @click="pickAdminTheme('light')"
-              >
-                <div
-                  class="h-10 rounded-lg p-1.5 flex flex-col justify-between mb-2"
-                  style="background: #F4F4F6; border: 1px solid #E4E4E7;"
-                >
-                  <div class="flex gap-1">
-                    <span class="w-4 h-1.5 rounded" style="background: #18181B;" />
-                    <span class="w-6 h-1.5 rounded" style="background: #D4D4D8;" />
-                  </div>
-                  <div class="flex gap-1">
-                    <span class="w-8 h-2 rounded" style="background: #E4E4E7;" />
-                    <span class="w-5 h-2 rounded" style="background: #E4E4E7;" />
-                  </div>
-                </div>
-                <div class="text-xs font-semibold" style="color: #09090B;">☀️ 极简白</div>
-                <div class="text-[10px] mt-0.5" style="color: #71717A;">shadcn 亮色主题</div>
-              </button>
-
-              <button
-                type="button"
-                class="rounded-xl p-2.5 text-left border-2 transition-all"
-                :class="adminTheme.theme === 'dark' ? 'opacity-100' : 'opacity-85 hover:opacity-100'"
-                :style="{
-                  background: '#111114',
-                  color: '#FAFAFA',
-                  borderColor: adminTheme.theme === 'dark' ? '#FFFFFF' : '#2E2E33',
-                  boxShadow: adminTheme.theme === 'dark' ? '0 0 0 2px rgba(255, 255, 255, 0.22)' : 'none',
-                }"
-                @click="pickAdminTheme('dark')"
-              >
-                <div
-                  class="h-10 rounded-lg p-1.5 flex flex-col justify-between mb-2"
-                  style="background: #09090B; border: 1px solid #27272A;"
-                >
-                  <div class="flex gap-1">
-                    <span class="w-4 h-1.5 rounded" style="background: #FAFAFA;" />
-                    <span class="w-6 h-1.5 rounded" style="background: #3F3F46;" />
-                  </div>
-                  <div class="flex gap-1">
-                    <span class="w-8 h-2 rounded" style="background: #27272A;" />
-                    <span class="w-5 h-2 rounded" style="background: #27272A;" />
-                  </div>
-                </div>
-                <div class="text-xs font-semibold" style="color: #FAFAFA;">🌙 曜石黑</div>
-                <div class="text-[10px] mt-0.5" style="color: #A1A1AA;">护眼暗夜极简</div>
-              </button>
-
-              <button
-                type="button"
-                class="relative overflow-hidden rounded-xl p-2.5 text-left border-2 transition-all"
-                :class="adminTheme.theme === 'christmas' ? 'border-[#EBBF7C] shadow-md' : 'border-zinc-200 opacity-85 hover:opacity-100'"
-                style="background: #171C28; color: #F5EFE8;"
-                @click="pickAdminTheme('christmas')"
-              >
-                <div class="relative h-10 rounded-lg overflow-hidden border border-[#EBBF7C]/35 mb-2">
-                  <img src="/themes/christmas/theme-banner.jpg" alt="" class="w-full h-full object-cover object-right" />
-                </div>
-                <div class="text-xs font-semibold text-[#F6EFE6]">🎄 圣诞星夜</div>
-                <div class="text-[10px] text-[#EBBF7C] mt-0.5">圣诞限定 + 飘雪</div>
-              </button>
-            </div>
-          </div>
-
           <div class="space-y-1.5">
             <label class="block text-xs font-medium text-zinc-700">注册邀请码（留空表示不限制）</label>
             <input
@@ -244,6 +176,93 @@
             </button>
           </div>
         </form>
+
+        <!-- Admin Console 3-Theme Visual Studio (Instant Cloud Persistence — Independent of System Config Form) -->
+        <div class="mt-5 pt-5 border-t border-zinc-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-zinc-900">超管控制台外观主题（黑白 / 圣诞星夜）</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">点选即刻生效并云端同步，无需点击上方保存按钮</div>
+            </div>
+            <button
+              v-if="adminTheme.isChristmas"
+              type="button"
+              class="shadcn-btn-outline h-7 px-2.5 text-[11px] shrink-0"
+              @click="adminTheme.setSnowEnabled(!adminTheme.snowEnabled)"
+            >
+              <Snowflake class="w-3.5 h-3.5" />
+              <span>{{ adminTheme.snowEnabled ? '关闭飘雪' : '开启飘雪' }}</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              class="rounded-xl p-2.5 text-left border-2 transition-all"
+              :class="adminTheme.theme === 'light' ? 'border-zinc-900 shadow-sm' : 'border-zinc-200 opacity-85 hover:opacity-100'"
+              style="background: #FFFFFF; color: #09090B;"
+              @click="pickAdminTheme('light')"
+            >
+              <div
+                class="h-10 rounded-lg p-1.5 flex flex-col justify-between mb-2"
+                style="background: #F4F4F6; border: 1px solid #E4E4E7;"
+              >
+                <div class="flex gap-1">
+                  <span class="w-4 h-1.5 rounded" style="background: #18181B;" />
+                  <span class="w-6 h-1.5 rounded" style="background: #D4D4D8;" />
+                </div>
+                <div class="flex gap-1">
+                  <span class="w-8 h-2 rounded" style="background: #E4E4E7;" />
+                  <span class="w-5 h-2 rounded" style="background: #E4E4E7;" />
+                </div>
+              </div>
+              <div class="text-xs font-semibold" style="color: #09090B;">☀️ 极简白</div>
+              <div class="text-[10px] mt-0.5" style="color: #71717A;">shadcn 亮色主题</div>
+            </button>
+
+            <button
+              type="button"
+              class="rounded-xl p-2.5 text-left border-2 transition-all"
+              :class="adminTheme.theme === 'dark' ? 'opacity-100' : 'opacity-85 hover:opacity-100'"
+              :style="{
+                background: '#111114',
+                color: '#FAFAFA',
+                borderColor: adminTheme.theme === 'dark' ? '#FFFFFF' : '#2E2E33',
+                boxShadow: adminTheme.theme === 'dark' ? '0 0 0 2px rgba(255, 255, 255, 0.22)' : 'none',
+              }"
+              @click="pickAdminTheme('dark')"
+            >
+              <div
+                class="h-10 rounded-lg p-1.5 flex flex-col justify-between mb-2"
+                style="background: #09090B; border: 1px solid #27272A;"
+              >
+                <div class="flex gap-1">
+                  <span class="w-4 h-1.5 rounded" style="background: #FAFAFA;" />
+                  <span class="w-6 h-1.5 rounded" style="background: #3F3F46;" />
+                </div>
+                <div class="flex gap-1">
+                  <span class="w-8 h-2 rounded" style="background: #27272A;" />
+                  <span class="w-5 h-2 rounded" style="background: #27272A;" />
+                </div>
+              </div>
+              <div class="text-xs font-semibold" style="color: #FAFAFA;">🌙 曜石黑</div>
+              <div class="text-[10px] mt-0.5" style="color: #A1A1AA;">护眼暗夜极简</div>
+            </button>
+
+            <button
+              type="button"
+              class="relative overflow-hidden rounded-xl p-2.5 text-left border-2 transition-all"
+              :class="adminTheme.theme === 'christmas' ? 'border-[#EBBF7C] shadow-md' : 'border-zinc-200 opacity-85 hover:opacity-100'"
+              style="background: #171C28; color: #F5EFE8;"
+              @click="pickAdminTheme('christmas')"
+            >
+              <div class="relative h-10 rounded-lg overflow-hidden border border-[#EBBF7C]/35 mb-2">
+                <img :src="adminAsset('themes/christmas/theme-banner.jpg')" alt="" class="w-full h-full object-cover object-right" />
+              </div>
+              <div class="text-xs font-semibold text-[#F6EFE6]">🎄 圣诞星夜</div>
+              <div class="text-[10px] text-[#EBBF7C] mt-0.5">圣诞限定 + 飘雪</div>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Right Column: Admin Password + Diagnostics -->
@@ -274,6 +293,20 @@
               <div>
                 <label class="block text-xs font-medium text-zinc-700 mb-1">确认新密码</label>
                 <input v-model="pwdForm.confirmPassword" type="password" required minlength="8" class="shadcn-input w-full" />
+              </div>
+            </div>
+            <div v-if="pwdForm.newPassword || pwdForm.confirmPassword" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] pt-0.5">
+              <div :class="pwdForm.newPassword.length >= 8 ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+                <CheckCircle2 class="w-3.5 h-3.5 shrink-0" /> ≥ 8 位
+              </div>
+              <div :class="/[a-zA-Z]/.test(pwdForm.newPassword) && /[0-9]/.test(pwdForm.newPassword) ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+                <CheckCircle2 class="w-3.5 h-3.5 shrink-0" /> 字母+数字
+              </div>
+              <div :class="pwdForm.newPassword && pwdForm.newPassword.toLowerCase() !== 'admin' ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+                <CheckCircle2 class="w-3.5 h-3.5 shrink-0" /> 非弱口令
+              </div>
+              <div :class="pwdForm.newPassword && pwdForm.newPassword === pwdForm.confirmPassword ? 'text-emerald-600' : 'text-zinc-400'" class="flex items-center gap-1">
+                <CheckCircle2 class="w-3.5 h-3.5 shrink-0" /> 两次一致
               </div>
             </div>
             <div class="flex items-center justify-between">
@@ -350,22 +383,33 @@
           <button
             class="px-3 py-1 rounded-md text-xs font-medium transition-colors"
             :class="logTab === 'audit' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-600'"
-            @click="logTab = 'audit'"
+            @click="switchLogTab('audit')"
           >
             超管操作审计 ({{ logs.length }})
           </button>
           <button
             class="px-3 py-1 rounded-md text-xs font-medium transition-colors"
             :class="logTab === 'security' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-600'"
-            @click="logTab = 'security'"
+            @click="switchLogTab('security')"
           >
-            安全风控事件 ({{ securityEvents.length }})
+            安全风控事件<template v-if="securityLoaded"> ({{ securityEvents.length }})</template>
           </button>
         </div>
-        <button class="shadcn-btn-outline h-8 px-2.5 text-xs" :disabled="loadingLogs" @click="loadAllLogs">
-          <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loadingLogs }" />
-          <span>刷新日志</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <div class="relative w-48 sm:w-56">
+            <Search class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              v-model.trim="logQuery"
+              type="text"
+              placeholder="筛选动作、账号或 IP..."
+              class="shadcn-input h-8 pl-8 text-xs w-full"
+            />
+          </div>
+          <button class="shadcn-btn-outline h-8 px-2.5 text-xs" :disabled="loadingLogs" @click="loadActiveLogs">
+            <RefreshCw class="w-4 h-4 shrink-0" :class="{ 'animate-spin': loadingLogs }" />
+            <span>刷新</span>
+          </button>
+        </div>
       </div>
 
       <div v-if="logTab === 'audit'" class="overflow-x-auto">
@@ -387,7 +431,7 @@
                 <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-24" /></td>
               </tr>
             </template>
-            <tr v-for="log in logs" v-else :key="log.id" class="hover:bg-zinc-50/70 admin-fade-in">
+            <tr v-for="log in filteredAuditLogs" v-else :key="log.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-2.5 px-4 text-xs text-zinc-500 tabular-nums whitespace-nowrap">{{ fmtTime(log.createdAt) }}</td>
               <td class="py-2.5 px-4">
                 <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono text-[11px]">{{ log.action }}</span>
@@ -395,8 +439,8 @@
               <td class="py-2.5 px-4 text-zinc-800">{{ log.summary }}</td>
               <td class="py-2.5 px-4 font-mono text-xs text-zinc-500">{{ log.ip }}</td>
             </tr>
-            <tr v-if="!loadingLogs && logs.length === 0">
-              <td colspan="4" class="py-10 text-center text-zinc-400">暂无审计日志</td>
+            <tr v-if="!loadingLogs && filteredAuditLogs.length === 0">
+              <td colspan="4" class="py-10 text-center text-zinc-400">暂无匹配的审计日志</td>
             </tr>
           </tbody>
         </table>
@@ -423,7 +467,7 @@
                 <td class="py-3 px-4"><div class="shadcn-skeleton h-3.5 w-28" /></td>
               </tr>
             </template>
-            <tr v-for="ev in securityEvents" v-else :key="ev.id" class="hover:bg-zinc-50/70 admin-fade-in">
+            <tr v-for="ev in filteredSecurityEvents" v-else :key="ev.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-2.5 px-4 text-xs text-zinc-500 tabular-nums whitespace-nowrap">{{ fmtTime(ev.createdAt) }}</td>
               <td class="py-2.5 px-4">
                 <span
@@ -446,8 +490,8 @@
                 <span v-if="ev.location" class="ml-1.5">{{ ev.location }}</span>
               </td>
             </tr>
-            <tr v-if="!loadingLogs && securityEvents.length === 0">
-              <td colspan="5" class="py-10 text-center text-zinc-400">暂无安全风控事件</td>
+            <tr v-if="!loadingLogs && filteredSecurityEvents.length === 0">
+              <td colspan="5" class="py-10 text-center text-zinc-400">暂无匹配的安全风控事件</td>
             </tr>
           </tbody>
         </table>
@@ -459,12 +503,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
-import { Download, RefreshCw, ShieldAlert, Wrench } from 'lucide-vue-next';
+import { CheckCircle2, Download, RefreshCw, Search, ShieldAlert, Snowflake, Wrench } from 'lucide-vue-next';
 import adminHttp, { ADMIN_TOKEN_KEY } from '@/api/adminHttp';
 import { useAdminAuthStore } from '@/stores/adminAuth';
 import { useAdminThemeStore, type AdminThemeId } from '@/stores/adminTheme';
 import { adminConfirm, adminToast } from '@/composables/useAdminDialog';
 import { extractAdminApiError } from '@/utils/apiError';
+import { adminAsset } from '@/utils/safeUrl';
 
 const adminAuth = useAdminAuthStore();
 const adminTheme = useAdminThemeStore();
@@ -518,6 +563,10 @@ const themeDistributionSummary = computed(() => {
 const loadingConfig = ref(true);
 const savingConfig = ref(false);
 const configSavedMsg = ref('');
+const savedConfigSnapshot = ref('');
+const hasUnsavedConfig = computed(
+  () => Boolean(savedConfigSnapshot.value) && JSON.stringify(config) !== savedConfigSnapshot.value
+);
 
 const pwdForm = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' });
 const savingPwd = ref(false);
@@ -530,9 +579,24 @@ const fixingDiag = ref(false);
 const diag = ref<any>(null);
 
 const logTab = ref<'audit' | 'security'>('audit');
+const logQuery = ref('');
 const logs = ref<any[]>([]);
 const securityEvents = ref<any[]>([]);
+const securityLoaded = ref(false);
 const loadingLogs = ref(true);
+
+const filteredAuditLogs = computed(() => {
+  const kw = logQuery.value.toLowerCase();
+  if (!kw) return logs.value;
+  return logs.value.filter((l) => `${l.action} ${l.summary} ${l.ip}`.toLowerCase().includes(kw));
+});
+const filteredSecurityEvents = computed(() => {
+  const kw = logQuery.value.toLowerCase();
+  if (!kw) return securityEvents.value;
+  return securityEvents.value.filter((e) =>
+    `${e.eventType} ${e.account} ${e.detail} ${e.ip} ${e.location || ''}`.toLowerCase().includes(kw)
+  );
+});
 
 const hasDiagIssues = computed(() => {
   if (!diag.value) return false;
@@ -554,6 +618,7 @@ async function loadConfig() {
     const { data } = await adminHttp.get('/config');
     if (data.config) Object.assign(config, data.config);
     if (data.themeStats) Object.assign(themeStats, data.themeStats);
+    savedConfigSnapshot.value = JSON.stringify(config);
   } catch (err) {
     adminToast(extractAdminApiError(err, '加载系统配置失败'), 'error');
   } finally {
@@ -567,9 +632,10 @@ async function saveConfig() {
   try {
     const { data } = await adminHttp.put('/config', config);
     if (data.config) Object.assign(config, data.config);
+    savedConfigSnapshot.value = JSON.stringify(config);
     configSavedMsg.value = '已保存并生效';
     adminToast('系统配置已保存');
-    loadAllLogs();
+    void loadAuditLogs();
   } catch (err) {
     adminToast(extractAdminApiError(err, '保存系统配置失败'), 'error');
   } finally {
@@ -676,15 +742,11 @@ async function fixAllDiagnostics() {
   }
 }
 
-async function loadAllLogs() {
+async function loadAuditLogs() {
   loadingLogs.value = true;
   try {
-    const [auditRes, secRes] = await Promise.all([
-      adminHttp.get('/audit-logs', { params: { limit: 100 } }),
-      adminHttp.get('/security-events', { params: { limit: 100 } }),
-    ]);
-    logs.value = auditRes.data.logs || [];
-    securityEvents.value = secRes.data.events || [];
+    const { data } = await adminHttp.get('/audit-logs', { params: { limit: 100 } });
+    logs.value = data.logs || [];
   } catch (err) {
     adminToast(extractAdminApiError(err, '加载审计日志失败'), 'error');
   } finally {
@@ -692,9 +754,39 @@ async function loadAllLogs() {
   }
 }
 
+async function loadSecurityEvents() {
+  loadingLogs.value = true;
+  try {
+    const { data } = await adminHttp.get('/security-events', { params: { limit: 100 } });
+    securityEvents.value = data.events || [];
+    securityLoaded.value = true;
+  } catch (err) {
+    adminToast(extractAdminApiError(err, '加载安全风控事件失败'), 'error');
+  } finally {
+    loadingLogs.value = false;
+  }
+}
+
+function switchLogTab(tab: 'audit' | 'security') {
+  logTab.value = tab;
+  if (tab === 'security' && !securityLoaded.value) {
+    void loadSecurityEvents();
+  }
+}
+
+async function loadActiveLogs() {
+  if (logTab.value === 'security') await loadSecurityEvents();
+  else await loadAuditLogs();
+}
+
+async function loadAllLogs() {
+  await loadAuditLogs();
+  if (securityLoaded.value) await loadSecurityEvents();
+}
+
 onMounted(() => {
   loadConfig();
   runDiagnostics();
-  loadAllLogs();
+  loadAuditLogs();
 });
 </script>

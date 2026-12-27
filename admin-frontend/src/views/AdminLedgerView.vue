@@ -40,9 +40,10 @@
       <div class="relative flex-1">
         <Search class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
+          ref="searchInputRef"
           v-model="q"
           type="text"
-          :placeholder="activeTab === 'orders' ? '搜索客户、标题、地点、账号...' : '搜索分类、备注、账号...'"
+          :placeholder="activeTab === 'orders' ? '按 / 搜索客户、标题、地点、账号...' : '按 / 搜索分类、备注、账号...'"
           class="shadcn-input shadcn-input-search w-full"
           @input="debouncedLoad"
         />
@@ -50,7 +51,7 @@
 
       <select v-model="selectedUserId" class="shadcn-input lg:w-52" @change="loadActive">
         <option value="">全部账号</option>
-        <option v-for="u in users" :key="u.id" :value="u.id">
+        <option v-for="u in usersCache.users" :key="u.id" :value="u.id">
           {{ u.studioName }} (@{{ u.username }})
         </option>
       </select>
@@ -152,7 +153,7 @@
             </template>
             <tr v-for="o in orders" v-else :key="o.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3 px-4">
-                <router-link :to="`/users/${o.user.id}`" class="group block">
+                <router-link :to="{ path: `/users/${o.user.id}`, query: { tab: 'orders' } }" class="group block">
                   <div class="font-medium text-zinc-900 group-hover:underline">{{ o.user.studioName }}</div>
                   <div class="text-xs font-mono text-zinc-500">@{{ o.user.username }}</div>
                 </router-link>
@@ -175,7 +176,17 @@
               <td class="py-3 px-4 text-right tabular-nums text-amber-700">¥{{ fmtMoney(o.balanceDue) }}</td>
             </tr>
             <tr v-if="!loading && orders.length === 0">
-              <td colspan="7" class="py-12 text-center text-zinc-400">暂无符合条件的订单</td>
+              <td colspan="7" class="py-12 text-center text-zinc-400">
+                <div>暂无符合条件的订单</div>
+                <button
+                  v-if="q || selectedUserId || orderStatus !== 'ALL'"
+                  type="button"
+                  class="shadcn-btn-outline h-8 px-3 text-xs mt-3"
+                  @click="clearFilters"
+                >
+                  清空筛选条件
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -207,7 +218,7 @@
             </template>
             <tr v-for="e in expenses" v-else :key="e.id" class="hover:bg-zinc-50/70 admin-fade-in">
               <td class="py-3 px-4">
-                <router-link :to="`/users/${e.user.id}`" class="group block">
+                <router-link :to="{ path: `/users/${e.user.id}`, query: { tab: 'expenses' } }" class="group block">
                   <div class="font-medium text-zinc-900 group-hover:underline">{{ e.user.studioName }}</div>
                   <div class="text-xs font-mono text-zinc-500">@{{ e.user.username }}</div>
                 </router-link>
@@ -220,7 +231,17 @@
               <td class="py-3 px-4 text-xs text-zinc-600">{{ e.note || '-' }}</td>
             </tr>
             <tr v-if="!loading && expenses.length === 0">
-              <td colspan="5" class="py-12 text-center text-zinc-400">暂无符合条件的开支记录</td>
+              <td colspan="5" class="py-12 text-center text-zinc-400">
+                <div>暂无符合条件的开支记录</div>
+                <button
+                  v-if="q || selectedUserId"
+                  type="button"
+                  class="shadcn-btn-outline h-8 px-3 text-xs mt-3"
+                  @click="clearFilters"
+                >
+                  清空筛选条件
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -234,17 +255,24 @@ import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import dayjs from 'dayjs';
 import { Download, RefreshCw, Search } from 'lucide-vue-next';
 import adminHttp from '@/api/adminHttp';
+import { useAdminUsersCacheStore } from '@/stores/adminUsersCache';
 import { adminToast } from '@/composables/useAdminDialog';
+import { useAdminShortcuts } from '@/composables/useAdminShortcuts';
 import { extractAdminApiError } from '@/utils/apiError';
 
+const usersCache = useAdminUsersCacheStore();
+const searchInputRef = ref<HTMLInputElement | null>(null);
 const loading = ref(true);
 const initialized = ref(false);
 const exporting = ref(false);
 const activeTab = ref<'orders' | 'expenses'>('orders');
-const users = ref<any[]>([]);
 const selectedUserId = ref('');
 const orderStatus = ref('ALL');
 const q = ref('');
+let reqSeq = 0;
+let abortCtrl: AbortController | null = null;
+
+useAdminShortcuts({ searchRef: searchInputRef, onRefresh: () => void loadActive() });
 
 const orders = ref<any[]>([]);
 const orderSummary = reactive({ count: 0, totalMatched: 0, truncated: false, totalAmount: 0, depositPaid: 0, balanceDue: 0 });
@@ -255,6 +283,13 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 function debouncedLoad() {
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => loadActive(), 250);
+}
+
+function clearFilters() {
+  q.value = '';
+  selectedUserId.value = '';
+  orderStatus.value = 'ALL';
+  void loadActive();
 }
 
 function fmtMoney(v?: number) {
@@ -274,18 +309,14 @@ function statusLabel(s: string) {
   return map[s] || s;
 }
 
-async function loadUsers() {
-  const { data } = await adminHttp.get('/users');
-  users.value = data.users || [];
-}
-
-async function loadOrders() {
+async function loadOrders(signal?: AbortSignal) {
   const { data } = await adminHttp.get('/orders', {
     params: {
       userId: selectedUserId.value || undefined,
       status: orderStatus.value,
       q: q.value.trim() || undefined,
     },
+    signal,
   });
   orders.value = data.orders || [];
   Object.assign(orderSummary, {
@@ -299,12 +330,13 @@ async function loadOrders() {
   });
 }
 
-async function loadExpenses() {
+async function loadExpenses(signal?: AbortSignal) {
   const { data } = await adminHttp.get('/expenses', {
     params: {
       userId: selectedUserId.value || undefined,
       q: q.value.trim() || undefined,
     },
+    signal,
   });
   expenses.value = data.expenses || [];
   Object.assign(expenseSummary, {
@@ -317,14 +349,21 @@ async function loadExpenses() {
 }
 
 async function loadActive() {
+  const seq = ++reqSeq;
+  abortCtrl?.abort();
+  abortCtrl = new AbortController();
   loading.value = true;
   try {
-    if (activeTab.value === 'orders') await loadOrders();
-    else await loadExpenses();
-  } catch (err) {
-    adminToast(extractAdminApiError(err, '加载账务数据失败'), 'error');
+    if (activeTab.value === 'orders') await loadOrders(abortCtrl.signal);
+    else await loadExpenses(abortCtrl.signal);
+  } catch (err: any) {
+    if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
+    if (seq === reqSeq) adminToast(extractAdminApiError(err, '加载账务数据失败'), 'error');
   } finally {
-    loading.value = false;
+    if (seq === reqSeq) {
+      initialized.value = true;
+      loading.value = false;
+    }
   }
 }
 
@@ -358,19 +397,13 @@ async function exportCsv() {
   }
 }
 
-onMounted(async () => {
-  loading.value = true;
-  try {
-    await Promise.all([loadUsers(), loadOrders(), loadExpenses()]);
-  } catch (err) {
-    adminToast(extractAdminApiError(err, '加载全局账务数据失败'), 'error');
-  } finally {
-    initialized.value = true;
-    loading.value = false;
-  }
+onMounted(() => {
+  void usersCache.ensureLoaded();
+  void loadActive();
 });
 
 onBeforeUnmount(() => {
   if (timer) clearTimeout(timer);
+  abortCtrl?.abort();
 });
 </script>

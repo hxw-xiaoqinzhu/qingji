@@ -57,11 +57,11 @@ router.get('/', async (req: AuthRequest, res: Response) => {
         const validOrders = c.orders.filter((o) => o.status !== 'CANCELLED');
         return {
           ...c,
-          orderCount: c.orders.length,
+          orderCount: validOrders.length,
           totalSpent: Number(validOrders.reduce((s, o) => s + o.totalAmount, 0).toFixed(2)),
           receivedAmount: Number(validOrders.reduce((s, o) => s + o.depositPaid, 0).toFixed(2)),
           pendingBalance: Number(validOrders.reduce((s, o) => s + o.balanceDue, 0).toFixed(2)),
-          lastServiceDate: c.orders[0]?.serviceDate || null,
+          lastServiceDate: validOrders[0]?.serviceDate || c.orders[0]?.serviceDate || null,
         };
       }),
     });
@@ -126,7 +126,7 @@ router.get('/:id/history', async (req: AuthRequest, res: Response) => {
     });
 
     const validOrders = parsedOrders.filter((o) => o.status !== 'CANCELLED');
-    const gallery = parsedOrders.flatMap((o) =>
+    const gallery = validOrders.flatMap((o) =>
       o.referenceImages.map((url) => ({
         url,
         orderId: o.id,
@@ -139,7 +139,7 @@ router.get('/:id/history', async (req: AuthRequest, res: Response) => {
       client: {
         ...client,
         orders: parsedOrders,
-        orderCount: parsedOrders.length,
+        orderCount: validOrders.length,
         totalSpent: Number(validOrders.reduce((s, o) => s + o.totalAmount, 0).toFixed(2)),
         receivedAmount: Number(validOrders.reduce((s, o) => s + o.depositPaid, 0).toFixed(2)),
         pendingBalance: Number(validOrders.reduce((s, o) => s + o.balanceDue, 0).toFixed(2)),

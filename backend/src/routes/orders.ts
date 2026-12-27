@@ -3,7 +3,19 @@ import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
 import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
-import { isValidTimeHm, safeMoney, sanitizeReferenceImages, validateOrderDates } from '../lib/securityUtils';
+import {
+  ALLOWED_ORDER_STATUSES,
+  ALLOWED_PAYMENT_CHANNELS,
+  ALLOWED_PAYMENT_TYPES,
+  isValidTimeHm,
+  nowChina,
+  safeMoney,
+  safeShortStr,
+  sanitizeChecklist,
+  sanitizeExtraItems,
+  sanitizeReferenceImages,
+  validateOrderDates,
+} from '../lib/securityUtils';
 
 const router = Router();
 router.use(requireAuth);
@@ -81,11 +93,13 @@ async function checkScheduleConflict(
     }
 
     const oStart = timeToMinutes(order.startTime);
-    const oEnd = timeToMinutes(order.endTime);
+    const oEndRaw = timeToMinutes(order.endTime);
+    const oEnd = oEndRaw > oStart ? oEndRaw : oStart + 60;
+    const effNewEnd = newEnd > newStart ? newEnd : newStart + 60;
 
-    const overlaps = newStart < oEnd && newEnd > oStart;
+    const overlaps = newStart < oEnd && effNewEnd > oStart;
     const gapBefore = newStart >= oEnd ? newStart - oEnd : Infinity;
-    const gapAfter = oStart >= newEnd ? oStart - newEnd : Infinity;
+    const gapAfter = oStart >= effNewEnd ? oStart - effNewEnd : Infinity;
     const minGap = Math.min(gapBefore, gapAfter);
 
     if (overlaps) {
@@ -157,24 +171,24 @@ router.get('/', async (req: AuthRequest, res: Response) => {
       ];
     }
 
-    const orders = await prisma.order.findMany({
-      where,
-      include: {
-        extraItems: true,
-        payments: { orderBy: { paidAt: 'desc' } },
-      },
-      orderBy: [{ serviceDate: 'asc' }, { startTime: 'asc' }],
-    });
-
-    // Also compute pending balance count for tab badge
-    const pendingBalanceCount = await prisma.order.count({
-      where: {
-        userId: req.user!.userId,
-        deletedAt: null,
-        status: { not: 'CANCELLED' },
-        balanceDue: { gt: 0 },
-      },
-    });
+    const [orders, pendingBalanceCount] = await Promise.all([
+      prisma.order.findMany({
+        where,
+        include: {
+          extraItems: true,
+          payments: { orderBy: { paidAt: 'desc' } },
+        },
+        orderBy: [{ serviceDate: 'asc' }, { startTime: 'asc' }],
+      }),
+      prisma.order.count({
+        where: {
+          userId: req.user!.userId,
+          deletedAt: null,
+          status: { not: 'CANCELLED' },
+          balanceDue: { gt: 0 },
+        },
+      }),
+    ]);
 
     res.json({
       orders: orders.map(formatOrder),
@@ -186,12 +200,45 @@ router.get('/', async (req: AuthRequest, res: Response) => {
   }
 });
 
-// Smart alerts: tomorrow's bookings + overdue unpaid balances
+// Pre-flight live schedule conflict & rest-day check for OrderFormView
+router.get('/conflicts', async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const dateCheck = validateOrderDates(req.query.serviceDate, req.query.endDate);
+    if (!dateCheck.ok) {
+      res.status(400).json({ error: dateCheck.error });
+      return;
+    }
+    const startTime = isValidTimeHm(req.query.startTime) ? String(req.query.startTime).trim() : '05:30';
+    const endTime = isValidTimeHm(req.query.endTime) ? String(req.query.endTime).trim() : '13:30';
+    const excludeOrderId = req.query.excludeOrderId ? String(req.query.excludeOrderId) : undefined;
+    const effectiveEnd = dateCheck.endDate || dateCheck.serviceDate;
+
+    const [conflicts, blockedDates] = await Promise.all([
+      checkScheduleConflict(userId, dateCheck.serviceDate, startTime, endTime, excludeOrderId, dateCheck.endDate),
+      prisma.blockedDate.findMany({
+        where: {
+          userId,
+          date: { gte: dateCheck.serviceDate, lte: effectiveEnd },
+        },
+        select: { date: true, reason: true },
+        orderBy: { date: 'asc' },
+      }),
+    ]);
+
+    res.json({ conflicts, blockedDates });
+  } catch (err) {
+    console.error('Check conflicts error:', err);
+    res.status(500).json({ error: '检测档期冲突失败' });
+  }
+});
+
+// Smart alerts: tomorrow's bookings (including multi-day spans) + overdue unpaid balances
 router.get('/smart-alerts', async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
-    const today = dayjs().format('YYYY-MM-DD');
-    const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD');
+    const today = nowChina().format('YYYY-MM-DD');
+    const tomorrow = nowChina().add(1, 'day').format('YYYY-MM-DD');
 
     const [tomorrowOrders, overdueBalanceOrders] = await Promise.all([
       prisma.order.findMany({
@@ -199,7 +246,10 @@ router.get('/smart-alerts', async (req: AuthRequest, res: Response) => {
           userId,
           deletedAt: null,
           status: { not: 'CANCELLED' },
-          serviceDate: tomorrow,
+          OR: [
+            { serviceDate: tomorrow },
+            { serviceDate: { lte: tomorrow }, endDate: { gte: tomorrow } },
+          ],
         },
         orderBy: { startTime: 'asc' },
         select: {
@@ -381,7 +431,20 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       force = false,
     } = body;
 
-    if (!clientName || !serviceDate) {
+    const cleanClientName = safeShortStr(clientName, 60);
+    const cleanClientPhone = safeShortStr(clientPhone, 30) || null;
+    const cleanClientWechat = safeShortStr(clientWechat, 60) || null;
+    const cleanClientSource = safeShortStr(clientSource, 60) || null;
+    const cleanTitle = safeShortStr(title, 120);
+    const cleanServiceType = safeShortStr(serviceType, 60) || '新娘全天跟妆';
+    const cleanLocation = safeShortStr(location, 200);
+    const cleanAssistantName = safeShortStr(assistantName, 60) || null;
+    const cleanNotes = safeShortStr(notes, 2000);
+    const cleanSkinType = safeShortStr(skinType, 120) || null;
+    const cleanAllergyNote = safeShortStr(allergyNote, 300) || null;
+    const safePayChannel = ALLOWED_PAYMENT_CHANNELS.has(String(paymentChannel)) ? String(paymentChannel) : 'WECHAT';
+
+    if (!cleanClientName || !serviceDate) {
       res.status(400).json({ error: '请填写客户姓名和服务日期' });
       return;
     }
@@ -415,53 +478,47 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       }
     }
 
-    // Auto-find or create client
-    let client = await prisma.client.findFirst({
-      where: {
-        userId: req.user!.userId,
-        ...(clientPhone ? { OR: [{ phone: clientPhone }, { name: clientName }] } : { name: clientName }),
-      },
-    });
+    // Safe client lookup: match exact phone first so two same-name customers never overwrite each other
+    let client = cleanClientPhone
+      ? await prisma.client.findFirst({ where: { userId: req.user!.userId, phone: cleanClientPhone } })
+      : null;
+    if (!client) {
+      client = await prisma.client.findFirst({
+        where: {
+          userId: req.user!.userId,
+          name: cleanClientName,
+          ...(cleanClientPhone ? { phone: null } : {}),
+        },
+      });
+    }
 
     if (!client) {
       client = await prisma.client.create({
         data: {
           userId: req.user!.userId,
-          name: clientName,
-          phone: clientPhone || null,
-          wechat: clientWechat || null,
-          source: clientSource || null,
-          skinType: skinType || null,
-          allergyNote: allergyNote || null,
+          name: cleanClientName,
+          phone: cleanClientPhone,
+          wechat: cleanClientWechat,
+          source: cleanClientSource,
+          skinType: cleanSkinType,
+          allergyNote: cleanAllergyNote,
         },
       });
-    } else if (skinType || allergyNote || clientPhone) {
+    } else if (cleanSkinType || cleanAllergyNote || (cleanClientPhone && !client.phone) || (cleanClientWechat && !client.wechat)) {
       client = await prisma.client.update({
         where: { id: client.id },
         data: {
-          phone: clientPhone || client.phone,
-          skinType: skinType || client.skinType,
-          allergyNote: allergyNote || client.allergyNote,
+          phone: client.phone || cleanClientPhone,
+          wechat: client.wechat || cleanClientWechat,
+          skinType: cleanSkinType || client.skinType,
+          allergyNote: cleanAllergyNote || client.allergyNote,
         },
       });
     }
 
-    const parsedExtras = Array.isArray(extraItems)
-      ? extraItems
-          .filter((item: any) => item.name)
-          .map((item: any) => {
-            const unitPrice = safeMoney(item.unitPrice, 0);
-            const quantity = Math.max(1, Math.min(999, Math.trunc(Number(item.quantity) || 1)));
-            return {
-              name: String(item.name).trim().slice(0, 80),
-              unitPrice,
-              quantity,
-              subtotal: safeMoney(unitPrice * quantity, 0),
-            };
-          })
-      : [];
+    const parsedExtras = sanitizeExtraItems(extraItems);
 
-    const extraTotal = safeMoney(parsedExtras.reduce((sum: number, i: any) => sum + i.subtotal, 0), 0);
+    const extraTotal = safeMoney(parsedExtras.reduce((sum, i) => sum + i.subtotal, 0), 0);
     const safeBasePrice = safeMoney(basePrice, 0);
     const safeDiscount = safeMoney(discount, 0);
     const totalAmount = safeMoney(Math.max(0, safeBasePrice + extraTotal - safeDiscount), 0);
@@ -470,44 +527,49 @@ router.post('/', async (req: AuthRequest, res: Response) => {
     const safeCommute = Number.isFinite(Number(commuteMinutes)) && Number(commuteMinutes) >= 0 ? Math.min(600, Math.trunc(Number(commuteMinutes))) : 45;
     const safeRefImages = sanitizeReferenceImages(referenceImages);
 
-    let status = body.status;
+    let status = typeof body.status === 'string' && ALLOWED_ORDER_STATUSES.has(body.status) ? body.status : '';
     if (!status) {
       if (totalAmount > 0 && balanceDue === 0) status = 'SETTLED';
       else if (depositNum > 0) status = 'LOCKED';
       else status = 'RESERVED';
     }
 
-    // Default checklist from user template
-    let finalChecklist = checklist;
-    if (!Array.isArray(finalChecklist)) {
-      const user = await prisma.user.findUnique({ where: { id: req.user!.userId } });
+    // Default checklist from user template (strictly bounded)
+    let finalChecklist = Array.isArray(checklist) ? sanitizeChecklist(checklist) : null;
+    if (!finalChecklist) {
+      const user = await prisma.user.findUnique({
+        where: { id: req.user!.userId },
+        select: { checklistTemplate: true },
+      });
       let labels: string[] = [];
       try {
         labels = JSON.parse(user?.checklistTemplate || '[]');
       } catch {
         labels = [];
       }
-      finalChecklist = labels.map((label, idx) => ({
-        id: `chk-${idx + 1}`,
-        label,
-        checked: false,
-      }));
+      finalChecklist = sanitizeChecklist(
+        labels.map((label, idx) => ({
+          id: `chk-${idx + 1}`,
+          label: String(label),
+          checked: false,
+        }))
+      );
     }
 
     const order = await prisma.order.create({
       data: {
         userId: req.user!.userId,
         clientId: client.id,
-        clientName,
-        clientPhone: clientPhone || null,
-        title: title || `${clientName} · ${serviceType}`,
-        serviceType,
+        clientName: cleanClientName,
+        clientPhone: cleanClientPhone,
+        title: cleanTitle || `${cleanClientName} · ${cleanServiceType}`,
+        serviceType: cleanServiceType,
         serviceDate: safeServiceDate,
         endDate: safeEndDate,
         startTime: safeStartTime,
         endTime: safeEndTime,
         commuteMinutes: safeCommute,
-        location,
+        location: cleanLocation,
         status,
         basePrice: safeBasePrice,
         extraTotal,
@@ -515,13 +577,13 @@ router.post('/', async (req: AuthRequest, res: Response) => {
         totalAmount,
         depositPaid: depositNum,
         balanceDue,
-        assistantName: assistantName || null,
+        assistantName: cleanAssistantName,
         assistantFee: safeMoney(assistantFee, 0),
         assistantPaid: Boolean(assistantPaid),
         channelCommission: safeMoney(channelCommission, 0),
-        notes,
-        skinType: skinType || null,
-        allergyNote: allergyNote || null,
+        notes: cleanNotes,
+        skinType: cleanSkinType,
+        allergyNote: cleanAllergyNote,
         referenceImages: JSON.stringify(safeRefImages),
         checklistJson: JSON.stringify(finalChecklist),
         extraItems: {
@@ -534,7 +596,7 @@ router.post('/', async (req: AuthRequest, res: Response) => {
                   userId: req.user!.userId,
                   type: balanceDue === 0 ? 'BALANCE' : 'DEPOSIT',
                   amount: depositNum,
-                  channel: paymentChannel,
+                  channel: safePayChannel,
                   note: balanceDue === 0 ? '全款收讫' : '锁档定金',
                 },
               },
@@ -554,44 +616,76 @@ router.post('/', async (req: AuthRequest, res: Response) => {
   }
 });
 
+// Lightweight atomic checklist toggle (avoids full PUT /orders/:id overhead & race conditions)
+router.patch('/:id/checklist', async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const orderId = String(req.params.id);
+    if (!Array.isArray(req.body?.checklist)) {
+      res.status(400).json({ error: '备品清单格式无效' });
+      return;
+    }
+    const cleanChecklist = sanitizeChecklist(req.body.checklist);
+    const updated = await prisma.order.updateMany({
+      where: { id: orderId, userId, deletedAt: null },
+      data: { checklistJson: JSON.stringify(cleanChecklist) },
+    });
+    if (updated.count === 0) {
+      res.status(404).json({ error: '订单不存在或已在回收站' });
+      return;
+    }
+    res.json({ success: true, checklist: cleanChecklist });
+  } catch (err) {
+    console.error('Patch checklist error:', err);
+    res.status(500).json({ error: '保存备品清单失败' });
+  }
+});
+
 router.put('/:id', async (req: AuthRequest, res: Response) => {
   try {
+    const userId = req.user!.userId;
+    const orderId = String(req.params.id);
     const existing = await prisma.order.findFirst({
-      where: { id: String(req.params.id), userId: req.user!.userId },
+      where: { id: orderId, userId, deletedAt: null },
       include: { extraItems: true },
     });
     if (!existing) {
-      res.status(404).json({ error: '订单不存在' });
+      res.status(404).json({ error: '订单不存在或已在回收站' });
       return;
     }
 
-    const body = req.body;
+    const body = req.body || {};
     const rawServiceDate = body.serviceDate ?? existing.serviceDate;
     const rawEndDate = body.endDate !== undefined ? body.endDate : existing.endDate;
+    let safeServiceDate = existing.serviceDate;
+    let safeEndDate = existing.endDate;
     if (body.serviceDate !== undefined || body.endDate !== undefined) {
       const dateCheck = validateOrderDates(rawServiceDate, rawEndDate);
       if (!dateCheck.ok) {
         res.status(400).json({ error: dateCheck.error });
         return;
       }
-      body.serviceDate = dateCheck.serviceDate;
-      body.endDate = dateCheck.endDate;
+      safeServiceDate = dateCheck.serviceDate;
+      safeEndDate = dateCheck.endDate;
     }
-    const serviceDate = body.serviceDate ?? existing.serviceDate;
     const startTime = body.startTime !== undefined && isValidTimeHm(body.startTime) ? body.startTime.trim() : existing.startTime;
     const endTime = body.endTime !== undefined && isValidTimeHm(body.endTime) ? body.endTime.trim() : existing.endTime;
 
-    if (
-      !body.force &&
-      (body.serviceDate !== undefined || body.endDate !== undefined || body.startTime !== undefined || body.endTime !== undefined)
-    ) {
+    const requestedStatus =
+      typeof body.status === 'string' && ALLOWED_ORDER_STATUSES.has(body.status) ? body.status : undefined;
+    const targetEffectiveStatus = requestedStatus ?? existing.status;
+    const isUncancelling = existing.status === 'CANCELLED' && targetEffectiveStatus !== 'CANCELLED';
+    const hasTimeChange =
+      body.serviceDate !== undefined || body.endDate !== undefined || body.startTime !== undefined || body.endTime !== undefined;
+
+    if (!body.force && targetEffectiveStatus !== 'CANCELLED' && (hasTimeChange || isUncancelling)) {
       const conflicts = await checkScheduleConflict(
-        req.user!.userId,
-        serviceDate,
+        userId,
+        safeServiceDate,
         startTime,
         endTime,
         existing.id,
-        body.endDate !== undefined ? body.endDate : existing.endDate
+        safeEndDate
       );
       if (conflicts.length > 0) {
         res.status(409).json({
@@ -604,26 +698,28 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
     }
 
     const updateData: any = {};
-    const fields = [
-      'clientName',
-      'clientPhone',
-      'title',
-      'serviceType',
-      'serviceDate',
-      'endDate',
-      'startTime',
-      'endTime',
-      'location',
-      'status',
-      'assistantName',
-      'assistantPaid',
-      'notes',
-      'skinType',
-      'allergyNote',
-    ];
-    for (const f of fields) {
-      if (body[f] !== undefined) updateData[f] = body[f];
+    if (body.clientName !== undefined) {
+      const n = safeShortStr(body.clientName, 60);
+      if (!n) {
+        res.status(400).json({ error: '客户姓名不能为空' });
+        return;
+      }
+      updateData.clientName = n;
     }
+    if (body.clientPhone !== undefined) updateData.clientPhone = safeShortStr(body.clientPhone, 30) || null;
+    if (body.title !== undefined) updateData.title = safeShortStr(body.title, 120) || existing.title;
+    if (body.serviceType !== undefined) updateData.serviceType = safeShortStr(body.serviceType, 60) || existing.serviceType;
+    if (body.serviceDate !== undefined) updateData.serviceDate = safeServiceDate;
+    if (body.endDate !== undefined) updateData.endDate = safeEndDate;
+    if (body.startTime !== undefined) updateData.startTime = startTime;
+    if (body.endTime !== undefined) updateData.endTime = endTime;
+    if (body.location !== undefined) updateData.location = safeShortStr(body.location, 200);
+    if (requestedStatus !== undefined) updateData.status = requestedStatus;
+    if (body.assistantName !== undefined) updateData.assistantName = safeShortStr(body.assistantName, 60) || null;
+    if (body.assistantPaid !== undefined) updateData.assistantPaid = Boolean(body.assistantPaid);
+    if (body.notes !== undefined) updateData.notes = safeShortStr(body.notes, 2000);
+    if (body.skinType !== undefined) updateData.skinType = safeShortStr(body.skinType, 120) || null;
+    if (body.allergyNote !== undefined) updateData.allergyNote = safeShortStr(body.allergyNote, 300) || null;
 
     if (body.commuteMinutes !== undefined) {
       const cm = Number(body.commuteMinutes);
@@ -631,6 +727,7 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
     }
     if (body.assistantFee !== undefined) updateData.assistantFee = safeMoney(body.assistantFee, 0);
     if (body.channelCommission !== undefined) updateData.channelCommission = safeMoney(body.channelCommission, 0);
+
     let removedRefImages: string[] = [];
     if (body.referenceImages !== undefined) {
       const cleanRefs = sanitizeReferenceImages(body.referenceImages);
@@ -646,108 +743,131 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
       }
     }
     if (body.checklist !== undefined && Array.isArray(body.checklist)) {
-      updateData.checklistJson = JSON.stringify(body.checklist);
+      updateData.checklistJson = JSON.stringify(sanitizeChecklist(body.checklist));
     }
 
-    // Recalculate financials if pricing changed
     const hasPricingChange =
       body.basePrice !== undefined ||
       body.discount !== undefined ||
       body.depositPaid !== undefined ||
       Array.isArray(body.extraItems);
 
-    if (hasPricingChange) {
-      let extraTotal = existing.extraTotal;
-      if (Array.isArray(body.extraItems)) {
-        await prisma.orderExtraItem.deleteMany({ where: { orderId: existing.id } });
-        const parsedExtras = body.extraItems
-          .filter((i: any) => i.name)
-          .map((i: any) => {
-            const unitPrice = Number(i.unitPrice) || 0;
-            const quantity = Number(i.quantity) || 1;
-            return {
-              orderId: existing.id,
-              name: String(i.name),
-              unitPrice,
-              quantity,
-              subtotal: unitPrice * quantity,
-            };
-          });
-        if (parsedExtras.length > 0) {
-          await prisma.orderExtraItem.createMany({ data: parsedExtras });
+    const safePayChannel = ALLOWED_PAYMENT_CHANNELS.has(String(body.paymentChannel))
+      ? String(body.paymentChannel)
+      : 'WECHAT';
+
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${orderId}))`;
+      const fresh = await tx.order.findFirst({
+        where: { id: orderId, userId, deletedAt: null },
+      });
+      if (!fresh) return null;
+
+      if (hasPricingChange) {
+        let extraTotal = fresh.extraTotal;
+        if (Array.isArray(body.extraItems)) {
+          await tx.orderExtraItem.deleteMany({ where: { orderId: fresh.id } });
+          const parsedExtras = sanitizeExtraItems(body.extraItems);
+          if (parsedExtras.length > 0) {
+            await tx.orderExtraItem.createMany({
+              data: parsedExtras.map((i) => ({ orderId: fresh.id, ...i })),
+            });
+          }
+          extraTotal = safeMoney(parsedExtras.reduce((sum, i) => sum + i.subtotal, 0), 0);
         }
-        extraTotal = parsedExtras.reduce((sum: number, i: any) => sum + i.subtotal, 0);
-      }
 
-      const basePrice = body.basePrice !== undefined ? safeMoney(body.basePrice, 0) : existing.basePrice;
-      const discount = body.discount !== undefined ? safeMoney(body.discount, 0) : existing.discount;
-      const depositPaid = body.depositPaid !== undefined ? safeMoney(body.depositPaid, 0) : existing.depositPaid;
-      const totalAmount = safeMoney(Math.max(0, basePrice + extraTotal - discount), 0);
-      const balanceDue = safeMoney(Math.max(0, totalAmount - depositPaid), 0);
+        const basePrice = body.basePrice !== undefined ? safeMoney(body.basePrice, 0) : fresh.basePrice;
+        const discount = body.discount !== undefined ? safeMoney(body.discount, 0) : fresh.discount;
+        const depositPaid = body.depositPaid !== undefined ? safeMoney(body.depositPaid, 0) : fresh.depositPaid;
+        const totalAmount = safeMoney(Math.max(0, basePrice + extraTotal - discount), 0);
+        const balanceDue = safeMoney(Math.max(0, totalAmount - depositPaid), 0);
 
-      updateData.basePrice = basePrice;
-      updateData.extraTotal = extraTotal;
-      updateData.discount = discount;
-      updateData.totalAmount = totalAmount;
-      updateData.depositPaid = depositPaid;
-      updateData.balanceDue = balanceDue;
+        updateData.basePrice = basePrice;
+        updateData.extraTotal = extraTotal;
+        updateData.discount = discount;
+        updateData.totalAmount = totalAmount;
+        updateData.depositPaid = depositPaid;
+        updateData.balanceDue = balanceDue;
 
-      if (!body.status) {
-        if (totalAmount > 0 && balanceDue === 0) updateData.status = 'SETTLED';
-        else if (depositPaid > 0 && existing.status === 'RESERVED') updateData.status = 'LOCKED';
-      }
+        if (!requestedStatus && fresh.status !== 'CANCELLED') {
+          if (totalAmount > 0 && balanceDue === 0) {
+            updateData.status = 'SETTLED';
+          } else if (fresh.status === 'SETTLED' && balanceDue > 0) {
+            updateData.status = depositPaid > 0 ? 'LOCKED' : 'RESERVED';
+          } else if (depositPaid > 0 && fresh.status === 'RESERVED') {
+            updateData.status = 'LOCKED';
+          } else if (depositPaid <= 0 && fresh.status === 'LOCKED') {
+            updateData.status = 'RESERVED';
+          }
+        }
 
-      // Keep PaymentRecord strictly in sync when depositPaid is modified via order edit
-      if (body.depositPaid !== undefined) {
-        const existingPayments = await prisma.paymentRecord.findMany({
-          where: { orderId: existing.id },
-          orderBy: { paidAt: 'asc' },
-        });
-        const currentPaidSum = existingPayments.reduce((s, p) => s + p.amount, 0);
-        const diff = depositPaid - currentPaidSum;
-
-        if (depositPaid <= 0 && existingPayments.length > 0) {
-          await prisma.paymentRecord.deleteMany({ where: { orderId: existing.id } });
-        } else if (diff > 0.009) {
-          await prisma.paymentRecord.create({
-            data: {
-              userId: req.user!.userId,
-              orderId: existing.id,
-              type: balanceDue === 0 ? 'BALANCE' : 'DEPOSIT',
-              amount: Number(diff.toFixed(2)),
-              channel: body.paymentChannel || 'WECHAT',
-              note: currentPaidSum === 0 ? '锁档定金' : '编辑补充收款',
-            },
+        if (body.depositPaid !== undefined) {
+          const existingPayments = await tx.paymentRecord.findMany({
+            where: { orderId: fresh.id },
+            orderBy: { paidAt: 'asc' },
           });
-        } else if (diff < -0.009) {
-          await prisma.paymentRecord.deleteMany({ where: { orderId: existing.id } });
-          if (depositPaid > 0) {
-            await prisma.paymentRecord.create({
+          const currentPaidSum = existingPayments.reduce((s, p) => s + p.amount, 0);
+          const diff = depositPaid - currentPaidSum;
+
+          if (depositPaid <= 0 && existingPayments.length > 0) {
+            await tx.paymentRecord.deleteMany({ where: { orderId: fresh.id } });
+          } else if (diff > 0.009) {
+            await tx.paymentRecord.create({
               data: {
-                userId: req.user!.userId,
-                orderId: existing.id,
+                userId,
+                orderId: fresh.id,
                 type: balanceDue === 0 ? 'BALANCE' : 'DEPOSIT',
-                amount: Number(depositPaid.toFixed(2)),
-                channel: body.paymentChannel || 'WECHAT',
-                note: '编辑调整已收款',
+                amount: Number(diff.toFixed(2)),
+                channel: safePayChannel,
+                note: currentPaidSum === 0 ? '锁档定金' : '编辑补充收款',
               },
             });
+          } else if (diff < -0.009) {
+            await tx.paymentRecord.deleteMany({ where: { orderId: fresh.id } });
+            if (depositPaid > 0) {
+              await tx.paymentRecord.create({
+                data: {
+                  userId,
+                  orderId: fresh.id,
+                  type: balanceDue === 0 ? 'BALANCE' : 'DEPOSIT',
+                  amount: Number(depositPaid.toFixed(2)),
+                  channel: safePayChannel,
+                  note: '编辑调整已收款',
+                },
+              });
+            }
           }
         }
       }
-    }
 
-    const updated = await prisma.order.update({
-      where: { id: existing.id },
-      data: updateData,
-      include: {
-        extraItems: true,
-        payments: { orderBy: { paidAt: 'desc' } },
-      },
+      // Gently sync skinType / allergyNote back to linked Client profile when edited
+      if (fresh.clientId && (updateData.skinType !== undefined || updateData.allergyNote !== undefined)) {
+        await tx.client.updateMany({
+          where: { id: fresh.clientId, userId },
+          data: {
+            ...(updateData.skinType ? { skinType: updateData.skinType } : {}),
+            ...(updateData.allergyNote ? { allergyNote: updateData.allergyNote } : {}),
+          },
+        });
+      }
+
+      return tx.order.update({
+        where: { id: fresh.id },
+        data: updateData,
+        include: {
+          extraItems: true,
+          payments: { orderBy: { paidAt: 'desc' } },
+        },
+      });
     });
 
+    if (!updated) {
+      res.status(404).json({ error: '订单不存在或已在回收站' });
+      return;
+    }
+
     if (removedRefImages.length > 0) {
-      void cleanupOrphanUploadedFiles(removedRefImages, req.user!.userId);
+      void cleanupOrphanUploadedFiles(removedRefImages, userId);
     }
 
     res.json({ order: formatOrder(updated) });
@@ -764,6 +884,7 @@ router.delete('/trash/empty', async (req: AuthRequest, res: Response) => {
       where: { userId, deletedAt: { not: null } },
       select: { id: true, clientId: true, referenceImages: true },
     });
+    const orderIds = trashed.map((o) => o.id);
     const clientIds = [...new Set(trashed.map((o) => o.clientId).filter(Boolean))] as string[];
     const candidateImgs: string[] = [];
     for (const o of trashed) {
@@ -775,23 +896,31 @@ router.delete('/trash/empty', async (req: AuthRequest, res: Response) => {
       }
     }
 
-    await prisma.order.deleteMany({
-      where: { userId, deletedAt: { not: null } },
+    await prisma.$transaction(async (tx) => {
+      if (orderIds.length > 0) {
+        // Delete order-linked expenses BEFORE hard-deleting orders so SetNull never resurrects zombie expenses
+        await tx.expense.deleteMany({ where: { userId, orderId: { in: orderIds } } });
+        await tx.bookingInquiry.updateMany({
+          where: { userId, convertedOrderId: { in: orderIds } },
+          data: { convertedOrderId: null },
+        });
+      }
+      await tx.order.deleteMany({
+        where: { userId, deletedAt: { not: null } },
+      });
+      if (clientIds.length > 0) {
+        await tx.client.deleteMany({
+          where: {
+            userId,
+            id: { in: clientIds },
+            orders: { none: {} },
+          },
+        });
+      }
     });
 
     if (candidateImgs.length > 0) {
       await cleanupOrphanUploadedFiles(candidateImgs, userId);
-    }
-
-    // Cascade-clean orphaned clients that have 0 remaining orders
-    if (clientIds.length > 0) {
-      await prisma.client.deleteMany({
-        where: {
-          userId,
-          id: { in: clientIds },
-          orders: { none: {} },
-        },
-      });
     }
 
     res.json({ success: true, deletedCount: trashed.length });
@@ -804,8 +933,9 @@ router.delete('/trash/empty', async (req: AuthRequest, res: Response) => {
 router.delete('/:id', async (req: AuthRequest, res: Response) => {
   try {
     const permanent = req.query.permanent === 'true';
+    const userId = req.user!.userId;
     const existing = await prisma.order.findFirst({
-      where: { id: String(req.params.id), userId: req.user!.userId },
+      where: { id: String(req.params.id), userId },
     });
     if (!existing) {
       res.status(404).json({ error: '订单不存在' });
@@ -821,20 +951,24 @@ router.delete('/:id', async (req: AuthRequest, res: Response) => {
         candidateImgs = [];
       }
 
-      await prisma.order.delete({ where: { id: existing.id } });
-      if (candidateImgs.length > 0) {
-        await cleanupOrphanUploadedFiles(candidateImgs, req.user!.userId);
-      }
-      // If client has no remaining orders (active or trashed), remove orphaned client archive
-      if (existing.clientId) {
-        const remaining = await prisma.order.count({
-          where: { clientId: existing.clientId },
+      await prisma.$transaction(async (tx) => {
+        // Delete order-linked expenses first so onDelete: SetNull does not resurrect hidden expenses
+        await tx.expense.deleteMany({ where: { userId, orderId: existing.id } });
+        await tx.bookingInquiry.updateMany({
+          where: { userId, convertedOrderId: existing.id },
+          data: { convertedOrderId: null },
         });
-        if (remaining === 0) {
-          await prisma.client.deleteMany({
-            where: { id: existing.clientId, userId: req.user!.userId },
-          });
+        await tx.order.delete({ where: { id: existing.id } });
+        if (existing.clientId) {
+          const remaining = await tx.order.count({ where: { clientId: existing.clientId } });
+          if (remaining === 0) {
+            await tx.client.deleteMany({ where: { id: existing.clientId, userId } });
+          }
         }
+      });
+
+      if (candidateImgs.length > 0) {
+        await cleanupOrphanUploadedFiles(candidateImgs, userId);
       }
     } else {
       await prisma.order.update({
@@ -843,7 +977,8 @@ router.delete('/:id', async (req: AuthRequest, res: Response) => {
       });
     }
     res.json({ success: true });
-  } catch {
+  } catch (err) {
+    console.error('Delete order error:', err);
     res.status(500).json({ error: '删除订单失败' });
   }
 });
@@ -892,36 +1027,54 @@ router.post('/:id/payments', async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
     const orderId = String(req.params.id);
-
-    const existing = await prisma.order.findFirst({
-      where: { id: orderId, userId, deletedAt: null },
-    });
-    if (!existing) {
-      res.status(404).json({ error: '订单不存在或已在回收站' });
-      return;
-    }
-    if (existing.status === 'CANCELLED') {
-      res.status(400).json({ error: '已取消的订单不能登记收款' });
-      return;
-    }
-
-    const rawAmount = req.body.amount ?? existing.balanceDue;
-    const amount = safeMoney(rawAmount, 0);
-    if (!Number.isFinite(Number(rawAmount)) || amount <= 0) {
-      res.status(400).json({ error: '收款金额必须大于 0' });
-      return;
-    }
-
-    const type = req.body.type || (amount >= existing.balanceDue ? 'BALANCE' : 'DEPOSIT');
-    const channel = String(req.body.channel || 'WECHAT').slice(0, 30);
-    const note = String(req.body.note || (type === 'BALANCE' ? '结清尾款' : '收款入账')).slice(0, 200);
-    const parsedPaidAt = req.body.paidAt ? dayjs(req.body.paidAt) : dayjs();
+    const channel = ALLOWED_PAYMENT_CHANNELS.has(String(req.body?.channel))
+      ? String(req.body.channel)
+      : 'WECHAT';
+    const rawType = typeof req.body?.type === 'string' && ALLOWED_PAYMENT_TYPES.has(req.body.type) ? req.body.type : '';
+    const parsedPaidAt = req.body?.paidAt ? dayjs(req.body.paidAt) : dayjs();
     const paidAt = parsedPaidAt.isValid() ? parsedPaidAt.toDate() : new Date();
+    const allowOverpay = req.body?.allowOverpay === true;
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${orderId}))`;
       const fresh = await tx.order.findFirst({ where: { id: orderId, userId, deletedAt: null } });
-      if (!fresh) return null;
+      if (!fresh) return { kind: 'not_found' as const };
+      if (fresh.status === 'CANCELLED') return { kind: 'cancelled' as const };
+
+      const rawAmount = req.body?.amount ?? fresh.balanceDue;
+      const amount = safeMoney(rawAmount, 0);
+      if (!Number.isFinite(Number(rawAmount)) || amount <= 0) {
+        return { kind: 'invalid_amount' as const, error: '收款金额必须大于 0' };
+      }
+      if (!allowOverpay && fresh.totalAmount > 0 && amount > fresh.balanceDue + 0.01) {
+        return {
+          kind: 'invalid_amount' as const,
+          error: `收款金额 ¥${amount} 超出当前待收尾款 ¥${fresh.balanceDue}`,
+        };
+      }
+
+      // Self-heal any legacy unrecorded depositPaid delta once so PaymentRecord sum stays authoritative
+      const preAgg = await tx.paymentRecord.aggregate({
+        where: { orderId: fresh.id },
+        _sum: { amount: true },
+      });
+      const legacyDelta = Number(((fresh.depositPaid || 0) - (preAgg._sum.amount || 0)).toFixed(2));
+      if (legacyDelta > 0.01) {
+        await tx.paymentRecord.create({
+          data: {
+            userId,
+            orderId: fresh.id,
+            type: 'DEPOSIT',
+            amount: legacyDelta,
+            channel: 'WECHAT',
+            paidAt: fresh.createdAt,
+            note: '历史已收款自动补齐',
+          },
+        });
+      }
+
+      const type = rawType || (amount >= fresh.balanceDue ? 'BALANCE' : 'DEPOSIT');
+      const note = safeShortStr(req.body?.note, 200) || (type === 'BALANCE' ? '结清尾款' : '收款入账');
 
       await tx.paymentRecord.create({
         data: { userId, orderId: fresh.id, type, amount, channel, paidAt, note },
@@ -931,9 +1084,70 @@ router.post('/:id/payments', async (req: AuthRequest, res: Response) => {
         where: { orderId: fresh.id },
         _sum: { amount: true },
       });
-      const newPaid = safeMoney(Math.max(agg._sum.amount || 0, fresh.depositPaid + amount), 0);
+      const newPaid = safeMoney(agg._sum.amount || 0, 0);
       const newBalance = safeMoney(Math.max(0, fresh.totalAmount - newPaid), 0);
-      const newStatus = newBalance === 0 ? 'SETTLED' : fresh.status === 'RESERVED' ? 'LOCKED' : fresh.status;
+      const newStatus = newBalance === 0 && fresh.totalAmount > 0 ? 'SETTLED' : fresh.status === 'RESERVED' ? 'LOCKED' : fresh.status;
+
+      const order = await tx.order.update({
+        where: { id: fresh.id },
+        data: { depositPaid: newPaid, balanceDue: newBalance, status: newStatus },
+        include: {
+          extraItems: true,
+          payments: { orderBy: { paidAt: 'desc' } },
+        },
+      });
+      return { kind: 'ok' as const, order };
+    });
+
+    if (result.kind === 'not_found') {
+      res.status(404).json({ error: '订单不存在或已在回收站' });
+      return;
+    }
+    if (result.kind === 'cancelled') {
+      res.status(400).json({ error: '已取消的订单不能登记收款' });
+      return;
+    }
+    if (result.kind === 'invalid_amount') {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+
+    res.json({ order: formatOrder(result.order) });
+  } catch (err) {
+    console.error('Add payment error:', err);
+    res.status(500).json({ error: '登记收款失败' });
+  }
+});
+
+// Transactional single-payment deletion (preserves remaining payment timestamps & channels)
+router.delete('/:id/payments/:paymentId', async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const orderId = String(req.params.id);
+    const paymentId = String(req.params.paymentId);
+
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${orderId}))`;
+      const fresh = await tx.order.findFirst({ where: { id: orderId, userId, deletedAt: null } });
+      if (!fresh) return null;
+
+      const deleted = await tx.paymentRecord.deleteMany({
+        where: { id: paymentId, orderId: fresh.id, userId },
+      });
+      if (deleted.count === 0) return 'NOT_FOUND_PAYMENT' as const;
+
+      const agg = await tx.paymentRecord.aggregate({
+        where: { orderId: fresh.id },
+        _sum: { amount: true },
+      });
+      const newPaid = safeMoney(agg._sum.amount || 0, 0);
+      const newBalance = safeMoney(Math.max(0, fresh.totalAmount - newPaid), 0);
+      let newStatus = fresh.status;
+      if (fresh.status !== 'CANCELLED') {
+        if (fresh.totalAmount > 0 && newBalance === 0) newStatus = 'SETTLED';
+        else if (newPaid > 0 && (fresh.status === 'SETTLED' || fresh.status === 'RESERVED')) newStatus = 'LOCKED';
+        else if (newPaid <= 0 && (fresh.status === 'SETTLED' || fresh.status === 'LOCKED')) newStatus = 'RESERVED';
+      }
 
       return tx.order.update({
         where: { id: fresh.id },
@@ -946,14 +1160,18 @@ router.post('/:id/payments', async (req: AuthRequest, res: Response) => {
     });
 
     if (!updated) {
-      res.status(404).json({ error: '订单不存在' });
+      res.status(404).json({ error: '订单不存在或已在回收站' });
+      return;
+    }
+    if (updated === 'NOT_FOUND_PAYMENT') {
+      res.status(404).json({ error: '收款记录不存在' });
       return;
     }
 
     res.json({ order: formatOrder(updated) });
   } catch (err) {
-    console.error('Add payment error:', err);
-    res.status(500).json({ error: '登记收款失败' });
+    console.error('Delete payment error:', err);
+    res.status(500).json({ error: '删除收款记录失败' });
   }
 });
 

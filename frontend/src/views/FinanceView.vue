@@ -47,7 +47,7 @@
           type="button"
           class="ios27-icon-btn"
           aria-label="记一笔支出"
-          @click="showExpenseModal = true"
+          @click="openNewExpenseModal"
         >
           <IconPlusAction :size="17" />
         </button>
@@ -65,30 +65,35 @@
           {{ mode === 'all' ? '年账本统计' : '月账本统计' }}
         </span>
         <div
-          class="inline-flex bg-white/85 p-0.5 rounded-full text-[11px] font-medium"
+          class="relative inline-grid grid-cols-3 bg-white/85 p-0.5 rounded-full text-[11px] font-medium"
           :class="{ 'cny-cream-pill': ui.isCny }"
         >
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-full bg-brand transition-transform duration-200 ease-ios"
+            :style="{ transform: `translate3d(${modeIndex * 100}%, 0, 0)` }"
+          />
           <button
             type="button"
-            class="px-2.5 py-1 rounded-full transition-colors"
-            :class="mode === 'all' ? 'bg-brand text-white' : 'text-ink-secondary'"
-            @click="mode = 'all'"
+            class="relative z-10 px-2.5 py-1 rounded-full transition-colors text-center"
+            :class="mode === 'all' ? 'text-white' : 'text-ink-secondary'"
+            @click="switchMode('all')"
           >
             全部
           </button>
           <button
             type="button"
-            class="px-2.5 py-1 rounded-full transition-colors"
-            :class="mode === 'service_date' ? 'bg-brand text-white' : 'text-ink-secondary'"
-            @click="mode = 'service_date'"
+            class="relative z-10 px-2.5 py-1 rounded-full transition-colors text-center"
+            :class="mode === 'service_date' ? 'text-white' : 'text-ink-secondary'"
+            @click="switchMode('service_date')"
           >
             总营收
           </button>
           <button
             type="button"
-            class="px-2.5 py-1 rounded-full transition-colors"
-            :class="mode === 'cash_date' ? 'bg-brand text-white' : 'text-ink-secondary'"
-            @click="mode = 'cash_date'"
+            class="relative z-10 px-2.5 py-1 rounded-full transition-colors text-center"
+            :class="mode === 'cash_date' ? 'text-white' : 'text-ink-secondary'"
+            @click="switchMode('cash_date')"
           >
             实际收款
           </button>
@@ -264,7 +269,7 @@
                   {{ item.assistantName || '跟妆助理' }} · {{ item.clientName }}
                 </div>
                 <div class="text-[11px] text-ink-muted tabular-nums">
-                  {{ item.serviceDate }} · ¥{{ item.assistantFee }}
+                  {{ item.serviceDate }} · {{ ui.formatMoney(item.assistantFee) }}
                 </div>
               </div>
               <button
@@ -435,32 +440,79 @@
           </div>
 
           <div v-if="stats.ledger.length > 0" class="relative z-10 space-y-2.5">
-            <div
-              v-for="item in stats.ledger"
-              :key="item.id"
-              class="flex items-center justify-between p-2.5 rounded-2xl bg-canvas/80"
-            >
-              <div class="flex items-center gap-3 min-w-0 pr-2">
+            <template v-for="item in stats.ledger" :key="item.id">
+              <van-swipe-cell
+                v-if="item.kind === 'EXPENSE'"
+                class="rounded-2xl overflow-hidden"
+              >
                 <div
-                  class="w-9 h-9 rounded-[13px] flex items-center justify-center shrink-0 bg-[#FAF0F3] text-[#AD7485]"
+                  class="flex items-center justify-between p-2.5 rounded-2xl bg-canvas/80 pressable cursor-pointer"
+                  @click="openEditExpenseModal(item)"
                 >
-                  <IconLoveNote v-if="item.kind === 'INCOME'" :size="17" />
-                  <IconLipstick v-else :size="17" />
+                  <div class="flex items-center gap-3 min-w-0 pr-2">
+                    <div
+                      class="w-9 h-9 rounded-[13px] flex items-center justify-center shrink-0 bg-[#FAF0F3] text-[#AD7485]"
+                    >
+                      <IconLipstick :size="17" />
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[14px] font-medium text-ink truncate">{{ item.title }}</div>
+                      <div class="text-[11px] text-ink-muted mt-0.5 tabular-nums truncate">
+                        {{ item.date }} · {{ item.subtitle }}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="text-[15px] font-semibold tabular-nums shrink-0 text-ink-secondary">
+                    -{{ ui.formatMoney(item.amount, '') }}
+                  </span>
                 </div>
-                <div class="min-w-0">
-                  <div class="text-[14px] font-medium text-ink truncate">{{ item.title }}</div>
-                  <div class="text-[11px] text-ink-muted mt-0.5 tabular-nums truncate">
-                    {{ item.date }} · {{ item.subtitle }}
+                <template #right>
+                  <div class="flex h-full pl-1.5 gap-1.5">
+                    <button
+                      type="button"
+                      class="h-full px-3.5 rounded-2xl bg-white text-[#5B9BD5] text-[12.5px] font-medium"
+                      @click.stop="openEditExpenseModal(item)"
+                    >
+                      编辑
+                    </button>
+                    <button
+                      type="button"
+                      class="h-full px-3.5 rounded-2xl bg-white text-[#E5484D] text-[12.5px] font-semibold"
+                      @click.stop="deleteExpenseItem(item)"
+                    >
+                      删除
+                    </button>
+                  </div>
+                </template>
+              </van-swipe-cell>
+
+              <div
+                v-else
+                class="flex items-center justify-between p-2.5 rounded-2xl bg-canvas/80"
+                :class="item.orderId ? 'pressable cursor-pointer' : ''"
+                @click="item.orderId && router.push(`/orders/${item.orderId}`)"
+              >
+                <div class="flex items-center gap-3 min-w-0 pr-2">
+                  <div
+                    class="w-9 h-9 rounded-[13px] flex items-center justify-center shrink-0 bg-[#FAF0F3] text-[#AD7485]"
+                  >
+                    <IconLoveNote :size="17" />
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[14px] font-medium text-ink truncate">{{ item.title }}</div>
+                    <div class="text-[11px] text-ink-muted mt-0.5 tabular-nums truncate">
+                      {{ item.date }} · {{ item.subtitle }}
+                    </div>
                   </div>
                 </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-[15px] font-semibold tabular-nums text-brand-deep">
+                    +{{ ui.formatMoney(item.amount, '') }}
+                  </span>
+                  <ChevronRight v-if="item.orderId" class="w-3.5 h-3.5 text-ink-muted/70" />
+                </div>
               </div>
-              <span
-                class="text-[15px] font-semibold tabular-nums shrink-0"
-                :class="item.kind === 'INCOME' ? 'text-brand-deep' : 'text-ink-secondary'"
-              >
-                {{ item.kind === 'INCOME' ? '+' : '-' }}{{ ui.formatMoney(item.amount, '') }}
-              </span>
-            </div>
+            </template>
           </div>
           <CuteEmptyState
             v-else
@@ -478,7 +530,9 @@
       <div class="p-5 pb-safe-sheet space-y-4">
         <div class="sheet-grabber" />
         <div class="flex items-center justify-between">
-          <h3 class="text-[17px] font-semibold text-ink">记录工作室支出</h3>
+          <h3 class="text-[17px] font-semibold text-ink">
+            {{ editingExpenseId ? '编辑工作室支出' : '记录工作室支出' }}
+          </h3>
           <button type="button" class="icon-btn-white" @click="showExpenseModal = false">
             <X class="w-4 h-4" />
           </button>
@@ -549,10 +603,11 @@
 
         <button
           type="button"
-          class="btn-unified w-full btn-rose text-white"
+          :disabled="savingExpense"
+          class="btn-unified w-full btn-rose text-white disabled:opacity-60"
           @click="saveExpense"
         >
-          保存这笔支出
+          {{ savingExpense ? '正在保存...' : editingExpenseId ? '保存修改' : '保存这笔支出' }}
         </button>
       </div>
     </van-popup>
@@ -562,10 +617,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import dayjs from 'dayjs';
-import { showToast } from 'vant';
+import { showConfirmDialog, showToast } from 'vant';
 import * as echarts from 'echarts/core';
 import { BarChart, PieChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
@@ -573,7 +628,10 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { ChevronRight, Sparkles, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
+import { useDataSyncStore } from '@/stores/dataSync';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { escapeHtml } from '@/utils/safeUrl';
+import { hapticLight } from '@/utils/haptics';
 import {
   IconExportBill,
   IconLashEyeClosed,
@@ -589,17 +647,30 @@ import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
 import AnnualRecapModal from '@/components/AnnualRecapModal.vue';
 import type { StatsOverview } from '@/types';
 
+defineOptions({ name: 'FinanceView' });
+
 echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 const router = useRouter();
 const ui = useUiStore();
+const dataSync = useDataSyncStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
+
+let seenFinanceVer = dataSync.financeVer;
+let seenOrdersVer = dataSync.ordersVer;
+let statsReqSeq = 0;
 
 const year = ref(dayjs().year());
 const month = ref(dayjs().month() + 1);
 const showAnnualRecap = ref(false);
 
 const mode = ref<'all' | 'service_date' | 'cash_date'>('service_date');
+const modeIndex = computed(() => (mode.value === 'all' ? 0 : mode.value === 'service_date' ? 1 : 2));
+function switchMode(next: 'all' | 'service_date' | 'cash_date') {
+  if (mode.value === next) return;
+  hapticLight();
+  mode.value = next;
+}
 const stats = ref<StatsOverview | null>(null);
 const loading = ref(true);
 const assistantDues = ref<any[]>([]);
@@ -645,6 +716,7 @@ let pieChart: echarts.ECharts | null = null;
 const pieColors = computed(() => ui.themeConfig.echarts.pieColors);
 
 const showExpenseModal = ref(false);
+const editingExpenseId = ref<string | null>(null);
 const expenseCategories = ['耗材采购', '交通打车', '助理费用', '推广返点', '工作室杂费', '其他'];
 const expenseForm = reactive({
   category: '耗材采购',
@@ -653,6 +725,52 @@ const expenseForm = reactive({
   incurredAt: dayjs().format('YYYY-MM-DD'),
   note: '',
 });
+
+function openNewExpenseModal() {
+  editingExpenseId.value = null;
+  expenseForm.category = '耗材采购';
+  expenseForm.customTitle = '';
+  expenseForm.amount = 0;
+  expenseForm.incurredAt = dayjs().format('YYYY-MM-DD');
+  expenseForm.note = '';
+  showExpenseModal.value = true;
+}
+
+function openEditExpenseModal(item: any) {
+  const rawId = item.rawId || String(item.id || '').replace(/^exp-/, '');
+  if (!rawId) return;
+  editingExpenseId.value = rawId;
+  if (expenseCategories.includes(item.title)) {
+    expenseForm.category = item.title;
+    expenseForm.customTitle = '';
+  } else {
+    expenseForm.category = '其他';
+    expenseForm.customTitle = item.title || '';
+  }
+  expenseForm.amount = Number(item.amount || 0);
+  expenseForm.incurredAt = item.date || dayjs().format('YYYY-MM-DD');
+  expenseForm.note = item.subtitle === '日常支出' ? '' : item.subtitle || '';
+  showExpenseModal.value = true;
+}
+
+async function deleteExpenseItem(item: any) {
+  const rawId = item.rawId || String(item.id || '').replace(/^exp-/, '');
+  if (!rawId) return;
+  try {
+    await showConfirmDialog({
+      title: '删除支出记录',
+      message: `确定删除「${item.title} · ¥${item.amount}」吗？`,
+      confirmButtonColor: '#C93B5B',
+    });
+    await http.delete(`/expenses/${rawId}`);
+    showToast('已删除该笔支出');
+    dataSync.bump('finance');
+    seenFinanceVer = dataSync.financeVer;
+    await Promise.all([fetchStats(), fetchAssistantDues()]);
+  } catch {
+    // cancelled
+  }
+}
 
 let revenueRafId: number | null = null;
 function animateTo(target: number) {
@@ -678,19 +796,23 @@ function animateTo(target: number) {
 }
 
 async function fetchStats() {
+  const seq = ++statsReqSeq;
   loading.value = true;
   try {
     const { data } = await http.get('/stats/overview', {
       params: { year: year.value, month: month.value, mode: mode.value },
     });
+    if (seq !== statsReqSeq) return;
     stats.value = data;
     animateTo(data.summary.totalRevenue || 0);
   } catch {
-    showToast('加载账本失败');
+    if (seq === statsReqSeq) showToast('加载账本失败');
   } finally {
-    loading.value = false;
-    await nextTick();
-    renderCharts();
+    if (seq === statsReqSeq) {
+      loading.value = false;
+      await nextTick();
+      renderCharts();
+    }
   }
 }
 
@@ -755,7 +877,7 @@ function renderCharts() {
         textStyle: { color: tooltipTextColor, fontSize: 12 },
         formatter: (params: any) => {
           const p = params[0];
-          const label = isYearView ? `${p.name}月` : p.name;
+          const label = escapeHtml(isYearView ? `${p.name}月` : p.name);
           return `${label}：${ui.privacyMode ? '¥****' : '¥' + Number(p.value).toLocaleString()}`;
         },
       },
@@ -811,7 +933,7 @@ function renderCharts() {
         padding: [6, 10],
         textStyle: { color: tooltipTextColor, fontSize: 12 },
         formatter: (p: any) =>
-          `${p.name}：${ui.privacyMode ? '¥****' : '¥' + Number(p.value).toLocaleString()} (${p.percent}%)`,
+          `${escapeHtml(p.name)}：${ui.privacyMode ? '¥****' : '¥' + Number(p.value).toLocaleString()} (${Number(p.percent) || 0}%)`,
       },
       series: [
         {
@@ -859,17 +981,26 @@ async function saveExpense() {
       : expenseForm.category;
   savingExpense.value = true;
   try {
-    await http.post('/expenses', {
+    const payload = {
       category: finalCategory,
       amount: expenseForm.amount,
       incurredAt: expenseForm.incurredAt,
       note: expenseForm.note,
-    });
+    };
+    if (editingExpenseId.value) {
+      await http.put(`/expenses/${editingExpenseId.value}`, payload);
+      showToast('支出修改已保存');
+    } else {
+      await http.post('/expenses', payload);
+      showToast('支出已入账');
+    }
     showExpenseModal.value = false;
+    editingExpenseId.value = null;
     expenseForm.customTitle = '';
     expenseForm.amount = 0;
     expenseForm.note = '';
-    showToast('支出已入账');
+    dataSync.bump('finance');
+    seenFinanceVer = dataSync.financeVer;
     fetchStats();
   } catch {
     showToast('保存支出失败');
@@ -911,8 +1042,19 @@ watch([() => ui.privacyMode, () => ui.activeTheme], () => {
   renderCharts();
 });
 onMounted(() => {
+  seenFinanceVer = dataSync.financeVer;
+  seenOrdersVer = dataSync.ordersVer;
   void Promise.all([fetchStats(), fetchAssistantDues()]);
   window.addEventListener('resize', onChartResize, { passive: true });
+});
+onActivated(() => {
+  if (dataSync.financeVer !== seenFinanceVer || dataSync.ordersVer !== seenOrdersVer) {
+    seenFinanceVer = dataSync.financeVer;
+    seenOrdersVer = dataSync.ordersVer;
+    void Promise.all([fetchStats(), fetchAssistantDues()]);
+  } else {
+    nextTick(() => onChartResize());
+  }
 });
 onBeforeUnmount(() => {
   if (revenueRafId !== null) {

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { Request, Response, NextFunction } from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -21,6 +22,7 @@ import inquiryRoutes from './routes/inquiries';
 import adminRoutes from './routes/admin';
 import { ensureInitialAdmin } from './lib/adminAuth';
 import { prisma } from './lib/prisma';
+import { getSystemConfig } from './lib/systemConfig';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -29,10 +31,12 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 // Trust reverse proxy (Render / Sealos / Nginx) so rate limits key on real client IP
 app.set('trust proxy', 1);
 
+app.use(compression());
 app.use(
   helmet({
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    referrerPolicy: { policy: 'no-referrer' },
   })
 );
 
@@ -88,6 +92,28 @@ try {
 } catch {
   // Read-only / non-root container FS is fine because uploads are persisted in PostgreSQL
 }
+app.head('/uploads/:filename', uploadsReadLimiter, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const filename = path.basename(String(req.params.filename));
+    const meta = await prisma.uploadedFile.findUnique({
+      where: { filename },
+      select: { mimeType: true, size: true },
+    });
+    if (meta) {
+      const safeMime = SAFE_IMAGE_MIMES.has(meta.mimeType) ? meta.mimeType : 'application/octet-stream';
+      res.setHeader('Content-Type', safeMime);
+      res.setHeader('Content-Length', String(meta.size));
+      res.setHeader('ETag', `"${filename}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.status(200).end();
+      return;
+    }
+  } catch (err) {
+    console.error('Failed to stat uploaded file from DB:', err);
+  }
+  next();
+});
 app.get('/uploads/:filename', uploadsReadLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const filename = path.basename(String(req.params.filename));
@@ -114,6 +140,7 @@ app.get('/uploads/:filename', uploadsReadLimiter, async (req: Request, res: Resp
 });
 app.use(
   '/uploads',
+  uploadsReadLimiter,
   (_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
@@ -160,7 +187,15 @@ function escapeXml(val: string): string {
     .replace(/'/g, '&apos;');
 }
 
-app.get('/profile.mobileconfig', (req: Request, res: Response) => {
+const mobileconfigLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '下载过于频繁，请稍后再试' },
+});
+
+app.get('/profile.mobileconfig', mobileconfigLimiter, (req: Request, res: Response) => {
   const configuredOrigin = (process.env.PUBLIC_APP_ORIGIN || '').trim().replace(/\/+$/, '');
   let appUrl = 'https://qingji.onrender.com/';
   if (configuredOrigin && /^https?:\/\/[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(configuredOrigin)) {
@@ -265,6 +300,34 @@ app.use(
   })
 );
 
+// Prevent browsers/proxies from caching private API responses & enforce backend maintenance mode
+app.use('/api/v1', async (req: Request, res: Response, next: NextFunction) => {
+  if (!req.path.startsWith('/public/') && req.path !== '/auth/site-status' && req.path !== '/admin/appearance') {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+  if (
+    req.path === '/health' ||
+    req.path === '/auth/site-status' ||
+    req.path.startsWith('/admin')
+  ) {
+    next();
+    return;
+  }
+  try {
+    const cfg = await getSystemConfig();
+    if (cfg.maintenanceMode) {
+      res.status(503).json({
+        code: 'MAINTENANCE_MODE',
+        error: cfg.maintenanceMessage || '系统正在例行升级维护中，请稍后再试',
+      });
+      return;
+    }
+  } catch {
+    // non-fatal
+  }
+  next();
+});
+
 // API v1 routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/calendar', calendarRoutes);
@@ -345,6 +408,10 @@ if (fs.existsSync(indexHtml)) {
 // Global error handler (never leak raw DB/internal error messages in production)
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Unhandled error:', err);
+  if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && (err as any).status === 400)) {
+    res.status(400).json({ error: '请求体 JSON 格式错误' });
+    return;
+  }
   const status = err.status || (err.code === 'LIMIT_FILE_SIZE' ? 413 : 500);
   const safeMessage =
     err.code === 'LIMIT_FILE_SIZE'
