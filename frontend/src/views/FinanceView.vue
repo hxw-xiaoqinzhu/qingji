@@ -254,7 +254,7 @@
               <h2 class="text-[15px] font-semibold text-ink">待结助理费</h2>
               <p class="text-[11px] text-ink-muted mt-0.5">一键标记结清并自动记入「助理费用」开支</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] text-[12px] font-semibold tabular-nums">
+            <span class="schedule-alert-chip shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[12px] font-semibold tabular-nums">
               待结 {{ ui.formatMoney(assistantTotalDue) }}
             </span>
           </div>
@@ -760,7 +760,7 @@ async function deleteExpenseItem(item: any) {
     await showConfirmDialog({
       title: '删除支出记录',
       message: `确定删除「${item.title} · ¥${item.amount}」吗？`,
-      confirmButtonColor: '#C93B5B',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/expenses/${rawId}`);
     showToast('已删除该笔支出');

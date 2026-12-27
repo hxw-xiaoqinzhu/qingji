@@ -65,7 +65,7 @@
 
           <div
             class="text-center pb-4 relative z-10"
-            :class="ui.hasFestiveArt ? 'pt-10' : ''"
+            :class="ui.hasFestiveArt ? 'pt-12' : ''"
             :style="{ borderBottom: ui.themeConfig.dashedBorder }"
           >
             <p
@@ -81,7 +81,16 @@
               }}
             </p>
             <h2 class="text-[20px] font-semibold text-ink mt-1.5">{{ studioName }}</h2>
-            <p class="text-[11px] text-ink-secondary mt-1">♥ 您的重要时刻 · 专属妆造档期已锁定 ♥</p>
+            <div class="mt-1.5 flex items-center justify-center gap-2">
+              <span
+                class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                :class="[statusMeta(order.status, order.balanceDue).bgClass, statusMeta(order.status, order.balanceDue).textClass]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="statusMeta(order.status, order.balanceDue).dotClass" />
+                <span>{{ statusMeta(order.status, order.balanceDue).label }}</span>
+              </span>
+            </div>
+            <p class="text-[11px] text-ink-secondary mt-1.5">♥ 您的重要时刻 · 专属妆造档期已锁定 ♥</p>
           </div>
 
           <div class="mt-4 space-y-2.5 text-[13px] relative z-10">
@@ -128,7 +137,8 @@
 
           <div
             v-if="noticeTemplate"
-            class="mt-4 p-3.5 rounded-2xl bg-white border border-brand/10 text-[11px] text-ink-secondary leading-relaxed whitespace-pre-line"
+            class="mt-4 p-3.5 rounded-2xl text-[11px] text-ink-secondary leading-relaxed whitespace-pre-line"
+            :style="ui.themeConfig.recapInnerCardStyle"
           >
             <div class="font-semibold text-brand-deep mb-1">妆前护肤与准备贴士</div>
             {{ noticeTemplate }}
@@ -168,6 +178,7 @@ import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
 import { copyToClipboard } from '@/utils/clipboard';
+import { statusMeta } from '@/utils/format';
 import type { Order } from '@/types';
 
 const ui = useUiStore();

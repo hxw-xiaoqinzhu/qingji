@@ -404,12 +404,12 @@
                   class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full"
                   :class="statusMeta(order.status, order.balanceDue).ribbonClass"
                 />
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[12px] font-semibold tabular-nums">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[12px] font-semibold tabular-nums whitespace-nowrap">
                     {{ order.startTime }} - {{ order.endTime }}
                   </span>
                   <span
-                    class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                    class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
                     :class="[statusMeta(order.status, order.balanceDue).bgClass, statusMeta(order.status, order.balanceDue).textClass]"
                   >
                     {{ statusMeta(order.status, order.balanceDue).label }}

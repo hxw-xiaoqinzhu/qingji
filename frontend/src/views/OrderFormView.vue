@@ -453,16 +453,59 @@
           </div>
         </div>
 
-        <!-- Live Pre-Flight Conflict & Rest-Day Banner -->
+        <!-- Live Pre-Flight Conflict & Rest-Day Banner (Theme-Adaptive High-Contrast Card) -->
         <div
           v-if="liveConflicts.length > 0 || liveBlockedDates.length > 0"
-          class="rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed bg-[#FEF3C7]/90 border border-[#F59E0B]/30 text-[#92400E] space-y-1"
+          class="schedule-alert-card space-y-2.5"
         >
-          <div v-if="liveBlockedDates.length > 0" class="font-semibold">
-            🌙 提醒：{{ liveBlockedDates.map((b) => b.date).join('、') }} 已标记为休息日
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="schedule-alert-icon w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0">
+                <AlertTriangle class="w-3.5 h-3.5" />
+              </span>
+              <span class="schedule-alert-title text-[13px] font-semibold truncate">
+                {{
+                  liveConflicts.length > 0 && liveBlockedDates.length > 0
+                    ? '档期紧凑 & 休息日提醒'
+                    : liveConflicts.length > 0
+                      ? '档期紧凑提醒'
+                      : '休息日排单提醒'
+                }}
+              </span>
+            </div>
+            <span class="schedule-alert-chip shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10.5px] font-semibold">
+              {{ liveConflicts.length > 0 ? `${liveConflicts.length} 处冲突` : '已设休息' }}
+            </span>
           </div>
-          <div v-for="(c, ci) in liveConflicts" :key="ci">
-            ⚠️ 档期紧凑：{{ c.serviceDate }} {{ c.startTime }}-{{ c.endTime }} {{ c.clientName }}（{{ c.reason }}）
+
+          <div v-if="liveBlockedDates.length > 0" class="flex items-start gap-2 text-[12px] leading-snug schedule-alert-text">
+            <Moon class="w-3.5 h-3.5 shrink-0 mt-0.5 opacity-90" />
+            <span>
+              <strong class="schedule-alert-title font-semibold">{{ liveBlockedDates.map((b) => b.date).join('、') }}</strong>
+              已标记为休息日，保存时请确认是否仍需接单
+            </span>
+          </div>
+
+          <div v-if="liveConflicts.length > 0" class="space-y-1.5">
+            <div
+              v-for="(c, ci) in liveConflicts"
+              :key="ci"
+              class="rounded-xl px-2.5 py-2 flex items-start justify-between gap-2"
+              style="background: var(--t-warn-chip-bg); border: 1px solid var(--t-warn-chip-border);"
+            >
+              <div class="min-w-0">
+                <div class="text-[12.5px] font-semibold schedule-alert-title leading-snug truncate">
+                  {{ c.clientName }}
+                  <span class="font-medium opacity-85 tabular-nums ml-1">{{ c.serviceDate }}</span>
+                </div>
+                <div class="text-[11.5px] schedule-alert-text tabular-nums mt-0.5">
+                  {{ c.startTime }} - {{ c.endTime }}
+                </div>
+              </div>
+              <span class="schedule-alert-icon shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10.5px] font-semibold self-center">
+                {{ c.reason }}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -827,7 +870,7 @@ import { watchDebounced } from '@vueuse/core';
 import dayjs from 'dayjs';
 import Compressor from 'compressorjs';
 import { showConfirmDialog, showToast } from 'vant';
-import { ChevronLeft, ChevronDown, Clock, X, ImagePlus } from 'lucide-vue-next';
+import { AlertTriangle, ChevronLeft, ChevronDown, Clock, Moon, X, ImagePlus } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useDataSyncStore } from '@/stores/dataSync';
@@ -1294,7 +1337,7 @@ async function submitOrder(force = false) {
           title: '温柔提醒：档期时间紧凑',
           message: `${summary}\n\n确认仍要排入这单吗？`,
           confirmButtonText: '仍要排单',
-          confirmButtonColor: '#D46884',
+          confirmButtonColor: ui.themeConfig.switchActiveColor,
         });
         saving.value = false;
         await submitOrder(true);

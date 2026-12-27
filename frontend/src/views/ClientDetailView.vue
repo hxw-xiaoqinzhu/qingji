@@ -196,7 +196,7 @@
                 <div class="flex items-center gap-2">
                   <span class="text-[14px] font-semibold text-ink truncate">{{ ord.serviceType || ord.title }}</span>
                   <span
-                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 whitespace-nowrap"
                     :class="[statusMeta(ord.status, ord.balanceDue).bgClass, statusMeta(ord.status, ord.balanceDue).textClass]"
                   >
                     {{ statusMeta(ord.status, ord.balanceDue).label }}

@@ -141,20 +141,270 @@ function startParticles() {
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const count = mode === 'persimmon' ? 16 : mode === 'cny' ? 18 : 30;
-  const items: Particle[] = Array.from({ length: count }, (_, i) => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
-    r: 1.8 + Math.random() * 3.2,
-    vy: 0.34 + Math.random() * 0.58,
-    vx: (Math.random() - 0.5) * 0.28,
-    phase: Math.random() * Math.PI * 2,
-    sway: 0.25 + Math.random() * 0.52,
-    rot: Math.random() * Math.PI * 2,
-    vrot: (Math.random() - 0.5) * 0.03,
-    alpha: 0.38 + Math.random() * 0.46,
-    kind: i % 6,
-  }));
+  const count = mode === 'persimmon' ? 16 : mode === 'cny' ? 18 : 34;
+
+  // Pre-rendered Retina offscreen snowflake sprites (eliminates ugly stick lines & keeps 60-120fps silky)
+  function createSnowSprites(): HTMLCanvasElement[] {
+    const size = 96;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    const makeCanvas = () => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      return c;
+    };
+
+    // Sprite 0: Classic 6-pointed dendritic fern crystal snowflake (pure ice white + frosty aura)
+    const dendrite = makeCanvas();
+    const dCtx = dendrite.getContext('2d');
+    if (dCtx) {
+      const aura = dCtx.createRadialGradient(cx, cy, 2, cx, cy, 44);
+      aura.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+      aura.addColorStop(0.45, 'rgba(218, 236, 255, 0.16)');
+      aura.addColorStop(1, 'rgba(218, 236, 255, 0)');
+      dCtx.fillStyle = aura;
+      dCtx.beginPath();
+      dCtx.arc(cx, cy, 44, 0, Math.PI * 2);
+      dCtx.fill();
+
+      dCtx.save();
+      dCtx.translate(cx, cy);
+      dCtx.lineCap = 'round';
+      dCtx.lineJoin = 'round';
+
+      // Translucent hexagonal ice core plate
+      dCtx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3 - Math.PI / 6;
+        const px = Math.cos(a) * 11;
+        const py = Math.sin(a) * 11;
+        if (k === 0) dCtx.moveTo(px, py);
+        else dCtx.lineTo(px, py);
+      }
+      dCtx.closePath();
+      dCtx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+      dCtx.fill();
+      dCtx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+      dCtx.lineWidth = 1.8;
+      dCtx.stroke();
+
+      // 6 sculpted dendritic crystal arms with double V-branches & diamond tips
+      for (let k = 0; k < 6; k++) {
+        dCtx.save();
+        dCtx.rotate((k * Math.PI) / 3);
+
+        // Tapered main crystalline stem
+        dCtx.beginPath();
+        dCtx.moveTo(-1.8, -9);
+        dCtx.lineTo(-0.9, -35);
+        dCtx.lineTo(0, -40);
+        dCtx.lineTo(0.9, -35);
+        dCtx.lineTo(1.8, -9);
+        dCtx.closePath();
+        dCtx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        dCtx.fill();
+
+        // Inner pair of feathery V-branches
+        dCtx.strokeStyle = 'rgba(240, 248, 255, 0.94)';
+        dCtx.lineWidth = 2.1;
+        dCtx.beginPath();
+        dCtx.moveTo(0, -18);
+        dCtx.lineTo(-10.5, -26.5);
+        dCtx.moveTo(0, -18);
+        dCtx.lineTo(10.5, -26.5);
+        dCtx.stroke();
+
+        // Outer delicate V-branches
+        dCtx.lineWidth = 1.7;
+        dCtx.beginPath();
+        dCtx.moveTo(0, -28);
+        dCtx.lineTo(-7.2, -34.5);
+        dCtx.moveTo(0, -28);
+        dCtx.lineTo(7.2, -34.5);
+        dCtx.stroke();
+
+        // Tiny diamond crystal finial at tip
+        dCtx.beginPath();
+        dCtx.moveTo(0, -42);
+        dCtx.lineTo(2.4, -37.5);
+        dCtx.lineTo(0, -33.8);
+        dCtx.lineTo(-2.4, -37.5);
+        dCtx.closePath();
+        dCtx.fillStyle = '#FFFFFF';
+        dCtx.fill();
+
+        dCtx.restore();
+      }
+
+      // Luminous center jewel
+      dCtx.beginPath();
+      dCtx.arc(0, 0, 3.8, 0, Math.PI * 2);
+      dCtx.fillStyle = '#FFFFFF';
+      dCtx.fill();
+      dCtx.restore();
+    }
+
+    // Sprite 1: Sculpted 6-petal starlight rosette snowflake (pearlescent ice-diamond petals)
+    const rosette = makeCanvas();
+    const rCtx = rosette.getContext('2d');
+    if (rCtx) {
+      const aura = rCtx.createRadialGradient(cx, cy, 2, cx, cy, 44);
+      aura.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+      aura.addColorStop(0.5, 'rgba(220, 238, 255, 0.16)');
+      aura.addColorStop(1, 'rgba(220, 238, 255, 0)');
+      rCtx.fillStyle = aura;
+      rCtx.beginPath();
+      rCtx.arc(cx, cy, 44, 0, Math.PI * 2);
+      rCtx.fill();
+
+      rCtx.save();
+      rCtx.translate(cx, cy);
+      for (let k = 0; k < 6; k++) {
+        rCtx.save();
+        rCtx.rotate((k * Math.PI) / 3);
+
+        // Faceted diamond ice petal
+        rCtx.beginPath();
+        rCtx.moveTo(0, -4);
+        rCtx.quadraticCurveTo(6.2, -18, 0, -38);
+        rCtx.quadraticCurveTo(-6.2, -18, 0, -4);
+        rCtx.closePath();
+        const pg = rCtx.createLinearGradient(0, -4, 0, -38);
+        pg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        pg.addColorStop(0.65, 'rgba(232, 245, 255, 0.88)');
+        pg.addColorStop(1, 'rgba(255, 255, 255, 0.98)');
+        rCtx.fillStyle = pg;
+        rCtx.fill();
+
+        // Delicate filigree spike between petals
+        rCtx.rotate(Math.PI / 6);
+        rCtx.strokeStyle = 'rgba(244, 250, 255, 0.84)';
+        rCtx.lineWidth = 1.6;
+        rCtx.lineCap = 'round';
+        rCtx.beginPath();
+        rCtx.moveTo(0, -7);
+        rCtx.lineTo(0, -23);
+        rCtx.stroke();
+        rCtx.beginPath();
+        rCtx.arc(0, -25.5, 2.3, 0, Math.PI * 2);
+        rCtx.fillStyle = '#FFFFFF';
+        rCtx.fill();
+
+        rCtx.restore();
+      }
+      rCtx.beginPath();
+      rCtx.arc(0, 0, 5.2, 0, Math.PI * 2);
+      rCtx.fillStyle = '#FFFFFF';
+      rCtx.fill();
+      rCtx.restore();
+    }
+
+    // Sprite 2: Warm Champagne-Gold Festive Frost Crystal (harmonizes with Midnight Christmas gold)
+    const champagne = makeCanvas();
+    const gCtx = champagne.getContext('2d');
+    if (gCtx) {
+      const aura = gCtx.createRadialGradient(cx, cy, 2, cx, cy, 44);
+      aura.addColorStop(0, 'rgba(255, 232, 178, 0.44)');
+      aura.addColorStop(0.5, 'rgba(235, 191, 124, 0.16)');
+      aura.addColorStop(1, 'rgba(235, 191, 124, 0)');
+      gCtx.fillStyle = aura;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, 44, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.save();
+      gCtx.translate(cx, cy);
+      gCtx.lineCap = 'round';
+      for (let k = 0; k < 6; k++) {
+        gCtx.save();
+        gCtx.rotate((k * Math.PI) / 3);
+        gCtx.beginPath();
+        gCtx.moveTo(-1.5, -7);
+        gCtx.lineTo(0, -37);
+        gCtx.lineTo(1.5, -7);
+        gCtx.closePath();
+        gCtx.fillStyle = 'rgba(255, 240, 206, 0.96)';
+        gCtx.fill();
+
+        gCtx.strokeStyle = 'rgba(244, 210, 146, 0.92)';
+        gCtx.lineWidth = 1.9;
+        gCtx.beginPath();
+        gCtx.moveTo(0, -17);
+        gCtx.lineTo(-9, -25);
+        gCtx.moveTo(0, -17);
+        gCtx.lineTo(9, -25);
+        gCtx.moveTo(0, -26);
+        gCtx.lineTo(-6, -32);
+        gCtx.moveTo(0, -26);
+        gCtx.lineTo(6, -32);
+        gCtx.stroke();
+
+        gCtx.beginPath();
+        gCtx.arc(0, -38.5, 2.2, 0, Math.PI * 2);
+        gCtx.fillStyle = '#FFF8E8';
+        gCtx.fill();
+        gCtx.restore();
+      }
+      gCtx.beginPath();
+      gCtx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      gCtx.fillStyle = '#FFF9EC';
+      gCtx.fill();
+      gCtx.restore();
+    }
+
+    // Sprite 3: Soft Out-of-Focus Bokeh Snow Puff (depth-of-field background warmth)
+    const bokeh = makeCanvas();
+    const bCtx = bokeh.getContext('2d');
+    if (bCtx) {
+      const grad = bCtx.createRadialGradient(cx, cy, 1, cx, cy, 42);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+      grad.addColorStop(0.28, 'rgba(246, 251, 255, 0.72)');
+      grad.addColorStop(0.62, 'rgba(224, 238, 255, 0.22)');
+      grad.addColorStop(1, 'rgba(224, 238, 255, 0)');
+      bCtx.fillStyle = grad;
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, 42, 0, Math.PI * 2);
+      bCtx.fill();
+    }
+
+    return [dendrite, rosette, champagne, bokeh];
+  }
+
+  const snowSprites = mode === 'christmas' ? createSnowSprites() : [];
+
+  const items: Particle[] = Array.from({ length: count }, (_, i) => {
+    const isXmas = mode === 'christmas';
+    // Layer snow into crisp foreground/midground crystals (kinds 0,1,2) & soft bokeh puffs (kind 3)
+    const xmasKind = i < 10 ? 0 : i < 18 ? 1 : i < 23 ? 2 : 3;
+    const isHeroCrystal = isXmas && xmasKind <= 2;
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: isXmas
+        ? isHeroCrystal
+          ? 6.2 + Math.random() * 6.4 // 12.4px - 25.2px full crystal diameter
+          : 3.0 + Math.random() * 4.4 // 6px - 14.8px soft bokeh puffs
+        : 1.8 + Math.random() * 3.2,
+      vy: isXmas
+        ? isHeroCrystal
+          ? 0.42 + Math.random() * 0.56
+          : 0.24 + Math.random() * 0.36
+        : 0.34 + Math.random() * 0.58,
+      vx: (Math.random() - 0.5) * 0.24,
+      phase: Math.random() * Math.PI * 2,
+      sway: isXmas ? 0.26 + Math.random() * 0.48 : 0.25 + Math.random() * 0.52,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() < 0.5 ? -1 : 1) * (0.006 + Math.random() * 0.016),
+      alpha: isXmas
+        ? isHeroCrystal
+          ? 0.56 + Math.random() * 0.36
+          : 0.32 + Math.random() * 0.38
+        : 0.38 + Math.random() * 0.46,
+      kind: isXmas ? xmasKind : i % 6,
+    };
+  });
 
   function spawnFirework(tier: 'sm' | 'md' | 'lg', initialLife = 0): MiniFirework {
     // Spread bursts across top sky, side margins, and lower horizon around golden clouds
@@ -204,20 +454,14 @@ function startParticles() {
         ]
       : [];
 
-  function drawCrystal(x: number, y: number, r: number, alpha: number) {
+  function drawSnowflakeSprite(sprite: HTMLCanvasElement, x: number, y: number, r: number, rot: number, alpha: number) {
     if (!ctx) return;
+    const drawSize = r * 2.15;
     ctx.save();
+    ctx.globalAlpha = Math.max(0.05, Math.min(1, alpha));
     ctx.translate(x, y);
-    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-    ctx.lineWidth = 1;
-    ctx.lineCap = 'round';
-    for (let k = 0; k < 6; k++) {
-      ctx.rotate(Math.PI / 3);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, -r * 1.45);
-      ctx.stroke();
-    }
+    ctx.rotate(rot);
+    ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
     ctx.restore();
   }
 
@@ -370,12 +614,12 @@ function startParticles() {
       f.rot += f.vrot * dt;
       f.x += (f.vx + Math.sin(f.phase) * f.sway) * dt;
       f.y += f.vy * dt;
-      if (f.y > H + 12) {
-        f.y = -10;
+      if (f.y > H + 24) {
+        f.y = -20;
         f.x = Math.random() * W;
       }
-      if (f.x < -12) f.x = W + 10;
-      if (f.x > W + 12) f.x = -10;
+      if (f.x < -24) f.x = W + 20;
+      if (f.x > W + 24) f.x = -20;
 
       if (activeMode === 'persimmon') {
         if (f.kind % 2 === 0) {
@@ -405,16 +649,11 @@ function startParticles() {
           ctx.fill();
         }
       } else {
-        if (f.kind === 0) {
-          drawCrystal(f.x, f.y, f.r, f.alpha);
-        } else {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle =
-            f.kind === 1
-              ? `rgba(226, 184, 122, ${f.alpha * 0.85})`
-              : `rgba(255, 255, 255, ${f.alpha})`;
-          ctx.fill();
+        const sprite = snowSprites[f.kind] || snowSprites[0];
+        if (sprite) {
+          // Gentle crystal light shimmer as snowflakes tumble through winter air
+          const shimmer = f.kind <= 2 ? 0.84 + 0.16 * Math.sin(f.phase * 1.8) : 1;
+          drawSnowflakeSprite(sprite, f.x, f.y, f.r, f.rot, f.alpha * shimmer);
         }
       }
     }

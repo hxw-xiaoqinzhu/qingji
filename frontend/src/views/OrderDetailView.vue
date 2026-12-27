@@ -88,12 +88,20 @@
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(100deg, rgba(255,250,247,0.94) 0%, rgba(255,250,247,0.84) 54%, rgba(255,250,247,0.16) 100%);"
+            />
           </template>
           <template v-else-if="ui.isCny">
             <img
               src="/themes/cny/card-orders.jpg"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-90"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(100deg, rgba(255,250,238,0.94) 0%, rgba(255,250,238,0.82) 54%, rgba(255,250,238,0.18) 100%);"
             />
           </template>
           <div class="relative z-10 flex items-start justify-between gap-2">
@@ -128,12 +136,14 @@
 
             <button
               type="button"
-              class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-semibold pressable inline-flex items-center gap-1"
+              :disabled="updatingStatus"
+              class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[11.5px] font-semibold pressable inline-flex items-center gap-1 disabled:opacity-80"
               :class="[statusMeta(order.status, order.balanceDue).bgClass, statusMeta(order.status, order.balanceDue).textClass]"
               @click="showStatusSheet = true"
             >
-              <span>{{ statusMeta(order.status, order.balanceDue).label }}</span>
-              <ChevronDown class="w-3 h-3 opacity-75 shrink-0" />
+              <Loader2 v-if="updatingStatus" class="w-3 h-3 animate-spin shrink-0" />
+              <span>{{ updatingStatus ? '同步中...' : statusMeta(order.status, order.balanceDue).label }}</span>
+              <ChevronDown v-if="!updatingStatus" class="w-3 h-3 opacity-75 shrink-0" />
             </button>
           </div>
 
@@ -557,16 +567,28 @@
       position="bottom"
       teleport="body"
       round
+      :close-on-click-overlay="!updatingStatus"
       :style="{ backgroundColor: ui.themeConfig.popupBg }"
     >
       <div v-if="order" class="p-5 pb-safe-sheet space-y-3">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
             <h3 class="text-[16.5px] font-semibold text-ink">修改订单状态</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">切换状态后将自动同步至档期日历与账本</p>
+            <p
+              class="text-[11.5px] mt-0.5 flex items-center gap-1.5"
+              :class="updatingStatus ? 'text-brand-deep font-medium' : 'text-ink-muted'"
+            >
+              <Loader2 v-if="updatingStatus" class="w-3.5 h-3.5 animate-spin shrink-0" />
+              <span>{{ updatingStatus ? '正在同步订单状态至云端，请稍候...' : '切换状态后将自动同步至档期日历与账本' }}</span>
+            </p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showStatusSheet = false">
+          <button
+            type="button"
+            class="icon-btn-white shrink-0 disabled:opacity-40"
+            :disabled="updatingStatus"
+            @click="showStatusSheet = false"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -576,19 +598,39 @@
             :key="st.value"
             type="button"
             :disabled="updatingStatus"
-            class="w-full px-4 py-3 rounded-2xl flex items-center justify-between text-left pressable border transition-colors"
+            class="w-full px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-left pressable border transition-all"
             :class="
-              order.status === st.value
-                ? 'bg-brand-soft border-brand/35 text-brand-deep font-semibold'
-                : 'bg-white border-brand/10 text-ink'
+              pendingStatus === st.value
+                ? 'bg-brand-soft border-brand text-brand-deep font-semibold ring-2 ring-brand/20'
+                : order.status === st.value
+                  ? 'bg-brand-soft border-brand/35 text-brand-deep font-semibold'
+                  : updatingStatus
+                    ? 'bg-white border-brand/10 text-ink opacity-50'
+                    : 'bg-white border-brand/10 text-ink'
             "
             @click="changeOrderStatus(st.value)"
           >
-            <div>
-              <div class="text-[14px]">{{ st.label }}</div>
-              <div class="text-[11px] text-ink-muted mt-0.5">{{ st.desc }}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[14px] flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full shrink-0" :class="st.dotClass" />
+                <span class="truncate">{{ st.label }}</span>
+              </div>
+              <div class="text-[11px] text-ink-muted mt-0.5 pl-4">{{ st.desc }}</div>
             </div>
-            <Check v-if="order.status === st.value" class="w-4 h-4 text-brand shrink-0" />
+            <span
+              v-if="pendingStatus === st.value"
+              class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand text-white text-[11px] font-semibold"
+            >
+              <Loader2 class="w-3 h-3 animate-spin shrink-0" />
+              <span>更新中</span>
+            </span>
+            <span
+              v-else-if="order.status === st.value"
+              class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand/12 text-brand-deep text-[11px] font-semibold"
+            >
+              <Check class="w-3.5 h-3.5 shrink-0" />
+              <span>当前</span>
+            </span>
           </button>
         </div>
       </div>
@@ -616,7 +658,7 @@ import dayjs from 'dayjs';
 import { triggerMicroCelebration } from '@/utils/celebration';
 import { useRoute, useRouter } from 'vue-router';
 import { showConfirmDialog, showImagePreview, showToast } from 'vant';
-import { ChevronDown, ChevronLeft, Copy, FileImage, MessageCircleHeart, Pencil, Phone, Check, Trash2, X } from 'lucide-vue-next';
+import { ChevronDown, ChevronLeft, Copy, FileImage, Loader2, MessageCircleHeart, Pencil, Phone, Check, Trash2, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -661,6 +703,7 @@ const showPaymentSheet = ref(false);
 const showStatusSheet = ref(false);
 const settlingBalance = ref(false);
 const updatingStatus = ref(false);
+const pendingStatus = ref<string | null>(null);
 let detailReqSeq = 0;
 let checklistSyncPromise: Promise<void> = Promise.resolve();
 
@@ -677,11 +720,11 @@ const paymentChannels = [
 ] as const;
 
 const orderStatusChoices = [
-  { value: 'RESERVED', label: '待付定金', desc: '暂定意向档期，待新娘支付定金' },
-  { value: 'LOCKED', label: '已锁档', desc: '定金已收，档期已专属锁定' },
-  { value: 'COMPLETED', label: '已完工', desc: '妆造服务已完成' },
-  { value: 'SETTLED', label: '已结清', desc: '全部款项均已收齐' },
-  { value: 'CANCELLED', label: '已取消', desc: '释放当日档期，不计入账本营收' },
+  { value: 'RESERVED', label: '待确认 / 待付定金', desc: '暂定意向档期，待新娘支付定金', dotClass: 'bg-status-reserved-text' },
+  { value: 'LOCKED', label: '已锁档', desc: '定金已收，档期已专属锁定', dotClass: 'bg-brand' },
+  { value: 'COMPLETED', label: '已完工', desc: '妆造服务已完成（仍有尾款时标为待收尾款）', dotClass: 'bg-status-danger-text' },
+  { value: 'SETTLED', label: '已结清', desc: '全部款项均已收齐，订单圆满完结', dotClass: 'bg-status-locked-text' },
+  { value: 'CANCELLED', label: '已取消', desc: '释放当日档期，不计入账本营收', dotClass: 'bg-ink-muted' },
 ] as const;
 
 const payForm = reactive({
@@ -830,7 +873,7 @@ async function deletePaymentRecord(p: any) {
     await showConfirmDialog({
       title: '删除收款记录',
       message: `确认删除这笔 ¥${p.amount} 的收款记录吗？删除后将自动重算订单待收尾款。`,
-      confirmButtonColor: '#C93B5B',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/orders/${order.value.id}/payments/${p.id}`);
     dataSync.bump('orders', 'finance');
@@ -841,26 +884,55 @@ async function deletePaymentRecord(p: any) {
   }
 }
 
-async function changeOrderStatus(nextStatus: string) {
-  if (!order.value || updatingStatus.value || order.value.status === nextStatus) {
+async function changeOrderStatus(nextStatus: string, force = false) {
+  if (!order.value || updatingStatus.value) return;
+  if (order.value.status === nextStatus) {
     showStatusSheet.value = false;
     return;
   }
+  hapticLight();
   updatingStatus.value = true;
+  pendingStatus.value = nextStatus;
   try {
-    const { data } = await http.put(`/orders/${order.value.id}`, { status: nextStatus });
+    const { data } = await http.put(`/orders/${order.value.id}`, {
+      status: nextStatus,
+      ...(force ? { force: true } : {}),
+    });
     if (data?.order) {
       order.value = { ...order.value, ...data.order };
-    } else {
+    } else if (order.value) {
       order.value.status = nextStatus as any;
     }
+    const updatedOrder = order.value;
+    hapticSuccess();
     dataSync.bump('orders', 'finance');
     showStatusSheet.value = false;
-    showToast('状态已更新');
+    if (updatedOrder) {
+      showToast(`状态已更新为「${statusMeta(updatedOrder.status, updatedOrder.balanceDue).label}」`);
+    } else {
+      showToast('状态已更新');
+    }
   } catch (err: any) {
-    showToast(err?.response?.data?.error || '修改状态失败');
+    if (!force && err?.response?.status === 409 && err?.response?.data?.code === 'SCHEDULE_CONFLICT') {
+      updatingStatus.value = false;
+      pendingStatus.value = null;
+      try {
+        await showConfirmDialog({
+          title: '检测到档期重叠',
+          message: '恢复此订单将与当日其他档期时间紧凑或重叠，确认仍要恢复吗？',
+          confirmButtonText: '仍要恢复',
+          confirmButtonColor: ui.themeConfig.switchActiveColor,
+        });
+        await changeOrderStatus(nextStatus, true);
+        return;
+      } catch {
+        return;
+      }
+    }
+    showToast(err?.response?.data?.error || '修改状态失败，请重试');
   } finally {
     updatingStatus.value = false;
+    pendingStatus.value = null;
   }
 }
 

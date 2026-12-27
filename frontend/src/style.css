@@ -84,6 +84,18 @@
   --t-legacy-muted: #63636D;
   --t-legacy-accent: #27272A;
 
+  /* High-Contrast Theme-Adaptive Warning / Conflict Alert Tokens */
+  --t-warn-bg: #FFF9EE;
+  --t-warn-border: #EDD5A3;
+  --t-warn-rail: #C87B16;
+  --t-warn-icon-bg: #FCECC8;
+  --t-warn-icon-color: #9A5B0B;
+  --t-warn-title: #5E3405;
+  --t-warn-text: #7A4A12;
+  --t-warn-chip-bg: #FDEAC0;
+  --t-warn-chip-text: #784208;
+  --t-warn-chip-border: #E8C77F;
+
   /* Vant 4 Minimal White Overrides */
   --van-base-font: var(--app-font);
   --van-price-font: var(--app-font);
@@ -164,6 +176,16 @@ html.theme-mint {
   --t-legacy-border: #D6ECDF;
   --t-legacy-muted: #526E5F;
   --t-legacy-accent: #2F885A;
+  --t-warn-bg: #FEFBF2;
+  --t-warn-border: #E5D4A0;
+  --t-warn-rail: #B87B1E;
+  --t-warn-icon-bg: #F9ECC8;
+  --t-warn-icon-color: #87560C;
+  --t-warn-title: #4B320B;
+  --t-warn-text: #6B4D1A;
+  --t-warn-chip-bg: #F6E6BC;
+  --t-warn-chip-text: #6B4408;
+  --t-warn-chip-border: #DEC381;
 
   --van-primary-color: #4EB37C;
   --van-success-color: #2F885A;
@@ -234,6 +256,16 @@ html.theme-oatmeal {
   --t-legacy-border: #E6D9C9;
   --t-legacy-muted: #756252;
   --t-legacy-accent: #705034;
+  --t-warn-bg: #FBF4EA;
+  --t-warn-border: #DEC29E;
+  --t-warn-rail: #A86424;
+  --t-warn-icon-bg: #F4E1C7;
+  --t-warn-icon-color: #804814;
+  --t-warn-title: #4F2C0C;
+  --t-warn-text: #6E451F;
+  --t-warn-chip-bg: #F0D9B9;
+  --t-warn-chip-text: #6A3A0E;
+  --t-warn-chip-border: #D4B084;
 
   --van-primary-color: #8E6B4B;
   --van-success-color: #3E7E58;
@@ -304,6 +336,16 @@ html.theme-ocean {
   --t-legacy-border: #CFE2F2;
   --t-legacy-muted: #566D82;
   --t-legacy-accent: #335E86;
+  --t-warn-bg: #FFF9F0;
+  --t-warn-border: #E6CEAA;
+  --t-warn-rail: #C07322;
+  --t-warn-icon-bg: #FBE9CE;
+  --t-warn-icon-color: #8E5110;
+  --t-warn-title: #54300A;
+  --t-warn-text: #744818;
+  --t-warn-chip-bg: #F8E3C2;
+  --t-warn-chip-text: #723F0B;
+  --t-warn-chip-border: #DFBD8B;
 
   --van-primary-color: #4B7CA8;
   --van-success-color: #2A8262;
@@ -374,6 +416,16 @@ html.theme-lavender {
   --t-legacy-border: #DDD4EE;
   --t-legacy-muted: #675E7B;
   --t-legacy-accent: #5D4B8C;
+  --t-warn-bg: #FDF8F0;
+  --t-warn-border: #E4CDE0;
+  --t-warn-rail: #B56E2C;
+  --t-warn-icon-bg: #F8E8D2;
+  --t-warn-icon-color: #864D16;
+  --t-warn-title: #4E2D0F;
+  --t-warn-text: #6E4620;
+  --t-warn-chip-bg: #F5E1C5;
+  --t-warn-chip-text: #6F3E10;
+  --t-warn-chip-border: #DEC098;
 
   --van-primary-color: #7C6BA8;
   --van-success-color: #348462;
@@ -444,6 +496,16 @@ html.theme-butter {
   --t-legacy-border: #EDE0BA;
   --t-legacy-muted: #78684D;
   --t-legacy-accent: #9A6919;
+  --t-warn-bg: #FFF7E8;
+  --t-warn-border: #E2BE7C;
+  --t-warn-rail: #BA6616;
+  --t-warn-icon-bg: #FAE4BE;
+  --t-warn-icon-color: #8A490A;
+  --t-warn-title: #522A04;
+  --t-warn-text: #734010;
+  --t-warn-chip-bg: #F7DCAD;
+  --t-warn-chip-text: #6E3907;
+  --t-warn-chip-border: #D9AC64;
 
   --van-primary-color: #C78E2E;
   --van-success-color: #388054;
@@ -524,6 +586,16 @@ html.theme-dark {
   --t-legacy-grad-from: #222634;
   --t-legacy-grad-to: #191C26;
   --t-legacy-accent: #E4E6EE;
+  --t-warn-bg: #241D14;
+  --t-warn-border: rgba(245, 184, 78, 0.38);
+  --t-warn-rail: #F5B84E;
+  --t-warn-icon-bg: rgba(245, 184, 78, 0.22);
+  --t-warn-icon-color: #FFD178;
+  --t-warn-title: #FFF2D4;
+  --t-warn-text: #EBD4AA;
+  --t-warn-chip-bg: rgba(245, 184, 78, 0.18);
+  --t-warn-chip-text: #FFE2A4;
+  --t-warn-chip-border: rgba(245, 184, 78, 0.36);
 
   --van-primary-color: #52586A;
   --van-success-color: #5EBA8A;
@@ -614,6 +686,16 @@ html.theme-forest {
   --t-legacy-grad-from: #1F352B;
   --t-legacy-grad-to: #15241E;
   --t-legacy-accent: #E2C996;
+  --t-warn-bg: #222014;
+  --t-warn-border: rgba(226, 194, 118, 0.40);
+  --t-warn-rail: #E5BC68;
+  --t-warn-icon-bg: rgba(229, 188, 104, 0.22);
+  --t-warn-icon-color: #F4D288;
+  --t-warn-title: #FFF4DA;
+  --t-warn-text: #E8D7B2;
+  --t-warn-chip-bg: rgba(229, 188, 104, 0.18);
+  --t-warn-chip-text: #F8E0A8;
+  --t-warn-chip-border: rgba(229, 188, 104, 0.38);
 
   --van-primary-color: #3A7D5E;
   --van-success-color: #6CBA92;
@@ -696,6 +778,16 @@ html.theme-persimmon {
   --t-legacy-border: #F5D2C7;
   --t-legacy-muted: #7C5A52;
   --t-legacy-accent: #C85440;
+  --t-warn-bg: #FFF3E8;
+  --t-warn-border: rgba(218, 112, 72, 0.44);
+  --t-warn-rail: #D65B38;
+  --t-warn-icon-bg: #FDE0CE;
+  --t-warn-icon-color: #A83B1D;
+  --t-warn-title: #5D2111;
+  --t-warn-text: #833B24;
+  --t-warn-chip-bg: #FBD9C5;
+  --t-warn-chip-text: #943217;
+  --t-warn-chip-border: rgba(214, 91, 56, 0.36);
 
   --van-primary-color: #E86E59;
   --van-success-color: #388A62;
@@ -776,6 +868,16 @@ html.theme-christmas {
   --t-legacy-grad-from: #38283B;
   --t-legacy-grad-to: #262235;
   --t-legacy-accent: #F0C686;
+  --t-warn-bg: #26202C;
+  --t-warn-border: rgba(235, 191, 124, 0.44);
+  --t-warn-rail: #F0C274;
+  --t-warn-icon-bg: rgba(235, 191, 124, 0.22);
+  --t-warn-icon-color: #F8D392;
+  --t-warn-title: #FFF4E0;
+  --t-warn-text: #EBD9BF;
+  --t-warn-chip-bg: rgba(235, 191, 124, 0.18);
+  --t-warn-chip-text: #FCE2B2;
+  --t-warn-chip-border: rgba(235, 191, 124, 0.40);
 
   --van-primary-color: #DA586E;
   --van-success-color: #6EB08A;
@@ -865,6 +967,16 @@ html.theme-cny {
   --t-legacy-border: rgba(232, 180, 102, 0.56);
   --t-legacy-muted: #924436;
   --t-legacy-accent: #B8181A;
+  --t-warn-bg: #FFF3DB;
+  --t-warn-border: rgba(214, 96, 36, 0.46);
+  --t-warn-rail: #C8261E;
+  --t-warn-icon-bg: #FDE0C6;
+  --t-warn-icon-color: #A81B14;
+  --t-warn-title: #6A120E;
+  --t-warn-text: #8A2D1A;
+  --t-warn-chip-bg: #FCE3CA;
+  --t-warn-chip-text: #9A1E14;
+  --t-warn-chip-border: rgba(206, 98, 42, 0.42);
 
   --van-primary-color: #D61E22;
   --van-success-color: #2A8456;
@@ -1111,6 +1223,42 @@ html.theme-cny .cny-cream-pill {
   color: #FFFFFF;
   border: var(--t-btn-border);
   box-shadow: var(--t-btn-shadow);
+}
+
+/* High-Contrast Theme-Adaptive Warning / Conflict Alert Card */
+.schedule-alert-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--t-warn-bg);
+  border: 1px solid var(--t-warn-border);
+  color: var(--t-warn-text);
+  padding: 12px 14px 12px 16px;
+}
+.schedule-alert-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3.5px;
+  border-radius: 0 999px 999px 0;
+  background: var(--t-warn-rail);
+}
+.schedule-alert-icon {
+  background: var(--t-warn-icon-bg);
+  color: var(--t-warn-icon-color);
+}
+.schedule-alert-title {
+  color: var(--t-warn-title);
+}
+.schedule-alert-text {
+  color: var(--t-warn-text);
+}
+.schedule-alert-chip {
+  background: var(--t-warn-chip-bg);
+  color: var(--t-warn-chip-text);
+  border: 1px solid var(--t-warn-chip-border);
 }
 
 .card-soft {

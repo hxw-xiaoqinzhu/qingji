@@ -1675,15 +1675,27 @@
     </van-popup>
 
     <!-- Sheet: Change Login Password -->
-    <van-popup v-model:show="showPasswordSheet" position="bottom" teleport="body" round>
+    <van-popup
+      v-model:show="showPasswordSheet"
+      position="bottom"
+      teleport="body"
+      round
+      :close-on-click-overlay="!savingPwd"
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
       <div class="p-5 pb-safe-sheet space-y-4">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="text-[17px] font-semibold text-ink">修改登录密码</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">修改后其他已登录设备将自动安全退出</p>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">需连续输入两遍新密码核对，修改后其他设备自动退出</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showPasswordSheet = false">
+          <button
+            type="button"
+            class="icon-btn-white shrink-0"
+            :disabled="savingPwd"
+            @click="showPasswordSheet = false"
+          >
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1691,21 +1703,99 @@
         <div class="space-y-3">
           <div>
             <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">当前原密码</label>
-            <input
-              v-model="pwdForm.oldPassword"
-              type="password"
-              placeholder="请输入当前密码"
-              class="w-full input-silk px-3.5 h-[42px]"
-            />
+            <div class="input-affix-wrap !h-[44px]">
+              <input
+                v-model="pwdForm.oldPassword"
+                :type="pwdVisibility.old ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="请输入当前密码"
+              />
+              <button
+                type="button"
+                class="p-1.5 -mr-1 text-ink-muted hover:text-ink transition-colors"
+                :aria-label="pwdVisibility.old ? '隐藏原密码' : '显示原密码'"
+                @click="pwdVisibility.old = !pwdVisibility.old"
+              >
+                <EyeOff v-if="pwdVisibility.old" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
           </div>
+
           <div>
             <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">设置新密码</label>
-            <input
-              v-model="pwdForm.newPassword"
-              type="password"
-              placeholder="请输入新密码（至少 6 位）"
-              class="w-full input-silk px-3.5 h-[42px]"
-            />
+            <div class="input-affix-wrap !h-[44px]">
+              <input
+                v-model="pwdForm.newPassword"
+                :type="pwdVisibility.next ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="请输入新密码（至少 6 位）"
+              />
+              <button
+                type="button"
+                class="p-1.5 -mr-1 text-ink-muted hover:text-ink transition-colors"
+                :aria-label="pwdVisibility.next ? '隐藏新密码' : '显示新密码'"
+                @click="pwdVisibility.next = !pwdVisibility.next"
+              >
+                <EyeOff v-if="pwdVisibility.next" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">确认新密码</label>
+            <div class="input-affix-wrap !h-[44px]">
+              <input
+                v-model="pwdForm.confirmPassword"
+                :type="pwdVisibility.confirm ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="请再次输入新密码"
+                @keyup.enter="submitChangePassword"
+              />
+              <button
+                type="button"
+                class="p-1.5 -mr-1 text-ink-muted hover:text-ink transition-colors"
+                :aria-label="pwdVisibility.confirm ? '隐藏确认密码' : '显示确认密码'"
+                @click="pwdVisibility.confirm = !pwdVisibility.confirm"
+              >
+                <EyeOff v-if="pwdVisibility.confirm" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
+
+            <!-- Live Validation Feedback -->
+            <div v-if="pwdForm.newPassword || pwdForm.confirmPassword" class="mt-2 space-y-1 text-[11.5px]">
+              <div
+                v-if="pwdForm.newPassword && pwdForm.newPassword.length < 6"
+                class="text-status-danger-text flex items-center gap-1"
+              >
+                <span>• 新密码长度至少需要 6 位</span>
+              </div>
+              <div
+                v-else-if="pwdForm.oldPassword && pwdForm.newPassword === pwdForm.oldPassword"
+                class="text-status-danger-text flex items-center gap-1"
+              >
+                <span>• 新密码不能与当前原密码相同</span>
+              </div>
+              <div
+                v-if="pwdForm.confirmPassword"
+                class="flex items-center gap-1 font-medium"
+                :class="
+                  pwdForm.newPassword === pwdForm.confirmPassword
+                    ? 'text-status-locked-text'
+                    : 'text-status-danger-text'
+                "
+              >
+                <span>
+                  {{
+                    pwdForm.newPassword === pwdForm.confirmPassword
+                      ? '✓ 两次输入的新密码一致'
+                      : '✕ 两次输入的新密码不一致，请核对'
+                  }}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1715,7 +1805,8 @@
           class="btn-unified w-full btn-rose text-white disabled:opacity-60"
           @click="submitChangePassword"
         >
-          {{ savingPwd ? '更新中...' : '确认更新密码' }}
+          <Loader2 v-if="savingPwd" class="w-4 h-4 animate-spin shrink-0" />
+          <span>{{ savingPwd ? '正在更新密码...' : '确认更新密码' }}</span>
         </button>
       </div>
     </van-popup>
@@ -1780,7 +1871,10 @@ import {
   ChevronRight,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   KeyRound,
+  Loader2,
   Palette,
   Pencil,
   Phone,
@@ -2109,28 +2203,48 @@ const savingPwd = ref(false);
 const pwdForm = reactive({
   oldPassword: '',
   newPassword: '',
+  confirmPassword: '',
+});
+const pwdVisibility = reactive({
+  old: false,
+  next: false,
+  confirm: false,
 });
 
 function openPasswordSheet() {
   pwdForm.oldPassword = '';
   pwdForm.newPassword = '';
+  pwdForm.confirmPassword = '';
+  pwdVisibility.old = false;
+  pwdVisibility.next = false;
+  pwdVisibility.confirm = false;
   showPasswordSheet.value = true;
 }
 
 async function submitChangePassword() {
-  if (!pwdForm.oldPassword || !pwdForm.newPassword) {
-    return showToast('请填写原密码与新密码');
+  if (!pwdForm.oldPassword || !pwdForm.newPassword || !pwdForm.confirmPassword) {
+    return showToast('请完整填写原密码、新密码与确认密码');
   }
   if (pwdForm.newPassword.length < 6) {
     return showToast('新密码至少需要 6 位');
   }
+  if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+    return showToast('两次输入的新密码不一致');
+  }
+  if (pwdForm.newPassword === pwdForm.oldPassword) {
+    return showToast('新密码不能与当前原密码相同');
+  }
   savingPwd.value = true;
   try {
-    await http.post('/auth/change-password', pwdForm);
+    await http.post('/auth/change-password', {
+      oldPassword: pwdForm.oldPassword,
+      newPassword: pwdForm.newPassword,
+    });
     pwdForm.oldPassword = '';
     pwdForm.newPassword = '';
+    pwdForm.confirmPassword = '';
     showPasswordSheet.value = false;
-    showToast('密码已更新');
+    showToast('密码已更新 ✨');
   } catch (err: any) {
     showToast(err?.response?.data?.error || '密码修改失败');
   } finally {
@@ -2489,7 +2603,7 @@ async function permanentDelete(id: string) {
       title: '彻底删除行程',
       message: '彻底删除后无法恢复，关联的助理费用记录也将同步清除，确认删除吗？',
       confirmButtonText: '彻底删除',
-      confirmButtonColor: '#C93B5B',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/orders/${id}?permanent=true`);
     deletedOrders.value = deletedOrders.value.filter((o) => o.id !== id);
@@ -2529,7 +2643,7 @@ async function permanentDeleteReminder(id: string) {
       title: '彻底删除提醒',
       message: '彻底删除后无法恢复，确认删除这条提醒吗？',
       confirmButtonText: '彻底删除',
-      confirmButtonColor: '#C93B5B',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     await http.delete(`/reminders/${id}?permanent=true`);
     deletedReminders.value = deletedReminders.value.filter((r) => r.id !== id);

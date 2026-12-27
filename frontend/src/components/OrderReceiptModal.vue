@@ -4,17 +4,20 @@
     position="bottom"
     round
     teleport="body"
-    :style="{ maxHeight: '92vh' }"
+    :style="{
+      maxHeight: '92vh',
+      backgroundColor: ui.themeConfig.popupBg,
+    }"
     @update:show="emit('update:show', $event)"
   >
     <div class="p-5 pb-safe-sheet flex flex-col max-h-[90vh]">
       <div class="sheet-grabber" />
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h3 class="text-[16px] font-semibold text-ink">新娘档期电子确认单</h3>
-          <p class="text-[11.5px] text-ink-muted mt-0.5">生成高清长图直接发送微信给新娘确认</p>
+      <div class="flex items-center justify-between gap-3 mb-3.5">
+        <div class="min-w-0">
+          <h3 class="text-[16.5px] font-semibold text-ink">新娘档期电子确认单</h3>
+          <p class="text-[11.5px] text-ink-muted mt-0.5">适配当前主题风格 · 一键生成高清凭证发给新娘</p>
         </div>
-        <button type="button" class="ios27-icon-btn" @click="emit('update:show', false)">
+        <button type="button" class="ios27-icon-btn shrink-0" @click="emit('update:show', false)">
           <X class="w-4 h-4" />
         </button>
       </div>
@@ -22,162 +25,242 @@
       <div class="overflow-y-auto no-scrollbar flex-1 py-1">
         <!-- Rendered PNG Image if already captured, otherwise live DOM card -->
         <div v-if="generatedUrl" class="space-y-3">
-          <img :src="generatedUrl" alt="档期确认单" class="w-full rounded-[22px] shadow-md border border-brand/15" />
-          <p class="text-center text-[11.5px] text-ink-muted">长按上方图片即可保存到相册或转发给微信好友</p>
+          <img
+            :src="generatedUrl"
+            alt="档期确认单"
+            class="w-full rounded-[24px] shadow-md border border-brand/15"
+          />
+          <p class="text-center text-[11.5px] text-ink-muted">长按上方高清图片即可保存至相册或转发微信</p>
         </div>
 
         <div
           v-else
           ref="cardEl"
-          class="relative overflow-hidden rounded-[22px] p-5 text-ink"
+          class="relative overflow-hidden rounded-[24px] text-ink"
           :style="ui.themeConfig.posterCardStyle"
         >
-          <template v-if="ui.isChristmas">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[116px] overflow-hidden">
-              <img
-                src="/themes/christmas/theme-banner.jpg"
-                alt=""
-                class="w-full h-full object-cover object-right opacity-92"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%);"
-              />
-            </div>
-          </template>
-          <template v-else-if="ui.isPersimmon">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[116px] overflow-hidden">
-              <img
-                src="/themes/persimmon/persimmon-banner.jpg"
-                alt=""
-                class="w-full h-full object-cover object-right opacity-90"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%);"
-              />
-            </div>
-          </template>
-          <template v-else-if="ui.isCny">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[120px] overflow-hidden">
-              <img
-                src="/themes/cny/theme-banner.jpg"
-                alt=""
-                class="w-full h-full object-cover object-right opacity-95"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%);"
-              />
-            </div>
-          </template>
-          <div
-            class="relative z-10 flex items-start justify-between pb-4"
-            :class="ui.hasFestiveArt ? 'pt-12' : ''"
-            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
-          >
-            <div>
-              <div
-                class="text-[10px] tracking-[0.22em] uppercase font-semibold"
-                :class="ui.isDarkSurface ? 'text-brand-deep' : 'text-brand'"
+          <!-- Top Theme Artwork Band for Festive Editions (Zero collision with studio header) -->
+          <div v-if="ui.hasFestiveArt" class="relative h-[94px] w-full overflow-hidden">
+            <img
+              :src="festiveBannerSrc"
+              alt=""
+              class="w-full h-full object-cover object-center"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              :style="festiveFadeScrim"
+            />
+            <div class="absolute top-3 left-4 right-4 flex items-center justify-between gap-2">
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wider shrink-0 whitespace-nowrap"
+                :style="festiveTagStyle"
               >
-                {{
-                  ui.isCny
-                    ? '🧧 NEW YEAR EDITION · CONFIRMATION'
-                    : ui.isChristmas
-                      ? '🎄 CHRISTMAS EDITION · CONFIRMATION'
-                      : 'BOOKING CONFIRMATION'
-                }}
-              </div>
-              <div class="text-[18px] font-semibold text-ink mt-1">{{ studioName || '晴记化妆室' }}</div>
-              <div class="text-[11px] text-ink-muted mt-0.5">档期确认与收款凭证</div>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-soft text-brand-deep">
-              {{ order.balanceDue <= 0 ? '已结清' : order.depositPaid > 0 ? '已锁档' : '已预约' }}
-            </span>
-          </div>
-
-          <div
-            class="py-4 space-y-2.5 text-[13px]"
-            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
-          >
-            <div class="flex justify-between gap-2">
-              <span class="text-ink-muted shrink-0">客户姓名</span>
-              <span class="font-semibold text-right">{{ order.clientName }}</span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-ink-muted shrink-0">服务项目</span>
-              <span class="font-medium text-right">{{ order.serviceType || order.title }}</span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-ink-muted shrink-0">服务日期</span>
-              <span class="font-semibold tabular-nums text-right">
-                {{ order.serviceDate }}{{ order.endDate ? ` 至 ${order.endDate}` : '' }}
+                {{ ui.themeConfig.badge }} · 电子确认单
+              </span>
+              <span
+                class="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-medium tabular-nums"
+                :style="festiveTagStyle"
+              >
+                NO.{{ shortReceiptNo }}
               </span>
             </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-ink-muted shrink-0">服务时段</span>
-              <span class="tabular-nums text-right">{{ order.startTime }} - {{ order.endTime }}</span>
-            </div>
-            <div v-if="order.location" class="flex justify-between gap-2">
-              <span class="text-ink-muted shrink-0">服务地点</span>
-              <span class="text-right">{{ order.location }}</span>
-            </div>
           </div>
 
-          <!-- Extra Items if any -->
+          <!-- Daily Themes: Crisp Top Gradient Accent Ribbon -->
           <div
-            v-if="order.extraItems && order.extraItems.length > 0"
-            class="py-3.5 space-y-1.5 text-[12.5px]"
-            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
-          >
-            <div class="text-[11px] font-semibold text-ink-muted mb-1">加项明细</div>
-            <div v-for="item in order.extraItems" :key="item.id || item.name" class="flex justify-between">
-              <span class="text-ink-secondary">{{ item.name }} × {{ item.quantity }}</span>
-              <span class="tabular-nums">¥{{ item.subtotal }}</span>
-            </div>
-          </div>
+            v-else
+            class="h-[4px] w-full"
+            :style="{ background: ui.themeConfig.progressGrad }"
+          />
 
-          <!-- Financial Summary -->
-          <div class="py-4 grid grid-cols-3 gap-2 text-center rounded-2xl bg-brand-soft mt-3.5 px-2">
-            <div>
-              <div class="text-[10.5px] text-ink-muted">合同总价</div>
-              <div class="text-[15px] font-bold tabular-nums mt-0.5">¥{{ Number(order.totalAmount || 0).toFixed(0) }}</div>
+          <!-- Main Receipt Body -->
+          <div class="relative z-10 px-5 pb-5" :class="ui.hasFestiveArt ? 'pt-2.5' : 'pt-5'">
+            <!-- Daily Theme Editorial Top Row -->
+            <div v-if="!ui.hasFestiveArt" class="flex items-center justify-between gap-2 mb-3">
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] tracking-[0.14em] uppercase font-semibold shrink-0 whitespace-nowrap"
+                :style="ui.themeConfig.recapPillStyle"
+              >
+                {{ ui.themeConfig.emoji }} BOOKING CONFIRMATION
+              </span>
+              <span class="text-[10.5px] text-ink-muted tabular-nums shrink-0 whitespace-nowrap">
+                NO.{{ shortReceiptNo }}
+              </span>
             </div>
-            <div>
-              <div class="text-[10.5px] text-ink-muted">已付金额</div>
-              <div class="text-[15px] font-bold tabular-nums text-brand-deep mt-0.5">¥{{ Number(order.depositPaid || 0).toFixed(0) }}</div>
-            </div>
-            <div>
-              <div class="text-[10.5px] text-ink-muted">待付尾款</div>
-              <div class="text-[15px] font-bold tabular-nums text-champagne mt-0.5">¥{{ Number(order.balanceDue || 0).toFixed(0) }}</div>
-            </div>
-          </div>
 
-          <div
-            v-if="noticeTemplate"
-            class="mt-4 pt-3.5 text-[11.5px] text-ink-secondary leading-relaxed whitespace-pre-line"
-            :style="{ borderTop: ui.themeConfig.dashedBorder }"
-          >
-            <div class="text-[11px] font-semibold text-brand-deep mb-1">✨ 妆前温馨提示</div>
-            {{ noticeTemplate }}
-          </div>
+            <!-- Studio Name + Guaranteed Single-Line Non-Wrapping Status Pill -->
+            <div
+              class="flex items-center justify-between gap-3 pb-4"
+              :style="{ borderBottom: ui.themeConfig.dashedBorder }"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="text-[18.5px] font-bold text-ink leading-snug truncate">
+                  {{ studioName || '晴记化妆室' }}
+                </div>
+                <div class="text-[11.5px] text-ink-muted mt-0.5">
+                  档期确认与收款凭证
+                </div>
+              </div>
+              <span
+                class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold border border-current/15"
+                :class="[receiptStatus.bgClass, receiptStatus.textClass]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="receiptStatus.dotClass" />
+                <span>{{ receiptStatus.label }}</span>
+              </span>
+            </div>
 
-          <div class="mt-4 pt-3 text-center text-[10.5px] text-ink-muted">
-            由「晴记」生成 · 期待为您呈现最美时刻
+            <!-- Booking Schedule Details Panel -->
+            <div
+              class="mt-4 rounded-2xl px-4 py-1 text-[13px]"
+              :style="ui.themeConfig.recapInnerCardStyle"
+            >
+              <div
+                class="py-2.5 flex items-center justify-between gap-3 border-b"
+                :class="rowDividerClass"
+              >
+                <span class="text-ink-muted shrink-0">客户姓名</span>
+                <span class="font-semibold text-ink text-right truncate">{{ order.clientName }}</span>
+              </div>
+              <div
+                class="py-2.5 flex items-center justify-between gap-3 border-b"
+                :class="rowDividerClass"
+              >
+                <span class="text-ink-muted shrink-0">服务项目</span>
+                <span class="font-semibold text-brand-deep text-right break-words">{{ order.serviceType || order.title }}</span>
+              </div>
+              <div
+                class="py-2.5 flex items-center justify-between gap-3 border-b"
+                :class="rowDividerClass"
+              >
+                <span class="text-ink-muted shrink-0">服务日期</span>
+                <span class="font-semibold text-ink tabular-nums text-right whitespace-nowrap">
+                  {{ order.serviceDate }}{{ order.endDate && order.endDate !== order.serviceDate ? ` 至 ${order.endDate}` : '' }}
+                </span>
+              </div>
+              <div
+                class="py-2.5 flex items-center justify-between gap-3"
+                :class="order.location ? ['border-b', rowDividerClass] : ''"
+              >
+                <span class="text-ink-muted shrink-0">服务时段</span>
+                <span class="font-medium text-ink tabular-nums text-right whitespace-nowrap">
+                  {{ order.startTime }} - {{ order.endTime }}
+                </span>
+              </div>
+              <div v-if="order.location" class="py-2.5 flex items-start justify-between gap-3">
+                <span class="text-ink-muted shrink-0">服务地点</span>
+                <span class="font-medium text-ink text-right leading-snug">{{ order.location }}</span>
+              </div>
+            </div>
+
+            <!-- Extra Items Breakdown (when present) -->
+            <div
+              v-if="order.extraItems && order.extraItems.length > 0"
+              class="mt-3 rounded-2xl px-4 py-3 space-y-2 text-[12.5px]"
+              :style="ui.themeConfig.recapInnerCardStyle"
+            >
+              <div class="text-[11px] font-semibold text-ink-muted flex items-center justify-between">
+                <span>加项服务明细</span>
+                <span class="tabular-nums">共 {{ order.extraItems.length }} 项</span>
+              </div>
+              <div
+                v-for="item in order.extraItems"
+                :key="item.id || item.name"
+                class="flex items-center justify-between gap-2"
+              >
+                <span class="text-ink-secondary truncate">{{ item.name }} × {{ item.quantity }}</span>
+                <span class="font-semibold text-ink tabular-nums shrink-0 whitespace-nowrap">¥{{ Number(item.subtotal || 0).toFixed(0) }}</span>
+              </div>
+            </div>
+
+            <!-- Theme-Matched Financial Summary Strip -->
+            <div
+              class="mt-3.5 rounded-2xl py-3.5 px-2 grid grid-cols-3 text-center divide-x"
+              :class="colDividerClass"
+              :style="ui.themeConfig.summaryStripStyle"
+            >
+              <div class="px-1 min-w-0">
+                <div class="text-[10.5px] text-ink-muted whitespace-nowrap">合同总价</div>
+                <div class="text-[16px] font-bold text-ink tabular-nums mt-1 truncate">
+                  ¥{{ Number(order.totalAmount || 0).toFixed(0) }}
+                </div>
+              </div>
+              <div class="px-1 min-w-0">
+                <div class="text-[10.5px] text-ink-muted whitespace-nowrap">已付金额</div>
+                <div class="text-[16px] font-bold tabular-nums text-status-locked-text mt-1 truncate">
+                  ¥{{ Number(order.depositPaid || 0).toFixed(0) }}
+                </div>
+              </div>
+              <div class="px-1 min-w-0">
+                <div class="text-[10.5px] text-ink-muted whitespace-nowrap">待付尾款</div>
+                <div
+                  class="text-[16px] font-bold tabular-nums mt-1 truncate"
+                  :class="Number(order.balanceDue || 0) > 0 ? 'text-status-danger-text' : 'text-status-locked-text'"
+                >
+                  ¥{{ Number(order.balanceDue || 0).toFixed(0) }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Bridal Pre-Makeup Notice -->
+            <div
+              v-if="noticeTemplate"
+              class="mt-3.5 rounded-2xl px-4 py-3 text-[11.5px] text-ink-secondary leading-relaxed whitespace-pre-line"
+              :style="ui.themeConfig.recapInnerCardStyle"
+            >
+              <div class="text-[11.5px] font-semibold text-brand-deep mb-1 flex items-center gap-1.5">
+                <Sparkles class="w-3.5 h-3.5 shrink-0" />
+                <span>妆前温馨提示</span>
+              </div>
+              {{ noticeTemplate }}
+            </div>
+
+            <!-- Elegant Stamp Footer -->
+            <div
+              class="mt-4 pt-3 text-center text-[10.5px] text-ink-muted tracking-wide"
+              :style="{ borderTop: ui.themeConfig.dashedBorder }"
+            >
+              由「晴记」出具 · 期待为您呈现最美时刻
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="pt-3 flex gap-2.5 shrink-0">
-        <button v-if="generatedUrl" type="button" class="btn-unified btn-glass flex-1" @click="generatedUrl = ''">
-          重新编辑预览
-        </button>
+      <!-- Single-Row Non-Wrapping Action Buttons -->
+      <div class="pt-3.5 flex items-center gap-2.5 shrink-0">
         <button
           v-if="!generatedUrl"
           type="button"
-          class="btn-unified btn-rose flex-1"
+          class="btn-unified btn-glass shrink-0 whitespace-nowrap px-4"
+          @click="copyReceiptText"
+        >
+          <Copy class="w-3.5 h-3.5 shrink-0" />
+          <span>复制文案</span>
+        </button>
+        <button
+          v-else
+          type="button"
+          class="btn-unified btn-glass flex-1 whitespace-nowrap"
+          @click="generatedUrl = ''"
+        >
+          返回预览
+        </button>
+
+        <button
+          v-if="!generatedUrl"
+          type="button"
+          class="btn-unified btn-rose flex-1 whitespace-nowrap disabled:opacity-65"
           :disabled="generating"
           @click="generateImage"
         >
-          {{ generating ? '正在生成高清图...' : '生成高清确认单图片' }}
+          <Loader2 v-if="generating" class="w-4 h-4 animate-spin shrink-0" />
+          <span>{{ generating ? '正在生成高清图...' : '生成高清确认单' }}</span>
         </button>
         <a
           v-else
           :href="generatedUrl"
           :download="`${order.clientName}-档期确认单.png`"
-          class="btn-unified btn-rose flex-1"
+          class="btn-unified btn-rose flex-1 whitespace-nowrap"
         >
           下载图片
         </a>
@@ -187,10 +270,12 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { showToast } from 'vant';
+import { Copy, Loader2, Sparkles, X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
-import { X } from 'lucide-vue-next';
+import { copyToClipboard } from '@/utils/clipboard';
+import { statusMeta } from '@/utils/format';
 
 const props = defineProps<{
   show: boolean;
@@ -208,12 +293,79 @@ const cardEl = ref<HTMLElement | null>(null);
 const generating = ref(false);
 const generatedUrl = ref('');
 
+const receiptStatus = computed(() =>
+  statusMeta(props.order?.status || 'RESERVED', Number(props.order?.balanceDue || 0))
+);
+
+const shortReceiptNo = computed(() => {
+  const id = String(props.order?.id || '').replace(/[^a-zA-Z0-9]/g, '');
+  if (id.length >= 6) return id.slice(-6).toUpperCase();
+  const datePart = String(props.order?.serviceDate || '').replace(/-/g, '').slice(2);
+  return datePart || '000001';
+});
+
+const festiveBannerSrc = computed(() => {
+  if (ui.isChristmas) return '/themes/christmas/theme-banner.jpg';
+  if (ui.isPersimmon) return '/themes/persimmon/persimmon-banner.jpg';
+  if (ui.isCny) return '/themes/cny/theme-banner.jpg';
+  return '';
+});
+
+const festiveFadeScrim = computed(() => {
+  if (ui.isChristmas) {
+    return 'background: linear-gradient(180deg, rgba(18, 22, 34, 0.34) 0%, rgba(23, 28, 40, 0.14) 46%, rgba(23, 28, 40, 0.96) 100%);';
+  }
+  if (ui.isCny) {
+    return 'background: linear-gradient(180deg, rgba(132, 12, 16, 0.28) 0%, rgba(255, 250, 238, 0.08) 46%, rgba(255, 250, 238, 0.96) 100%);';
+  }
+  return 'background: linear-gradient(180deg, rgba(61, 36, 30, 0.16) 0%, rgba(255, 252, 249, 0.12) 48%, rgba(255, 251, 248, 0.96) 100%);';
+});
+
+const festiveTagStyle = computed(() => {
+  if (ui.isChristmas) {
+    return 'background: rgba(21, 25, 36, 0.72); color: #F7D89E; border: 1px solid rgba(235, 191, 124, 0.42); backdrop-filter: blur(8px);';
+  }
+  if (ui.isCny) {
+    return 'background: rgba(138, 14, 18, 0.76); color: #FFF2D2; border: 1px solid rgba(246, 206, 122, 0.56); backdrop-filter: blur(8px);';
+  }
+  return 'background: rgba(255, 250, 246, 0.86); color: #B8432E; border: 1px solid rgba(235, 118, 96, 0.32); backdrop-filter: blur(8px);';
+});
+
+const rowDividerClass = computed(() =>
+  ui.isDarkSurface ? 'border-white/[0.08]' : 'border-black/[0.06]'
+);
+
+const colDividerClass = computed(() =>
+  ui.isDarkSurface ? 'divide-white/[0.10]' : 'divide-black/[0.07]'
+);
+
 watch(
-  () => props.show,
-  (open) => {
-    if (!open) generatedUrl.value = '';
+  [() => props.show, () => props.order?.id, () => ui.activeTheme],
+  () => {
+    generatedUrl.value = '';
   }
 );
+
+async function copyReceiptText() {
+  if (!props.order) return;
+  const o = props.order;
+  const lines = [
+    `✨ 【${props.studioName || '晴记化妆室'} · 档期电子确认单】`,
+    `状态：${receiptStatus.value.label}`,
+    `客户姓名：${o.clientName}`,
+    `服务项目：${o.serviceType || o.title}`,
+    `服务日期：${o.serviceDate}${o.endDate && o.endDate !== o.serviceDate ? ` 至 ${o.endDate}` : ''}`,
+    `服务时段：${o.startTime} - ${o.endTime}`,
+  ];
+  if (o.location) lines.push(`服务地点：${o.location}`);
+  lines.push(
+    `费用明细：合同总价 ¥${Number(o.totalAmount || 0).toFixed(0)} ｜ 已付 ¥${Number(o.depositPaid || 0).toFixed(0)} ｜ 待付尾款 ¥${Number(o.balanceDue || 0).toFixed(0)}`
+  );
+  if (props.noticeTemplate?.trim()) {
+    lines.push('', '✨ 妆前温馨提示：', props.noticeTemplate.trim());
+  }
+  await copyToClipboard(lines.join('\n'), '已复制电子确认单文案，可直接发微信');
+}
 
 async function generateImage() {
   generating.value = true;
@@ -224,10 +376,10 @@ async function generateImage() {
     const canvas = await html2canvas(cardEl.value, {
       scale: 2.5,
       useCORS: true,
-      backgroundColor: ui.themeConfig.pageBg,
+      backgroundColor: ui.themeConfig.popupBg,
     });
     generatedUrl.value = canvas.toDataURL('image/png');
-    showToast('确认单已生成，长按图片可保存或转发');
+    showToast('高清确认单已生成，长按图片可保存或转发');
   } catch {
     showToast('生成图片失败，请重试');
   } finally {

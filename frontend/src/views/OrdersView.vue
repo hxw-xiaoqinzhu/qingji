@@ -25,19 +25,19 @@
       </div>
 
       <!-- Shadowless Flat Status Filter Tabs -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
         <button
           v-for="pill in statusPills"
           :key="pill.value"
           type="button"
-          class="pressable shrink-0 px-3.5 h-8 rounded-full text-[13px] font-medium transition-colors duration-200 flex items-center gap-1.5 shadow-none"
+          class="pressable shrink-0 whitespace-nowrap px-3.5 h-8 rounded-full text-[13px] font-medium transition-colors duration-200 flex items-center gap-1.5 shadow-none"
           :class="
             activeStatus === pill.value
               ? ui.isCny
-                ? 'bg-[#F5CE7A] text-[#7A1210] font-semibold ring-1 ring-[#FFE8AE]'
+                ? 'bg-[#F5CE7A] text-[#7A1210]'
                 : 'bg-brand text-white'
               : ui.isCny
-                ? 'cny-cream-pill text-ink-secondary'
+                ? 'bg-[#FFF6E6] text-[#7A1614]'
                 : 'bg-white/85 text-ink-secondary'
           "
           @click="activeStatus = pill.value"
@@ -48,7 +48,9 @@
             class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold tabular-nums"
             :class="
               activeStatus === 'PENDING_BALANCE'
-                ? 'bg-white/25 text-white'
+                ? ui.isCny
+                  ? 'bg-[#7A1210]/15 text-[#7A1210]'
+                  : 'bg-white/25 text-white'
                 : 'bg-status-danger-bg text-status-danger-text'
             "
           >
@@ -59,11 +61,15 @@
         <button
           v-if="pendingInquiriesCount > 0"
           type="button"
-          class="pressable shrink-0 px-3.5 h-8 rounded-full text-[13px] font-medium bg-[#FFF4E5] text-[#B45309] flex items-center gap-1.5"
+          class="pressable shrink-0 whitespace-nowrap px-3.5 h-8 rounded-full text-[13px] font-semibold flex items-center gap-1.5"
+          style="background: var(--t-warn-chip-bg); color: var(--t-warn-title); border: 1px solid var(--t-warn-chip-border);"
           @click="openInquiriesSheet"
         >
           <span>新预约意向</span>
-          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-[#F59E0B] text-white tabular-nums">
+          <span
+            class="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white tabular-nums"
+            style="background: var(--t-warn-rail);"
+          >
             {{ pendingInquiriesCount }}
           </span>
         </button>
@@ -154,24 +160,19 @@
 
           <div
             v-if="overdueBalanceOrders.length > 0"
-            class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2"
-            :style="
-              ui.isDarkSurface
-                ? 'background: linear-gradient(135deg, rgba(54, 40, 28, 0.92) 0%, rgba(28, 26, 34, 0.92) 100%);'
-                : 'background: linear-gradient(135deg, #FFFBF5 0%, #FFFFFF 100%);'
-            "
+            class="schedule-alert-card flex items-center justify-between gap-2.5"
           >
             <div class="min-w-0">
-              <div class="text-[12px] font-semibold text-[#A16207]">
-                💰 {{ overdueBalanceOrders.length }} 笔已到期尾款待收（共 {{ ui.formatMoney(overdueBalanceTotal) }}）
+              <div class="text-[12.5px] font-semibold schedule-alert-title leading-snug">
+                {{ overdueBalanceOrders.length }} 笔已到期尾款待收（共 {{ ui.formatMoney(overdueBalanceTotal) }}）
               </div>
-              <div class="text-[11px] text-ink-muted truncate">
+              <div class="text-[11.5px] schedule-alert-text truncate mt-0.5">
                 {{ overdueBalanceOrders[0].clientName }} · 待收 {{ ui.formatMoney(overdueBalanceOrders[0].balanceDue) }}
               </div>
             </div>
             <button
               type="button"
-              class="shrink-0 px-2.5 h-7 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-semibold pressable"
+              class="schedule-alert-chip shrink-0 whitespace-nowrap px-3 h-7 rounded-full text-[11px] font-semibold pressable"
               @click="copyBalanceReminder(overdueBalanceOrders[0])"
             >
               复制话术
@@ -271,12 +272,12 @@
                   :class="statusMeta(order.status, order.balanceDue).ribbonClass"
                 />
 
-                <div class="relative z-10 flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[12px] font-semibold tabular-nums">
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[12px] font-semibold tabular-nums whitespace-nowrap">
                     {{ order.startTime }} - {{ order.endTime }}
                   </span>
                   <span
-                    class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                    class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
                     :class="[statusMeta(order.status, order.balanceDue).bgClass, statusMeta(order.status, order.balanceDue).textClass]"
                   >
                     {{ statusMeta(order.status, order.balanceDue).label }}
@@ -395,8 +396,8 @@
                 <div class="text-[12px] text-brand-deep font-medium tabular-nums mt-0.5">意向日期：{{ inq.serviceDate }}</div>
               </div>
               <span
-                class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
-                :class="inq.status === 'PENDING' ? 'bg-[#FEF3C7] text-[#B45309]' : inq.status === 'CONVERTED' ? 'bg-brand-soft text-brand-deep' : 'bg-zinc-100 text-zinc-500'"
+                class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold"
+                :class="inq.status === 'PENDING' ? 'schedule-alert-chip' : inq.status === 'CONVERTED' ? 'bg-brand-soft text-brand-deep' : 'bg-status-rest-bg text-status-rest-text'"
               >
                 {{ inq.status === 'PENDING' ? '待处理' : inq.status === 'CONVERTED' ? '已转单' : '已忽略' }}
               </span>
@@ -649,7 +650,7 @@ async function softDelete(order: Order) {
       title: '移入回收站',
       message: `确定将「${order.clientName}」的行程移入 30 天回收站吗？`,
       confirmButtonText: '移入回收站',
-      confirmButtonColor: '#C93B5B',
+      confirmButtonColor: ui.themeConfig.switchActiveColor,
     });
     const hadBalance = Number(order.balanceDue || 0) > 0;
     orders.value = orders.value.filter((o) => o.id !== order.id);
