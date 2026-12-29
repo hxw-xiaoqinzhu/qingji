@@ -671,12 +671,6 @@ export async function renderBridalReceiptCanvas(options: BridalReceiptRenderOpti
   ctx.fillStyle = orb2;
   ctx.fillRect(0, 0, W, H);
 
-  // Fine Editorial Inner Frame Inset 8.5px (gives authentic luxury wedding invitation feel!)
-  roundRectPath(ctx, 8.5, 8.5, W - 17, H - 17, CARD_R - 7);
-  ctx.strokeStyle = pal.innerFrame;
-  ctx.lineWidth = 0.75;
-  ctx.stroke();
-
   // --- ZONE 1: Top Crest Pills + Centered Studio Title ---
   const topPillY = hasFestiveArt ? 16 : 16;
   const topPillH = 22;
