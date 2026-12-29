@@ -103,6 +103,10 @@
             alt=""
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(180deg, rgba(11, 17, 38, 0) 54%, rgba(11, 17, 38, 0.72) 100%);"
+          />
         </template>
         <template v-else-if="ui.isCny">
           <img

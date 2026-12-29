@@ -132,6 +132,8 @@ interface ShootingStar {
   vx: number;
   vy: number;
   len: number;
+  width: number;
+  tone: 0 | 1 | 2;
   life: number;
   maxLife: number;
   cooldown: number;
@@ -505,11 +507,39 @@ function startParticles() {
   const sakuraSprites = mode === 'sakura' ? createSakuraSprites() : [];
   const starlightSprites = mode === 'starlight' ? createStarlightSprites() : [];
 
+  function spawnShootingStar(initialCooldown?: number): ShootingStar {
+    // Spread slow, dreamy meteors across upper sky & gentle mid-sky altitudes
+    const band = Math.random();
+    const startX = W * (0.04 + Math.random() * 0.62);
+    const startY =
+      band < 0.68
+        ? H * (0.02 + Math.random() * 0.22)
+        : H * (0.26 + Math.random() * 0.36);
+    const speed = 1.15 + Math.random() * 0.68; // ~2.5x slower, graceful unhurried glide
+    const angle = 0.34 + Math.random() * 0.16; // gentle ~20°–29° diagonal flow
+    return {
+      x: startX,
+      y: startY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      len: 88 + Math.random() * 64,
+      width: 1.35 + Math.random() * 0.95,
+      tone: (Math.floor(Math.random() * 3) as 0 | 1 | 2),
+      life: 0,
+      maxLife: 145 + Math.random() * 75, // ~2.4s – 3.7s smooth slow traverse
+      cooldown: initialCooldown ?? (28 + Math.random() * 76),
+    };
+  }
+
   const shootingStars: ShootingStar[] =
     mode === 'starlight'
       ? [
-          { x: W * 0.22, y: H * 0.08, vx: 3.4, vy: 1.45, len: 74, life: 0, maxLife: 44, cooldown: 16 },
-          { x: W * 0.56, y: H * 0.05, vx: 3.0, vy: 1.35, len: 62, life: 0, maxLife: 40, cooldown: 130 },
+          spawnShootingStar(0),
+          spawnShootingStar(26),
+          spawnShootingStar(58),
+          spawnShootingStar(92),
+          spawnShootingStar(128),
+          spawnShootingStar(166),
         ]
       : [];
 
@@ -775,47 +805,71 @@ function startParticles() {
       }
     }
 
-    // Draw periodic delicate shooting stars across the midsummer sky
+    // Draw graceful, slow-gliding shooting stars across the midsummer sky
     if (activeMode === 'starlight') {
-      for (const s of shootingStars) {
+      for (let idx = 0; idx < shootingStars.length; idx++) {
+        const s = shootingStars[idx];
         if (s.cooldown > 0) {
           s.cooldown -= dt;
           continue;
         }
         s.life += dt;
         if (s.life >= s.maxLife) {
-          s.x = W * (0.08 + Math.random() * 0.56);
-          s.y = H * (0.03 + Math.random() * 0.16);
-          s.vx = 2.8 + Math.random() * 1.4;
-          s.vy = 1.1 + Math.random() * 0.7;
-          s.len = 54 + Math.random() * 34;
-          s.life = 0;
-          s.maxLife = 36 + Math.random() * 18;
-          s.cooldown = 120 + Math.random() * 140;
+          shootingStars[idx] = spawnShootingStar();
           continue;
         }
         const p = s.life / s.maxLife;
-        const fade = p < 0.22 ? p / 0.22 : 1 - (p - 0.22) / 0.78;
+        // Smooth velvet ease-in (0-22%) and lingering fade-out (22-100%)
+        const fade = p < 0.22 ? Math.pow(p / 0.22, 0.85) : Math.pow(1 - (p - 0.22) / 0.78, 1.15);
         const hx = s.x + s.vx * s.life;
         const hy = s.y + s.vy * s.life;
         const norm = Math.hypot(s.vx, s.vy) || 1;
-        const tx = hx - (s.vx / norm) * s.len * (0.45 + 0.55 * fade);
-        const ty = hy - (s.vy / norm) * s.len * (0.45 + 0.55 * fade);
+        const tailLen = s.len * (0.35 + 0.65 * Math.sin(p * Math.PI));
+        const tx = hx - (s.vx / norm) * tailLen;
+        const ty = hy - (s.vy / norm) * tailLen;
+
+        const midRgb =
+          s.tone === 0
+            ? '196, 224, 255' // luminous ice-blue
+            : s.tone === 1
+              ? '255, 228, 166' // warm champagne-gold
+              : '216, 210, 255'; // soft moonlit lavender
+
         ctx.save();
-        const sg = ctx.createLinearGradient(tx, ty, hx, hy);
-        sg.addColorStop(0, 'rgba(220, 230, 255, 0)');
-        sg.addColorStop(0.65, `rgba(216, 228, 255, ${(fade * 0.52).toFixed(2)})`);
-        sg.addColorStop(1, `rgba(255, 250, 232, ${(fade * 0.96).toFixed(2)})`);
-        ctx.strokeStyle = sg;
-        ctx.lineWidth = 1.8;
+        // Soft wide outer tail glow
+        const outerGrad = ctx.createLinearGradient(tx, ty, hx, hy);
+        outerGrad.addColorStop(0, `rgba(${midRgb}, 0)`);
+        outerGrad.addColorStop(0.55, `rgba(${midRgb}, ${(fade * 0.22).toFixed(3)})`);
+        outerGrad.addColorStop(1, `rgba(255, 252, 240, ${(fade * 0.44).toFixed(3)})`);
+        ctx.strokeStyle = outerGrad;
+        ctx.lineWidth = s.width * 2.4;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(hx, hy);
         ctx.stroke();
-        ctx.fillStyle = `rgba(255, 252, 238, ${(fade * 0.96).toFixed(2)})`;
+
+        // Crisp luminous core streak
+        const sg = ctx.createLinearGradient(tx, ty, hx, hy);
+        sg.addColorStop(0, `rgba(${midRgb}, 0)`);
+        sg.addColorStop(0.62, `rgba(${midRgb}, ${(fade * 0.62).toFixed(3)})`);
+        sg.addColorStop(1, `rgba(255, 254, 245, ${(fade * 0.96).toFixed(3)})`);
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = s.width;
         ctx.beginPath();
-        ctx.arc(hx, hy, 1.9, 0, Math.PI * 2);
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+
+        // Radiant star head halo + bright core
+        const haloR = s.width * 4.4;
+        const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, haloR);
+        hg.addColorStop(0, `rgba(255, 254, 246, ${(fade * 0.95).toFixed(3)})`);
+        hg.addColorStop(0.35, `rgba(${midRgb}, ${(fade * 0.48).toFixed(3)})`);
+        hg.addColorStop(1, `rgba(${midRgb}, 0)`);
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(hx, hy, haloR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -1059,17 +1113,18 @@ onBeforeUnmount(() => {
 
 .starlight-stage-top-art {
   position: absolute;
-  top: 0;
+  top: max(0px, var(--safe-top, 0px));
   left: 0;
   width: 100%;
-  height: 270px;
+  height: auto;
+  min-height: 158px;
   object-fit: cover;
-  object-position: center top;
-  opacity: 0.78;
+  object-position: right top;
+  opacity: 0.96;
   pointer-events: none;
   z-index: 1;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.64) 62%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.64) 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, transparent 100%);
 }
 
 /* 10. 🎄 Midnight Christmas */
