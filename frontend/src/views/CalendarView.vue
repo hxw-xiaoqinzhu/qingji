@@ -98,6 +98,14 @@
           <span class="text-ink-secondary">好日子空档</span>
           <strong class="text-brand-deep font-semibold tabular-nums">{{ freeAuspiciousCount }} 天</strong>
         </div>
+        <button
+          type="button"
+          class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/90 flex items-center gap-1 text-[11px] font-medium text-brand-deep pressable"
+          :class="{ 'cny-cream-pill': ui.isCny }"
+          @click="showYearHeatmap = true"
+        >
+          <span>🔥 全年热力</span>
+        </button>
         <div
           v-if="monthPendingBalance > 0"
           class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-white/90 flex items-center gap-1.5 text-[11px] pressable cursor-pointer"
@@ -108,6 +116,13 @@
           <strong class="text-status-danger-text font-semibold tabular-nums">{{ ui.formatMoney(monthPendingBalance) }}</strong>
         </div>
       </div>
+
+      <!-- Today's Early-Morning Mission Countdown & Kit Card (Auto-appears on booking days) -->
+      <MorningMissionCard
+        v-if="todayActiveOrders.length > 0"
+        :orders="todayActiveOrders"
+        @open-order="(id) => router.push(`/orders/${id}`)"
+      />
 
       <!-- Native-App 120fps 3-Month Carousel Card -->
       <section
@@ -615,6 +630,14 @@
       :orders="currentMonthOrders"
       :blocked-dates="Array.from(blockedDatesSet)"
     />
+
+    <!-- Full-Year Schedule Heatmap & Next-Month Recruitment Copy Modal -->
+    <YearHeatmapModal
+      v-model:show="showYearHeatmap"
+      :current-year="currentYear"
+      :current-month="currentMonth"
+      @jump-month="onJumpToYearMonth"
+    />
   </div>
 </template>
 
@@ -650,6 +673,8 @@ import {
 } from '@/components/icons/BeautyIcons';
 import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
 import SchedulePosterModal from '@/components/SchedulePosterModal.vue';
+import MorningMissionCard from '@/components/MorningMissionCard.vue';
+import YearHeatmapModal from '@/components/YearHeatmapModal.vue';
 import type { CalendarReminder, Order } from '@/types';
 
 const lunarCache = new Map<string, { lunarLabel: string; isGoodWedding: boolean }>();
@@ -720,7 +745,24 @@ const ordersCache = reactive<Record<string, Order[]>>({});
 const blockedDatesSet = reactive(new Set<string>());
 const reminders = ref<CalendarReminder[]>([]);
 const showPoster = ref(false);
+const showYearHeatmap = ref(false);
 const showDayScheduleSheet = ref(false);
+
+const todayActiveOrders = computed<Order[]>(() => {
+  const ym = todayStr.slice(0, 7);
+  const list = ordersCache[ym] || [];
+  return list.filter((o) => {
+    if (o.status === 'CANCELLED') return false;
+    const end = o.endDate && o.endDate >= o.serviceDate ? o.endDate : o.serviceDate;
+    return todayStr >= o.serviceDate && todayStr <= end;
+  });
+});
+
+function onJumpToYearMonth(payload: { year: number; month: number }) {
+  currentYear.value = payload.year;
+  currentMonth.value = payload.month;
+  selectedDate.value = `${payload.year}-${String(payload.month).padStart(2, '0')}-01`;
+}
 const showQuickActionSheet = ref(false);
 const quickActionDate = ref(todayStr);
 const initialLoading = ref(true);

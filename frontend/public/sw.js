@@ -1,5 +1,5 @@
 /* QingJi Offline-Capable Shell Service Worker (iOS PWA Safe & Auto-Update Friendly) */
-const CACHE_NAME = 'qingji-shell-v3';
+const CACHE_NAME = 'qingji-shell-v4';
 const PRECACHE_URLS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -56,8 +56,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Unhashed theme illustrations & uploads: Network-First (always fresh art online, cached fallback offline)
-  if (url.pathname.startsWith('/themes/') || url.pathname.startsWith('/uploads/')) {
+  // Unhashed theme illustrations, collector badges & uploads: Network-First (always fresh online, cached offline)
+  if (
+    url.pathname.startsWith('/themes/') ||
+    url.pathname.startsWith('/badges/') ||
+    url.pathname.startsWith('/uploads/')
+  ) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
         .then((res) => {

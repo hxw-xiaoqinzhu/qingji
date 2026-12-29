@@ -398,10 +398,21 @@ if (fs.existsSync(indexHtml)) {
     res.setHeader('Expires', '0');
     res.sendFile(indexHtml, { etag: false, lastModified: false });
   });
-  // Unhashed theme illustrations must revalidate immediately so art updates appear on first refresh
+  // Unhashed theme illustrations & collector badges must revalidate immediately
   app.use(
     '/themes',
     express.static(path.join(staticDir, 'themes'), {
+      maxAge: 0,
+      etag: true,
+      lastModified: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      },
+    })
+  );
+  app.use(
+    '/badges',
+    express.static(path.join(staticDir, 'badges'), {
       maxAge: 0,
       etag: true,
       lastModified: true,

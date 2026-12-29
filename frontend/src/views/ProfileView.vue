@@ -320,6 +320,35 @@
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
+
+        <button type="button" class="menu-row" @click="showAchievementsModal = true">
+          <div class="flex items-center gap-3">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
+              <Award class="w-[18px] h-[18px]" />
+            </span>
+            <div class="text-left">
+              <div class="font-medium text-ink flex items-center gap-1.5">
+                <span>高定荣誉徽章墙</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-brand-soft text-brand-deep">3D 赏鉴</span>
+              </div>
+              <div class="text-[11px] text-ink-muted">点亮 6 枚珠宝级纪念章 · 见证接单高光</div>
+            </div>
+          </div>
+          <ChevronRight class="w-4 h-4 text-ink-muted" />
+        </button>
+
+        <button type="button" class="menu-row" @click="showBeforeAfterModal = true">
+          <div class="flex items-center gap-3">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
+              <Sparkles class="w-[18px] h-[18px]" />
+            </span>
+            <div class="text-left">
+              <div class="font-medium text-ink">妆前 / 完妆滑动对比卡</div>
+              <div class="text-[11px] text-ink-muted">左右拉帘对比 · 一键生成小红书晒单海报</div>
+            </div>
+          </div>
+          <ChevronRight class="w-4 h-4 text-ink-muted" />
+        </button>
         </div>
       </section>
 
@@ -1794,6 +1823,90 @@
               @update:model-value="toggleSnow"
             />
           </div>
+
+          <!-- Fingertip Touch Glow & Starlight Wishing Swipe Toggle -->
+          <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[18px]">🌠</span>
+              <div>
+                <div class="text-[13.5px] font-medium text-ink">指尖微光与手划许愿流星</div>
+                <div class="text-[11px] text-ink-muted">轻触飘散星尘花瓣 · 仲夏星河顶部划屏可放专属许愿流星</div>
+              </div>
+            </div>
+            <van-switch
+              v-model="ui.touchSparklesEnabled"
+              size="20px"
+              :active-color="ui.themeConfig.switchActiveColor"
+            />
+          </div>
+
+          <!-- iPhone 3D Spatial Gyroscope Parallax Toggle -->
+          <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[18px]">🪐</span>
+              <div>
+                <div class="text-[13.5px] font-medium text-ink">3D 裸眼景深视差</div>
+                <div class="text-[11px] text-ink-muted">轻倾手机呈现锁屏级多层景深动态</div>
+              </div>
+            </div>
+            <van-switch
+              :model-value="ui.parallaxEnabled"
+              size="20px"
+              :active-color="ui.themeConfig.switchActiveColor"
+              @update:model-value="toggleParallax"
+            />
+          </div>
+
+          <!-- Smart Day / Night Auto Theme Switcher -->
+          <div class="rounded-[18px] bg-white px-4 py-3.5 space-y-3 border border-brand/10">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-[18px]">🌓</span>
+                <div>
+                  <div class="text-[13.5px] font-medium text-ink">智能昼夜自动换肤</div>
+                  <div class="text-[11px] text-ink-muted">06:00–19:00 白昼清新 · 19:00 后自动切入星夜护眼皮肤</div>
+                </div>
+              </div>
+              <van-switch
+                :model-value="ui.autoDayNightEnabled"
+                size="20px"
+                :active-color="ui.themeConfig.switchActiveColor"
+                @update:model-value="toggleAutoDayNight"
+              />
+            </div>
+            <div v-if="ui.autoDayNightEnabled" class="grid grid-cols-2 gap-2 pt-2 border-t border-brand/10">
+              <div class="space-y-1.5">
+                <div class="text-[10.5px] font-medium text-ink-muted">☀️ 白昼主题</div>
+                <div class="flex flex-wrap gap-1">
+                  <button
+                    v-for="t in DAY_THEME_CHOICES"
+                    :key="t.id"
+                    type="button"
+                    class="px-2 py-1 rounded-lg text-[11px] font-medium border pressable"
+                    :class="ui.autoDayTheme === t.id ? 'bg-brand text-white border-brand' : 'bg-brand-soft/45 text-ink border-brand/15'"
+                    @click="setAutoPair('day', t.id)"
+                  >
+                    {{ t.label }}
+                  </button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-[10.5px] font-medium text-ink-muted">🌙 夜晚主题</div>
+                <div class="flex flex-wrap gap-1">
+                  <button
+                    v-for="t in NIGHT_THEME_CHOICES"
+                    :key="t.id"
+                    type="button"
+                    class="px-2 py-1 rounded-lg text-[11px] font-medium border pressable"
+                    :class="ui.autoNightTheme === t.id ? 'bg-brand text-white border-brand' : 'bg-brand-soft/45 text-ink border-brand/15'"
+                    @click="setAutoPair('night', t.id)"
+                  >
+                    {{ t.label }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </van-popup>
@@ -1982,6 +2095,8 @@
       </div>
     </van-popup>
     <WechatScriptsModal v-model:show="showScriptsModal" />
+    <AchievementsModal v-model:show="showAchievementsModal" />
+    <BeforeAfterModal v-model:show="showBeforeAfterModal" />
   </div>
 </template>
 
@@ -1992,6 +2107,7 @@ import dayjs from 'dayjs';
 import Compressor from 'compressorjs';
 import { showConfirmDialog, showToast } from 'vant';
 import {
+  Award,
   Camera,
   ChevronRight,
   Copy,
@@ -2034,6 +2150,9 @@ import {
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import StudioAvatar from '@/components/StudioAvatar.vue';
 import WechatScriptsModal from '@/components/WechatScriptsModal.vue';
+import AchievementsModal from '@/components/AchievementsModal.vue';
+import BeforeAfterModal from '@/components/BeforeAfterModal.vue';
+import { requestParallaxPermissionIfNeeded } from '@/composables/useParallax';
 import { THEME_LIST, THEME_MAP } from '@/theme/themes';
 import type { AppThemeId, CalendarReminder, ClientItem, Order, UserSession } from '@/types';
 
@@ -2071,7 +2190,47 @@ const timeGreeting = computed(() => {
 // Theme Switcher (Backend-persisted across devices)
 const showThemeSheet = ref(false);
 const showScriptsModal = ref(false);
+const showAchievementsModal = ref(false);
+const showBeforeAfterModal = ref(false);
 const syncingOffline = ref(false);
+
+const DAY_THEME_CHOICES: Array<{ id: AppThemeId; label: string }> = [
+  { id: 'sakura', label: '樱吹雪' },
+  { id: 'light', label: '极简白' },
+  { id: 'mint', label: '嫩绿' },
+  { id: 'oatmeal', label: '燕麦' },
+];
+
+const NIGHT_THEME_CHOICES: Array<{ id: AppThemeId; label: string }> = [
+  { id: 'starlight', label: '仲夏星河' },
+  { id: 'dark', label: '曜石黑' },
+  { id: 'forest', label: '暗夜松林' },
+  { id: 'christmas', label: '圣诞夜' },
+];
+
+async function toggleParallax(val: boolean) {
+  if (val) {
+    await requestParallaxPermissionIfNeeded();
+  }
+  ui.parallaxEnabled = val;
+  showToast(val ? '已开启 3D 景深视差 🪐' : '已关闭 3D 景深视差');
+}
+
+function toggleAutoDayNight(val: boolean) {
+  ui.autoDayNightEnabled = val;
+  if (val) {
+    ui.evaluateAutoDayNight(true);
+    showToast('已开启智能昼夜换肤 🌓');
+  } else {
+    showToast('已关闭自动昼夜换肤');
+  }
+}
+
+function setAutoPair(slot: 'day' | 'night', theme: AppThemeId) {
+  if (slot === 'day') ui.autoDayTheme = theme;
+  else ui.autoNightTheme = theme;
+  ui.evaluateAutoDayNight(true);
+}
 
 async function syncOfflinePackNow() {
   if (syncingOffline.value) return;

@@ -923,6 +923,7 @@ import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useDataSyncStore } from '@/stores/dataSync';
 import { useScrollHeader } from '@/composables/useScrollHeader';
+import { triggerMicroCelebration } from '@/utils/celebration';
 import { parseWechatBookingText } from '@/utils/wechatParser';
 import {
   LUNAR_DAY_NAMES,
@@ -1375,7 +1376,8 @@ async function submitOrder(force = false) {
       const { data } = await http.post('/orders', payload);
       dataSync.bump('orders', 'finance', 'clients');
       skipLeaveGuard = true;
-      showToast('档期已锁定');
+      triggerMicroCelebration({ theme: ui.activeTheme, count: 32 });
+      showToast('档期已锁定 ✨');
       router.replace(`/orders/${data.order.id}`);
     }
   } catch (err: any) {

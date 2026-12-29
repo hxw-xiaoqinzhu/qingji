@@ -249,7 +249,7 @@
             </a>
           </div>
 
-          <!-- Quick Actions: WeChat Scripts Library + Bride's Live Exclusive Portal Link -->
+          <!-- Quick Actions: WeChat Scripts Library + Bride's Live Exclusive Portal Link + Before/After Card -->
           <div class="relative z-10 mt-2.5 grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -281,6 +281,15 @@
               </a>
             </div>
           </div>
+
+          <button
+            type="button"
+            class="relative z-10 mt-2 w-full btn-unified bg-brand-soft/65 text-brand-deep border border-brand/16 text-[12px] !h-[36px] whitespace-nowrap"
+            @click="showBeforeAfter = true"
+          >
+            <Sparkles class="w-3.5 h-3.5 shrink-0" />
+            <span>制作妆前 / 完妆滑动对比晒单图</span>
+          </button>
 
           <div
             v-if="isAutoSettled"
@@ -703,6 +712,11 @@
       :order="order"
       :portal-url="bridalPortalUrl"
     />
+    <BeforeAfterModal
+      v-model:show="showBeforeAfter"
+      :initial-title="order ? `${order.clientName} · ${order.serviceType}` : ''"
+      :order-photos="order?.referenceImages || []"
+    />
   </div>
 </template>
 
@@ -712,7 +726,7 @@ import dayjs from 'dayjs';
 import { triggerMicroCelebration } from '@/utils/celebration';
 import { useRoute, useRouter } from 'vue-router';
 import { showConfirmDialog, showImagePreview, showToast } from 'vant';
-import { ChevronDown, ChevronLeft, Copy, ExternalLink, FileImage, Link2, Loader2, MessageCircleHeart, Pencil, Phone, Check, Trash2, X } from 'lucide-vue-next';
+import { ChevronDown, ChevronLeft, Copy, ExternalLink, FileImage, Link2, Loader2, MessageCircleHeart, Pencil, Phone, Check, Sparkles, Trash2, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -741,6 +755,7 @@ import {
 import OrderConfirmPosterModal from '@/components/OrderConfirmPosterModal.vue';
 import OrderReceiptModal from '@/components/OrderReceiptModal.vue';
 import WechatScriptsModal from '@/components/WechatScriptsModal.vue';
+import BeforeAfterModal from '@/components/BeforeAfterModal.vue';
 import type { ChecklistItem, Order } from '@/types';
 
 const route = useRoute();
@@ -755,6 +770,7 @@ const loading = ref(true);
 const showConfirmPoster = ref(false);
 const showReceiptModal = ref(false);
 const showScriptsModal = ref(false);
+const showBeforeAfter = ref(false);
 const showPaymentSheet = ref(false);
 const showStatusSheet = ref(false);
 const settlingBalance = ref(false);

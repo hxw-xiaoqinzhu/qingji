@@ -17,6 +17,12 @@ export const useUiStore = defineStore('ui', () => {
   const privacyMode = useStorage('ms_privacy_mode', false);
   const rawStored = useStorage<string>('ms_user_theme', 'light');
   const snowEnabled = useStorage<boolean>('ms_snow_enabled', true);
+  const touchSparklesEnabled = useStorage<boolean>('ms_touch_sparkles', true);
+  const parallaxEnabled = useStorage<boolean>('ms_parallax_enabled', true);
+  const autoDayNightEnabled = useStorage<boolean>('ms_auto_day_night', false);
+  const autoDayTheme = useStorage<AppThemeId>('ms_auto_day_theme', 'sakura');
+  const autoNightTheme = useStorage<AppThemeId>('ms_auto_night_theme', 'starlight');
+  const monthlyRevenueGoal = useStorage<number>('ms_monthly_revenue_goal', 15000);
   const selectedCalendarDate = ref(dayjs().format('YYYY-MM-DD'));
 
   // Normalize legacy 'rose' -> 'light' without ever disturbing any valid selected theme
@@ -195,11 +201,30 @@ export const useUiStore = defineStore('ui', () => {
     userTheme.value = normalized;
   }
 
+  function evaluateAutoDayNight(smooth = true) {
+    if (!autoDayNightEnabled.value || siteForceTheme.value || loginThemeLocked.value || publicPreviewTheme.value) {
+      return;
+    }
+    const hour = new Date().getHours();
+    const isDay = hour >= 6 && hour < 19;
+    const target = normalizeAppTheme(isDay ? autoDayTheme.value : autoNightTheme.value);
+    if (userTheme.value !== target) {
+      if (smooth) triggerSmoothThemeTransition();
+      userTheme.value = target;
+    }
+  }
+
+  function setMonthlyRevenueGoal(amount: number) {
+    const clean = Math.max(1000, Math.min(9999999, Math.round(Number(amount) || 15000)));
+    monthlyRevenueGoal.value = clean;
+  }
+
   function resetOnLogout() {
     privacyMode.value = false;
     selectedCalendarDate.value = dayjs().format('YYYY-MM-DD');
     userTheme.value = 'light';
     snowEnabled.value = true;
+    autoDayNightEnabled.value = false;
     loginThemeLocked.value = true;
   }
 
@@ -226,6 +251,12 @@ export const useUiStore = defineStore('ui', () => {
     privacyMode,
     userTheme,
     snowEnabled,
+    touchSparklesEnabled,
+    parallaxEnabled,
+    autoDayNightEnabled,
+    autoDayTheme,
+    autoNightTheme,
+    monthlyRevenueGoal,
     siteDefaultTheme,
     siteForceTheme,
     loginThemeLocked,
@@ -251,6 +282,8 @@ export const useUiStore = defineStore('ui', () => {
     syncThemeFromUser,
     syncSiteThemeConfig,
     setUserTheme,
+    evaluateAutoDayNight,
+    setMonthlyRevenueGoal,
     resetOnLogout,
     setSnowEnabled,
     togglePrivacy,

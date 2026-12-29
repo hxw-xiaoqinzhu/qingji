@@ -137,6 +137,118 @@ interface ShootingStar {
   life: number;
   maxLife: number;
   cooldown: number;
+  oneShot?: boolean;
+}
+
+interface TouchSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  life: number;
+  maxLife: number;
+  rot: number;
+  vrot: number;
+  color: string;
+  shape: 'star' | 'petal' | 'dot';
+}
+
+const touchSparks: TouchSpark[] = [];
+const wishMeteors: ShootingStar[] = [];
+let celebratePendingMode: string | null = null;
+let lastTouchSparkAt = 0;
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipeTracking = false;
+
+function emitTouchSpark(x: number, y: number, count = 2) {
+  if (!ui.touchSparklesEnabled || !ui.snowEnabled || !ui.hasFestiveArt) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const theme = ui.activeTheme;
+  const palette =
+    theme === 'sakura'
+      ? ['#FFBDD2', '#F89EB9', '#FFF0F5']
+      : theme === 'starlight'
+        ? ['#FFF2C8', '#A8C4FF', '#FFFFFF']
+        : theme === 'cny'
+          ? ['#F9D57C', '#FF9F68', '#FFF4D4']
+          : ['#FFFFFF', '#DCEEFF', '#F5D28E'];
+  const shape: TouchSpark['shape'] =
+    theme === 'sakura' ? 'petal' : theme === 'starlight' || theme === 'christmas' ? 'star' : 'dot';
+
+  for (let i = 0; i < count; i++) {
+    if (touchSparks.length >= 42) touchSparks.shift();
+    touchSparks.push({
+      x: x + (Math.random() - 0.5) * 10,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 0.95,
+      vy: theme === 'starlight' ? -(0.35 + Math.random() * 0.75) : 0.25 + Math.random() * 0.65,
+      r: 2.2 + Math.random() * 2.6,
+      life: 0,
+      maxLife: 32 + Math.random() * 22,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.12,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      shape,
+    });
+  }
+}
+
+function onGlobalPointerDown(e: PointerEvent) {
+  if (!ui.touchSparklesEnabled || !ui.snowEnabled || !ui.hasFestiveArt) return;
+  const target = e.target as HTMLElement | null;
+  if (target?.closest('input, textarea, select')) return;
+  emitTouchSpark(e.clientX, e.clientY, 3);
+  if (ui.isStarlight && e.clientY <= 240) {
+    swipeStartX = e.clientX;
+    swipeStartY = e.clientY;
+    swipeTracking = true;
+  } else {
+    swipeTracking = false;
+  }
+}
+
+function onGlobalPointerMove(e: PointerEvent) {
+  if (!ui.touchSparklesEnabled || !ui.snowEnabled || !ui.hasFestiveArt) return;
+  if (e.buttons === 0 && e.pointerType === 'mouse') return;
+  const now = performance.now();
+  if (now - lastTouchSparkAt < 42) return;
+  lastTouchSparkAt = now;
+  emitTouchSpark(e.clientX, e.clientY, 1);
+}
+
+function onGlobalPointerUp(e: PointerEvent) {
+  if (!swipeTracking) return;
+  swipeTracking = false;
+  if (!ui.isStarlight || !ui.touchSparklesEnabled || !ui.snowEnabled) return;
+  const dx = e.clientX - swipeStartX;
+  const dy = e.clientY - swipeStartY;
+  const dist = Math.hypot(dx, dy);
+  if (dist >= 44 && Math.abs(dx) >= Math.abs(dy) * 0.85) {
+    const nx = dx / dist;
+    const ny = dy / dist;
+    const speed = 1.65;
+    wishMeteors.push({
+      x: swipeStartX,
+      y: swipeStartY,
+      vx: nx * speed,
+      vy: ny * speed,
+      len: 128,
+      width: 2.2,
+      tone: 1, // warm champagne-gold wishing star
+      life: 0,
+      maxLife: 155,
+      cooldown: 0,
+      oneShot: true,
+    });
+    emitTouchSpark(e.clientX, e.clientY, 5);
+  }
+}
+
+function onAmbientCelebrate(e: Event) {
+  const detail = (e as CustomEvent)?.detail;
+  celebratePendingMode = detail?.theme || ui.activeTheme;
 }
 
 function stopParticles() {
@@ -792,6 +904,30 @@ function startParticles() {
 
     ctx.clearRect(0, 0, W, H);
 
+    // Process celebration wave triggered by mascot poke or order/payment success
+    if (celebratePendingMode) {
+      const cMode = celebratePendingMode;
+      celebratePendingMode = null;
+      if (cMode === 'starlight') {
+        for (let k = 0; k < 3; k++) {
+          wishMeteors.push({
+            ...spawnShootingStar(k * 12),
+            tone: (k % 3) as 0 | 1 | 2,
+            len: 118 + Math.random() * 44,
+            width: 1.9 + Math.random() * 0.6,
+            oneShot: true,
+          });
+        }
+      } else if (cMode === 'cny' && bursts.length > 0) {
+        bursts[0] = spawnFirework('lg', 2);
+        if (bursts[1]) bursts[1] = spawnFirework('md', 10);
+      } else if (cMode === 'sakura') {
+        for (let k = 0; k < 10; k++) {
+          emitTouchSpark(W * (0.15 + Math.random() * 0.7), H * (0.18 + Math.random() * 0.5), 1);
+        }
+      }
+    }
+
     // Draw multi-size bursting CNY fireworks
     if (activeMode === 'cny') {
       for (let idx = 0; idx < bursts.length; idx++) {
@@ -873,6 +1009,97 @@ function startParticles() {
         ctx.fill();
         ctx.restore();
       }
+
+      // User-drawn wishing meteors & mascot celebration meteors
+      for (let i = wishMeteors.length - 1; i >= 0; i--) {
+        const s = wishMeteors[i];
+        if (s.cooldown > 0) {
+          s.cooldown -= dt;
+          continue;
+        }
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          wishMeteors.splice(i, 1);
+          continue;
+        }
+        const p = s.life / s.maxLife;
+        const fade = p < 0.16 ? p / 0.16 : Math.pow(1 - (p - 0.16) / 0.84, 1.15);
+        const hx = s.x + s.vx * s.life;
+        const hy = s.y + s.vy * s.life;
+        const norm = Math.hypot(s.vx, s.vy) || 1;
+        const tailLen = s.len * (0.35 + 0.65 * Math.sin(p * Math.PI));
+        const tx = hx - (s.vx / norm) * tailLen;
+        const ty = hy - (s.vy / norm) * tailLen;
+
+        ctx.save();
+        const sg = ctx.createLinearGradient(tx, ty, hx, hy);
+        sg.addColorStop(0, 'rgba(255, 228, 166, 0)');
+        sg.addColorStop(0.55, `rgba(255, 232, 174, ${(fade * 0.68).toFixed(3)})`);
+        sg.addColorStop(1, `rgba(255, 254, 245, ${(fade * 0.98).toFixed(3)})`);
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = s.width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+
+        const haloR = s.width * 5.2;
+        const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, haloR);
+        hg.addColorStop(0, `rgba(255, 254, 246, ${(fade * 0.98).toFixed(3)})`);
+        hg.addColorStop(0.35, `rgba(255, 226, 152, ${(fade * 0.56).toFixed(3)})`);
+        hg.addColorStop(1, 'rgba(255, 226, 152, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(hx, hy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Draw fingertip touch glow sparks & petals
+    for (let i = touchSparks.length - 1; i >= 0; i--) {
+      const sp = touchSparks[i];
+      sp.life += dt;
+      if (sp.life >= sp.maxLife) {
+        touchSparks.splice(i, 1);
+        continue;
+      }
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.rot += sp.vrot * dt;
+      const alpha = (1 - sp.life / sp.maxLife) * 0.88;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate(sp.rot);
+      ctx.fillStyle = sp.color;
+      if (sp.shape === 'star') {
+        const r = sp.r * 1.45;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.quadraticCurveTo(r * 0.16, -r * 0.16, r, 0);
+        ctx.quadraticCurveTo(r * 0.16, r * 0.16, 0, r);
+        ctx.quadraticCurveTo(-r * 0.16, r * 0.16, -r, 0);
+        ctx.quadraticCurveTo(-r * 0.16, -r * 0.16, 0, -r);
+        ctx.closePath();
+        ctx.fill();
+      } else if (sp.shape === 'petal') {
+        const r = sp.r * 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, r);
+        ctx.bezierCurveTo(-r, r * 0.2, -r * 0.85, -r * 0.85, -r * 0.2, -r);
+        ctx.lineTo(0, -r * 0.62);
+        ctx.lineTo(r * 0.2, -r);
+        ctx.bezierCurveTo(r * 0.85, -r * 0.85, r, r * 0.2, 0, r);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     for (const f of items) {
@@ -970,12 +1197,20 @@ watch(
 onMounted(() => {
   paused.value = document.visibilityState === 'hidden';
   document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pointerdown', onGlobalPointerDown, { passive: true });
+  window.addEventListener('pointermove', onGlobalPointerMove, { passive: true });
+  window.addEventListener('pointerup', onGlobalPointerUp, { passive: true });
+  window.addEventListener('qingji:celebrate', onAmbientCelebrate);
   nextTick(startParticles);
 });
 
 onBeforeUnmount(() => {
   stopParticles();
   document.removeEventListener('visibilitychange', onVisibilityChange);
+  window.removeEventListener('pointerdown', onGlobalPointerDown);
+  window.removeEventListener('pointermove', onGlobalPointerMove);
+  window.removeEventListener('pointerup', onGlobalPointerUp);
+  window.removeEventListener('qingji:celebrate', onAmbientCelebrate);
 });
 </script>
 
@@ -1001,6 +1236,16 @@ onBeforeUnmount(() => {
 .cny-stage-top-art,
 .cny-stage-bottom-art {
   animation: ambientArtReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sakura-stage-top-art,
+  .starlight-stage-top-art,
+  .xmas-night-horizon,
+  .cny-stage-top-art {
+    transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -5px), 0) scale(1.03);
+    will-change: transform;
+  }
 }
 
 @keyframes ambientArtReveal {
@@ -1125,6 +1370,10 @@ onBeforeUnmount(() => {
   z-index: 1;
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, transparent 100%);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, transparent 100%);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -5px), 0) scale(1.03);
+    will-change: transform;
+  }
 }
 
 /* 10. 🎄 Midnight Christmas */

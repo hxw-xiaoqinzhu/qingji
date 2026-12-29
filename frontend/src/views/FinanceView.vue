@@ -228,7 +228,7 @@
               <div class="flex flex-col items-center justify-center text-center px-1 min-w-0">
                 <div class="text-[11px] text-ink-muted">已实收</div>
                 <div class="text-[15px] font-semibold text-ink mt-1 truncate max-w-full">
-                  {{ ui.formatMoney(stats.summary.receivedAmount) }}
+                  <RollingNumber :value="stats.summary.receivedAmount" prefix="¥" :masked="ui.privacyMode" />
                 </div>
               </div>
               <button
@@ -241,16 +241,22 @@
                   <ChevronRight class="w-3 h-3" />
                 </div>
                 <div class="text-[15px] font-semibold text-brand-deep mt-1 truncate max-w-full">
-                  {{ ui.formatMoney(stats.summary.pendingBalance) }}
+                  <RollingNumber :value="stats.summary.pendingBalance" prefix="¥" :masked="ui.privacyMode" />
                 </div>
               </button>
               <div class="flex flex-col items-center justify-center text-center px-1 min-w-0">
                 <div class="text-[11px] text-ink-muted">净收益</div>
                 <div class="text-[15px] font-semibold text-ink mt-1 truncate max-w-full">
-                  {{ ui.formatMoney(stats.summary.netProfit) }}
+                  <RollingNumber :value="stats.summary.netProfit" prefix="¥" :masked="ui.privacyMode" />
                 </div>
               </div>
             </div>
+
+            <!-- Monthly / Annual Revenue Goal Starlight Progress Ring -->
+            <IncomeGoalRing
+              :current-amount="stats.summary.receivedAmount"
+              :is-annual="mode === 'all'"
+            />
           </div>
         </section>
 
@@ -767,6 +773,8 @@ import {
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
 import AnnualRecapModal from '@/components/AnnualRecapModal.vue';
+import RollingNumber from '@/components/RollingNumber.vue';
+import IncomeGoalRing from '@/components/IncomeGoalRing.vue';
 import type { StatsOverview } from '@/types';
 
 defineOptions({ name: 'FinanceView' });

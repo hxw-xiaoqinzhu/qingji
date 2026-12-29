@@ -104,6 +104,7 @@ import { useUiStore } from '@/stores/ui';
 import { useDataSyncStore } from '@/stores/dataSync';
 import { useViewportLock } from '@/composables/useViewportLock';
 import { useAutoUpdate } from '@/composables/useAutoUpdate';
+import { useParallax } from '@/composables/useParallax';
 import { formatLastSyncTime, offlineState } from '@/utils/offlineCache';
 import AmbientSilkBackground from '@/components/AmbientSilkBackground.vue';
 import FloatingTabbar from '@/components/FloatingTabbar.vue';
@@ -117,6 +118,7 @@ const ui = useUiStore();
 const dataSync = useDataSyncStore();
 
 useViewportLock();
+useParallax();
 const { hasPendingUpdate, applyUpdateNow } = useAutoUpdate();
 
 const showTabbar = computed(() => Boolean(route.meta.showTabbar) && !ui.loginThemeLocked);
@@ -289,8 +291,11 @@ function stopSessionWatch() {
 }
 
 function onVisibilityOrFocus() {
-  if (document.visibilityState === 'visible' && auth.accessToken) {
-    checkSessionAlive();
+  if (document.visibilityState === 'visible') {
+    ui.evaluateAutoDayNight(true);
+    if (auth.accessToken) {
+      checkSessionAlive();
+    }
   }
 }
 
@@ -351,8 +356,12 @@ watch(
   }
 );
 
+let dayNightTimer: ReturnType<typeof setInterval> | null = null;
+
 onMounted(() => {
   fetchSiteStatus();
+  ui.evaluateAutoDayNight(false);
+  dayNightTimer = setInterval(() => ui.evaluateAutoDayNight(true), 5 * 60 * 1000);
   if (auth.isAuthenticated && !auth.user) {
     auth.fetchMe();
   }
@@ -369,6 +378,10 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   removeAfterEach();
+  if (dayNightTimer) {
+    clearInterval(dayNightTimer);
+    dayNightTimer = null;
+  }
   if (loginUnlockFallbackTimer) {
     clearTimeout(loginUnlockFallbackTimer);
     loginUnlockFallbackTimer = null;
