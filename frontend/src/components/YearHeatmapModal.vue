@@ -133,7 +133,7 @@
               class="px-2.5 py-1 rounded-full text-[11px] font-medium transition-all pressable whitespace-nowrap"
               :class="
                 copyStyle === style.id
-                  ? 'bg-brand text-white shadow-sm'
+                  ? 'bg-brand text-white'
                   : 'bg-brand-soft/65 text-ink-secondary'
               "
               @click="copyStyle = style.id"

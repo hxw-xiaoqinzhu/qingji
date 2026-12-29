@@ -114,7 +114,7 @@
               class="h-10 rounded-[12px] flex flex-col items-center justify-center tabular-nums"
               :class="
                 cell.status === 'BUSY'
-                  ? 'btn-rose text-white'
+                  ? 'btn-rose !shadow-none text-white'
                   : cell.status === 'REST'
                     ? 'bg-status-rest-bg text-status-rest-text border border-brand/10'
                     : 'bg-white text-ink border border-brand/15'

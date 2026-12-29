@@ -280,7 +280,7 @@
             <i class="w-3 h-[2.5px] rounded-full bg-brand/40 inline-block" />好日子
           </span>
           <span class="flex items-center gap-1.5">
-            <i class="w-2.5 h-2.5 rounded-[4px] btn-rose inline-block" />档期
+            <i class="w-2.5 h-2.5 rounded-[4px] cal-booked-tile inline-block" />档期
           </span>
           <span class="flex items-center gap-1.5">
             <i class="w-2.5 h-2.5 rounded-[4px] cal-reminder-tile inline-block" />提醒
@@ -348,7 +348,7 @@
             </button>
             <button
               type="button"
-              class="px-2.5 h-[26px] rounded-full btn-rose text-white text-[11px] font-semibold pressable"
+              class="px-2.5 h-[26px] rounded-full btn-rose !shadow-none text-white text-[11px] font-semibold pressable"
               @click="createOrderOnSelectedDate"
             >
               + 排新单
@@ -1009,7 +1009,7 @@ function buildCellsForMonth(y: number, m: number): CalendarCell[] {
     if (dayOrders.length > 0) {
       tagLabel = dayOrders.length >= 2 ? `${dayOrders.length}场` : shortServiceTag(dayOrders[0].serviceType);
       if (inMonth) {
-        tileClass = `btn-rose cal-booked-tile text-white`;
+        tileClass = `cal-booked-tile text-white`;
         dayTextClass = 'text-white';
         lunarTextClass = 'text-white/95';
         tagTextClass = 'text-white';
@@ -1400,12 +1400,11 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
 
 <style scoped>
 .cal-booked-tile {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  background: var(--t-btn-bg);
+  border: var(--t-btn-border);
 }
 .cal-reminder-tile {
   background: linear-gradient(155deg, #E29438 0%, #C66F1B 100%);
-  box-shadow: 0 5px 14px -4px rgba(198, 111, 27, 0.46);
-  text-shadow: 0 1px 2px rgba(96, 44, 6, 0.22);
 }
 
 /* Prev/Next-Month Schedule Tiles — Token-Driven Across ALL 10 Themes! */
@@ -1457,7 +1456,6 @@ function onMonthStep({ year: y, month: m, delta }: { year: number; month: number
   background: linear-gradient(155deg, rgb(var(--c-brand-soft) / 0.94) 0%, rgb(var(--c-surface) / 0.96) 100%);
   border-style: dashed;
   border-color: rgb(var(--c-brand-deep) / 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .is-dark-surface .cal-adj-order-day {
   color: rgb(var(--c-ink));

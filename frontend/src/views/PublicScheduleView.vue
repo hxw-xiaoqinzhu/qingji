@@ -119,12 +119,12 @@
               :class="[
                 item.status === 'BUSY'
                   ? ui.isDarkSurface
-                    ? 'btn-rose text-white shadow-sm'
+                    ? 'btn-rose !shadow-none text-white'
                     : 'bg-brand-soft text-brand-deep'
                   : item.status === 'BLOCKED'
                     ? 'bg-status-rest-bg text-status-rest-text border border-ink-muted/20'
                     : selectedDate === item.date
-                      ? 'bg-brand text-white shadow-sm'
+                      ? 'bg-brand text-white'
                       : 'bg-white text-ink border border-brand/15',
                 item.status === 'AVAILABLE' && allowBookingInquiry ? 'cursor-pointer active:scale-95' : '',
               ]"
