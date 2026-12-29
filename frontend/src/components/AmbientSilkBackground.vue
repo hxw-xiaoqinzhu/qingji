@@ -283,7 +283,7 @@ function startParticles() {
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const count = mode === 'sakura' ? 24 : mode === 'starlight' ? 32 : mode === 'cny' ? 18 : 34;
+  const count = mode === 'sakura' ? 24 : mode === 'starlight' ? 32 : mode === 'cny' ? 18 : 16;
 
   // Pre-rendered notched Sakura cherry blossom petals (3 refined Japanese watercolor pink shades)
   function createSakuraSprites(): HTMLCanvasElement[] {
@@ -659,15 +659,15 @@ function startParticles() {
     const isXmas = mode === 'christmas';
     const isSakura = mode === 'sakura';
     const isStarlight = mode === 'starlight';
-    const xmasKind = i < 10 ? 0 : i < 18 ? 1 : i < 23 ? 2 : 3;
+    const xmasKind = i < 5 ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3;
     const isHeroCrystal = isXmas && xmasKind <= 2;
     return {
       x: Math.random() * W,
       y: Math.random() * H,
       r: isXmas
         ? isHeroCrystal
-          ? 6.2 + Math.random() * 6.4
-          : 3.0 + Math.random() * 4.4
+          ? 5.2 + Math.random() * 4.8
+          : 2.6 + Math.random() * 3.4
         : isSakura
           ? i < 18
             ? 5.2 + Math.random() * 5.2
@@ -679,8 +679,8 @@ function startParticles() {
             : 1.8 + Math.random() * 3.2,
       vy: isXmas
         ? isHeroCrystal
-          ? 0.42 + Math.random() * 0.56
-          : 0.24 + Math.random() * 0.36
+          ? 0.30 + Math.random() * 0.42
+          : 0.18 + Math.random() * 0.28
         : isSakura
           ? 0.44 + Math.random() * 0.58
           : isStarlight

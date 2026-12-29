@@ -21,7 +21,6 @@ export const useUiStore = defineStore('ui', () => {
   const autoDayNightEnabled = useStorage<boolean>('ms_auto_day_night', false);
   const autoDayTheme = useStorage<AppThemeId>('ms_auto_day_theme', 'sakura');
   const autoNightTheme = useStorage<AppThemeId>('ms_auto_night_theme', 'starlight');
-  const monthlyRevenueGoal = useStorage<number>('ms_monthly_revenue_goal', 15000);
   const selectedCalendarDate = ref(dayjs().format('YYYY-MM-DD'));
 
   // Normalize legacy 'rose' -> 'light' without ever disturbing any valid selected theme
@@ -39,8 +38,6 @@ export const useUiStore = defineStore('ui', () => {
   // Site-wide theme override pushed from Super Admin Console
   const siteDefaultTheme = ref<AppThemeId>('light');
   const siteForceTheme = ref<boolean>(false);
-  // Temporary read-only theme override for public Bridal Portal pages (/b/:token)
-  const publicPreviewTheme = ref<AppThemeId | null>(null);
 
   // Lock Login page to clean porcelain white so unauthenticated views & login submit never flash
   // a previously stored or newly fetched user theme until AFTER leaving /login into the main app.
@@ -51,9 +48,7 @@ export const useUiStore = defineStore('ui', () => {
       const isLoginPath = path === '/login' || hash.startsWith('#/login');
       const isPublicPath =
         path.startsWith('/s/') ||
-        hash.startsWith('#/s/') ||
-        path.startsWith('/b/') ||
-        hash.startsWith('#/b/');
+        hash.startsWith('#/s/');
       const hasToken = Boolean(localStorage.getItem('ms_access_token'));
       return isLoginPath || (!hasToken && !isPublicPath);
     } catch {
@@ -81,7 +76,6 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   const activeTheme = computed<AppThemeId>(() => {
-    if (publicPreviewTheme.value) return publicPreviewTheme.value;
     if (loginThemeLocked.value) return 'light';
     if (siteForceTheme.value) return siteDefaultTheme.value;
     return userTheme.value;
@@ -201,7 +195,7 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   function evaluateAutoDayNight(smooth = true) {
-    if (!autoDayNightEnabled.value || siteForceTheme.value || loginThemeLocked.value || publicPreviewTheme.value) {
+    if (!autoDayNightEnabled.value || siteForceTheme.value || loginThemeLocked.value) {
       return;
     }
     const hour = new Date().getHours();
@@ -213,11 +207,6 @@ export const useUiStore = defineStore('ui', () => {
     }
   }
 
-  function setMonthlyRevenueGoal(amount: number) {
-    const clean = Math.max(1000, Math.min(9999999, Math.round(Number(amount) || 15000)));
-    monthlyRevenueGoal.value = clean;
-  }
-
   function resetOnLogout() {
     privacyMode.value = false;
     selectedCalendarDate.value = dayjs().format('YYYY-MM-DD');
@@ -225,10 +214,6 @@ export const useUiStore = defineStore('ui', () => {
     snowEnabled.value = true;
     autoDayNightEnabled.value = false;
     loginThemeLocked.value = true;
-  }
-
-  function setPublicPreviewTheme(theme: string | null) {
-    publicPreviewTheme.value = theme ? normalizeAppTheme(theme) : null;
   }
 
   function setSnowEnabled(val: boolean) {
@@ -254,7 +239,6 @@ export const useUiStore = defineStore('ui', () => {
     autoDayNightEnabled,
     autoDayTheme,
     autoNightTheme,
-    monthlyRevenueGoal,
     siteDefaultTheme,
     siteForceTheme,
     loginThemeLocked,
@@ -276,12 +260,10 @@ export const useUiStore = defineStore('ui', () => {
     hasFestiveArt,
     selectedCalendarDate,
     setLoginThemeLocked,
-    setPublicPreviewTheme,
     syncThemeFromUser,
     syncSiteThemeConfig,
     setUserTheme,
     evaluateAutoDayNight,
-    setMonthlyRevenueGoal,
     resetOnLogout,
     setSnowEnabled,
     togglePrivacy,

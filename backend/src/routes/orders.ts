@@ -131,7 +131,7 @@ async function checkScheduleConflict(
 router.get('/', async (req: AuthRequest, res: Response) => {
   try {
     await autoSettleExpiredOrders(req.user!.userId);
-    const { status, search, deleted, date } = req.query as Record<string, string>;
+    const { status, search, deleted, date, page: pageRaw, limit: limitRaw } = req.query as Record<string, string>;
     const where: any = {
       userId: req.user!.userId,
       deletedAt: deleted === 'true' ? { not: null } : null,
@@ -174,27 +174,100 @@ router.get('/', async (req: AuthRequest, res: Response) => {
       ];
     }
 
+    const pendingBalanceWhere = {
+      userId: req.user!.userId,
+      deletedAt: null,
+      status: { not: 'CANCELLED' as const },
+      balanceDue: { gt: 0 },
+    };
+
+    const includeSpec = {
+      extraItems: true,
+      payments: { orderBy: { paidAt: 'desc' as const } },
+    };
+
+    const parsedLimit = limitRaw !== undefined ? Number(limitRaw) : NaN;
+    const isPaginated = Number.isFinite(parsedLimit) && parsedLimit > 0;
+
+    if (isPaginated) {
+      const limit = Math.min(50, Math.max(1, Math.floor(parsedLimit)));
+      const page = Math.max(1, Math.floor(Number(pageRaw) || 1));
+      const skip = (page - 1) * limit;
+      const today = nowChina().format('YYYY-MM-DD');
+
+      const upcomingWhere = {
+        AND: [where, { serviceDate: { gte: today } }],
+      };
+      const pastWhere = {
+        AND: [where, { serviceDate: { lt: today } }],
+      };
+
+      const [upcomingCount, pastCount, pendingBalanceCount] = await Promise.all([
+        prisma.order.count({ where: upcomingWhere }),
+        prisma.order.count({ where: pastWhere }),
+        prisma.order.count({ where: pendingBalanceWhere }),
+      ]);
+
+      const total = upcomingCount + pastCount;
+      let pageOrders: any[] = [];
+
+      if (skip < upcomingCount) {
+        const upcomingTake = Math.min(limit, upcomingCount - skip);
+        const pastTake = limit - upcomingTake;
+        const [upcomingRows, pastRows] = await Promise.all([
+          prisma.order.findMany({
+            where: upcomingWhere,
+            include: includeSpec,
+            orderBy: [{ serviceDate: 'asc' }, { startTime: 'asc' }, { id: 'asc' }],
+            skip,
+            take: upcomingTake,
+          }),
+          pastTake > 0
+            ? prisma.order.findMany({
+                where: pastWhere,
+                include: includeSpec,
+                orderBy: [{ serviceDate: 'desc' }, { startTime: 'desc' }, { id: 'desc' }],
+                skip: 0,
+                take: pastTake,
+              })
+            : Promise.resolve([]),
+        ]);
+        pageOrders = [...upcomingRows, ...pastRows];
+      } else if (skip < total) {
+        pageOrders = await prisma.order.findMany({
+          where: pastWhere,
+          include: includeSpec,
+          orderBy: [{ serviceDate: 'desc' }, { startTime: 'desc' }, { id: 'desc' }],
+          skip: skip - upcomingCount,
+          take: limit,
+        });
+      }
+
+      const hasMore = skip + pageOrders.length < total;
+      res.json({
+        orders: pageOrders.map(formatOrder),
+        total,
+        page,
+        limit,
+        hasMore,
+        pendingBalanceCount,
+      });
+      return;
+    }
+
     const [orders, pendingBalanceCount] = await Promise.all([
       prisma.order.findMany({
         where,
-        include: {
-          extraItems: true,
-          payments: { orderBy: { paidAt: 'desc' } },
-        },
+        include: includeSpec,
         orderBy: [{ serviceDate: 'asc' }, { startTime: 'asc' }],
       }),
-      prisma.order.count({
-        where: {
-          userId: req.user!.userId,
-          deletedAt: null,
-          status: { not: 'CANCELLED' },
-          balanceDue: { gt: 0 },
-        },
-      }),
+      prisma.order.count({ where: pendingBalanceWhere }),
     ]);
 
     res.json({
       orders: orders.map(formatOrder),
+      total: orders.length,
+      hasMore: false,
       pendingBalanceCount,
     });
   } catch (err) {

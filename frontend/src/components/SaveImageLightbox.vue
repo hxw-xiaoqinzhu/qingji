@@ -27,7 +27,7 @@
           <img
             :src="imageUrl"
             :alt="title || '高清图片'"
-            class="saveable-poster-img w-full max-w-[360px] max-h-full object-contain rounded-[24px] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+            class="saveable-poster-img w-full max-w-[356px] max-h-full object-contain drop-shadow-[0_22px_48px_rgba(0,0,0,0.62)]"
           />
         </div>
 

@@ -251,12 +251,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Monthly / Annual Revenue Goal Starlight Progress Ring -->
-            <IncomeGoalRing
-              :current-amount="stats.summary.receivedAmount"
-              :is-annual="mode === 'all'"
-            />
           </div>
         </section>
 
@@ -785,7 +779,6 @@ import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import MonthGlassSwitcher from '@/components/MonthGlassSwitcher.vue';
 import AnnualRecapModal from '@/components/AnnualRecapModal.vue';
 import RollingNumber from '@/components/RollingNumber.vue';
-import IncomeGoalRing from '@/components/IncomeGoalRing.vue';
 import type { StatsOverview } from '@/types';
 
 defineOptions({ name: 'FinanceView' });

@@ -521,13 +521,19 @@ export async function firebaseRequest(
     const all = await fetchAllOrders(uid);
     const showDeleted = params.deleted === 'true';
     const statusFilter = params.status || '';
-    const q = String(params.q || '').trim().toLowerCase();
+    const q = String(params.search || params.q || '').trim().toLowerCase();
+    const today = dayjs().format('YYYY-MM-DD');
+
+    const activeAll = all.filter((o) => !o.deletedAt);
+    const pendingBalanceCount = activeAll.filter((o) => o.balanceDue > 0 && o.status !== 'CANCELLED').length;
 
     const filtered = all
       .filter((o) => (showDeleted ? Boolean(o.deletedAt) : !o.deletedAt))
       .filter((o) => {
         if (!statusFilter || statusFilter === 'ALL') return true;
+        if (statusFilter === 'PENDING_SERVICE') return o.status === 'RESERVED' || o.status === 'LOCKED';
         if (statusFilter === 'PENDING_BALANCE') return o.balanceDue > 0 && o.status !== 'CANCELLED';
+        if (statusFilter === 'COMPLETED') return o.status === 'COMPLETED' || o.status === 'SETTLED';
         return o.status === statusFilter;
       })
       .filter((o) => {
@@ -538,9 +544,35 @@ export async function firebaseRequest(
           (o.location || '').toLowerCase().includes(q) ||
           (o.serviceType || '').toLowerCase().includes(q)
         );
-      })
+      });
+
+    const upcoming = filtered
+      .filter((o) => o.serviceDate >= today)
+      .sort((a, b) => `${a.serviceDate} ${a.startTime}`.localeCompare(`${b.serviceDate} ${b.startTime}`));
+    const past = filtered
+      .filter((o) => o.serviceDate < today)
       .sort((a, b) => `${b.serviceDate} ${b.startTime}`.localeCompare(`${a.serviceDate} ${a.startTime}`));
-    return { data: { orders: filtered } };
+    const ordered = [...upcoming, ...past];
+
+    const parsedLimit = params.limit !== undefined ? Number(params.limit) : NaN;
+    if (Number.isFinite(parsedLimit) && parsedLimit > 0) {
+      const limit = Math.min(50, Math.max(1, Math.floor(parsedLimit)));
+      const page = Math.max(1, Math.floor(Number(params.page) || 1));
+      const skip = (page - 1) * limit;
+      const slice = ordered.slice(skip, skip + limit);
+      return {
+        data: {
+          orders: slice,
+          total: ordered.length,
+          page,
+          limit,
+          hasMore: skip + slice.length < ordered.length,
+          pendingBalanceCount,
+        },
+      };
+    }
+
+    return { data: { orders: ordered, total: ordered.length, hasMore: false, pendingBalanceCount } };
   }
 
   if (method === 'GET' && /^\/orders\/[^/]+$/.test(pathOnly)) {

@@ -20,12 +20,6 @@ const router = createRouter({
       meta: { public: true },
     },
     {
-      path: '/b/:portalToken',
-      name: 'BridalOrderPortal',
-      component: () => import('@/views/BridalOrderPortalView.vue'),
-      meta: { public: true },
-    },
-    {
       path: '/calendar',
       name: 'Calendar',
       component: () => import('@/views/CalendarView.vue'),

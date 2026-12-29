@@ -31,7 +31,7 @@
           <img
             :src="posterDataUrl"
             :alt="`${order.clientName}-档期锁定确认函`"
-            class="saveable-poster-img w-full max-w-[356px] rounded-[24px] shadow-[0_14px_34px_-12px_rgba(15,18,32,0.22)] cursor-zoom-in"
+            class="saveable-poster-img w-full max-w-[348px] cursor-zoom-in drop-shadow-[0_14px_26px_rgba(15,18,32,0.18)]"
             @click="showLightbox = true"
           />
           <p class="text-center text-[11px] text-ink-muted">

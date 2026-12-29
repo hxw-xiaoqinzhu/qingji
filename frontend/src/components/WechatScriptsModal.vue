@@ -211,7 +211,6 @@ import type { Order, ScriptTemplate } from '@/types';
 const props = defineProps<{
   show: boolean;
   order?: Partial<Order> | null;
-  portalUrl?: string;
 }>();
 
 const emit = defineEmits<{
@@ -237,7 +236,6 @@ const variableChips = [
   '{{总额}}',
   '{{已付}}',
   '{{尾款}}',
-  '{{追踪链接}}',
   '{{工作室}}',
 ];
 
@@ -266,7 +264,6 @@ function renderPreview(raw: string): string {
   return resolveWechatScript(raw, {
     studioName: auth.user?.studioName,
     order: props.order,
-    portalUrl: props.portalUrl,
   });
 }
 

@@ -302,7 +302,7 @@
             </span>
             <div class="text-left">
               <div class="font-medium text-ink">妆前贴士</div>
-              <div class="text-[11px] text-ink-muted">自动附于预约确认函与新娘追踪页</div>
+              <div class="text-[11px] text-ink-muted">自动附于电子确认单与预约确认函</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />

@@ -22,7 +22,7 @@ export const DEFAULT_WECHAT_SCRIPTS: ScriptTemplate[] = [
     category: '锁档',
     title: '定金锁档 · 确认回执',
     content:
-      '亲爱的 {{新娘姓名}}，定金 ¥{{已付}} 已收到，已为您专属锁定档期 ✨\n📅 服务日期：{{服务日期}}\n⏰ 到场时间：{{开始时间}} - {{结束时间}}\n💄 定制项目：{{妆型}}\n📍 出妆地点：{{地点}}\n💰 订单总额 ¥{{总额}}（待付尾款 ¥{{尾款}}）\n🔗 你的专属婚礼档期追踪页：{{追踪链接}}\n点开可随时查看倒计时、收款明细与妆前准备清单哦 💐',
+      '亲爱的 {{新娘姓名}}，定金 ¥{{已付}} 已收到，已为您专属锁定档期 ✨\n📅 服务日期：{{服务日期}}\n⏰ 到场时间：{{开始时间}} - {{结束时间}}\n💄 定制项目：{{妆型}}\n📍 出妆地点：{{地点}}\n💰 订单总额 ¥{{总额}}（待付尾款 ¥{{尾款}}）\n如需调整时间或增项随时微信沟通，期待为您呈现最美时刻 💐',
   },
   {
     id: 'sys-eve',
@@ -50,7 +50,6 @@ export const DEFAULT_WECHAT_SCRIPTS: ScriptTemplate[] = [
 export interface ScriptRenderContext {
   studioName?: string;
   order?: Partial<Order> | null;
-  portalUrl?: string;
 }
 
 export function mergeUserScripts(stored?: ScriptTemplate[] | null): ScriptTemplate[] {
@@ -76,7 +75,6 @@ export function resolveWechatScript(content: string, ctx: ScriptRenderContext): 
     '{{总额}}': o?.totalAmount !== undefined ? String(Number(o.totalAmount).toFixed(0)) : '0',
     '{{已付}}': o?.depositPaid !== undefined ? String(Number(o.depositPaid).toFixed(0)) : '0',
     '{{尾款}}': o?.balanceDue !== undefined ? String(Number(o.balanceDue).toFixed(0)) : '0',
-    '{{追踪链接}}': ctx.portalUrl || '（在订单详情中自动生成）',
   };
   let out = content;
   for (const [k, v] of Object.entries(map)) {

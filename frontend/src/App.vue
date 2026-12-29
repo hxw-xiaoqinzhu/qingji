@@ -202,7 +202,6 @@ function handleForcedLogout() {
   if (
     !route.path.startsWith('/login') &&
     !route.path.startsWith('/s/') &&
-    !route.path.startsWith('/b/') &&
     !route.path.startsWith('/admin')
   ) {
     showToast('当前设备已被移除，请重新登录');

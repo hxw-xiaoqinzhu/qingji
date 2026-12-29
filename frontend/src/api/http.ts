@@ -157,7 +157,6 @@ export function notifySessionRevoked() {
   } else if (
     !currentPath.startsWith('/login') &&
     !currentPath.startsWith('/s/') &&
-    !currentPath.startsWith('/b/') &&
     !currentPath.startsWith('/admin')
   ) {
     window.location.href = import.meta.env.VITE_HASH_ROUTER === 'true' ? '/#/login' : '/login';

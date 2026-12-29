@@ -77,7 +77,11 @@
     </header>
 
     <!-- Independently Scrollable Card Region -->
-    <div class="scroll-pane no-scrollbar px-4 pt-2 pb-6" @scroll.passive="onPaneScroll">
+    <div
+      ref="scrollPaneRef"
+      class="scroll-pane no-scrollbar px-4 pt-2 pb-6"
+      @scroll.passive="handlePaneScroll"
+    >
       <!-- In-Flow 1:1 Height-Reserved Skeleton (Hides cleanly when loaded) -->
       <div v-if="loading">
         <div class="skeleton-box h-3.5 w-20 rounded-full mb-3.5 ml-1" />
@@ -190,10 +194,16 @@
         <!-- Clean Background-Free Count Below Tabs (Hidden when 0 orders) -->
         <div
           v-if="orders.length > 0"
-          class="px-1 mb-3.5 text-[12.5px] font-semibold tabular-nums leading-none"
+          class="px-1 mb-3.5 flex items-center justify-between gap-2 text-[12.5px] font-semibold tabular-nums leading-none"
           :class="ui.isCny ? 'cny-on-red-sub' : 'text-[#66555C]'"
         >
-          共 {{ orders.length }} 场预约
+          <span>共 {{ totalOrders }} 场预约</span>
+          <span
+            v-if="totalOrders > orders.length"
+            class="text-[11px] font-medium opacity-75"
+          >
+            已加载 {{ orders.length }} / {{ totalOrders }}
+          </span>
         </div>
 
         <div v-if="groupedOrders.length > 0" class="space-y-5">
@@ -358,6 +368,64 @@
             </van-swipe-cell>
           </div>
         </section>
+
+        <!-- Silky Bottom Infinite-Scroll Sentinel & Pagination Status Footer -->
+        <div ref="loadMoreSentinelRef" class="pt-1 pb-3">
+          <!-- Loading Next Page: Soft Shimmer + Spinner Pill -->
+          <div v-if="loadingMore" class="space-y-3">
+            <div class="card-soft p-4 pl-5 h-[96px] flex flex-col justify-between opacity-75">
+              <div class="flex items-center justify-between">
+                <div class="skeleton-box h-4 w-24 rounded-full" />
+                <div class="skeleton-box h-4 w-12 rounded-full" />
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="skeleton-box w-9 h-9 rounded-2xl shrink-0" />
+                <div class="flex-1 space-y-1.5">
+                  <div class="skeleton-box h-3.5 w-32 rounded-lg" />
+                  <div class="skeleton-box h-3 w-24 rounded-full" />
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-2 text-[12px] text-ink-muted py-1">
+              <Loader2 class="w-3.5 h-3.5 animate-spin text-brand" />
+              <span>正在加载更多行程...</span>
+            </div>
+          </div>
+
+          <!-- Load-More Error with Inline Retry (Preserves Loaded Items) -->
+          <div v-else-if="loadMoreError" class="flex justify-center py-2">
+            <button
+              type="button"
+              class="pressable px-4 h-8 rounded-full bg-status-danger-bg text-status-danger-text text-[12px] font-medium"
+              @click="loadMoreOrders"
+            >
+              加载失败，轻触重试
+            </button>
+          </div>
+
+          <!-- More Available (Click Fallback or Keep Scrolling) -->
+          <div v-else-if="hasMore" class="flex justify-center py-2">
+            <button
+              type="button"
+              class="pressable px-4 h-8 rounded-full text-[12px] font-medium tabular-nums transition-colors"
+              :class="ui.isCny ? 'cny-cream-pill text-[#7A1614]' : 'bg-white/80 text-ink-secondary border border-brand/12'"
+              @click="loadMoreOrders"
+            >
+              上划加载更多 · 已展示 {{ orders.length }} / {{ totalOrders }}
+            </button>
+          </div>
+
+          <!-- Refined Editorial End-of-List Cap -->
+          <div
+            v-else
+            class="flex items-center justify-center gap-2.5 py-2.5 text-[11px] tabular-nums"
+            :class="ui.isCny ? 'cny-on-red-sub opacity-85' : 'text-ink-muted/80'"
+          >
+            <span class="w-6 h-px bg-current opacity-30" />
+            <span>共 {{ totalOrders }} 场行程 · 已全部展示</span>
+            <span class="w-6 h-px bg-current opacity-30" />
+          </div>
+        </div>
       </div>
 
         <div v-else class="card-soft mt-2 relative overflow-hidden">
@@ -458,12 +526,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { watchDebounced } from '@vueuse/core';
 import dayjs from 'dayjs';
 import { showConfirmDialog, showToast } from 'vant';
-import { Search, X } from 'lucide-vue-next';
+import { Loader2, Search, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -486,14 +554,24 @@ const ui = useUiStore();
 const dataSync = useDataSyncStore();
 const { onPaneScroll, headerStyle } = useScrollHeader(44);
 
+const PAGE_SIZE = 10;
+
 let seenOrdersVer = dataSync.ordersVer;
 let ordersReqSeq = 0;
+let sentinelObserver: IntersectionObserver | null = null;
 
+const scrollPaneRef = ref<HTMLElement | null>(null);
+const loadMoreSentinelRef = ref<HTMLElement | null>(null);
 const searchQuery = ref('');
 const activeStatus = ref<string>((route.query.status as string) || 'ALL');
 const orders = ref<Order[]>([]);
+const totalOrders = ref(0);
+const currentPage = ref(1);
+const hasMore = ref(false);
 const pendingBalanceCount = ref(0);
 const loading = ref(true);
+const loadingMore = ref(false);
+const loadMoreError = ref(false);
 const tomorrowOrders = ref<any[]>([]);
 const overdueBalanceOrders = ref<any[]>([]);
 const inquiries = ref<any[]>([]);
@@ -511,23 +589,110 @@ const statusPills = [
   { label: '已完成', value: 'COMPLETED' },
 ];
 
-async function fetchOrders() {
+function setupLoadMoreObserver() {
+  sentinelObserver?.disconnect();
+  sentinelObserver = null;
+  if (typeof IntersectionObserver === 'undefined' || !loadMoreSentinelRef.value) return;
+  sentinelObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        void loadMoreOrders();
+      }
+    },
+    {
+      root: scrollPaneRef.value || null,
+      rootMargin: '200px 0px',
+      threshold: 0.01,
+    }
+  );
+  sentinelObserver.observe(loadMoreSentinelRef.value);
+}
+
+function handlePaneScroll(e: Event) {
+  onPaneScroll(e);
+  if (!hasMore.value || loading.value || loadingMore.value || loadMoreError.value) return;
+  const el = e.target as HTMLElement | null;
+  if (!el) return;
+  if (el.scrollHeight - el.scrollTop - el.clientHeight <= 180) {
+    void loadMoreOrders();
+  }
+}
+
+async function fetchOrders(resetScroll = true) {
   const seq = ++ordersReqSeq;
   loading.value = true;
+  loadingMore.value = false;
+  loadMoreError.value = false;
+  currentPage.value = 1;
+  hasMore.value = false;
+  if (resetScroll && scrollPaneRef.value) {
+    scrollPaneRef.value.scrollTop = 0;
+  }
   try {
     const { data } = await http.get('/orders', {
       params: {
         status: activeStatus.value,
         search: searchQuery.value || undefined,
+        page: 1,
+        limit: PAGE_SIZE,
       },
     });
     if (seq !== ordersReqSeq) return;
-    orders.value = data.orders || [];
+    const list: Order[] = data.orders || [];
+    orders.value = list;
+    totalOrders.value = typeof data.total === 'number' ? data.total : list.length;
+    hasMore.value = typeof data.hasMore === 'boolean' ? data.hasMore : list.length < totalOrders.value;
     pendingBalanceCount.value = data.pendingBalanceCount || 0;
   } catch {
     if (seq === ordersReqSeq) showToast('加载行程失败');
   } finally {
-    if (seq === ordersReqSeq) loading.value = false;
+    if (seq === ordersReqSeq) {
+      loading.value = false;
+      await nextTick();
+      setupLoadMoreObserver();
+    }
+  }
+}
+
+async function loadMoreOrders() {
+  if (loading.value || loadingMore.value || !hasMore.value) return;
+  const seq = ordersReqSeq;
+  const nextPage = currentPage.value + 1;
+  loadingMore.value = true;
+  loadMoreError.value = false;
+  try {
+    const { data } = await http.get('/orders', {
+      params: {
+        status: activeStatus.value,
+        search: searchQuery.value || undefined,
+        page: nextPage,
+        limit: PAGE_SIZE,
+      },
+    });
+    if (seq !== ordersReqSeq) return;
+    const incoming: Order[] = data.orders || [];
+    const seenIds = new Set(orders.value.map((o) => o.id));
+    const uniqueIncoming = incoming.filter((o) => !seenIds.has(o.id));
+    orders.value = [...orders.value, ...uniqueIncoming];
+    currentPage.value = nextPage;
+    totalOrders.value = typeof data.total === 'number' ? data.total : orders.value.length;
+    hasMore.value =
+      typeof data.hasMore === 'boolean'
+        ? data.hasMore
+        : incoming.length >= PAGE_SIZE && orders.value.length < totalOrders.value;
+    if (typeof data.pendingBalanceCount === 'number') {
+      pendingBalanceCount.value = data.pendingBalanceCount;
+    }
+  } catch {
+    if (seq === ordersReqSeq) {
+      loadMoreError.value = true;
+    }
+  } finally {
+    if (seq === ordersReqSeq) {
+      loadingMore.value = false;
+      await nextTick();
+      setupLoadMoreObserver();
+    }
   }
 }
 
@@ -595,11 +760,15 @@ async function dismissInquiry(inq: any) {
   }
 }
 
-watch(activeStatus, fetchOrders);
-watchDebounced(searchQuery, fetchOrders, { debounce: 240 });
+watch(activeStatus, () => void fetchOrders(true));
+watchDebounced(searchQuery, () => void fetchOrders(true), { debounce: 240 });
 onMounted(() => {
   seenOrdersVer = dataSync.ordersVer;
-  void Promise.all([fetchOrders(), fetchSmartWidgets()]);
+  void Promise.all([fetchOrders(true), fetchSmartWidgets()]);
+});
+onBeforeUnmount(() => {
+  sentinelObserver?.disconnect();
+  sentinelObserver = null;
 });
 
 onActivated(() => {
@@ -611,7 +780,7 @@ onActivated(() => {
   }
   if (dataSync.ordersVer !== seenOrdersVer) {
     seenOrdersVer = dataSync.ordersVer;
-    if (!triggeredByQuery) void fetchOrders();
+    if (!triggeredByQuery) void fetchOrders(false);
     void fetchSmartWidgets();
   }
 });
@@ -680,6 +849,7 @@ async function softDelete(order: Order) {
     });
     const hadBalance = Number(order.balanceDue || 0) > 0;
     orders.value = orders.value.filter((o) => o.id !== order.id);
+    totalOrders.value = Math.max(orders.value.length, totalOrders.value - 1);
     tomorrowOrders.value = tomorrowOrders.value.filter((o) => o.id !== order.id);
     overdueBalanceOrders.value = overdueBalanceOrders.value.filter((o) => o.id !== order.id);
     if (hadBalance) pendingBalanceCount.value = Math.max(0, pendingBalanceCount.value - 1);
