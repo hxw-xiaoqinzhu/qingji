@@ -41,10 +41,16 @@ function isEditableNode(target: EventTarget | null): boolean {
   return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
 }
 
+function isSaveableImageNode(target: EventTarget | null): boolean {
+  if (!target || !(target instanceof HTMLElement)) return false;
+  if (target.classList.contains('saveable-poster-img')) return true;
+  return Boolean(target.closest('.saveable-poster-img'));
+}
+
 document.addEventListener(
   'selectstart',
   (e) => {
-    if (!isEditableNode(e.target)) {
+    if (!isEditableNode(e.target) && !isSaveableImageNode(e.target)) {
       e.preventDefault();
     }
   },
@@ -54,7 +60,7 @@ document.addEventListener(
 document.addEventListener(
   'contextmenu',
   (e) => {
-    if (!isEditableNode(e.target)) {
+    if (!isEditableNode(e.target) && !isSaveableImageNode(e.target)) {
       e.preventDefault();
     }
   },

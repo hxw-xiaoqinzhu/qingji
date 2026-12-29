@@ -25,7 +25,8 @@
           <img
             :src="posterDataUrl"
             alt="报价单海报"
-            class="w-full max-w-[346px] rounded-[26px] shadow-[0_18px_42px_-14px_rgba(186,118,140,0.34)]"
+            class="saveable-poster-img w-full max-w-[346px] rounded-[26px] shadow-[0_18px_42px_-14px_rgba(186,118,140,0.34)] cursor-zoom-in"
+            @click="showLightbox = true"
           />
         </div>
 
@@ -50,11 +51,16 @@
           class="btn-unified btn-rose text-white !h-[44px] text-[13.5px] disabled:opacity-60"
           @click="downloadPoster"
         >
-          下载高清原图
+          保存高清原图
         </button>
       </div>
     </div>
   </van-popup>
+  <SaveImageLightbox
+    v-model:show="showLightbox"
+    :image-url="posterDataUrl"
+    :title="`${studioName || '嘻嘻化妆室'}-妆造报价海报`"
+  />
 </template>
 
 <script setup lang="ts">
@@ -62,6 +68,8 @@ import { computed, ref, watch } from 'vue';
 import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
+import { saveDataUrlImage } from '@/utils/saveImage';
+import SaveImageLightbox from '@/components/SaveImageLightbox.vue';
 import type { PackageTemplate } from '@/types';
 
 const ui = useUiStore();
@@ -81,6 +89,7 @@ const emit = defineEmits<{
 
 const posterDataUrl = ref('');
 const rendering = ref(false);
+const showLightbox = ref(false);
 
 const selectedPackages = computed(() => props.packages || []);
 
@@ -807,14 +816,19 @@ watch(
   }
 );
 
-function downloadPoster() {
+async function downloadPoster() {
   if (!posterDataUrl.value) return;
-  const a = document.createElement('a');
-  a.href = posterDataUrl.value;
-  a.download = `${props.studioName || '嘻嘻化妆室'}-妆造报价海报.png`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  showToast('已开始下载高清海报');
+  const res = await saveDataUrlImage({
+    dataUrl: posterDataUrl.value,
+    filename: `${props.studioName || '嘻嘻化妆室'}-妆造报价海报.png`,
+    title: `${props.studioName || '嘻嘻化妆室'} 妆造报价海报`,
+  });
+  if (res.method === 'shared') {
+    showToast('已调起系统分享 / 存储图像');
+  } else if (res.method === 'downloaded') {
+    showToast('已开始下载高清海报');
+  } else if (res.method === 'longpress') {
+    showLightbox.value = true;
+  }
 }
 </script>

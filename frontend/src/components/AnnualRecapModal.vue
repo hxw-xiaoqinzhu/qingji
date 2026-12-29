@@ -54,9 +54,10 @@
           <img
             :src="generatedUrl"
             :alt="`${year}年度化妆师复盘海报`"
-            class="w-full rounded-[24px] shadow-md border border-brand/15"
+            class="saveable-poster-img w-full rounded-[24px] shadow-md border border-brand/15 cursor-zoom-in"
+            @click="showLightbox = true"
           />
-          <p class="text-center text-[11.5px] text-ink-muted">长按上方图片即可保存相册，直接分享朋友圈 ✨</p>
+          <p class="text-center text-[11.5px] text-ink-muted">长按上方图片或点击下方按钮即可保存相册，直接分享朋友圈 ✨</p>
         </div>
 
         <div
@@ -272,17 +273,22 @@
         >
           {{ generating ? '渲染高清海报中...' : '生成高清分享长图' }}
         </button>
-        <a
+        <button
           v-else
-          :href="generatedUrl"
-          :download="`晴记-${year}年度化妆师复盘.png`"
+          type="button"
           class="btn-unified btn-rose flex-1 text-white text-center"
+          @click="saveRecapPoster"
         >
           保存至相册
-        </a>
+        </button>
       </div>
     </div>
   </van-popup>
+  <SaveImageLightbox
+    v-model:show="showLightbox"
+    :image-url="generatedUrl"
+    :title="`晴记-${year}年度化妆师复盘`"
+  />
 </template>
 
 <script setup lang="ts">
@@ -292,6 +298,8 @@ import { X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { THEME_MAP, type AppThemeId } from '@/theme/themes';
+import { saveDataUrlImage } from '@/utils/saveImage';
+import SaveImageLightbox from '@/components/SaveImageLightbox.vue';
 
 interface AnnualRecapData {
   year: number;
@@ -402,6 +410,24 @@ async function generatePoster() {
     showToast('生成图片失败，请重试');
   } finally {
     generating.value = false;
+  }
+}
+
+const showLightbox = ref(false);
+
+async function saveRecapPoster() {
+  if (!generatedUrl.value) return;
+  const res = await saveDataUrlImage({
+    dataUrl: generatedUrl.value,
+    filename: `晴记-${props.year}年度化妆师复盘.png`,
+    title: `晴记 ${props.year}年度化妆师复盘`,
+  });
+  if (res.method === 'shared') {
+    showToast('已调起系统分享 / 存储图像');
+  } else if (res.method === 'downloaded') {
+    showToast('年度复盘图已开始下载');
+  } else if (res.method === 'longpress') {
+    showLightbox.value = true;
   }
 }
 </script>

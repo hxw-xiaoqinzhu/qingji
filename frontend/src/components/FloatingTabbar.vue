@@ -1,23 +1,25 @@
 <template>
   <nav
+    ref="navRef"
     class="tabbar-monolith px-2 pt-1.5 w-full select-none"
     :class="[`theme-${ui.activeTheme}`, { 'is-dark-surface': ui.isDarkSurface }]"
   >
-    <!-- Continuous Center Dome Seamlessly Merging with Rounded Top-Left & Top-Right Corners -->
+    <!-- One Single Continuous Full-Width Vector Silhouette: Rounded Corners + Seamless Tangent Center Dome -->
     <svg
-      viewBox="0 0 116 20"
-      class="pointer-events-none absolute -top-[18.5px] left-1/2 -translate-x-1/2 w-[116px] h-[20px] block overflow-visible z-0"
+      :viewBox="`0 0 ${barW} ${svgTotalH}`"
+      preserveAspectRatio="none"
+      class="tabbar-svg-shell pointer-events-none absolute left-0 right-0 w-full block z-0"
+      :style="{ top: `-${SVG_TOP_EXTEND}px`, height: `${svgTotalH}px` }"
       aria-hidden="true"
     >
+      <path :d="tabbarFillPath" :fill="surfaceFill" />
       <path
-        d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5 L 116 22 L 0 22 Z"
-        :fill="surfaceFill"
-      />
-      <path
-        d="M 0 18.5 L 23.50 18.5 A 10 10 0 0 0 31.43 14.59 A 33.5 33.5 0 0 1 84.57 14.59 A 10 10 0 0 0 92.50 18.5 L 116 18.5"
+        :d="tabbarStrokePath"
         fill="none"
         :stroke="borderStroke"
         stroke-width="1"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
     </svg>
 
@@ -141,7 +143,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useUiStore } from '@/stores/ui';
 import { triggerMicroCelebration } from '@/utils/celebration';
@@ -157,6 +159,85 @@ import type { AppThemeId } from '@/theme/themes';
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+
+// Live full-width SVG geometry (zero seams between rounded corners, flat top bar & concentric center dome)
+const navRef = ref<HTMLElement | null>(null);
+const barW = ref(390);
+const barH = ref(68);
+const SVG_TOP_EXTEND = 20;
+const svgTotalH = computed(() => barH.value + SVG_TOP_EXTEND);
+let navResizeObserver: ResizeObserver | null = null;
+
+function syncBarSize() {
+  if (!navRef.value) return;
+  const rect = navRef.value.getBoundingClientRect();
+  if (rect.width > 0) barW.value = Math.round(rect.width);
+  if (rect.height > 0) barH.value = Math.round(rect.height);
+}
+
+onMounted(() => {
+  syncBarSize();
+  if (typeof ResizeObserver !== 'undefined' && navRef.value) {
+    navResizeObserver = new ResizeObserver(() => syncBarSize());
+    navResizeObserver.observe(navRef.value);
+  }
+});
+
+// Mathematically tangent arcs: outer corners R=26, shoulder fillets rF=13, concentric center dome rD=34.5
+const tabbarPaths = computed(() => {
+  const W = Math.max(240, barW.value);
+  const H = svgTotalH.value;
+  const y0 = SVG_TOP_EXTEND;
+  const R = 26;
+  const cx = W / 2;
+  const rDome = 34.5;
+  const rFillet = 13;
+  // Center of the 54x54 center orb sits at y = 6(pt-1.5) - 16.5(top) + 27(r) = 16.5 below y0
+  const cy = y0 + 16.5;
+  const yF = y0 - rFillet;
+  const dist = rDome + rFillet;
+  const dy = cy - yF;
+  const dx = Math.sqrt(Math.max(0, dist * dist - dy * dy));
+  const t = rDome / dist;
+
+  const x1 = +(cx - dx).toFixed(2);
+  const x2 = +(cx + dx).toFixed(2);
+  const txL = +(cx - dx * t).toFixed(2);
+  const txR = +(cx + dx * t).toFixed(2);
+  const ty = +(cy - dy * t).toFixed(2);
+
+  const fill = [
+    `M 0 ${y0 + R}`,
+    `A ${R} ${R} 0 0 1 ${R} ${y0}`,
+    `L ${x1} ${y0}`,
+    `A ${rFillet} ${rFillet} 0 0 0 ${txL} ${ty}`,
+    `A ${rDome} ${rDome} 0 0 1 ${txR} ${ty}`,
+    `A ${rFillet} ${rFillet} 0 0 0 ${x2} ${y0}`,
+    `L ${W - R} ${y0}`,
+    `A ${R} ${R} 0 0 1 ${W} ${y0 + R}`,
+    `L ${W} ${H + 2}`,
+    `L 0 ${H + 2}`,
+    'Z',
+  ].join(' ');
+
+  const ys = +(y0 + 0.5).toFixed(2);
+  const tys = +(ty + 0.5).toFixed(2);
+  const stroke = [
+    `M 0.5 ${y0 + R}`,
+    `A ${R - 0.5} ${R - 0.5} 0 0 1 ${R} ${ys}`,
+    `L ${x1} ${ys}`,
+    `A ${rFillet} ${rFillet} 0 0 0 ${txL} ${tys}`,
+    `A ${rDome} ${rDome} 0 0 1 ${txR} ${tys}`,
+    `A ${rFillet} ${rFillet} 0 0 0 ${x2} ${ys}`,
+    `L ${W - R} ${ys}`,
+    `A ${R - 0.5} ${R - 0.5} 0 0 1 ${W - 0.5} ${y0 + R}`,
+  ].join(' ');
+
+  return { fill, stroke };
+});
+
+const tabbarFillPath = computed(() => tabbarPaths.value.fill);
+const tabbarStrokePath = computed(() => tabbarPaths.value.stroke);
 
 const hasMascot = computed(() => ui.isChristmas || ui.isCny || ui.isSakura || ui.isStarlight);
 const isMascotPoked = ref(false);
@@ -253,6 +334,8 @@ function pokeMascot(e: Event) {
 onBeforeUnmount(() => {
   if (pokeResetTimer) clearTimeout(pokeResetTimer);
   if (bubbleTimer) clearTimeout(bubbleTimer);
+  navResizeObserver?.disconnect();
+  navResizeObserver = null;
 });
 
 const SURFACE_MAP: Record<AppThemeId, string> = {
@@ -370,34 +453,35 @@ function goCreateOrder() {
 .tabbar-monolith {
   position: relative;
   flex-shrink: 0;
-  background: v-bind(surfaceFill);
-  border-top: 1px solid v-bind(borderStroke);
-  border-top-left-radius: 26px;
-  border-top-right-radius: 26px;
+  background: transparent;
   padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.55));
   z-index: 30;
-  box-shadow: 0 -8px 24px -10px rgba(24, 24, 27, 0.08);
 }
 
-.tabbar-monolith.theme-sakura {
-  box-shadow: 0 -8px 24px -10px rgba(208, 92, 126, 0.16);
+.tabbar-svg-shell {
+  filter: drop-shadow(0 -6px 14px rgba(24, 24, 27, 0.07));
 }
+
+.tabbar-monolith.theme-sakura .tabbar-svg-shell {
+  filter: drop-shadow(0 -6px 14px rgba(208, 92, 126, 0.14));
+}
+
+.tabbar-monolith.theme-cny .tabbar-svg-shell {
+  filter: drop-shadow(0 -7px 16px rgba(108, 6, 10, 0.34));
+}
+
+.tabbar-monolith.is-dark-surface .tabbar-svg-shell {
+  filter: drop-shadow(0 -8px 18px rgba(0, 0, 0, 0.50));
+}
+
 .tabbar-monolith.theme-starlight .center-create-orb {
   border: 1.5px solid rgba(232, 202, 140, 0.72);
   box-shadow: 0 8px 22px -4px rgba(102, 120, 245, 0.52);
 }
 
-.tabbar-monolith.theme-cny {
-  box-shadow: 0 -10px 26px -10px rgba(108, 6, 10, 0.42);
-}
-
 .tabbar-monolith.theme-cny .center-create-orb {
   border: 2px solid #F6D27F;
   box-shadow: 0 0 0 2.5px #C21216, 0 8px 22px -4px rgba(132, 8, 12, 0.56);
-}
-
-.tabbar-monolith.is-dark-surface {
-  box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.55);
 }
 
 .center-create-orb {

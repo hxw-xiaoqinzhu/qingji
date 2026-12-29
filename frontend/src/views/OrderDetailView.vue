@@ -698,6 +698,7 @@
       v-model:show="showReceiptModal"
       :order="order"
       :studio-name="auth.user?.studioName || '嘻嘻化妆室'"
+      :studio-phone="auth.user?.phone"
       :notice-template="auth.user?.noticeTemplate || ''"
     />
     <WechatScriptsModal

@@ -149,7 +149,12 @@
 
       <div v-if="generatedUrl" class="mt-4 text-center">
         <p class="text-[12px] text-brand-deep mb-2">长按下方海报即可保存至手机相册</p>
-        <img :src="generatedUrl" alt="档期海报" class="w-44 mx-auto rounded-2xl shadow-card" />
+        <img
+          :src="generatedUrl"
+          alt="档期海报"
+          class="saveable-poster-img w-44 mx-auto rounded-2xl shadow-card cursor-zoom-in"
+          @click="showLightbox = true"
+        />
       </div>
 
       <div class="mt-5 grid grid-cols-2 gap-3">
@@ -171,6 +176,11 @@
       </div>
     </div>
   </van-popup>
+  <SaveImageLightbox
+    v-model:show="showLightbox"
+    :image-url="generatedUrl"
+    :title="`${studioName}-${year}年${month}月档期`"
+  />
 </template>
 
 <script setup lang="ts">
@@ -180,6 +190,8 @@ import { showToast } from 'vant';
 import { X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
 import { copyToClipboard } from '@/utils/clipboard';
+import { saveDataUrlImage } from '@/utils/saveImage';
+import SaveImageLightbox from '@/components/SaveImageLightbox.vue';
 import type { Order } from '@/types';
 
 const ui = useUiStore();
@@ -199,6 +211,7 @@ const emit = defineEmits<{ (e: 'update:show', val: boolean): void }>();
 const posterRef = ref<HTMLElement | null>(null);
 const rendering = ref(false);
 const generatedUrl = ref('');
+const showLightbox = ref(false);
 
 watch(
   [() => props.show, () => props.year, () => props.month, () => ui.activeTheme],
@@ -255,13 +268,18 @@ async function generatePoster() {
     const url = canvas.toDataURL('image/png');
     generatedUrl.value = url;
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${props.studioName}-${props.year}年${props.month}月档期.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    showToast('高清档期海报已生成');
+    const res = await saveDataUrlImage({
+      dataUrl: url,
+      filename: `${props.studioName}-${props.year}年${props.month}月档期.png`,
+      title: `${props.studioName} ${props.year}年${props.month}月档期`,
+    });
+    if (res.method === 'shared') {
+      showToast('已调起系统分享 / 存储图像');
+    } else if (res.method === 'downloaded') {
+      showToast('高清档期海报已开始下载');
+    } else if (res.method === 'longpress') {
+      showLightbox.value = true;
+    }
   } catch {
     showToast('生成失败，请重试');
   } finally {

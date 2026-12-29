@@ -1238,16 +1238,6 @@ onBeforeUnmount(() => {
   animation: ambientArtReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .sakura-stage-top-art,
-  .starlight-stage-top-art,
-  .xmas-night-horizon,
-  .cny-stage-top-art {
-    transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -5px), 0) scale(1.03);
-    will-change: transform;
-  }
-}
-
 @keyframes ambientArtReveal {
   0% { opacity: 0; }
 }
@@ -1370,10 +1360,6 @@ onBeforeUnmount(() => {
   z-index: 1;
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, transparent 100%);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, transparent 100%);
-  @media (prefers-reduced-motion: no-preference) {
-    transform: translate3d(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -5px), 0) scale(1.03);
-    will-change: transform;
-  }
 }
 
 /* 10. 🎄 Midnight Christmas */

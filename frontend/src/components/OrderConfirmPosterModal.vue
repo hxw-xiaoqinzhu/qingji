@@ -5,17 +5,17 @@
     position="bottom"
     round
     :style="{
-      maxHeight: 'calc(var(--app-height, 100vh) * 0.92)',
+      maxHeight: '92vh',
       backgroundColor: ui.themeConfig.popupBg,
     }"
     @update:show="emit('update:show', $event)"
   >
-    <div v-if="order" class="p-5 pb-safe-sheet">
+    <div v-if="order" class="p-5 pb-safe-sheet flex flex-col max-h-[90vh]">
       <div class="sheet-grabber" />
       <div class="sheet-header">
         <div class="min-w-0">
           <h3 class="sheet-title">新娘档期锁定确认函</h3>
-          <p class="sheet-subtitle">仪式感满满的电子预约函，可一键保存发给新娘</p>
+          <p class="sheet-subtitle">原生 3x 超清精绘 · 长按图片或一键保存发送给新娘</p>
         </div>
         <button
           type="button"
@@ -26,173 +26,67 @@
         </button>
       </div>
 
-      <div class="flex justify-center">
-        <div
-          ref="cardRef"
-          class="w-full max-w-[344px] rounded-[26px] p-6 relative overflow-hidden"
-          :style="ui.themeConfig.posterCardStyle"
-        >
-          <template v-if="ui.isChristmas">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[112px] overflow-hidden">
-              <img
-                src="/themes/christmas/theme-banner.jpg"
-                alt=""
-                class="w-full h-full object-cover object-right opacity-92"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%);"
-              />
-            </div>
-          </template>
-          <template v-else-if="ui.isSakura">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[112px] overflow-hidden">
-              <img
-                src="/themes/sakura/theme-banner.jpg"
-                alt=""
-                class="w-full h-full object-cover object-right opacity-92"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%);"
-              />
-            </div>
-          </template>
-          <template v-else-if="ui.isStarlight">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[114px] overflow-hidden">
-              <img
-                src="/themes/starlight/theme-banner.jpg?v=2"
-                alt=""
-                class="w-full h-full object-cover object-right opacity-95"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 56%, transparent 100%);"
-              />
-            </div>
-          </template>
-          <template v-else-if="ui.isCny">
-            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[118px] overflow-hidden">
-              <img
-                src="/themes/cny/theme-banner.jpg"
-                alt=""
-                class="w-full h-full object-cover object-right opacity-95"
-                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.56) 56%, transparent 100%);"
-              />
-            </div>
-          </template>
+      <div class="overflow-y-auto no-scrollbar flex-1 py-1">
+        <div v-if="posterDataUrl && !rendering" class="flex flex-col items-center space-y-2.5">
+          <img
+            :src="posterDataUrl"
+            :alt="`${order.clientName}-档期锁定确认函`"
+            class="saveable-poster-img w-full max-w-[356px] rounded-[24px] shadow-[0_14px_34px_-12px_rgba(15,18,32,0.22)] cursor-zoom-in"
+            @click="showLightbox = true"
+          />
+          <p class="text-center text-[11px] text-ink-muted">
+            直接<strong class="text-ink-secondary">长按上方确认函</strong>或轻触放大保存 · 文字完整不截断
+          </p>
+        </div>
 
-          <div
-            class="text-center pb-4 relative z-10"
-            :class="ui.hasFestiveArt ? 'pt-12' : ''"
-            :style="{ borderBottom: ui.themeConfig.dashedBorder }"
-          >
-            <p
-              class="text-[10px] uppercase tracking-[0.26em] font-semibold"
-              :class="ui.isDarkSurface ? 'text-brand-deep' : 'text-brand'"
-            >
-              {{
-                ui.isCny
-                  ? '🧧 NEW YEAR BRIDAL RESERVATION'
-                  : ui.isChristmas
-                    ? '🎄 CHRISTMAS BRIDAL RESERVATION'
-                    : ui.isSakura
-                      ? '🌸 SAKURA BRIDAL RESERVATION'
-                      : ui.isStarlight
-                        ? '🌌 STARLIGHT BRIDAL RESERVATION'
-                        : 'BRIDAL RESERVATION'
-              }}
-            </p>
-            <h2 class="text-[20px] font-semibold text-ink mt-1.5">{{ studioName }}</h2>
-            <div class="mt-1.5 flex items-center justify-center gap-2">
-              <span
-                class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                :class="[statusMeta(order.status, order.balanceDue).bgClass, statusMeta(order.status, order.balanceDue).textClass]"
-              >
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="statusMeta(order.status, order.balanceDue).dotClass" />
-                <span>{{ statusMeta(order.status, order.balanceDue).label }}</span>
-              </span>
-            </div>
-            <p class="text-[11px] text-ink-secondary mt-1.5">♥ 您的重要时刻 · 专属妆造档期已锁定 ♥</p>
-          </div>
-
-          <div class="mt-4 space-y-2.5 text-[13px] relative z-10">
-            <div class="flex justify-between">
-              <span class="text-ink-muted">预约新娘</span>
-              <span class="font-semibold text-ink">{{ order.clientName }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-ink-muted">服务日期</span>
-              <span class="font-medium text-ink tabular-nums">
-                {{ order.serviceDate }}{{ order.endDate ? ` 至 ${order.endDate}` : '' }}
-              </span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-ink-muted">服务时间</span>
-              <span class="font-medium text-ink tabular-nums">{{ order.startTime }} - {{ order.endTime }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-ink-muted">定制套餐</span>
-              <span class="font-medium text-brand-deep">{{ order.serviceType }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-ink-muted">出妆地点</span>
-              <span class="font-medium text-ink text-right max-w-[185px]">{{ order.location || '待确认' }}</span>
-            </div>
-          </div>
-
-          <div
-            class="mt-4 rounded-2xl p-3.5 space-y-2 text-[13px] tabular-nums relative z-10 bg-brand-soft border border-brand/15"
-          >
-            <div class="flex justify-between">
-              <span class="text-ink-secondary">套餐总额</span>
-              <span class="font-semibold text-ink">¥{{ order.totalAmount }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-ink-secondary">已收定金</span>
-              <span class="font-semibold text-status-locked-text">¥{{ order.depositPaid }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-ink-secondary">待付尾款</span>
-              <span class="font-semibold text-brand-deep">¥{{ order.balanceDue }}</span>
-            </div>
-          </div>
-
-          <div
-            v-if="noticeTemplate"
-            class="mt-4 p-3.5 rounded-2xl text-[11px] text-ink-secondary leading-relaxed whitespace-pre-line"
-            :style="ui.themeConfig.recapInnerCardStyle"
-          >
-            <div class="font-semibold text-brand-deep mb-1">妆前护肤与准备贴士</div>
-            {{ noticeTemplate }}
-          </div>
+        <div v-else class="flex flex-col items-center py-2">
+          <div class="skeleton-box w-full max-w-[356px] h-[440px] rounded-[24px]" />
+          <p class="text-[12px] text-ink-muted mt-3 flex items-center gap-1.5">
+            <Loader2 class="w-3.5 h-3.5 animate-spin" />
+            <span>正在精绘 3x 超清预约确认函...</span>
+          </p>
         </div>
       </div>
 
-      <div v-if="generatedUrl" class="mt-4 text-center">
-        <p class="text-[12px] text-brand-deep mb-2">长按图片可直接保存发送给新娘</p>
-        <img :src="generatedUrl" alt="确认函" class="w-44 mx-auto rounded-2xl shadow-card" />
-      </div>
-
-      <div class="mt-5 grid grid-cols-2 gap-3">
+      <div class="pt-3.5 flex items-center gap-2.5 shrink-0">
         <button
           type="button"
-          class="btn-unified btn-glass"
+          class="btn-unified btn-glass shrink-0 whitespace-nowrap px-4"
           @click="copyConfirmText"
         >
-          复制文案
+          <Copy class="w-3.5 h-3.5 shrink-0" />
+          <span>复制文案</span>
         </button>
         <button
           type="button"
-          :disabled="rendering"
-          class="btn-unified btn-rose text-white disabled:opacity-60"
-          @click="generateImage"
+          :disabled="rendering || saving || !posterDataUrl"
+          class="btn-unified btn-rose text-white flex-1 whitespace-nowrap disabled:opacity-60"
+          @click="handleSaveImage"
         >
-          {{ rendering ? '绘制中...' : '保存图片' }}
+          <Loader2 v-if="saving" class="w-4 h-4 animate-spin shrink-0" />
+          <Download v-else class="w-4 h-4 shrink-0" />
+          <span>{{ saving ? '正在调起保存...' : saveBtnLabel }}</span>
         </button>
       </div>
     </div>
   </van-popup>
+
+  <SaveImageLightbox
+    v-model:show="showLightbox"
+    :image-url="posterDataUrl"
+    :title="`${order?.clientName || '新娘'}-档期锁定确认函`"
+  />
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { showToast } from 'vant';
-import { X } from 'lucide-vue-next';
+import { Copy, Download, Loader2, X } from 'lucide-vue-next';
 import { useUiStore } from '@/stores/ui';
 import { copyToClipboard } from '@/utils/clipboard';
-import { statusMeta } from '@/utils/format';
+import { renderBridalReceiptCanvas } from '@/utils/renderBridalReceiptCanvas';
+import { detectImageSaveEnv, saveDataUrlImage } from '@/utils/saveImage';
+import SaveImageLightbox from '@/components/SaveImageLightbox.vue';
 import type { Order } from '@/types';
 
 const ui = useUiStore();
@@ -205,15 +99,60 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ (e: 'update:show', val: boolean): void }>();
-const cardRef = ref<HTMLElement | null>(null);
 const rendering = ref(false);
-const generatedUrl = ref('');
+const saving = ref(false);
+const posterDataUrl = ref('');
+const showLightbox = ref(false);
+let renderSeq = 0;
+
+const env = detectImageSaveEnv();
+const saveBtnLabel = computed(() => {
+  if (env.isWeChat) return '放大长按保存高清图';
+  if (env.isIOS) return '保存 / 分享高清图';
+  return '下载高清确认函';
+});
+
+async function renderLetter() {
+  if (!props.order) return;
+  const seq = ++renderSeq;
+  rendering.value = true;
+  try {
+    const url = await renderBridalReceiptCanvas({
+      order: props.order,
+      studioName: props.studioName,
+      noticeTemplate: props.noticeTemplate,
+      themeId: ui.activeTheme,
+      variant: 'letter',
+    });
+    if (seq === renderSeq) {
+      posterDataUrl.value = url;
+    }
+  } catch (err) {
+    console.error('Bridal letter render failed:', err);
+    if (seq === renderSeq) {
+      showToast('确认函绘制失败，请重试');
+    }
+  } finally {
+    if (seq === renderSeq) {
+      rendering.value = false;
+    }
+  }
+}
 
 watch(
-  [() => props.show, () => props.order?.id, () => ui.activeTheme],
-  () => {
-    generatedUrl.value = '';
-  }
+  [
+    () => props.show,
+    () => props.order?.id,
+    () => props.order?.status,
+    () => props.order?.balanceDue,
+    () => ui.activeTheme,
+  ],
+  ([visible]) => {
+    if (visible && props.order) {
+      void renderLetter();
+    }
+  },
+  { immediate: true }
 );
 
 async function copyConfirmText() {
@@ -235,27 +174,25 @@ async function copyConfirmText() {
   await copyToClipboard(lines.join('\n'), '已复制确认函文案，可直接粘贴发给新娘');
 }
 
-async function generateImage() {
-  if (!cardRef.value || !props.order) return;
-  rendering.value = true;
+async function handleSaveImage() {
+  if (!posterDataUrl.value || !props.order) return;
+  saving.value = true;
   try {
-    const { default: html2canvas } = await import('html2canvas');
-    const canvas = await html2canvas(cardRef.value, {
-      scale: 3,
-      useCORS: true,
-      backgroundColor: ui.themeConfig.pageBg,
+    const filename = `预约确认函-${props.order.clientName}-${props.order.serviceDate}.png`;
+    const res = await saveDataUrlImage({
+      dataUrl: posterDataUrl.value,
+      filename,
+      title: `${props.order.clientName} 预约确认函`,
     });
-    const url = canvas.toDataURL('image/png');
-    generatedUrl.value = url;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `预约确认函-${props.order.clientName}-${props.order.serviceDate}.png`;
-    a.click();
-    showToast('高清确认函已生成');
-  } catch {
-    showToast('生成失败');
+    if (res.method === 'shared') {
+      showToast('已调起系统分享 / 存储图像');
+    } else if (res.method === 'downloaded') {
+      showToast('高清确认函已开始下载');
+    } else if (res.method === 'longpress') {
+      showLightbox.value = true;
+    }
   } finally {
-    rendering.value = false;
+    saving.value = false;
   }
 }
 </script>

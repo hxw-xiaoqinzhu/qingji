@@ -1847,23 +1847,6 @@
             />
           </div>
 
-          <!-- iPhone 3D Spatial Gyroscope Parallax Toggle -->
-          <div class="sheet-card px-4 py-3.5 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-[18px] shrink-0">🪐</span>
-              <div class="min-w-0">
-                <div class="text-[13.5px] font-medium text-ink">3D 裸眼景深视差</div>
-                <div class="text-[11px] text-ink-muted">轻倾手机呈现锁屏级多层景深动态</div>
-              </div>
-            </div>
-            <van-switch
-              :model-value="ui.parallaxEnabled"
-              size="20px"
-              :active-color="ui.themeConfig.switchActiveColor"
-              @update:model-value="toggleParallax"
-            />
-          </div>
-
           <!-- Smart Day / Night Auto Theme Switcher -->
           <div class="sheet-card px-4 py-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2.5">
@@ -2157,7 +2140,6 @@ import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import StudioAvatar from '@/components/StudioAvatar.vue';
 import WechatScriptsModal from '@/components/WechatScriptsModal.vue';
 import AchievementsModal from '@/components/AchievementsModal.vue';
-import { requestParallaxPermissionIfNeeded } from '@/composables/useParallax';
 import { THEME_LIST, THEME_MAP } from '@/theme/themes';
 import type { AppThemeId, CalendarReminder, ClientItem, Order, UserSession } from '@/types';
 
@@ -2211,14 +2193,6 @@ const NIGHT_THEME_CHOICES: Array<{ id: AppThemeId; label: string }> = [
   { id: 'forest', label: '暗夜松林' },
   { id: 'christmas', label: '圣诞夜' },
 ];
-
-async function toggleParallax(val: boolean) {
-  if (val) {
-    await requestParallaxPermissionIfNeeded();
-  }
-  ui.parallaxEnabled = val;
-  showToast(val ? '已开启 3D 景深视差 🪐' : '已关闭 3D 景深视差');
-}
 
 function toggleAutoDayNight(val: boolean) {
   ui.autoDayNightEnabled = val;

@@ -18,7 +18,6 @@ export const useUiStore = defineStore('ui', () => {
   const rawStored = useStorage<string>('ms_user_theme', 'light');
   const snowEnabled = useStorage<boolean>('ms_snow_enabled', true);
   const touchSparklesEnabled = useStorage<boolean>('ms_touch_sparkles', true);
-  const parallaxEnabled = useStorage<boolean>('ms_parallax_enabled', true);
   const autoDayNightEnabled = useStorage<boolean>('ms_auto_day_night', false);
   const autoDayTheme = useStorage<AppThemeId>('ms_auto_day_theme', 'sakura');
   const autoNightTheme = useStorage<AppThemeId>('ms_auto_night_theme', 'starlight');
@@ -252,7 +251,6 @@ export const useUiStore = defineStore('ui', () => {
     userTheme,
     snowEnabled,
     touchSparklesEnabled,
-    parallaxEnabled,
     autoDayNightEnabled,
     autoDayTheme,
     autoNightTheme,

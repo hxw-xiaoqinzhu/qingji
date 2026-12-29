@@ -104,7 +104,6 @@ import { useUiStore } from '@/stores/ui';
 import { useDataSyncStore } from '@/stores/dataSync';
 import { useViewportLock } from '@/composables/useViewportLock';
 import { useAutoUpdate } from '@/composables/useAutoUpdate';
-import { useParallax } from '@/composables/useParallax';
 import { formatLastSyncTime, offlineState } from '@/utils/offlineCache';
 import AmbientSilkBackground from '@/components/AmbientSilkBackground.vue';
 import FloatingTabbar from '@/components/FloatingTabbar.vue';
@@ -118,7 +117,6 @@ const ui = useUiStore();
 const dataSync = useDataSyncStore();
 
 useViewportLock();
-useParallax();
 const { hasPendingUpdate, applyUpdateNow } = useAutoUpdate();
 
 const showTabbar = computed(() => Boolean(route.meta.showTabbar) && !ui.loginThemeLocked);

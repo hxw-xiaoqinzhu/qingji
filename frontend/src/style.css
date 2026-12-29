@@ -2331,16 +2331,17 @@ html.theme-forest .van-popup.van-toast {
 
 /* ============================================================
  * Global Native-App Guard: Disable Long-Press Copy / Text Selection
- * across ALL pages & popups while keeping form inputs 100% editable
+ * across ALL pages & popups while keeping form inputs editable
+ * and generated HD receipt/poster images 100% long-press saveable!
  * ============================================================ */
 html,
 body,
 #app,
-#app *:not(input):not(textarea):not([contenteditable='true']),
+#app *:not(input):not(textarea):not([contenteditable='true']):not(.saveable-poster-img),
 .van-popup,
-.van-popup *:not(input):not(textarea):not([contenteditable='true']),
+.van-popup *:not(input):not(textarea):not([contenteditable='true']):not(.saveable-poster-img),
 .van-dialog,
-.van-dialog *:not(input):not(textarea):not([contenteditable='true']) {
+.van-dialog *:not(input):not(textarea):not([contenteditable='true']):not(.saveable-poster-img) {
   -webkit-touch-callout: none !important;
   -webkit-user-select: none !important;
   -khtml-user-select: none !important;
@@ -2362,6 +2363,18 @@ textarea,
   -webkit-touch-callout: default !important;
   -webkit-user-select: text !important;
   user-select: text !important;
+}
+
+/* Exempt generated HD receipts & posters so native iOS / WeChat / Android long-press Save Image ALWAYS works */
+html body img.saveable-poster-img,
+html body .van-popup img.saveable-poster-img,
+img.saveable-poster-img,
+.saveable-poster-img {
+  -webkit-touch-callout: default !important;
+  -webkit-user-select: auto !important;
+  user-select: auto !important;
+  -webkit-user-drag: auto !important;
+  pointer-events: auto !important;
 }
 
 input::selection,
