@@ -235,48 +235,59 @@
     </div>
 
     <!-- Edit Client Sheet -->
-    <van-popup v-model:show="showEdit" position="bottom" teleport="body" round>
+    <van-popup
+      v-model:show="showEdit"
+      position="bottom"
+      teleport="body"
+      round
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
       <div class="p-5 pb-safe-sheet space-y-3.5">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <h3 class="text-[16.5px] font-semibold text-ink">编辑客户档案</h3>
-          <button type="button" class="icon-btn-white" @click="showEdit = false">
+        <div class="sheet-header !mb-0.5">
+          <div class="min-w-0">
+            <h3 class="sheet-title">编辑客户档案</h3>
+            <p class="sheet-subtitle">记录新娘肤质、发质与妆造偏好，复购服务更贴心</p>
+          </div>
+          <button type="button" class="icon-btn-white shrink-0" @click="showEdit = false">
             <X class="w-4 h-4" />
           </button>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11.5px] text-ink-secondary mb-1">姓名</label>
-            <input v-model.trim="editForm.name" type="text" class="w-full input-silk px-3 h-[40px]" />
+        <div class="sheet-card p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11.5px] text-ink-secondary mb-1">姓名</label>
+              <input v-model.trim="editForm.name" type="text" class="w-full input-silk px-3 h-[40px]" />
+            </div>
+            <div>
+              <label class="block text-[11.5px] text-ink-secondary mb-1">客源渠道</label>
+              <input v-model.trim="editForm.source" type="text" placeholder="小红书/转介绍" class="w-full input-silk px-3 h-[40px]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11.5px] text-ink-secondary mb-1">手机号</label>
+              <input v-model.trim="editForm.phone" type="tel" class="w-full input-silk px-3 h-[40px]" />
+            </div>
+            <div>
+              <label class="block text-[11.5px] text-ink-secondary mb-1">微信号</label>
+              <input v-model.trim="editForm.wechat" type="text" class="w-full input-silk px-3 h-[40px]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11.5px] text-ink-secondary mb-1">肤质特征</label>
+              <input v-model.trim="editForm.skinType" type="text" placeholder="干敏肌/混油" class="w-full input-silk px-3 h-[40px]" />
+            </div>
+            <div>
+              <label class="block text-[11.5px] text-ink-secondary mb-1">发质 / 发量</label>
+              <input v-model.trim="editForm.hairNote" type="text" placeholder="细软塌/长发" class="w-full input-silk px-3 h-[40px]" />
+            </div>
           </div>
           <div>
-            <label class="block text-[11.5px] text-ink-secondary mb-1">客源渠道</label>
-            <input v-model.trim="editForm.source" type="text" placeholder="小红书/转介绍" class="w-full input-silk px-3 h-[40px]" />
+            <label class="block text-[11.5px] text-ink-secondary mb-1">过敏史 / 妆造禁忌</label>
+            <textarea v-model.trim="editForm.allergyNote" rows="2" class="w-full input-silk p-3" />
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11.5px] text-ink-secondary mb-1">手机号</label>
-            <input v-model.trim="editForm.phone" type="tel" class="w-full input-silk px-3 h-[40px]" />
-          </div>
-          <div>
-            <label class="block text-[11.5px] text-ink-secondary mb-1">微信号</label>
-            <input v-model.trim="editForm.wechat" type="text" class="w-full input-silk px-3 h-[40px]" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11.5px] text-ink-secondary mb-1">肤质特征</label>
-            <input v-model.trim="editForm.skinType" type="text" placeholder="干敏肌/混油" class="w-full input-silk px-3 h-[40px]" />
-          </div>
-          <div>
-            <label class="block text-[11.5px] text-ink-secondary mb-1">发质 / 发量</label>
-            <input v-model.trim="editForm.hairNote" type="text" placeholder="细软塌/长发" class="w-full input-silk px-3 h-[40px]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11.5px] text-ink-secondary mb-1">过敏史 / 妆造禁忌</label>
-          <textarea v-model.trim="editForm.allergyNote" rows="2" class="w-full input-silk p-3" />
         </div>
         <button type="button" class="btn-unified btn-rose w-full text-white" :disabled="saving" @click="saveEdit">
           {{ saving ? '保存中...' : '保存档案' }}

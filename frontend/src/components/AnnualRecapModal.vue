@@ -4,24 +4,24 @@
     position="bottom"
     round
     teleport="body"
-    :style="{ maxHeight: '94vh', backgroundColor: activePosterCfg.popupBg }"
+    :style="{ maxHeight: '94vh', backgroundColor: ui.themeConfig.popupBg }"
     @update:show="emit('update:show', $event)"
   >
     <div class="p-5 pb-safe-sheet flex flex-col max-h-[92vh]">
-      <div class="sheet-grabber shrink-0" />
-      <div class="flex items-center justify-between mb-3 shrink-0">
-        <div>
-          <h3 class="text-[16.5px] font-semibold text-ink">{{ year }} 年度化妆师成就手账</h3>
-          <p class="text-[11.5px] text-ink-muted mt-0.5">支持切换皮肤与隐藏金额，一键生成高清朋友圈长图</p>
+      <div class="sheet-grabber" />
+      <div class="sheet-header">
+        <div class="min-w-0">
+          <h3 class="sheet-title">{{ year }} 年度化妆师成就手账</h3>
+          <p class="sheet-subtitle">支持切换皮肤与隐藏金额，一键生成高清朋友圈长图</p>
         </div>
-        <button type="button" class="ios27-icon-btn" @click="emit('update:show', false)">
+        <button type="button" class="icon-btn-white shrink-0" @click="emit('update:show', false)">
           <X class="w-4 h-4" />
         </button>
       </div>
 
       <!-- Compact Controls: Theme Style + Hide Revenue Toggle -->
       <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
-        <div class="inline-flex bg-white p-0.5 rounded-full text-[11px] border border-brand/15 overflow-x-auto no-scrollbar">
+        <div class="inline-flex sheet-card !rounded-full p-0.5 text-[11px] overflow-x-auto no-scrollbar">
           <button
             v-for="tab in quickPosterTabs"
             :key="tab.id"
@@ -36,8 +36,8 @@
 
         <button
           type="button"
-          class="px-3 py-1.5 rounded-full text-[11px] font-medium border transition-colors shrink-0"
-          :class="hideMoney ? 'bg-brand-soft border-brand/30 text-brand-deep' : 'bg-white border-brand/15 text-ink-secondary'"
+          class="px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors shrink-0 pressable"
+          :class="hideMoney ? 'bg-brand-soft border border-brand/30 text-brand-deep' : 'sheet-card !rounded-full text-ink-secondary'"
           @click="toggleHideMoney"
         >
           {{ hideMoney ? '🙈 隐藏金额' : '👁 显示金额' }}

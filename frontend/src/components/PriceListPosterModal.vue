@@ -8,13 +8,13 @@
     @update:show="emit('update:show', $event)"
   >
     <div class="p-5 pb-safe-sheet flex flex-col" style="max-height: calc(var(--app-height, 100vh) * 0.94)">
-      <div class="sheet-grabber shrink-0" />
-      <div class="flex items-center justify-between mb-3 shrink-0">
-        <div>
-          <h3 class="text-[17px] font-semibold text-ink">专属可爱报价海报</h3>
-          <p class="text-[11.5px] text-ink-muted mt-0.5">高清价目海报已为你生成</p>
+      <div class="sheet-grabber" />
+      <div class="sheet-header">
+        <div class="min-w-0">
+          <h3 class="sheet-title">专属可爱报价海报</h3>
+          <p class="sheet-subtitle">高清价目海报已为你生成</p>
         </div>
-        <button type="button" class="icon-btn-white" @click="emit('update:show', false)">
+        <button type="button" class="icon-btn-white shrink-0" @click="emit('update:show', false)">
           <X class="w-4 h-4" />
         </button>
       </div>

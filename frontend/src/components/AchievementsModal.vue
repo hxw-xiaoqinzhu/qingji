@@ -4,22 +4,22 @@
     position="bottom"
     teleport="body"
     round
-    :style="{ height: '86vh', maxWidth: '480px', left: '0', right: '0', margin: '0 auto' }"
-    class="overflow-hidden flex flex-col"
+    :style="{ maxHeight: '88vh', backgroundColor: ui.themeConfig.popupBg }"
     @update:show="emit('update:show', $event)"
   >
-    <div class="flex flex-col h-full bg-surface text-ink">
-      <div class="w-9 h-1 rounded-full bg-ink/15 mx-auto mt-2.5 mb-1 shrink-0" />
-      <div class="px-5 py-2.5 flex items-center justify-between border-b border-brand/10 shrink-0">
-        <div>
-          <h3 class="text-[16px] font-semibold text-ink">👑 化妆师高定荣誉徽章墙</h3>
-          <p class="text-[11px] text-ink-muted mt-0.5">
+    <div class="p-5 pb-safe-sheet flex flex-col max-h-[86vh] text-ink">
+      <div class="sheet-grabber" />
+
+      <div class="sheet-header">
+        <div class="min-w-0">
+          <h3 class="sheet-title">👑 化妆师高定荣誉徽章墙</h3>
+          <p class="sheet-subtitle truncate">
             已点亮 {{ unlockedCount }} / {{ badges.length }} 枚 · 轻点徽章可 3D 拨动赏鉴光影
           </p>
         </div>
         <button
           type="button"
-          class="w-7 h-7 rounded-full bg-brand-soft/75 text-ink-secondary flex items-center justify-center pressable"
+          class="icon-btn-white shrink-0"
           aria-label="关闭"
           @click="emit('update:show', false)"
         >
@@ -27,11 +27,11 @@
         </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
+      <div class="flex-1 overflow-y-auto no-scrollbar space-y-4 pb-1">
         <!-- Interactive 3D Tilt Spotlight Stage for Selected Badge -->
         <section
           v-if="selectedBadge"
-          class="badge-spotlight relative overflow-hidden rounded-[26px] p-5 text-center select-none"
+          class="badge-spotlight relative overflow-hidden rounded-[22px] p-5 text-center select-none"
           :style="spotlightStyle"
           @pointermove="onTiltMove"
           @pointerleave="resetTilt"
@@ -41,9 +41,9 @@
             {{ selectedBadge.unlocked ? 'UNLOCKED COLLECTOR MEDALLION · 手指拨动欣赏 3D 光影' : 'LOCKED MILESTONE · 达成后解锁璀璨全彩' }}
           </div>
 
-          <div class="badge-3d-wrap mx-auto w-[148px] h-[148px] flex items-center justify-center">
+          <div class="badge-3d-wrap mx-auto w-[144px] h-[144px] flex items-center justify-center">
             <div
-              class="badge-3d-card relative w-[142px] h-[142px] rounded-full"
+              class="badge-3d-card relative w-[138px] h-[138px] rounded-full"
               :style="tiltTransformStyle"
             >
               <img
@@ -52,7 +52,6 @@
                 class="w-full h-full object-contain rounded-full transition-all duration-300"
                 :class="selectedBadge.unlocked ? 'drop-shadow-[0_14px_26px_rgba(0,0,0,0.42)]' : 'grayscale opacity-45 contrast-75'"
               />
-              <!-- Moving Holographic Foil Glare -->
               <div
                 v-if="selectedBadge.unlocked"
                 class="pointer-events-none absolute inset-0 rounded-full"
@@ -62,7 +61,7 @@
           </div>
 
           <div class="mt-3.5">
-            <div class="text-[17px] font-bold flex items-center justify-center gap-1.5">
+            <div class="text-[16.5px] font-bold flex items-center justify-center gap-1.5">
               <span>{{ selectedBadge.title }}</span>
               <span
                 class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
@@ -81,23 +80,19 @@
         </section>
 
         <!-- 6-Medallion Collector Grid -->
-        <div v-if="loading" class="grid grid-cols-3 gap-3">
-          <div v-for="i in 6" :key="i" class="skeleton-box h-[142px] rounded-2xl" />
+        <div v-if="loading" class="grid grid-cols-3 gap-2.5">
+          <div v-for="i in 6" :key="i" class="skeleton-box h-[136px] rounded-[18px]" />
         </div>
-        <div v-else class="grid grid-cols-3 gap-3">
+        <div v-else class="grid grid-cols-3 gap-2.5">
           <button
             v-for="b in badges"
             :key="b.id"
             type="button"
-            class="rounded-[20px] p-2.5 flex flex-col items-center text-center transition-all pressable border"
-            :class="
-              selectedId === b.id
-                ? 'border-brand bg-brand-soft/65 shadow-sm'
-                : 'border-brand/12 bg-brand-soft/28'
-            "
+            class="sheet-card p-2.5 flex flex-col items-center text-center transition-all pressable"
+            :class="selectedId === b.id ? '!border-brand ring-1 ring-brand/25' : ''"
             @click="selectBadge(b)"
           >
-            <div class="relative w-[74px] h-[74px] flex items-center justify-center">
+            <div class="relative w-[72px] h-[72px] flex items-center justify-center">
               <img
                 :src="b.img"
                 :alt="b.title"

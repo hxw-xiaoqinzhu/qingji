@@ -654,79 +654,90 @@
     </div>
 
     <!-- Add Expense Bottom Sheet -->
-    <van-popup v-model:show="showExpenseModal" teleport="body" position="bottom" round>
-      <div class="p-5 pb-safe-sheet space-y-4">
+    <van-popup
+      v-model:show="showExpenseModal"
+      teleport="body"
+      position="bottom"
+      round
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
+      <div class="p-5 pb-safe-sheet space-y-3.5">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <h3 class="text-[17px] font-semibold text-ink">
-            {{ editingExpenseId ? '编辑工作室支出' : '记录工作室支出' }}
-          </h3>
-          <button type="button" class="icon-btn-white" @click="showExpenseModal = false">
+        <div class="sheet-header !mb-0.5">
+          <div class="min-w-0">
+            <h3 class="sheet-title">
+              {{ editingExpenseId ? '编辑工作室支出' : '记录工作室支出' }}
+            </h3>
+            <p class="sheet-subtitle">记一笔彩妆耗材、交通或日常开支，自动计入净收益</p>
+          </div>
+          <button type="button" class="icon-btn-white shrink-0" @click="showExpenseModal = false">
             <X class="w-4 h-4" />
           </button>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button
-            v-for="cat in expenseCategories"
-            :key="cat"
-            type="button"
-            class="pressable px-3.5 h-8 rounded-full text-[13px] font-medium"
-            :class="expenseForm.category === cat ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
-            @click="expenseForm.category = cat"
-          >
-            {{ cat }}
-          </button>
-        </div>
+        <div class="sheet-card p-4 space-y-3.5">
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="cat in expenseCategories"
+              :key="cat"
+              type="button"
+              class="pressable px-3.5 h-8 rounded-full text-[13px] font-medium"
+              :class="expenseForm.category === cat ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
+              @click="expenseForm.category = cat"
+            >
+              {{ cat }}
+            </button>
+          </div>
 
-        <div v-if="expenseForm.category === '其他'">
-          <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">支出标题</label>
-          <input
-            v-model.trim="expenseForm.customTitle"
-            type="text"
-            placeholder="请输入支出标题，如：房租水电、化妆灯具..."
-            class="w-full input-silk px-3.5 h-[48px]"
-          />
-        </div>
+          <div v-if="expenseForm.category === '其他'">
+            <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">支出标题</label>
+            <input
+              v-model.trim="expenseForm.customTitle"
+              type="text"
+              placeholder="请输入支出标题，如：房租水电、化妆灯具..."
+              class="w-full input-silk px-3.5 h-[44px]"
+            />
+          </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="min-w-0">
-            <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">支出金额</label>
-            <div class="input-affix-wrap !h-[46px]">
-              <span class="input-affix-unit mr-1.5">¥</span>
-              <input
-                v-model.number="expenseForm.amount"
-                type="number"
-                inputmode="decimal"
-                placeholder="0"
-                class="font-semibold tabular-nums"
-              />
+          <div class="grid grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">支出金额</label>
+              <div class="input-affix-wrap !h-[44px]">
+                <span class="input-affix-unit mr-1.5">¥</span>
+                <input
+                  v-model.number="expenseForm.amount"
+                  type="number"
+                  inputmode="decimal"
+                  placeholder="0"
+                  class="font-semibold tabular-nums"
+                />
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">发生日期</label>
+              <label class="relative flex items-center justify-between input-silk px-3.5 h-[44px] cursor-pointer">
+                <span class="text-[14px] font-medium text-ink tabular-nums">
+                  {{ dayjs(expenseForm.incurredAt).format('YYYY.MM.DD') }}
+                </span>
+                <IconTabCalendar :size="15" class="text-brand shrink-0" />
+                <input
+                  v-model="expenseForm.incurredAt"
+                  type="date"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+              </label>
             </div>
           </div>
-          <div class="min-w-0">
-            <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">发生日期</label>
-            <label class="relative flex items-center justify-between input-silk px-3.5 h-[46px] cursor-pointer">
-              <span class="text-[14px] font-medium text-ink tabular-nums">
-                {{ dayjs(expenseForm.incurredAt).format('YYYY.MM.DD') }}
-              </span>
-              <IconTabCalendar :size="15" class="text-brand shrink-0" />
-              <input
-                v-model="expenseForm.incurredAt"
-                type="date"
-                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-            </label>
-          </div>
-        </div>
 
-        <div>
-          <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">备注说明</label>
-          <textarea
-            v-model.trim="expenseForm.note"
-            rows="3"
-            placeholder="如：CPB隔离补货、假睫毛、早妆专车费"
-            class="w-full input-silk px-3.5 py-3 min-h-[84px] leading-relaxed"
-          />
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">备注说明</label>
+            <textarea
+              v-model.trim="expenseForm.note"
+              rows="3"
+              placeholder="如：CPB隔离补货、假睫毛、早妆专车费"
+              class="w-full input-silk px-3.5 py-3 min-h-[80px] leading-relaxed"
+            />
+          </div>
         </div>
 
         <button

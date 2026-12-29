@@ -12,14 +12,14 @@
   >
     <div class="p-5 pb-safe-sheet">
       <div class="sheet-grabber" />
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 class="text-[17px] font-semibold text-ink">月度档期分享海报</h3>
-          <p class="text-[12px] text-ink-muted mt-0.5">已自动隐私脱敏 · 适合发朋友圈与小红书</p>
+      <div class="sheet-header">
+        <div class="min-w-0">
+          <h3 class="sheet-title">月度档期分享海报</h3>
+          <p class="sheet-subtitle">已自动隐私脱敏 · 适合发朋友圈与小红书</p>
         </div>
         <button
           type="button"
-          class="icon-btn-white"
+          class="icon-btn-white shrink-0"
           @click="emit('update:show', false)"
         >
           <X class="w-4 h-4" />

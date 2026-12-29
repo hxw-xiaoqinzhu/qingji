@@ -70,7 +70,7 @@
   --t-skeleton-bg: #ECEEF2;
   --t-skeleton-sheen: rgba(255, 255, 255, 0.72);
   --t-dialog-confirm: #18181B;
-  --t-popup-bg: #FFFFFF;
+  --t-popup-bg: #F7F7F9;
   --van-popup-background: var(--t-popup-bg);
   --t-dialog-bg: #FFFFFF;
   --t-autofill-bg: #FFFFFF;
@@ -168,6 +168,7 @@ html.theme-mint {
   --t-dock-bg: rgba(246, 252, 248, 0.96);
   --t-dock-border: rgba(78, 179, 124, 0.14);
   --t-skeleton-bg: #E4F2E9;
+  --t-popup-bg: #F3FAF5;
   --t-dialog-confirm: #2F885A;
   --t-legacy-soft-bg: #EAF7EF;
   --t-legacy-bar-bg: #4EB37C;
@@ -248,6 +249,7 @@ html.theme-oatmeal {
   --t-dock-bg: rgba(250, 247, 242, 0.96);
   --t-dock-border: rgba(142, 107, 75, 0.14);
   --t-skeleton-bg: #EFE7DC;
+  --t-popup-bg: #F8F4EE;
   --t-dialog-confirm: #755438;
   --t-legacy-soft-bg: #F4EDE4;
   --t-legacy-bar-bg: #8E6B4B;
@@ -328,6 +330,7 @@ html.theme-ocean {
   --t-dock-bg: rgba(245, 250, 254, 0.96);
   --t-dock-border: rgba(75, 124, 168, 0.14);
   --t-skeleton-bg: #E3EEF8;
+  --t-popup-bg: #F2F7FC;
   --t-dialog-confirm: #335E86;
   --t-legacy-soft-bg: #E8F2FA;
   --t-legacy-bar-bg: #4B7CA8;
@@ -408,6 +411,7 @@ html.theme-lavender {
   --t-dock-bg: rgba(248, 246, 253, 0.96);
   --t-dock-border: rgba(124, 107, 168, 0.14);
   --t-skeleton-bg: #EAE4F5;
+  --t-popup-bg: #F6F4FB;
   --t-dialog-confirm: #5D4B8C;
   --t-legacy-soft-bg: #EFEAF8;
   --t-legacy-bar-bg: #7C6BA8;
@@ -488,6 +492,7 @@ html.theme-butter {
   --t-dock-bg: rgba(253, 251, 244, 0.96);
   --t-dock-border: rgba(199, 142, 46, 0.16);
   --t-skeleton-bg: #F3EBD3;
+  --t-popup-bg: #FBF9F0;
   --t-dialog-confirm: #9A6919;
   --t-legacy-soft-bg: #FAF1D8;
   --t-legacy-bar-bg: #C78E2E;
@@ -769,7 +774,7 @@ html.theme-sakura {
   --t-dock-bg: rgba(255, 249, 251, 0.96);
   --t-dock-border: rgba(240, 204, 218, 0.82);
   --t-skeleton-bg: #F7E1EA;
-  --t-popup-bg: #FFF9FB;
+  --t-popup-bg: #FDF4F7;
   --t-dialog-confirm: #C84E72;
   --t-legacy-soft-bg: #FDEBF1;
   --t-legacy-bar-bg: #E06C88;
@@ -1800,6 +1805,87 @@ html.kb-open .van-popup--bottom {
   border-radius: 999px;
   background: var(--t-grabber);
   margin: 0 auto 14px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+ * Unified Bottom-Sheet & Modal Design System (All 12 Themes)
+ * Guarantees consistent corners, elevation, header scale & card surfaces
+ * ============================================================ */
+.van-overlay {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.van-popup--bottom.van-popup--round {
+  background: var(--t-popup-bg) !important;
+  color: rgb(var(--c-ink));
+  border-top-left-radius: 28px !important;
+  border-top-right-radius: 28px !important;
+  border-top: 1px solid var(--t-card-border);
+  box-shadow: 0 -18px 46px -14px rgba(15, 18, 32, 0.22);
+  max-width: 480px;
+  left: 0 !important;
+  right: 0 !important;
+  margin-inline: auto !important;
+}
+
+html.theme-is-dark .van-popup--bottom.van-popup--round {
+  box-shadow: 0 -20px 54px -10px rgba(0, 0, 0, 0.62);
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.sheet-title {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(var(--c-ink));
+}
+
+.sheet-subtitle {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgb(var(--c-ink-muted));
+  margin-top: 2px;
+}
+
+.sheet-card {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--t-card-border);
+  box-shadow: 0 2px 10px -4px rgba(15, 18, 32, 0.05);
+}
+
+html.theme-is-dark .sheet-card {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html.theme-starlight .sheet-card {
+  background: rgba(24, 34, 68, 0.78);
+  border-color: rgba(164, 180, 248, 0.18);
+}
+
+html.theme-cny .sheet-card {
+  background: rgba(255, 253, 247, 0.96);
+  border-color: rgba(234, 181, 82, 0.45);
+}
+
+/* Unified Confirm Dialog Design Across All 12 Themes */
+.van-dialog {
+  border-radius: 24px !important;
+  overflow: hidden;
+  border: 1px solid var(--t-card-border);
+  box-shadow: 0 24px 56px -14px rgba(15, 18, 32, 0.28);
 }
 
 .fade-up-enter-active,

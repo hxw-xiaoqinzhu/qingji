@@ -4,34 +4,30 @@
     position="bottom"
     teleport="body"
     round
-    :style="{ height: '86vh', maxWidth: '480px', left: '0', right: '0', margin: '0 auto' }"
-    class="overflow-hidden flex flex-col"
+    :style="{ maxHeight: '88vh', backgroundColor: ui.themeConfig.popupBg }"
     @update:show="emit('update:show', $event)"
   >
-    <div class="flex flex-col h-full bg-surface text-ink">
-      <div class="w-9 h-1 rounded-full bg-ink/15 mx-auto mt-2.5 mb-1 shrink-0" />
-      <div class="px-5 py-2.5 flex items-center justify-between border-b border-brand/10 shrink-0">
-        <div>
-          <h3 class="text-[16px] font-semibold text-ink flex items-center gap-1.5">
-            <span>🔥 {{ activeYear }} 全年档期热力图</span>
-          </h3>
-          <p class="text-[11px] text-ink-muted mt-0.5">
-            旺季空档一眼看清 · 点击任意月份跳转 · 一键生成招单文案
-          </p>
+    <div class="p-5 pb-safe-sheet flex flex-col max-h-[86vh] text-ink">
+      <div class="sheet-grabber" />
+
+      <div class="sheet-header">
+        <div class="min-w-0">
+          <h3 class="sheet-title">🔥 {{ activeYear }} 全年档期热力图</h3>
+          <p class="sheet-subtitle truncate">点击任意月份直达 · 自动生成下月招单文案</p>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center pressable text-[13px]"
+            class="icon-btn-white !w-7 !h-7 text-[13px]"
             aria-label="上一年"
             @click="activeYear -= 1"
           >
             ‹
           </button>
-          <span class="text-[12.5px] font-semibold tabular-nums min-w-[38px] text-center">{{ activeYear }}</span>
+          <span class="text-[12.5px] font-semibold tabular-nums min-w-[36px] text-center">{{ activeYear }}</span>
           <button
             type="button"
-            class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center pressable text-[13px]"
+            class="icon-btn-white !w-7 !h-7 text-[13px]"
             aria-label="下一年"
             @click="activeYear += 1"
           >
@@ -39,7 +35,7 @@
           </button>
           <button
             type="button"
-            class="w-7 h-7 rounded-full bg-brand-soft/70 text-ink-secondary flex items-center justify-center pressable ml-1"
+            class="icon-btn-white shrink-0 ml-1"
             aria-label="关闭"
             @click="emit('update:show', false)"
           >
@@ -48,25 +44,25 @@
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-4">
+      <div class="flex-1 overflow-y-auto no-scrollbar space-y-4 pb-1">
         <!-- Year Summary Strip -->
         <div class="grid grid-cols-3 gap-2.5 tabular-nums">
-          <div class="rounded-2xl p-3 text-center bg-brand-soft/55 border border-brand/12">
+          <div class="sheet-card p-3 text-center">
             <div class="text-[10.5px] text-ink-muted">{{ activeYear }} 已排场次</div>
-            <div class="text-[18px] font-bold text-ink mt-0.5">{{ yearOrderTotal }} 单</div>
+            <div class="text-[17px] font-bold text-ink mt-0.5">{{ yearOrderTotal }} 单</div>
           </div>
-          <div class="rounded-2xl p-3 text-center bg-brand-soft/55 border border-brand/12">
+          <div class="sheet-card p-3 text-center">
             <div class="text-[10.5px] text-ink-muted">最旺月份</div>
-            <div class="text-[18px] font-bold text-brand-deep mt-0.5">{{ peakMonthLabel }}</div>
+            <div class="text-[17px] font-bold text-brand-deep mt-0.5">{{ peakMonthLabel }}</div>
           </div>
-          <div class="rounded-2xl p-3 text-center bg-brand-soft/55 border border-brand/12">
+          <div class="sheet-card p-3 text-center">
             <div class="text-[10.5px] text-ink-muted">下月吉日空档</div>
-            <div class="text-[18px] font-bold text-ink mt-0.5">{{ nextMonthAuspiciousFree.length }} 天</div>
+            <div class="text-[17px] font-bold text-ink mt-0.5">{{ nextMonthAuspiciousFree.length }} 天</div>
           </div>
         </div>
 
         <!-- Legend -->
-        <div class="flex items-center justify-between text-[10.5px] text-ink-muted px-1">
+        <div class="flex items-center justify-between text-[10.5px] text-ink-muted px-0.5">
           <div class="flex items-center gap-3">
             <span class="inline-flex items-center gap-1">
               <span class="w-2.5 h-2.5 rounded-[3px] inline-block" :class="ui.isDarkSurface ? 'bg-white/15' : 'bg-ink/10'" />空档
@@ -75,30 +71,26 @@
               <span class="w-2.5 h-2.5 rounded-[3px] bg-amber-400/55 inline-block" />宜嫁娶空档
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-[3px] bg-brand/65 inline-block" />已排 1 单
+              <span class="w-2.5 h-2.5 rounded-[3px] bg-brand/70 inline-block" />已排 1 单
             </span>
             <span class="inline-flex items-center gap-1">
               <span class="w-2.5 h-2.5 rounded-[3px] bg-brand-deep inline-block" />满档 2+
             </span>
           </div>
-          <span>点击月份直达</span>
+          <span>点月份直达</span>
         </div>
 
         <!-- 12-Month Heatmap Grid -->
         <div v-if="loading" class="grid grid-cols-3 gap-2.5">
-          <div v-for="i in 12" :key="i" class="skeleton-box h-[108px] rounded-2xl" />
+          <div v-for="i in 12" :key="i" class="skeleton-box h-[108px] rounded-[18px]" />
         </div>
         <div v-else class="grid grid-cols-3 gap-2.5">
           <button
             v-for="m in monthCards"
             :key="m.month"
             type="button"
-            class="rounded-2xl p-2.5 text-left transition-all pressable border"
-            :class="
-              m.month === currentMonth && activeYear === currentYear
-                ? 'border-brand bg-brand-soft/65 shadow-sm'
-                : 'border-brand/12 bg-brand-soft/28'
-            "
+            class="sheet-card p-2.5 text-left transition-all pressable"
+            :class="m.month === currentMonth && activeYear === currentYear ? '!border-brand ring-1 ring-brand/25' : ''"
             @click="jumpMonth(m.month)"
           >
             <div class="flex items-center justify-between mb-1.5">
@@ -125,13 +117,11 @@
         </div>
 
         <!-- Smart Recruitment Copy Generator for Next Month's Open Slots -->
-        <section class="rounded-[22px] p-4 border border-brand/18 bg-brand-soft/40 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-[14px] font-semibold text-ink">✨ {{ nextMonthTitle }}空档 · 一键招单文案</div>
-              <div class="text-[11px] text-ink-muted mt-0.5">
-                自动剔除已排日期，精选下月剩余周末与宜嫁娶好日子
-              </div>
+        <section class="sheet-card p-4 space-y-3">
+          <div>
+            <div class="text-[14px] font-semibold text-ink">✨ {{ nextMonthTitle }}空档 · 一键招单文案</div>
+            <div class="text-[11px] text-ink-muted mt-0.5">
+              自动剔除已排日期，精选下月剩余周末与宜嫁娶好日子
             </div>
           </div>
 
@@ -144,7 +134,7 @@
               :class="
                 copyStyle === style.id
                   ? 'bg-brand text-white shadow-sm'
-                  : 'bg-surface/80 text-ink-secondary border border-brand/15'
+                  : 'bg-brand-soft/65 text-ink-secondary'
               "
               @click="copyStyle = style.id"
             >
@@ -152,13 +142,13 @@
             </button>
           </div>
 
-          <div class="rounded-2xl p-3.5 text-[12px] leading-relaxed whitespace-pre-line bg-surface/90 border border-brand/12 text-ink">
+          <div class="rounded-2xl p-3.5 text-[12px] leading-relaxed whitespace-pre-line bg-canvas/85 border border-brand/12 text-ink">
             {{ generatedCopy }}
           </div>
 
           <button
             type="button"
-            class="w-full btn-unified btn-rose text-[13.5px] !h-[42px]"
+            class="w-full btn-unified btn-rose text-white text-[13.5px] !h-[42px]"
             @click="copyRecruitment"
           >
             <Copy class="w-4 h-4" />

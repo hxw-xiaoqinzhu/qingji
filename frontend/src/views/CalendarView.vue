@@ -391,18 +391,18 @@
       :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.64)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.64); max-height: calc(var(--app-height, 100vh) * 0.86)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3.5 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink tabular-nums">{{ selectedDateHeading }} · 当日安排</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title tabular-nums">{{ selectedDateHeading }} · 当日安排</h3>
+            <p class="sheet-subtitle">
               <template v-if="selectedDayOrders.length > 0">{{ selectedDayOrders.length }} 场档期</template>
               <template v-if="selectedDayOrders.length > 0 && selectedDayReminders.length > 0"> · </template>
               <template v-if="selectedDayReminders.length > 0">{{ selectedDayReminders.length }} 条提醒</template>
               · 左滑可编辑或删除
             </p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showDayScheduleSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showDayScheduleSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -419,7 +419,7 @@
               class="rounded-[20px] overflow-hidden"
             >
               <article
-                class="bg-white rounded-[20px] p-4 pl-5 relative overflow-hidden pressable cursor-pointer"
+                class="sheet-card p-4 pl-5 relative overflow-hidden pressable cursor-pointer"
                 @click="openOrderDetailFromSheet(order.id)"
               >
                 <span
@@ -498,7 +498,7 @@
               class="rounded-[20px] overflow-hidden"
             >
               <article
-                class="bg-white rounded-[20px] p-4 pl-5 relative overflow-hidden pressable cursor-pointer"
+                class="sheet-card p-4 pl-5 relative overflow-hidden pressable cursor-pointer"
                 @click="editReminderFromSheet(rem.id)"
               >
                 <span class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[#E8A75E]" />
@@ -581,12 +581,12 @@
     >
       <div class="p-5 pb-safe-sheet space-y-3">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-[16.5px] font-semibold text-ink tabular-nums">{{ quickActionDate }} 快捷操作</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">长按任意日期快速排单、记提醒或标记休息日</p>
+        <div class="sheet-header !mb-1">
+          <div class="min-w-0">
+            <h3 class="sheet-title tabular-nums">{{ quickActionDate }} 快捷操作</h3>
+            <p class="sheet-subtitle">长按任意日期快速排单、记提醒或标记休息日</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showQuickActionSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showQuickActionSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>

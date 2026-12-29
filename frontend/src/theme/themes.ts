@@ -988,7 +988,7 @@ export const THEME_LIST: ThemeConfig[] = [
     scrollBgRgb: '253, 244, 247',
     scrollBorderRgb: '224, 108, 136',
     scrollBorderAlpha: 0.16,
-    popupBg: '#FFF9FB',
+    popupBg: '#FDF4F7',
     switchActiveColor: '#E06C88',
     maintenanceBgClass: 'bg-[#FDF4F7]/95',
     cardBgPreview: 'linear-gradient(145deg, #FFF9FB 0%, #FCE7EF 64%, #F8D5E2 100%)',

@@ -396,20 +396,26 @@
       </template>
     </div>
     <!-- Pending Client Inquiries Bottom Sheet -->
-    <van-popup v-model:show="inquiriesSheetOpen" position="bottom" round teleport="body" :style="{ maxHeight: '78vh' }">
+    <van-popup
+      v-model:show="inquiriesSheetOpen"
+      position="bottom"
+      round
+      teleport="body"
+      :style="{ maxHeight: '78vh', backgroundColor: ui.themeConfig.popupBg }"
+    >
       <div class="p-5 pb-safe-sheet flex flex-col max-h-[76vh]">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-[16px] font-semibold text-ink">公开档期页 · 客户预约意向</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">客户通过您的分享链接提交的档期咨询</p>
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">公开档期页 · 客户预约意向</h3>
+            <p class="sheet-subtitle">客户通过您的分享链接提交的档期咨询</p>
           </div>
-          <button type="button" class="ios27-icon-btn" @click="inquiriesSheetOpen = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="inquiriesSheetOpen = false">
             <X class="w-4 h-4" />
           </button>
         </div>
         <div class="overflow-y-auto no-scrollbar space-y-2.5 flex-1">
-          <div v-for="inq in inquiries" :key="inq.id" class="bg-[#FCF8F9] border border-brand/10 rounded-2xl p-3.5 space-y-2">
+          <div v-for="inq in inquiries" :key="inq.id" class="sheet-card p-3.5 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="text-[14px] font-semibold text-ink">{{ inq.clientName }} · {{ inq.serviceType }}</div>
@@ -437,7 +443,7 @@
               </button>
               <button
                 type="button"
-                class="px-3.5 h-8 rounded-full bg-white border border-brand/15 text-ink-secondary text-[12px] pressable"
+                class="px-3.5 h-8 rounded-full bg-brand-soft/75 border border-brand/15 text-ink-secondary text-[12px] pressable"
                 @click="dismissInquiry(inq)"
               >
                 忽略

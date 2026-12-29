@@ -871,13 +871,13 @@
       :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.72)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="max-height: calc(var(--app-height, 100vh) * 0.72)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">从报价套餐库选择</h3>
-            <p class="text-[11px] text-ink-muted mt-0.5">点选后自动带入妆型名称、基础价与参考时长</p>
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">从报价套餐库选择</h3>
+            <p class="sheet-subtitle">点选后自动带入妆型名称、基础价与参考时长</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showPackagePicker = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showPackagePicker = false">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -886,13 +886,13 @@
             v-for="pkg in packages"
             :key="pkg.id"
             type="button"
-            class="w-full text-left bg-white rounded-2xl p-3.5 flex items-center justify-between gap-3 pressable"
+            class="w-full text-left sheet-card p-3.5 flex items-center justify-between gap-3 pressable"
             @click="applyPackageFromLibrary(pkg)"
           >
             <div class="min-w-0 flex-1">
               <div class="text-[14.5px] font-semibold text-ink truncate">{{ pkg.name }}</div>
               <p v-if="pkg.description" class="text-[11.5px] text-ink-muted mt-0.5 line-clamp-2">{{ pkg.description }}</p>
-              <div v-if="pkg.addons && pkg.addons.length > 0" class="text-[11px] text-[#A46B7D] mt-1">
+              <div v-if="pkg.addons && pkg.addons.length > 0" class="text-[11px] text-brand-deep mt-1">
                 含 {{ pkg.addons.length }} 项增项（{{ pkg.addons.map((a) => a.name).join('、') }}）
               </div>
             </div>

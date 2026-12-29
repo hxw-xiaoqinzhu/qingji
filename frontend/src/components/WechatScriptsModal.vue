@@ -14,10 +14,10 @@
       <div class="sheet-grabber" />
 
       <!-- Header -->
-      <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="sheet-header !mb-3">
         <div class="min-w-0">
-          <h3 class="text-[16.5px] font-semibold text-ink">微信快捷话术库</h3>
-          <p class="text-[11.5px] text-ink-muted mt-0.5 truncate">
+          <h3 class="sheet-title">微信快捷话术库</h3>
+          <p class="sheet-subtitle truncate">
             {{
               order
                 ? `已自动代入「${order.clientName} · ${order.serviceDate}」订单信息`
@@ -35,7 +35,7 @@
             <Plus class="w-3.5 h-3.5" />
             <span>新增</span>
           </button>
-          <button type="button" class="ios27-icon-btn" @click="emit('update:show', false)">
+          <button type="button" class="icon-btn-white shrink-0" @click="emit('update:show', false)">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -131,8 +131,7 @@
           <div
             v-for="item in filteredScripts"
             :key="item.id"
-            class="rounded-2xl p-3.5 border border-brand/12 space-y-2"
-            :style="ui.themeConfig.recapInnerCardStyle"
+            class="sheet-card p-3.5 space-y-2"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">

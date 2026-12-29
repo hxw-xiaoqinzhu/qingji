@@ -64,23 +64,25 @@
     </span>
   </div>
 
-  <!-- Inline Goal Setter Popup -->
+  <!-- Inline Goal Setter Popup (Unified Sheet Design) -->
   <van-popup
     v-model:show="showEditor"
     position="bottom"
     round
     teleport="body"
-    :style="{ maxWidth: '480px', left: '0', right: '0', margin: '0 auto' }"
+    :style="{ backgroundColor: ui.themeConfig.popupBg }"
   >
-    <div class="p-5 pb-7 bg-surface text-ink space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h4 class="text-[15.5px] font-semibold text-ink">🎯 设定月度收入小目标</h4>
-          <p class="text-[11px] text-ink-muted mt-0.5">年度模式下将自动按 ×12 换算年度目标星环</p>
+    <div class="p-5 pb-safe-sheet text-ink space-y-4">
+      <div class="sheet-grabber" />
+      <div class="sheet-header !mb-1">
+        <div class="min-w-0">
+          <h4 class="sheet-title">🎯 设定月度收入小目标</h4>
+          <p class="sheet-subtitle">年度模式下将自动按 ×12 换算年度目标星环</p>
         </div>
         <button
           type="button"
-          class="w-7 h-7 rounded-full bg-brand-soft text-ink-secondary flex items-center justify-center"
+          class="icon-btn-white shrink-0"
+          aria-label="关闭"
           @click="showEditor = false"
         >
           <X class="w-4 h-4" />
@@ -96,7 +98,7 @@
           :class="
             Number(draftGoal) === preset
               ? 'bg-brand text-white border-brand'
-              : 'bg-brand-soft/50 text-ink border-brand/15'
+              : 'sheet-card text-ink'
           "
           @click="draftGoal = String(preset)"
         >
@@ -104,8 +106,8 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2 rounded-xl px-3.5 h-11 bg-brand-soft/45 border border-brand/15">
-        <span class="text-[15px] font-semibold text-ink-secondary">¥</span>
+      <div class="input-affix-wrap !h-[46px]">
+        <span class="input-affix-unit mr-1.5">¥</span>
         <input
           v-model="draftGoal"
           type="number"
@@ -113,13 +115,13 @@
           min="1000"
           step="500"
           placeholder="输入月度目标金额"
-          class="flex-1 bg-transparent text-[15px] font-semibold text-ink outline-none tabular-nums"
+          class="font-semibold tabular-nums"
         />
       </div>
 
       <button
         type="button"
-        class="w-full btn-unified btn-rose text-[14px] !h-[42px]"
+        class="w-full btn-unified btn-rose text-white text-[14px] !h-[44px]"
         @click="saveGoal"
       >
         保存目标星环

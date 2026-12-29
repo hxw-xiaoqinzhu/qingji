@@ -249,7 +249,7 @@
             </a>
           </div>
 
-          <!-- Quick Actions: WeChat Scripts Library + Bride's Live Exclusive Portal Link + Before/After Card -->
+          <!-- Quick Actions: WeChat Scripts Library + Bride's Live Exclusive Portal Link -->
           <div class="relative z-10 mt-2.5 grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -281,15 +281,6 @@
               </a>
             </div>
           </div>
-
-          <button
-            type="button"
-            class="relative z-10 mt-2 w-full btn-unified bg-brand-soft/65 text-brand-deep border border-brand/16 text-[12px] !h-[36px] whitespace-nowrap"
-            @click="showBeforeAfter = true"
-          >
-            <Sparkles class="w-3.5 h-3.5 shrink-0" />
-            <span>制作妆前 / 完妆滑动对比晒单图</span>
-          </button>
 
           <div
             v-if="isAutoSettled"
@@ -532,80 +523,82 @@
       round
       :style="{ backgroundColor: ui.themeConfig.popupBg }"
     >
-      <div v-if="order" class="p-5 pb-safe-sheet space-y-4">
+      <div v-if="order" class="p-5 pb-safe-sheet space-y-3.5">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">登记收款 / 结清尾款</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5 tabular-nums">
+        <div class="sheet-header !mb-0.5">
+          <div class="min-w-0">
+            <h3 class="sheet-title">登记收款 / 结清尾款</h3>
+            <p class="sheet-subtitle tabular-nums">
               当前待收尾款 {{ ui.formatMoney(order.balanceDue) }}，支持全额或分次收款
             </p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showPaymentSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showPaymentSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            v-for="pt in paymentTypeOptions"
-            :key="pt.value"
-            type="button"
-            class="h-9 rounded-2xl text-[13px] font-medium pressable"
-            :class="payForm.type === pt.value ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
-            @click="payForm.type = pt.value"
-          >
-            {{ pt.label }}
-          </button>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[12px] text-ink-secondary font-medium">本次收款金额</label>
+        <div class="sheet-card p-4 space-y-3.5">
+          <div class="grid grid-cols-2 gap-2">
             <button
+              v-for="pt in paymentTypeOptions"
+              :key="pt.value"
               type="button"
-              class="text-[11.5px] text-brand-deep font-semibold pressable"
-              @click="payForm.amount = order.balanceDue"
+              class="h-9 rounded-2xl text-[13px] font-medium pressable"
+              :class="payForm.type === pt.value ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
+              @click="payForm.type = pt.value"
             >
-              填入全部尾款 ¥{{ order.balanceDue }}
+              {{ pt.label }}
             </button>
           </div>
-          <div class="input-affix-wrap !h-[46px]">
-            <span class="input-affix-unit mr-1.5">¥</span>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-[12px] text-ink-secondary font-medium">本次收款金额</label>
+              <button
+                type="button"
+                class="text-[11.5px] text-brand-deep font-semibold pressable"
+                @click="payForm.amount = order.balanceDue"
+              >
+                填入全部尾款 ¥{{ order.balanceDue }}
+              </button>
+            </div>
+            <div class="input-affix-wrap !h-[46px]">
+              <span class="input-affix-unit mr-1.5">¥</span>
+              <input
+                v-model.number="payForm.amount"
+                type="number"
+                inputmode="decimal"
+                placeholder="0"
+                class="text-[16px] font-semibold tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-2 font-medium">收款方式</label>
+            <div class="grid grid-cols-4 gap-2">
+              <button
+                v-for="ch in paymentChannels"
+                :key="ch.value"
+                type="button"
+                class="h-9 rounded-2xl text-[12px] font-medium pressable"
+                :class="payForm.channel === ch.value ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
+                @click="payForm.channel = ch.value"
+              >
+                {{ ch.label }}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">备注（选填）</label>
             <input
-              v-model.number="payForm.amount"
-              type="number"
-              inputmode="decimal"
-              placeholder="0"
-              class="text-[16px] font-semibold tabular-nums"
+              v-model.trim="payForm.note"
+              type="text"
+              placeholder="如：尾款微信转账、现场现金结算..."
+              class="w-full input-silk px-3.5 h-[42px]"
             />
           </div>
-        </div>
-
-        <div>
-          <label class="block text-[12px] text-ink-secondary mb-2 font-medium">收款方式</label>
-          <div class="grid grid-cols-4 gap-2">
-            <button
-              v-for="ch in paymentChannels"
-              :key="ch.value"
-              type="button"
-              class="h-9 rounded-2xl text-[12px] font-medium pressable"
-              :class="payForm.channel === ch.value ? 'bg-brand text-white' : 'bg-brand-soft/75 text-ink-secondary'"
-              @click="payForm.channel = ch.value"
-            >
-              {{ ch.label }}
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">备注（选填）</label>
-          <input
-            v-model.trim="payForm.note"
-            type="text"
-            placeholder="如：尾款微信转账、现场现金结算..."
-            class="w-full input-silk px-3.5 h-[42px]"
-          />
         </div>
 
         <button
@@ -630,12 +623,12 @@
     >
       <div v-if="order" class="p-5 pb-safe-sheet space-y-3">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between gap-2">
+        <div class="sheet-header !mb-1">
           <div class="min-w-0">
-            <h3 class="text-[16.5px] font-semibold text-ink">修改订单状态</h3>
+            <h3 class="sheet-title">修改订单状态</h3>
             <p
-              class="text-[11.5px] mt-0.5 flex items-center gap-1.5"
-              :class="updatingStatus ? 'text-brand-deep font-medium' : 'text-ink-muted'"
+              class="sheet-subtitle flex items-center gap-1.5"
+              :class="updatingStatus ? '!text-brand-deep font-medium' : ''"
             >
               <Loader2 v-if="updatingStatus" class="w-3.5 h-3.5 animate-spin shrink-0" />
               <span>{{ updatingStatus ? '正在同步订单状态至云端，请稍候...' : '切换状态后将自动同步至档期日历与账本' }}</span>
@@ -656,15 +649,15 @@
             :key="st.value"
             type="button"
             :disabled="updatingStatus"
-            class="w-full px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-left pressable border transition-all"
+            class="w-full px-4 py-3 rounded-[18px] flex items-center justify-between gap-3 text-left pressable border transition-all"
             :class="
               pendingStatus === st.value
                 ? 'bg-brand-soft border-brand text-brand-deep font-semibold ring-2 ring-brand/20'
                 : order.status === st.value
                   ? 'bg-brand-soft border-brand/35 text-brand-deep font-semibold'
                   : updatingStatus
-                    ? 'bg-white border-brand/10 text-ink opacity-50'
-                    : 'bg-white border-brand/10 text-ink'
+                    ? 'sheet-card text-ink opacity-50'
+                    : 'sheet-card text-ink'
             "
             @click="changeOrderStatus(st.value)"
           >
@@ -712,11 +705,6 @@
       :order="order"
       :portal-url="bridalPortalUrl"
     />
-    <BeforeAfterModal
-      v-model:show="showBeforeAfter"
-      :initial-title="order ? `${order.clientName} · ${order.serviceType}` : ''"
-      :order-photos="order?.referenceImages || []"
-    />
   </div>
 </template>
 
@@ -726,7 +714,7 @@ import dayjs from 'dayjs';
 import { triggerMicroCelebration } from '@/utils/celebration';
 import { useRoute, useRouter } from 'vue-router';
 import { showConfirmDialog, showImagePreview, showToast } from 'vant';
-import { ChevronDown, ChevronLeft, Copy, ExternalLink, FileImage, Link2, Loader2, MessageCircleHeart, Pencil, Phone, Check, Sparkles, Trash2, X } from 'lucide-vue-next';
+import { ChevronDown, ChevronLeft, Copy, ExternalLink, FileImage, Link2, Loader2, MessageCircleHeart, Pencil, Phone, Check, Trash2, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -755,7 +743,6 @@ import {
 import OrderConfirmPosterModal from '@/components/OrderConfirmPosterModal.vue';
 import OrderReceiptModal from '@/components/OrderReceiptModal.vue';
 import WechatScriptsModal from '@/components/WechatScriptsModal.vue';
-import BeforeAfterModal from '@/components/BeforeAfterModal.vue';
 import type { ChecklistItem, Order } from '@/types';
 
 const route = useRoute();
@@ -770,7 +757,6 @@ const loading = ref(true);
 const showConfirmPoster = ref(false);
 const showReceiptModal = ref(false);
 const showScriptsModal = ref(false);
-const showBeforeAfter = ref(false);
 const showPaymentSheet = ref(false);
 const showStatusSheet = ref(false);
 const settlingBalance = ref(false);

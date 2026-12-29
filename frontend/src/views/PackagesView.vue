@@ -392,23 +392,23 @@
       round
       :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.82)', backgroundColor: ui.themeConfig.popupBg }"
     >
-      <div class="p-5 pb-safe-sheet space-y-4">
+      <div class="p-5 pb-safe-sheet space-y-3.5">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">
+        <div class="sheet-header !mb-0.5">
+          <div class="min-w-0">
+            <h3 class="sheet-title">
               {{ editingId ? '编辑套餐卡片' : '新增套餐卡片' }}
             </h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">
+            <p class="sheet-subtitle">
               保存后展开卡片即可自由添加新郎、父母、伴娘等增项
             </p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showEditorSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showEditorSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
 
-        <div class="bg-white rounded-[20px] p-4 space-y-3">
+        <div class="sheet-card p-4 space-y-3">
           <div>
             <label class="block text-[11.5px] text-ink-secondary mb-1 font-medium">套餐卡片名称 *</label>
             <input

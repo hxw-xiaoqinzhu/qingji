@@ -336,19 +336,6 @@
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
-
-        <button type="button" class="menu-row" @click="showBeforeAfterModal = true">
-          <div class="flex items-center gap-3">
-            <span class="icon-squircle bg-brand-soft text-brand-deep">
-              <Sparkles class="w-[18px] h-[18px]" />
-            </span>
-            <div class="text-left">
-              <div class="font-medium text-ink">妆前 / 完妆滑动对比卡</div>
-              <div class="text-[11px] text-ink-muted">左右拉帘对比 · 一键生成小红书晒单海报</div>
-            </div>
-          </div>
-          <ChevronRight class="w-4 h-4 text-ink-muted" />
-        </button>
         </div>
       </section>
 
@@ -579,20 +566,20 @@
       :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.88)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="max-height: calc(var(--app-height, 100vh) * 0.88)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-4 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">装扮我的工作室名片</h3>
-            <p class="text-[11px] text-ink-muted mt-0.5">自定义专属头像、昵称与俏皮小签名</p>
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">装扮我的工作室名片</h3>
+            <p class="sheet-subtitle">自定义专属头像、昵称与俏皮小签名</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showProfileEditor = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showProfileEditor = false">
             <X class="w-4 h-4" />
           </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto no-scrollbar space-y-4 pb-2">
+        <div class="flex-1 overflow-y-auto no-scrollbar space-y-3.5 pb-2">
           <!-- Avatar Preview + Upload + Presets -->
-          <div class="bg-white rounded-2xl p-4 space-y-3.5">
+          <div class="sheet-card p-4 space-y-3.5">
             <div class="flex items-center gap-4">
               <div class="avatar-ring shrink-0">
                 <StudioAvatar :src="profileForm.avatarUrl" :size="64" rounded-class="rounded-full" />
@@ -601,7 +588,7 @@
                 <div class="text-[13px] font-semibold text-ink">专属头像</div>
                 <div class="flex items-center gap-2">
                   <label
-                    class="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-[#FAF0F3] text-[12px] font-medium text-[#A46B7D] cursor-pointer pressable"
+                    class="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-brand-soft text-[12px] font-medium text-brand-deep cursor-pointer pressable"
                   >
                     <Camera class="w-3.5 h-3.5" />
                     <span>{{ uploadingAvatar ? '上传中...' : '从相册上传' }}</span>
@@ -616,7 +603,7 @@
                   <button
                     v-if="profileForm.avatarUrl && profileForm.avatarUrl !== 'preset:ribbon'"
                     type="button"
-                    class="px-3 h-8 rounded-full bg-[#FAF4F6] text-[11.5px] text-ink-muted"
+                    class="px-3 h-8 rounded-full bg-brand-soft/60 text-[11.5px] text-ink-muted pressable"
                     @click="profileForm.avatarUrl = 'preset:ribbon'"
                   >
                     恢复默认
@@ -632,11 +619,11 @@
                   v-for="preset in avatarPresets"
                   :key="preset.id"
                   type="button"
-                  class="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all pressable"
+                  class="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all pressable border"
                   :class="
                     (profileForm.avatarUrl || 'preset:ribbon') === preset.id
-                      ? 'bg-[#F8E7EE]'
-                      : 'bg-[#FAF5F7]'
+                      ? 'bg-brand-soft border-brand/40'
+                      : 'bg-brand-soft/35 border-transparent'
                   "
                   @click="profileForm.avatarUrl = preset.id"
                 >
@@ -647,57 +634,58 @@
             </div>
           </div>
 
-          <!-- Nickname & Optional Contact Phone -->
-          <div class="grid grid-cols-2 gap-2.5">
+          <!-- Nickname, Phone & Playful Quote -->
+          <div class="sheet-card p-4 space-y-3.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[12px] font-medium text-ink-secondary mb-1.5">工作室 / 化妆师昵称</label>
+                <input
+                  v-model.trim="profileForm.studioName"
+                  type="text"
+                  maxlength="30"
+                  placeholder="例如：嘻嘻化妆室"
+                  class="w-full input-silk px-3.5 h-[42px]"
+                />
+              </div>
+              <div>
+                <label class="block text-[12px] font-medium text-ink-secondary mb-1.5">预约电话（选填）</label>
+                <input
+                  v-model.trim="profileForm.phone"
+                  type="tel"
+                  maxlength="20"
+                  placeholder="印于海报与确认函"
+                  class="w-full input-silk px-3.5 h-[42px] tabular-nums"
+                />
+              </div>
+            </div>
+
             <div>
-              <label class="block text-[12px] font-medium text-ink-secondary mb-1.5">工作室 / 化妆师昵称</label>
+              <label class="block text-[12px] font-medium text-ink-secondary mb-1.5">俏皮个性签名</label>
               <input
-                v-model.trim="profileForm.studioName"
+                v-model.trim="profileForm.bio"
                 type="text"
-                maxlength="30"
-                placeholder="例如：嘻嘻化妆室"
+                maxlength="60"
+                placeholder="写一句属于你的可爱宣言吧~"
                 class="w-full input-silk px-3.5 h-[42px]"
               />
-            </div>
-            <div>
-              <label class="block text-[12px] font-medium text-ink-secondary mb-1.5">预约电话（选填）</label>
-              <input
-                v-model.trim="profileForm.phone"
-                type="tel"
-                maxlength="20"
-                placeholder="印于海报与确认函"
-                class="w-full input-silk px-3.5 h-[42px] tabular-nums"
-              />
-            </div>
-          </div>
-
-          <!-- Playful Quote / Bio -->
-          <div>
-            <label class="block text-[12px] font-medium text-ink-secondary mb-1.5">俏皮个性签名</label>
-            <input
-              v-model.trim="profileForm.bio"
-              type="text"
-              maxlength="60"
-              placeholder="写一句属于你的可爱宣言吧~"
-              class="w-full input-silk px-3.5 h-[42px]"
-            />
-            <div class="mt-2.5">
-              <div class="text-[11px] text-ink-muted mb-1.5">灵感一句（点选即用）</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button
-                  v-for="quote in playfulQuotes"
-                  :key="quote"
-                  type="button"
-                  class="px-2.5 py-1.5 rounded-xl text-[11px] text-left transition-colors pressable"
-                  :class="
-                    profileForm.bio === quote
-                      ? 'bg-brand text-white font-medium'
-                      : 'bg-[#FAF2F5] text-[#7D636D]'
-                  "
-                  @click="profileForm.bio = quote"
-                >
-                  {{ quote }}
-                </button>
+              <div class="mt-2.5">
+                <div class="text-[11px] text-ink-muted mb-1.5">灵感一句（点选即用）</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button
+                    v-for="quote in playfulQuotes"
+                    :key="quote"
+                    type="button"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] text-left transition-colors pressable"
+                    :class="
+                      profileForm.bio === quote
+                        ? 'bg-brand text-white font-medium'
+                        : 'bg-brand-soft/65 text-ink-secondary'
+                    "
+                    @click="profileForm.bio = quote"
+                  >
+                    {{ quote }}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -723,13 +711,13 @@
       :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.66)', maxHeight: 'calc(var(--app-height, 100vh) * 0.88)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.66); max-height: calc(var(--app-height, 100vh) * 0.88)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3.5 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">新娘客户档案 ({{ filteredClients.length }})</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">左滑卡片可编辑或删除 · 清空回收站自动同步</p>
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">新娘客户档案 ({{ filteredClients.length }})</h3>
+            <p class="sheet-subtitle">左滑卡片可编辑或删除 · 清空回收站自动同步</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showClientsSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showClientsSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -759,7 +747,7 @@
               :key="tab.value"
               type="button"
               class="shrink-0 px-3.5 h-7 rounded-full text-[12px] font-medium transition-colors"
-              :class="clientFilter === tab.value ? 'bg-brand text-white' : 'bg-white text-ink-secondary'"
+              :class="clientFilter === tab.value ? 'bg-brand text-white' : 'sheet-card !rounded-full text-ink-secondary'"
               @click="clientFilter = tab.value"
             >
               {{ tab.label }}
@@ -778,9 +766,9 @@
             <van-swipe-cell
               v-for="c in filteredClients"
               :key="c.id"
-              class="rounded-[20px] overflow-hidden"
+              class="rounded-[18px] overflow-hidden"
             >
-              <article class="bg-white rounded-[20px] p-4 space-y-3">
+              <article class="sheet-card p-4 space-y-3">
                 <!-- Minimalist Header: Avatar + Name/Contact + Clean Balance Text (Tap name to open full Bride Archive) -->
                 <div class="flex items-start justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -818,7 +806,7 @@
                           :href="safeTelHref(c.phone)"
                           class="inline-flex items-center gap-1 active:opacity-70"
                         >
-                          <Phone class="w-3 h-3 text-[#C28D9D] shrink-0" />
+                          <Phone class="w-3 h-3 text-brand shrink-0" />
                           <span>{{ c.phone }}</span>
                         </a>
                         <button
@@ -827,7 +815,7 @@
                           class="inline-flex items-center gap-1 active:opacity-70"
                           @click="copyText(c.wechat, '已复制微信号')"
                         >
-                          <Copy class="w-3 h-3 text-[#C28D9D] shrink-0" />
+                          <Copy class="w-3 h-3 text-brand shrink-0" />
                           <span class="truncate max-w-[120px]">{{ c.wechat }}</span>
                         </button>
                       </div>
@@ -844,7 +832,7 @@
                     >
                       待收 {{ ui.formatMoney(c.pendingBalance || 0) }}
                     </div>
-                    <div v-else class="text-[12px] font-medium text-[#9B7280] leading-tight">
+                    <div v-else class="text-[12px] font-medium text-status-locked-text leading-tight">
                       已结清
                     </div>
                     <div class="text-[11px] text-ink-muted mt-1">
@@ -856,7 +844,7 @@
                 <!-- Minimalist Beauty Profile (Hairline only, zero heavy color boxes) -->
                 <div
                   v-if="c.skinType || c.allergyNote || c.hairNote"
-                  class="pt-2.5 border-t border-[#F4ECEF] text-[12px] text-ink-secondary space-y-1"
+                  class="pt-2.5 border-t border-brand/10 text-[12px] text-ink-secondary space-y-1"
                 >
                   <div v-if="c.skinType || c.hairNote" class="flex flex-wrap items-center gap-x-4 gap-y-0.5">
                     <span v-if="c.skinType"><span class="text-ink-muted">肤质：</span>{{ c.skinType }}</span>
@@ -870,20 +858,20 @@
                 <!-- Minimalist Recent Orders List (Clean hairline, no nested gray/pink block) -->
                 <div
                   v-if="c.orders && c.orders.length > 0"
-                  class="pt-2.5 border-t border-[#F4ECEF]"
+                  class="pt-2.5 border-t border-brand/10"
                 >
                   <div class="flex items-center justify-between text-[11px] text-ink-muted mb-1">
                     <span>近期行程</span>
                     <button
                       v-if="c.orders.length > 1"
                       type="button"
-                      class="text-[#AD7485] font-medium"
+                      class="text-brand-deep font-medium"
                       @click="toggleClientExpand(c.id)"
                     >
                       {{ expandedClientIds.has(c.id) ? '收起' : `全部 ${c.orders.length} 单` }}
                     </button>
                   </div>
-                  <div class="divide-y divide-[#F6EEF1]">
+                  <div class="divide-y divide-brand/10">
                     <button
                       v-for="o in (expandedClientIds.has(c.id) ? c.orders : c.orders.slice(0, 1))"
                       :key="o.id"
@@ -944,54 +932,65 @@
     </van-popup>
 
     <!-- Sheet: Edit Client Beauty Profile -->
-    <van-popup v-model:show="showEditClientSheet" position="bottom" teleport="body" round :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.84)' }">
+    <van-popup
+      v-model:show="showEditClientSheet"
+      position="bottom"
+      teleport="body"
+      round
+      :style="{ maxHeight: 'calc(var(--app-height, 100vh) * 0.84)', backgroundColor: ui.themeConfig.popupBg }"
+    >
       <div class="p-5 pb-safe-sheet flex flex-col" style="max-height: calc(var(--app-height, 100vh) * 0.84)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-4 shrink-0">
-          <h3 class="text-[17px] font-semibold text-ink">编辑新娘肤质档案</h3>
-          <button type="button" class="icon-btn-white" @click="showEditClientSheet = false">
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">编辑新娘肤质档案</h3>
+            <p class="sheet-subtitle">记录肤质、发质与过敏禁忌，每次出妆心中有数</p>
+          </div>
+          <button type="button" class="icon-btn-white shrink-0" @click="showEditClientSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
-        <div class="flex-1 overflow-y-auto no-scrollbar space-y-3 pb-2">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11.5px] text-ink-secondary mb-1">客户姓名</label>
-              <input v-model.trim="editClientForm.name" type="text" class="w-full input-silk px-3 h-[40px]" />
+        <div class="flex-1 overflow-y-auto no-scrollbar pb-2">
+          <div class="sheet-card p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11.5px] text-ink-secondary mb-1">客户姓名</label>
+                <input v-model.trim="editClientForm.name" type="text" class="w-full input-silk px-3 h-[40px]" />
+              </div>
+              <div>
+                <label class="block text-[11.5px] text-ink-secondary mb-1">客源渠道</label>
+                <input v-model.trim="editClientForm.source" type="text" placeholder="小红书 / 朋友介绍" class="w-full input-silk px-3 h-[40px]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11.5px] text-ink-secondary mb-1">手机号</label>
+                <input v-model.trim="editClientForm.phone" type="tel" class="w-full input-silk px-3 h-[40px]" />
+              </div>
+              <div>
+                <label class="block text-[11.5px] text-ink-secondary mb-1">微信号</label>
+                <input v-model.trim="editClientForm.wechat" type="text" class="w-full input-silk px-3 h-[40px]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11.5px] text-ink-secondary mb-1">肤质特征</label>
+                <input v-model.trim="editClientForm.skinType" type="text" placeholder="例如：干敏肌、混油" class="w-full input-silk px-3 h-[40px]" />
+              </div>
+              <div>
+                <label class="block text-[11.5px] text-ink-secondary mb-1">发质 / 发量</label>
+                <input v-model.trim="editClientForm.hairNote" type="text" placeholder="例如：细软塌、齐腰长发" class="w-full input-silk px-3 h-[40px]" />
+              </div>
             </div>
             <div>
-              <label class="block text-[11.5px] text-ink-secondary mb-1">客源渠道</label>
-              <input v-model.trim="editClientForm.source" type="text" placeholder="小红书 / 朋友介绍" class="w-full input-silk px-3 h-[40px]" />
+              <label class="block text-[11.5px] text-ink-secondary mb-1">过敏史 / 妆造禁忌</label>
+              <textarea
+                v-model.trim="editClientForm.allergyNote"
+                rows="2"
+                placeholder="例如：酒精过敏、不喜欢厚重假睫毛"
+                class="w-full input-silk p-3"
+              />
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11.5px] text-ink-secondary mb-1">手机号</label>
-              <input v-model.trim="editClientForm.phone" type="tel" class="w-full input-silk px-3 h-[40px]" />
-            </div>
-            <div>
-              <label class="block text-[11.5px] text-ink-secondary mb-1">微信号</label>
-              <input v-model.trim="editClientForm.wechat" type="text" class="w-full input-silk px-3 h-[40px]" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11.5px] text-ink-secondary mb-1">肤质特征</label>
-              <input v-model.trim="editClientForm.skinType" type="text" placeholder="例如：干敏肌、混油" class="w-full input-silk px-3 h-[40px]" />
-            </div>
-            <div>
-              <label class="block text-[11.5px] text-ink-secondary mb-1">发质 / 发量</label>
-              <input v-model.trim="editClientForm.hairNote" type="text" placeholder="例如：细软塌、齐腰长发" class="w-full input-silk px-3 h-[40px]" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11.5px] text-ink-secondary mb-1">过敏史 / 妆造禁忌</label>
-            <textarea
-              v-model.trim="editClientForm.allergyNote"
-              rows="2"
-              placeholder="例如：酒精过敏、不喜欢厚重假睫毛"
-              class="w-full input-silk p-3"
-            />
           </div>
         </div>
         <button
@@ -1014,13 +1013,13 @@
       :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.58); max-height: calc(var(--app-height, 100vh) * 0.86)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">化妆箱默认清点清单 ({{ checklistItems.length }})</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">每次新建订单自动生成 · 左滑卡片可编辑或删除</p>
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">化妆箱默认清点清单 ({{ checklistItems.length }})</h3>
+            <p class="sheet-subtitle">每次新建订单自动生成 · 左滑卡片可编辑或删除</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showChecklistSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showChecklistSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1031,7 +1030,7 @@
             v-model.trim="newChecklistItem"
             type="text"
             placeholder="新增出门必带物品，如：定妆喷雾、头纱..."
-            class="flex-1 input-silk !bg-white px-3.5 h-[40px]"
+            class="flex-1 input-silk px-3.5 h-[40px]"
             @keyup.enter="addChecklistItem"
           />
           <button
@@ -1051,8 +1050,8 @@
               :key="`chk-${idx}-${item}`"
               class="rounded-[18px] overflow-hidden"
             >
-              <div class="bg-white rounded-[18px] px-4 py-3.5 flex items-center gap-3">
-                <span class="w-6 h-6 rounded-full bg-[#FAF0F3] text-[#AD7485] text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums">
+              <div class="sheet-card px-4 py-3.5 flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums">
                   {{ idx + 1 }}
                 </span>
 
@@ -1072,7 +1071,7 @@
                   </button>
                   <button
                     type="button"
-                    class="px-2 h-[30px] rounded-full bg-[#FAF2F5] text-ink-muted text-[11.5px] shrink-0"
+                    class="px-2 h-[30px] rounded-full bg-brand-soft/65 text-ink-muted text-[11.5px] shrink-0"
                     @click="editingChecklistIdx = null"
                   >
                     取消
@@ -1124,13 +1123,13 @@
       :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.86)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.58); max-height: calc(var(--app-height, 100vh) * 0.86)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">新娘妆前准备贴士模板 ({{ noticeItems.length }})</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">自动印在《新娘档期锁定确认函》底部 · 左滑可编辑或删除</p>
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">新娘妆前准备贴士模板 ({{ noticeItems.length }})</h3>
+            <p class="sheet-subtitle">自动印在《新娘档期锁定确认函》底部 · 左滑可编辑或删除</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showNoticeSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showNoticeSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1141,7 +1140,7 @@
             v-model.trim="newNoticeItem"
             type="text"
             placeholder="新增一条妆前提醒，如：提前一晚敷补水面膜..."
-            class="flex-1 input-silk !bg-white px-3.5 h-[40px]"
+            class="flex-1 input-silk px-3.5 h-[40px]"
             @keyup.enter="addNoticeItem"
           />
           <button
@@ -1161,8 +1160,8 @@
               :key="`tip-${idx}-${tip}`"
               class="rounded-[18px] overflow-hidden"
             >
-              <div class="bg-white rounded-[18px] px-4 py-3.5 flex items-start gap-3">
-                <span class="w-6 h-6 mt-0.5 rounded-full bg-[#FAF0F3] text-[#AD7485] text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums">
+              <div class="sheet-card px-4 py-3.5 flex items-start gap-3">
+                <span class="w-6 h-6 mt-0.5 rounded-full bg-brand-soft text-brand-deep text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums">
                   {{ idx + 1 }}
                 </span>
 
@@ -1176,7 +1175,7 @@
                     <div class="flex items-center justify-end gap-1.5">
                       <button
                         type="button"
-                        class="px-3 h-[28px] rounded-full bg-[#FAF2F5] text-ink-muted text-[11.5px]"
+                        class="px-3 h-[28px] rounded-full bg-brand-soft/65 text-ink-muted text-[11.5px]"
                         @click="editingNoticeIdx = null"
                       >
                         取消
@@ -1237,14 +1236,16 @@
       :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.50)', maxHeight: 'calc(var(--app-height, 100vh) * 0.80)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.50); max-height: calc(var(--app-height, 100vh) * 0.80)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-1 shrink-0">
-          <h3 class="text-[17px] font-semibold text-ink">多端在线设备管理</h3>
-          <button type="button" class="icon-btn-white" @click="showSessionsSheet = false">
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">多端在线设备管理</h3>
+            <p class="sheet-subtitle">移除后该设备将自动退出并需重新登录</p>
+          </div>
+          <button type="button" class="icon-btn-white shrink-0" @click="showSessionsSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
-        <p class="text-[12px] text-ink-muted mb-3 shrink-0">移除后该设备将自动退出并需重新登录</p>
         <div class="flex-1 overflow-y-auto no-scrollbar relative">
           <Transition name="skeleton-dissolve">
             <div v-if="loadingSessions" class="absolute inset-0 z-10 bg-canvas space-y-2.5 pointer-events-none">
@@ -1252,7 +1253,7 @@
             </div>
           </Transition>
           <div v-if="sessions.length > 0" class="space-y-2.5">
-            <div v-for="s in sessions" :key="s.id" class="bg-white rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div v-for="s in sessions" :key="s.id" class="sheet-card p-3.5 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="text-[14px] font-medium text-ink flex items-center gap-1.5 flex-wrap">
                   <span>{{ s.deviceLabel || s.deviceInfo }}</span>
@@ -1301,13 +1302,13 @@
       :style="{ minHeight: 'calc(var(--app-height, 100vh) * 0.58)', maxHeight: 'calc(var(--app-height, 100vh) * 0.84)', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col" style="min-height: calc(var(--app-height, 100vh) * 0.58); max-height: calc(var(--app-height, 100vh) * 0.84)">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">回收站</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">保留 30 天</p>
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">回收站</h3>
+            <p class="sheet-subtitle">误删记录保留 30 天，左滑即可恢复或编辑</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 shrink-0">
             <button
               v-if="recycleTab === 'orders' ? deletedOrders.length > 0 : deletedReminders.length > 0"
               type="button"
@@ -1323,7 +1324,7 @@
         </div>
 
         <!-- Orders | Reminders Tab Switcher -->
-        <div class="inline-flex self-start bg-white p-0.5 rounded-full text-[12px] font-medium mb-3.5 shrink-0">
+        <div class="inline-flex self-start sheet-card !rounded-full p-0.5 text-[12px] font-medium mb-3.5 shrink-0">
           <button
             type="button"
             class="px-4 h-[30px] rounded-full transition-colors tabular-nums"
@@ -1353,9 +1354,9 @@
               <van-swipe-cell
                 v-for="o in deletedOrders"
                 :key="o.id"
-                class="rounded-2xl overflow-hidden"
+                class="rounded-[18px] overflow-hidden"
               >
-                <div class="bg-white rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="sheet-card px-4 py-3.5 flex items-center justify-between gap-3">
                   <div class="min-w-0 flex-1">
                     <div class="text-[14.5px] font-medium text-ink truncate">{{ o.clientName }} · {{ o.serviceType }}</div>
                     <div class="text-[11.5px] text-ink-muted mt-0.5 tabular-nums">{{ o.serviceDate }}</div>
@@ -1406,9 +1407,9 @@
               <van-swipe-cell
                 v-for="r in deletedReminders"
                 :key="r.id"
-                class="rounded-2xl overflow-hidden"
+                class="rounded-[18px] overflow-hidden"
               >
-                <div class="bg-white rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="sheet-card px-4 py-3.5 flex items-center justify-between gap-3">
                   <div class="min-w-0 flex-1">
                     <div class="text-[14.5px] font-medium text-ink truncate">{{ r.title }}</div>
                     <div class="text-[11.5px] text-ink-muted mt-0.5 tabular-nums">
@@ -1459,21 +1460,27 @@
     </van-popup>
 
     <!-- Sheet: iPhone Shortcut Expense Reporting -->
-    <van-popup v-model:show="showShortcutSheet" position="bottom" teleport="body" round>
-      <div class="p-5 pb-safe-sheet space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar">
+    <van-popup
+      v-model:show="showShortcutSheet"
+      position="bottom"
+      teleport="body"
+      round
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
+      <div class="p-5 pb-safe-sheet space-y-3.5 max-h-[85vh] overflow-y-auto no-scrollbar">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">iPhone 快捷指令记账</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">微信 / 支付宝付款后轻点手机背面自动识别入账</p>
+        <div class="sheet-header !mb-0.5">
+          <div class="min-w-0">
+            <h3 class="sheet-title">iPhone 快捷指令记账</h3>
+            <p class="sheet-subtitle">微信 / 支付宝付款后轻点手机背面自动识别入账</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showShortcutSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showShortcutSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <!-- Endpoint URL -->
-        <div class="rounded-2xl bg-[#FCF7F9] border border-[#F2E2E8] p-3.5 space-y-2">
+        <div class="sheet-card p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[12px] font-semibold text-ink">1. 上报接口地址（POST）</span>
             <button
@@ -1484,13 +1491,13 @@
               <Copy class="w-3.5 h-3.5" /> 复制
             </button>
           </div>
-          <div class="text-[11.5px] text-ink-secondary font-mono break-all bg-white rounded-xl px-3 py-2 border border-[#F3E6EB]">
+          <div class="text-[11.5px] text-ink-secondary font-mono break-all bg-canvas/85 rounded-xl px-3 py-2 border border-brand/12">
             {{ shortcutApiUrl }}
           </div>
         </div>
 
         <!-- Dedicated Shortcut Token -->
-        <div class="rounded-2xl bg-[#FCF7F9] border border-[#F2E2E8] p-3.5 space-y-2">
+        <div class="sheet-card p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[12px] font-semibold text-ink">2. 专属密钥（请求头 X-Shortcut-Token）</span>
             <div class="flex items-center gap-3">
@@ -1511,19 +1518,19 @@
               </button>
             </div>
           </div>
-          <div class="text-[11.5px] text-ink-secondary font-mono break-all bg-white rounded-xl px-3 py-2 border border-[#F3E6EB]">
+          <div class="text-[11.5px] text-ink-secondary font-mono break-all bg-canvas/85 rounded-xl px-3 py-2 border border-brand/12">
             {{ maskedShortcutToken }}
           </div>
         </div>
 
         <!-- 5-Step iOS Setup Guide -->
-        <div class="rounded-2xl bg-white border border-[#F2E2E8] p-3.5 space-y-2 text-[12px] text-ink-secondary leading-relaxed">
+        <div class="sheet-card p-3.5 space-y-2 text-[12px] text-ink-secondary leading-relaxed">
           <div class="font-semibold text-ink text-[12.5px]">iPhone 快捷指令 5 步配置：</div>
           <div>① 打开 iPhone「快捷指令」→ 点右上角 <b>+</b> 新建，命名「晴记记账」</div>
           <div>② 添加动作：<b>截屏</b> → <b>从图像提取文本</b>（输入选「截屏」）</div>
           <div>③ 添加动作：<b>获取 URL 内容</b>，URL 填上方接口地址，方法选 <b>POST</b></div>
-          <div>④ 展开「头部」添加键 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">X-Shortcut-Token</code>（值粘贴上方密钥）；「请求体」选 JSON，添加文本字段 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">rawText</code> = <b>图像中的文本</b>（也可加可选字段 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">category</code>）</div>
-          <div>⑤ 添加动作：<b>获取词典值</b>（键填 <code class="px-1 py-0.5 bg-[#FAF0F3] rounded text-[#9A5B6E]">message</code>）→ <b>显示通知</b>；最后到 iPhone「设置 → 辅助功能 → 触控 → 轻点背面 → 轻点两下」绑定此快捷指令即可！</div>
+          <div>④ 展开「头部」添加键 <code class="px-1 py-0.5 bg-brand-soft rounded text-brand-deep">X-Shortcut-Token</code>（值粘贴上方密钥）；「请求体」选 JSON，添加文本字段 <code class="px-1 py-0.5 bg-brand-soft rounded text-brand-deep">rawText</code> = <b>图像中的文本</b>（也可加可选字段 <code class="px-1 py-0.5 bg-brand-soft rounded text-brand-deep">category</code>）</div>
+          <div>⑤ 添加动作：<b>获取词典值</b>（键填 <code class="px-1 py-0.5 bg-brand-soft rounded text-brand-deep">message</code>）→ <b>显示通知</b>；最后到 iPhone「设置 → 辅助功能 → 触控 → 轻点背面 → 轻点两下」绑定此快捷指令即可！</div>
         </div>
       </div>
     </van-popup>
@@ -1537,13 +1544,13 @@
       :style="{ maxHeight: '88vh', backgroundColor: ui.themeConfig.popupBg }"
     >
       <div class="p-5 pb-safe-sheet flex flex-col max-h-[86vh]">
-        <div class="sheet-grabber shrink-0" />
-        <div class="flex items-center justify-between mb-3 shrink-0">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">晴记外观主题</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">12 套精选配色云端同步，跨设备自动焕新</p>
+        <div class="sheet-grabber" />
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">晴记外观主题</h3>
+            <p class="sheet-subtitle">12 套精选配色云端同步，跨设备自动焕新</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showThemeSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showThemeSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -1808,10 +1815,10 @@
           </div>
 
           <!-- Independent Festive Particle Toggle (Persisted to Backend) -->
-          <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
-            <div class="flex items-center gap-2.5">
-              <span class="text-[18px]">{{ ui.isSakura ? '🌸' : ui.isStarlight ? '✨' : ui.isCny ? '🏮' : '❄️' }}</span>
-              <div>
+          <div class="sheet-card px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[18px] shrink-0">{{ ui.isSakura ? '🌸' : ui.isStarlight ? '✨' : ui.isCny ? '🏮' : '❄️' }}</span>
+              <div class="min-w-0">
                 <div class="text-[13.5px] font-medium text-ink">限定氛围动态特效</div>
                 <div class="text-[11px] text-ink-muted">落樱花瓣 / 流星萤火 / 春节烟花 / 圣诞飘雪，切后台自动暂停零耗电</div>
               </div>
@@ -1825,10 +1832,10 @@
           </div>
 
           <!-- Fingertip Touch Glow & Starlight Wishing Swipe Toggle -->
-          <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
-            <div class="flex items-center gap-2.5">
-              <span class="text-[18px]">🌠</span>
-              <div>
+          <div class="sheet-card px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[18px] shrink-0">🌠</span>
+              <div class="min-w-0">
                 <div class="text-[13.5px] font-medium text-ink">指尖微光与手划许愿流星</div>
                 <div class="text-[11px] text-ink-muted">轻触飘散星尘花瓣 · 仲夏星河顶部划屏可放专属许愿流星</div>
               </div>
@@ -1841,10 +1848,10 @@
           </div>
 
           <!-- iPhone 3D Spatial Gyroscope Parallax Toggle -->
-          <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
-            <div class="flex items-center gap-2.5">
-              <span class="text-[18px]">🪐</span>
-              <div>
+          <div class="sheet-card px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[18px] shrink-0">🪐</span>
+              <div class="min-w-0">
                 <div class="text-[13.5px] font-medium text-ink">3D 裸眼景深视差</div>
                 <div class="text-[11px] text-ink-muted">轻倾手机呈现锁屏级多层景深动态</div>
               </div>
@@ -1858,11 +1865,11 @@
           </div>
 
           <!-- Smart Day / Night Auto Theme Switcher -->
-          <div class="rounded-[18px] bg-white px-4 py-3.5 space-y-3 border border-brand/10">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="text-[18px]">🌓</span>
-                <div>
+          <div class="sheet-card px-4 py-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-[18px] shrink-0">🌓</span>
+                <div class="min-w-0">
                   <div class="text-[13.5px] font-medium text-ink">智能昼夜自动换肤</div>
                   <div class="text-[11px] text-ink-muted">06:00–19:00 白昼清新 · 19:00 后自动切入星夜护眼皮肤</div>
                 </div>
@@ -1920,12 +1927,12 @@
       :close-on-click-overlay="!savingPwd"
       :style="{ backgroundColor: ui.themeConfig.popupBg }"
     >
-      <div class="p-5 pb-safe-sheet space-y-4">
+      <div class="p-5 pb-safe-sheet space-y-3.5">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-[17px] font-semibold text-ink">修改登录密码</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">需连续输入两遍新密码核对，修改后其他设备自动退出</p>
+        <div class="sheet-header !mb-0.5">
+          <div class="min-w-0">
+            <h3 class="sheet-title">修改登录密码</h3>
+            <p class="sheet-subtitle">需连续输入两遍新密码核对，修改后其他设备自动退出</p>
           </div>
           <button
             type="button"
@@ -1937,7 +1944,7 @@
           </button>
         </div>
 
-        <div class="space-y-3">
+        <div class="sheet-card p-4 space-y-3">
           <div>
             <label class="block text-[12px] text-ink-secondary mb-1.5 font-medium">当前原密码</label>
             <div class="input-affix-wrap !h-[44px]">
@@ -2056,14 +2063,14 @@
       round
       :style="{ backgroundColor: ui.themeConfig.popupBg }"
     >
-      <div class="p-5 pb-safe-sheet space-y-4">
+      <div class="p-5 pb-safe-sheet space-y-3.5">
         <div class="sheet-grabber" />
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-[16.5px] font-semibold text-ink">修改设备备注名</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">起个好记的名字方便多端识别，留空则清除备注</p>
+        <div class="sheet-header !mb-0.5">
+          <div class="min-w-0">
+            <h3 class="sheet-title">修改设备备注名</h3>
+            <p class="sheet-subtitle">起个好记的名字方便多端识别，留空则清除备注</p>
           </div>
-          <button type="button" class="icon-btn-white" @click="showRenameSessionSheet = false">
+          <button type="button" class="icon-btn-white shrink-0" @click="showRenameSessionSheet = false">
             <X class="w-4 h-4" />
           </button>
         </div>
@@ -2096,7 +2103,6 @@
     </van-popup>
     <WechatScriptsModal v-model:show="showScriptsModal" />
     <AchievementsModal v-model:show="showAchievementsModal" />
-    <BeforeAfterModal v-model:show="showBeforeAfterModal" />
   </div>
 </template>
 
@@ -2151,7 +2157,6 @@ import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import StudioAvatar from '@/components/StudioAvatar.vue';
 import WechatScriptsModal from '@/components/WechatScriptsModal.vue';
 import AchievementsModal from '@/components/AchievementsModal.vue';
-import BeforeAfterModal from '@/components/BeforeAfterModal.vue';
 import { requestParallaxPermissionIfNeeded } from '@/composables/useParallax';
 import { THEME_LIST, THEME_MAP } from '@/theme/themes';
 import type { AppThemeId, CalendarReminder, ClientItem, Order, UserSession } from '@/types';
@@ -2191,7 +2196,6 @@ const timeGreeting = computed(() => {
 const showThemeSheet = ref(false);
 const showScriptsModal = ref(false);
 const showAchievementsModal = ref(false);
-const showBeforeAfterModal = ref(false);
 const syncingOffline = ref(false);
 
 const DAY_THEME_CHOICES: Array<{ id: AppThemeId; label: string }> = [

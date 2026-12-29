@@ -179,41 +179,56 @@
     </div>
 
     <!-- Client Online Booking Inquiry Bottom Sheet -->
-    <van-popup v-model:show="inquiryOpen" position="bottom" round teleport="body">
+    <van-popup
+      v-model:show="inquiryOpen"
+      position="bottom"
+      round
+      teleport="body"
+      :style="{ backgroundColor: ui.themeConfig.popupBg }"
+    >
       <div class="p-5 pb-safe-sheet">
         <div class="sheet-grabber" />
-        <h3 class="text-[16px] font-semibold text-ink">提交档期预约意向</h3>
-        <p class="text-[12px] text-ink-muted mt-0.5">提交后化妆师会尽快联系您确认具体细节与定金</p>
-        <form class="space-y-3 mt-4" @submit.prevent="submitInquiry">
+        <div class="sheet-header">
+          <div class="min-w-0">
+            <h3 class="sheet-title">提交档期预约意向</h3>
+            <p class="sheet-subtitle">提交后化妆师会尽快联系您确认具体细节与定金</p>
+          </div>
+          <button type="button" class="icon-btn-white shrink-0" aria-label="关闭" @click="inquiryOpen = false">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+        <form class="space-y-3.5" @submit.prevent="submitInquiry">
           <!-- Honeypot field for bot filtering -->
           <input v-model="inquiryForm.website" type="text" tabindex="-1" autocomplete="off" class="hidden" />
-          <div>
-            <label class="block text-[12px] text-ink-secondary mb-1">意向日期 *</label>
-            <input v-model="inquiryForm.serviceDate" type="date" required class="input-silk w-full px-3" />
-          </div>
-          <div>
-            <label class="block text-[12px] text-ink-secondary mb-1">您的称呼 *</label>
-            <input v-model.trim="inquiryForm.clientName" type="text" required placeholder="例如：林小姐" class="input-silk w-full h-[42px] px-3" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="sheet-card p-4 space-y-3">
             <div>
-              <label class="block text-[12px] text-ink-secondary mb-1">微信号</label>
-              <input v-model.trim="inquiryForm.clientWechat" type="text" placeholder="选填" class="input-silk w-full h-[42px] px-3" />
+              <label class="block text-[12px] text-ink-secondary mb-1">意向日期 *</label>
+              <input v-model="inquiryForm.serviceDate" type="date" required class="input-silk w-full px-3" />
             </div>
             <div>
-              <label class="block text-[12px] text-ink-secondary mb-1">手机号</label>
-              <input v-model.trim="inquiryForm.clientPhone" type="tel" placeholder="选填" class="input-silk w-full h-[42px] px-3" />
+              <label class="block text-[12px] text-ink-secondary mb-1">您的称呼 *</label>
+              <input v-model.trim="inquiryForm.clientName" type="text" required placeholder="例如：林小姐" class="input-silk w-full h-[42px] px-3" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[12px] text-ink-secondary mb-1">微信号</label>
+                <input v-model.trim="inquiryForm.clientWechat" type="text" placeholder="选填" class="input-silk w-full h-[42px] px-3" />
+              </div>
+              <div>
+                <label class="block text-[12px] text-ink-secondary mb-1">手机号</label>
+                <input v-model.trim="inquiryForm.clientPhone" type="tel" placeholder="选填" class="input-silk w-full h-[42px] px-3" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[12px] text-ink-secondary mb-1">意向妆型</label>
+              <input v-model.trim="inquiryForm.serviceType" type="text" placeholder="新娘全天跟妆 / 订婚妆 / 试妆" class="input-silk w-full h-[42px] px-3" />
+            </div>
+            <div>
+              <label class="block text-[12px] text-ink-secondary mb-1">备注说明</label>
+              <textarea v-model.trim="inquiryForm.notes" rows="2" placeholder="酒店地点、是否需要妈妈妆等（选填）" class="input-silk w-full p-3" />
             </div>
           </div>
-          <div>
-            <label class="block text-[12px] text-ink-secondary mb-1">意向妆型</label>
-            <input v-model.trim="inquiryForm.serviceType" type="text" placeholder="新娘全天跟妆 / 订婚妆 / 试妆" class="input-silk w-full h-[42px] px-3" />
-          </div>
-          <div>
-            <label class="block text-[12px] text-ink-secondary mb-1">备注说明</label>
-            <textarea v-model.trim="inquiryForm.notes" rows="2" placeholder="酒店地点、是否需要妈妈妆等（选填）" class="input-silk w-full p-3" />
-          </div>
-          <button type="submit" :disabled="submittingInquiry" class="btn-unified btn-rose w-full h-11 mt-1">
+          <button type="submit" :disabled="submittingInquiry" class="btn-unified btn-rose text-white w-full h-11">
             {{ submittingInquiry ? '提交中...' : '提交预约意向' }}
           </button>
         </form>
@@ -228,7 +243,7 @@ import { useRoute, useRouter } from 'vue-router';
 import dayjs from 'dayjs';
 import axios from 'axios';
 import { showToast } from 'vant';
-import { ChevronLeft, Copy } from 'lucide-vue-next';
+import { ChevronLeft, Copy, X } from 'lucide-vue-next';
 import { isFirebaseMode } from '@/lib/mode';
 import { API_BASE_URL } from '@/api/http';
 import { useUiStore } from '@/stores/ui';

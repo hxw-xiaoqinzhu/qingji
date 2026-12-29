@@ -12,12 +12,12 @@
   >
     <div class="p-5 pb-safe-sheet flex flex-col max-h-[90vh]">
       <div class="sheet-grabber" />
-      <div class="flex items-center justify-between gap-3 mb-3.5">
+      <div class="sheet-header">
         <div class="min-w-0">
-          <h3 class="text-[16.5px] font-semibold text-ink">新娘档期电子确认单</h3>
-          <p class="text-[11.5px] text-ink-muted mt-0.5">适配当前主题风格 · 一键生成高清凭证发给新娘</p>
+          <h3 class="sheet-title">新娘档期电子确认单</h3>
+          <p class="sheet-subtitle">适配当前主题风格 · 一键生成高清凭证发给新娘</p>
         </div>
-        <button type="button" class="ios27-icon-btn shrink-0" @click="emit('update:show', false)">
+        <button type="button" class="icon-btn-white shrink-0" @click="emit('update:show', false)">
           <X class="w-4 h-4" />
         </button>
       </div>
