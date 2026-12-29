@@ -1280,7 +1280,7 @@ html.theme-cny .cny-cream-pill {
   justify-content: center;
   flex-shrink: 0;
   border: 1px solid var(--t-icon-border);
-  box-shadow: var(--t-icon-shadow);
+  box-shadow: none;
   transition:
     transform 150ms var(--ios-ease),
     background-color 150ms var(--ios-ease),
@@ -1320,14 +1320,14 @@ html.theme-cny .cny-cream-pill {
   background: var(--t-icon-bg);
   color: var(--t-icon-color);
   border: 1px solid var(--t-icon-border);
-  box-shadow: var(--t-icon-shadow);
+  box-shadow: none;
 }
 
 .btn-rose {
   background: var(--t-btn-bg);
   color: #FFFFFF;
   border: var(--t-btn-border);
-  box-shadow: var(--t-btn-shadow);
+  box-shadow: none;
 }
 
 /* High-Contrast Theme-Adaptive Warning / Conflict Alert Card */

@@ -100,7 +100,7 @@
                   class="mt-0.5 w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 transition-all pressable"
                   :class="
                     selectedIds.has(pkg.id)
-                      ? 'bg-brand text-white shadow-sm'
+                      ? 'bg-brand text-white'
                       : 'bg-brand-soft/60 border border-ink-muted/45 text-transparent'
                   "
                   :aria-label="selectedIds.has(pkg.id) ? '取消选择套餐' : '选择套餐生成报价'"

@@ -476,12 +476,12 @@ function goCreateOrder() {
 
 .tabbar-monolith.theme-starlight .center-create-orb {
   border: 1.5px solid rgba(232, 202, 140, 0.72);
-  box-shadow: 0 8px 22px -4px rgba(102, 120, 245, 0.52);
+  box-shadow: none;
 }
 
 .tabbar-monolith.theme-cny .center-create-orb {
   border: 2px solid #F6D27F;
-  box-shadow: 0 0 0 2.5px #C21216, 0 8px 22px -4px rgba(132, 8, 12, 0.56);
+  box-shadow: none;
 }
 
 .center-create-orb {

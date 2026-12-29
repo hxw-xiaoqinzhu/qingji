@@ -538,6 +538,7 @@ import { useUiStore } from '@/stores/ui';
 import { useDataSyncStore } from '@/stores/dataSync';
 import { triggerMicroCelebration } from '@/utils/celebration';
 import { copyToClipboard } from '@/utils/clipboard';
+import { DEFAULT_WECHAT_SCRIPTS, mergeUserScripts, resolveWechatScript } from '@/utils/wechatScripts';
 import { hapticSuccess } from '@/utils/haptics';
 import { useScrollHeader } from '@/composables/useScrollHeader';
 import { getRelativeDayLabel, serviceCategoryVisual, statusMeta } from '@/utils/format';
@@ -715,13 +716,34 @@ async function copyTomorrowNotice() {
   if (!auth.user) {
     await auth.fetchMe();
   }
-  const text = auth.user?.noticeTemplate || '亲爱的新娘，明天见！今晚记得早点休息敷一片补水面膜哦✨';
+  const scripts = mergeUserScripts(auth.user?.scriptTemplates);
+  const eveScript = scripts.find((s) => s.category === '出妆');
+  const firstOrder = tomorrowOrders.value[0];
+  const text =
+    auth.user?.noticeTemplate?.trim() ||
+    (eveScript
+      ? resolveWechatScript(eveScript.content, {
+          studioName: auth.user?.studioName,
+          order: firstOrder,
+        })
+      : '亲爱的新娘，明天见！今晚记得早点休息敷一片补水面膜哦✨');
   await copyToClipboard(text, '已复制妆前注意事项，可直接粘贴发微信');
 }
 
 async function copyBalanceReminder(o: any) {
-  const text = `亲爱的${o.clientName}，感谢选择我们的跟妆服务 ✨ 您 ${o.serviceDate} 的档期尚有尾款 ¥${o.balanceDue} 待结清，方便的时候微信或支付宝转账即可，祝您新婚快乐！`;
-  await copyToClipboard(text, '已复制尾款确认话术');
+  if (!auth.user) {
+    await auth.fetchMe();
+  }
+  const scripts = mergeUserScripts(auth.user?.scriptTemplates);
+  const balanceScript =
+    scripts.find((s) => s.category === '尾款') ||
+    DEFAULT_WECHAT_SCRIPTS.find((s) => s.category === '尾款') ||
+    scripts[0];
+  const text = resolveWechatScript(balanceScript.content, {
+    studioName: auth.user?.studioName,
+    order: o,
+  });
+  await copyToClipboard(text, `已复制「${balanceScript.title}」，可直接发微信 💬`);
 }
 
 function openInquiriesSheet() {

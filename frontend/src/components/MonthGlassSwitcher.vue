@@ -133,7 +133,7 @@ function step(delta: number) {
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid var(--t-icon-border);
-  box-shadow: var(--t-icon-shadow);
+  box-shadow: none;
 }
 
 .ios27-month-btn {
@@ -147,7 +147,7 @@ function step(delta: number) {
   justify-content: center;
   flex-shrink: 0;
   border: 1px solid var(--t-icon-border);
-  box-shadow: var(--t-icon-shadow);
+  box-shadow: none;
   transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1), color 150ms ease;
 }
 .ios27-month-btn:active {

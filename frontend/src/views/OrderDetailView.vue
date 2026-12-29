@@ -119,7 +119,7 @@
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <button
                 type="button"
-                class="w-12 h-12 rounded-[18px] bg-gradient-to-br flex items-center justify-center text-[18px] font-semibold shadow-sm pressable shrink-0"
+                class="w-12 h-12 rounded-[18px] bg-gradient-to-br flex items-center justify-center text-[18px] font-semibold pressable shrink-0"
                 :class="serviceCategoryVisual(order.serviceType).avatarBg"
                 @click="openClientArchive"
               >
@@ -134,7 +134,7 @@
                   >
                     {{ order.clientName }}
                   </button>
-                  <span class="px-2 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-medium shadow-sm shrink-0">
+                  <span class="px-2 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-medium shrink-0">
                     {{ getRelativeDayLabel(order.serviceDate) }}
                   </span>
                 </div>
@@ -183,7 +183,7 @@
 
               <div class="relative z-10 flex flex-col items-center">
                 <span
-                  class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 shadow-sm"
+                  class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2"
                   :class="ui.isDarkSurface ? 'border-[#222634]' : 'border-white'"
                 >
                   <IconRestMoon :size="14" />
@@ -194,7 +194,7 @@
 
               <div class="relative z-10 flex flex-col items-center">
                 <span
-                  class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2 shadow-sm"
+                  class="w-7 h-7 rounded-full bg-brand-soft text-brand-deep flex items-center justify-center mb-1.5 border-2"
                   :class="ui.isDarkSurface ? 'border-[#222634]' : 'border-white'"
                 >
                   <IconPearlPin :size="14" />
@@ -205,7 +205,7 @@
 
               <div class="relative z-10 flex flex-col items-center">
                 <span
-                  class="w-7 h-7 rounded-full btn-rose text-white flex items-center justify-center mb-1.5 border-2 shadow-sm"
+                  class="w-7 h-7 rounded-full btn-rose text-white flex items-center justify-center mb-1.5 border-2"
                   :class="ui.isDarkSurface ? 'border-[#222634]' : 'border-white'"
                 >
                   <IconLipstick :size="14" />

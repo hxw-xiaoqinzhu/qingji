@@ -582,14 +582,14 @@ async function handleSubmit() {
   border-radius: 12px;
   background: rgb(var(--c-surface));
   border: 1px solid var(--t-card-border);
-  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 .is-dark-surface .login-segment-thumb {
   background: rgb(var(--c-brand-soft));
   border-color: rgb(var(--c-brand-deep) / 0.28);
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.42);
+  box-shadow: none;
 }
 
 /* Crisp Icon-Prefixed Input Field */

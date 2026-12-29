@@ -154,7 +154,7 @@
                 <StudioAvatar :src="auth.user?.avatarUrl" :size="62" rounded-class="rounded-full" />
               </div>
               <span
-                class="absolute -bottom-0.5 -right-0.5 z-30 w-6 h-6 rounded-full bg-white/95 border border-brand/20 shadow-[0_2px_8px_rgba(173,116,133,0.18)] flex items-center justify-center text-brand-deep"
+                class="absolute -bottom-0.5 -right-0.5 z-30 w-6 h-6 rounded-full bg-white/95 border border-brand/20 flex items-center justify-center text-brand-deep"
               >
                 <Camera class="w-3 h-3" />
               </span>
