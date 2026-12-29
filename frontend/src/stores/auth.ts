@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
+import { clearOfflineCache } from '@/utils/offlineCache';
 import type { UserProfile } from '@/types';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -31,6 +32,7 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('ms_active_theme');
     localStorage.removeItem('ms_last_avatar');
     localStorage.removeItem('ms_fb_session_id');
+    void clearOfflineCache();
     try {
       const ui = useUiStore();
       ui.resetOnLogout();

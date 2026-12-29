@@ -2,6 +2,8 @@ import { Router, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
+import { autoSettleExpiredOrders } from '../lib/autoSettleOrders';
+import { normalizeAppTheme } from '../lib/systemConfig';
 import { isValidYmd, nowChina, safeClientIp } from '../lib/securityUtils';
 import { logSecurityEvent } from '../lib/securityLock';
 
@@ -378,6 +380,186 @@ router.get('/calendar/:tokenWithExt', publicLimiter, async (req: Request, res: R
     res.send(lines.join('\r\n'));
   } catch {
     res.status(500).send('Internal Server Error');
+  }
+});
+
+function buildDefaultBridePrep(noticeTemplate: string): Array<{ id: string; text: string; done: boolean }> {
+  const rawLines = String(noticeTemplate || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim().replace(/^[\d一二三四五六七八九十]+[.、)\s]+/, '').trim())
+    .filter((l) => l.length >= 4 && !/^亲爱的/.test(l))
+    .slice(0, 12);
+  if (rawLines.length === 0) {
+    return [
+      { id: 'bp-1', text: '前一晚 22:00 前敷一片补水面膜，早点休息不熬夜', done: false },
+      { id: 'bp-2', text: '头发洗净吹干，发根勿涂护发素或护发精油', done: false },
+      { id: 'bp-3', text: '准备前开扣或宽领口换装衣，方便换纱不蹭妆', done: false },
+      { id: 'bp-4', text: '提前备好美瞳/隐形眼镜与润唇膏', done: false },
+    ];
+  }
+  return rawLines.map((text, idx) => ({ id: `bp-${idx + 1}`, text: text.slice(0, 160), done: false }));
+}
+
+// Bride's Live Exclusive Booking Tracking Portal (Read-only order info + Interactive pre-wedding prep checklist)
+router.get('/order/:portalToken', publicLimiter, async (req: Request, res: Response) => {
+  try {
+    const portalToken = String(req.params.portalToken || '').trim();
+    if (!portalToken || portalToken.length < 10) {
+      res.status(404).json({ error: '档期追踪页不存在或已失效' });
+      return;
+    }
+
+    const baseOrder = await prisma.order.findFirst({
+      where: { portalToken, deletedAt: null },
+      select: { id: true, userId: true },
+    });
+    if (!baseOrder) {
+      res.status(404).json({ error: '档期追踪页不存在或已失效' });
+      return;
+    }
+
+    await autoSettleExpiredOrders(baseOrder.userId);
+
+    const order = await prisma.order.findFirst({
+      where: { id: baseOrder.id, deletedAt: null },
+      include: {
+        user: {
+          select: {
+            studioName: true,
+            avatarUrl: true,
+            bio: true,
+            phone: true,
+            theme: true,
+            snowEnabled: true,
+            noticeTemplate: true,
+            disabled: true,
+          },
+        },
+        extraItems: {
+          select: { id: true, name: true, unitPrice: true, quantity: true, subtotal: true },
+        },
+        payments: {
+          orderBy: { paidAt: 'desc' },
+          select: { id: true, type: true, amount: true, channel: true, paidAt: true, note: true },
+        },
+      },
+    });
+
+    if (!order || !order.user || order.user.disabled) {
+      res.status(404).json({ error: '档期追踪页不存在或已失效' });
+      return;
+    }
+
+    let referenceImages: string[] = [];
+    try {
+      const parsed = JSON.parse(order.referenceImages || '[]');
+      if (Array.isArray(parsed)) referenceImages = parsed.map(String).slice(0, 12);
+    } catch {
+      referenceImages = [];
+    }
+
+    let bridePrep: Array<{ id: string; text: string; done: boolean }> = [];
+    try {
+      const parsed = JSON.parse(order.bridePrepJson || '[]');
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        bridePrep = parsed
+          .filter((x) => x && typeof x === 'object' && typeof x.text === 'string')
+          .map((x, idx) => ({
+            id: String(x.id || `bp-${idx + 1}`).slice(0, 32),
+            text: String(x.text).trim().slice(0, 160),
+            done: Boolean(x.done),
+          }))
+          .filter((x) => x.text)
+          .slice(0, 20);
+      }
+    } catch {
+      bridePrep = [];
+    }
+    if (bridePrep.length === 0) {
+      bridePrep = buildDefaultBridePrep(order.user.noticeTemplate);
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      studio: {
+        studioName: order.user.studioName,
+        avatarUrl: order.user.avatarUrl,
+        bio: order.user.bio,
+        phone: order.user.phone,
+        theme: normalizeAppTheme(order.user.theme),
+        snowEnabled: order.user.snowEnabled !== false,
+        noticeTemplate: order.user.noticeTemplate,
+      },
+      order: {
+        id: order.id,
+        clientName: order.clientName,
+        serviceType: order.serviceType,
+        title: order.title,
+        serviceDate: order.serviceDate,
+        endDate: order.endDate,
+        startTime: order.startTime,
+        endTime: order.endTime,
+        location: order.location,
+        status: order.status,
+        basePrice: order.basePrice,
+        extraTotal: order.extraTotal,
+        discount: order.discount,
+        totalAmount: order.totalAmount,
+        depositPaid: order.depositPaid,
+        balanceDue: order.balanceDue,
+        extraItems: order.extraItems,
+        payments: order.payments,
+        referenceImages,
+        bridePrep,
+      },
+    });
+  } catch (err) {
+    console.error('Public bridal order portal error:', err);
+    res.status(500).json({ error: '加载专属档期页失败' });
+  }
+});
+
+// Bride toggles her own pre-wedding prep checklist on her exclusive live portal
+router.patch('/order/:portalToken/prep', publicLimiter, async (req: Request, res: Response) => {
+  try {
+    const portalToken = String(req.params.portalToken || '').trim();
+    if (!portalToken || portalToken.length < 10) {
+      res.status(404).json({ error: '档期追踪页不存在或已失效' });
+      return;
+    }
+    if (!Array.isArray(req.body?.items)) {
+      res.status(400).json({ error: '准备清单格式无效' });
+      return;
+    }
+
+    const order = await prisma.order.findFirst({
+      where: { portalToken, deletedAt: null },
+      select: { id: true, user: { select: { disabled: true } } },
+    });
+    if (!order || order.user?.disabled) {
+      res.status(404).json({ error: '档期追踪页不存在或已失效' });
+      return;
+    }
+
+    const cleanItems = req.body.items
+      .filter((x: any) => x && typeof x === 'object' && typeof x.text === 'string')
+      .map((x: any, idx: number) => ({
+        id: String(x.id || `bp-${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || `bp-${idx + 1}`,
+        text: String(x.text).trim().slice(0, 160),
+        done: Boolean(x.done),
+      }))
+      .filter((x: any) => x.text)
+      .slice(0, 20);
+
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { bridePrepJson: JSON.stringify(cleanItems) },
+    });
+
+    res.json({ success: true, bridePrep: cleanItems });
+  } catch (err) {
+    console.error('Patch bride prep checklist error:', err);
+    res.status(500).json({ error: '保存准备进度失败' });
   }
 });
 

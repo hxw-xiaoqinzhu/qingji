@@ -1,6 +1,15 @@
 import axios, { type AxiosRequestConfig } from 'axios';
+import { showToast } from 'vant';
 import { isFirebaseMode } from '@/lib/mode';
 import { getFriendlyDeviceName, getPersistentDeviceId } from '@/lib/device';
+import {
+  buildOfflineKey,
+  isCacheableReadUrl,
+  offlineState,
+  readOfflineOrderFilterFallback,
+  readOfflineResponse,
+  saveOfflineResponse,
+} from '@/utils/offlineCache';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
@@ -30,9 +39,43 @@ axiosClient.interceptors.request.use((config) => {
 });
 
 axiosClient.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    offlineState.isOffline = false;
+    offlineState.usingCachedData = false;
+    const method = (res.config?.method || 'get').toLowerCase();
+    if (method === 'get' && isCacheableReadUrl(res.config?.url) && res.config?.responseType !== 'blob') {
+      const key = buildOfflineKey(res.config.url || '', res.config.params);
+      void saveOfflineResponse(key, res.data);
+    }
+    return res;
+  },
   async (error) => {
     const original = error.config;
+    // Offline Read-Only Mode: seamlessly serve locally cached snapshots when network is unreachable
+    if (!error.response && original) {
+      const method = (original.method || 'get').toLowerCase();
+      if (method === 'get' && isCacheableReadUrl(original.url)) {
+        const key = buildOfflineKey(original.url || '', original.params);
+        let cached = await readOfflineResponse(key);
+        if (!cached && (original.url || '').split('?')[0] === '/orders') {
+          cached = await readOfflineOrderFilterFallback(original.params);
+        }
+        if (cached) {
+          offlineState.isOffline = true;
+          offlineState.usingCachedData = true;
+          return {
+            data: cached.data,
+            status: 200,
+            statusText: 'OK (Offline Cache)',
+            headers: { 'x-qingji-offline': '1' },
+            config: original,
+          };
+        }
+      } else if (method !== 'get' && typeof navigator !== 'undefined' && !navigator.onLine) {
+        offlineState.isOffline = true;
+        showToast('当前处于离线查看模式，恢复网络后可保存修改');
+      }
+    }
     if (error.response?.status === 503 && error.response?.data?.code === 'MAINTENANCE_MODE') {
       window.dispatchEvent(
         new CustomEvent('qingji:maintenance', {
@@ -114,6 +157,7 @@ export function notifySessionRevoked() {
   } else if (
     !currentPath.startsWith('/login') &&
     !currentPath.startsWith('/s/') &&
+    !currentPath.startsWith('/b/') &&
     !currentPath.startsWith('/admin')
   ) {
     window.location.href = import.meta.env.VITE_HASH_ROUTER === 'true' ? '/#/login' : '/login';

@@ -306,7 +306,8 @@ const shortReceiptNo = computed(() => {
 
 const festiveBannerSrc = computed(() => {
   if (ui.isChristmas) return '/themes/christmas/theme-banner.jpg';
-  if (ui.isPersimmon) return '/themes/persimmon/persimmon-banner.jpg';
+  if (ui.isSakura) return '/themes/sakura/theme-banner.jpg';
+  if (ui.isStarlight) return '/themes/starlight/theme-banner.jpg';
   if (ui.isCny) return '/themes/cny/theme-banner.jpg';
   return '';
 });
@@ -315,20 +316,26 @@ const festiveFadeScrim = computed(() => {
   if (ui.isChristmas) {
     return 'background: linear-gradient(180deg, rgba(18, 22, 34, 0.34) 0%, rgba(23, 28, 40, 0.14) 46%, rgba(23, 28, 40, 0.96) 100%);';
   }
+  if (ui.isStarlight) {
+    return 'background: linear-gradient(180deg, rgba(13, 18, 36, 0.30) 0%, rgba(19, 27, 52, 0.16) 46%, rgba(19, 27, 52, 0.96) 100%);';
+  }
   if (ui.isCny) {
     return 'background: linear-gradient(180deg, rgba(132, 12, 16, 0.28) 0%, rgba(255, 250, 238, 0.08) 46%, rgba(255, 250, 238, 0.96) 100%);';
   }
-  return 'background: linear-gradient(180deg, rgba(61, 36, 30, 0.16) 0%, rgba(255, 252, 249, 0.12) 48%, rgba(255, 251, 248, 0.96) 100%);';
+  return 'background: linear-gradient(180deg, rgba(168, 62, 90, 0.10) 0%, rgba(255, 251, 253, 0.10) 48%, rgba(255, 249, 251, 0.96) 100%);';
 });
 
 const festiveTagStyle = computed(() => {
   if (ui.isChristmas) {
     return 'background: rgba(21, 25, 36, 0.72); color: #F7D89E; border: 1px solid rgba(235, 191, 124, 0.42); backdrop-filter: blur(8px);';
   }
+  if (ui.isStarlight) {
+    return 'background: rgba(15, 22, 46, 0.74); color: #F4DAA0; border: 1px solid rgba(232, 202, 140, 0.44); backdrop-filter: blur(8px);';
+  }
   if (ui.isCny) {
     return 'background: rgba(138, 14, 18, 0.76); color: #FFF2D2; border: 1px solid rgba(246, 206, 122, 0.56); backdrop-filter: blur(8px);';
   }
-  return 'background: rgba(255, 250, 246, 0.86); color: #B8432E; border: 1px solid rgba(235, 118, 96, 0.32); backdrop-filter: blur(8px);';
+  return 'background: rgba(255, 250, 252, 0.88); color: #A83E5A; border: 1px solid rgba(224, 108, 136, 0.34); backdrop-filter: blur(8px);';
 });
 
 const rowDividerClass = computed(() =>

@@ -11,17 +11,26 @@
     <span class="silk-cloud cloud-rose" />
     <span class="silk-cloud cloud-apricot" />
 
-    <!-- Warm Golden-Apricot Persimmon Theme: Full-Width Top Persimmon/Coin/Knot Scene + Bottom Horizon + Gentle Petals -->
-    <template v-if="ui.isPersimmon">
+    <!-- Spring Sakura Snowfall Theme: Weeping Cherry Blossom Canopy + Fluttering Notched Sakura Petals -->
+    <template v-if="ui.isSakura">
       <img
-        src="/themes/persimmon/stage-top.png"
+        src="/themes/sakura/stage-top.jpg"
         alt=""
-        class="persimmon-stage-top-art"
+        class="sakura-stage-top-art"
       />
+      <canvas
+        v-if="ui.snowEnabled"
+        ref="particleCanvas"
+        class="xmas-snow-canvas"
+      />
+    </template>
+
+    <!-- Midsummer Starlight Theme: Celestial Milky Way & Crescent Moon Canopy + Twinkling Stars, Fireflies & Shooting Stars -->
+    <template v-else-if="ui.isStarlight">
       <img
-        src="/themes/persimmon/stage-bottom.png"
+        src="/themes/starlight/stage-top.jpg"
         alt=""
-        class="persimmon-stage-bottom-art"
+        class="starlight-stage-top-art"
       />
       <canvas
         v-if="ui.snowEnabled"
@@ -117,6 +126,17 @@ interface MiniFirework {
   seed: number;
 }
 
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  len: number;
+  life: number;
+  maxLife: number;
+  cooldown: number;
+}
+
 function stopParticles() {
   if (rafId !== null) {
     cancelAnimationFrame(rafId);
@@ -127,7 +147,15 @@ function stopParticles() {
 function startParticles() {
   stopParticles();
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  const mode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : ui.isPersimmon ? 'persimmon' : null;
+  const mode = ui.isChristmas
+    ? 'christmas'
+    : ui.isCny
+      ? 'cny'
+      : ui.isSakura
+        ? 'sakura'
+        : ui.isStarlight
+          ? 'starlight'
+          : null;
   if (!mode || !ui.snowEnabled || paused.value) return;
   const canvas = particleCanvas.value;
   if (!canvas) return;
@@ -141,7 +169,108 @@ function startParticles() {
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const count = mode === 'persimmon' ? 16 : mode === 'cny' ? 18 : 34;
+  const count = mode === 'sakura' ? 24 : mode === 'starlight' ? 32 : mode === 'cny' ? 18 : 34;
+
+  // Pre-rendered notched Sakura cherry blossom petals (3 refined Japanese watercolor pink shades)
+  function createSakuraSprites(): HTMLCanvasElement[] {
+    const palettes: Array<[string, string, string]> = [
+      ['#F596B4', '#FCC6D8', '#FFF0F5'],
+      ['#EB7B9E', '#F9B2C8', '#FFE4EE'],
+      ['#F8B8CC', '#FDE2EB', '#FFFFFF'],
+    ];
+    return palettes.map(([c0, c1, c2]) => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const pCtx = c.getContext('2d');
+      if (pCtx) {
+        pCtx.save();
+        pCtx.translate(32, 32);
+        const grad = pCtx.createLinearGradient(0, 18, 0, -22);
+        grad.addColorStop(0, c0);
+        grad.addColorStop(0.55, c1);
+        grad.addColorStop(1, c2);
+        pCtx.fillStyle = grad;
+        pCtx.beginPath();
+        pCtx.moveTo(0, 18);
+        pCtx.bezierCurveTo(18, 8, 22, -12, 8, -22);
+        pCtx.lineTo(0, -14); // signature sakura petal notch
+        pCtx.lineTo(-8, -22);
+        pCtx.bezierCurveTo(-22, -12, -18, 8, 0, 18);
+        pCtx.closePath();
+        pCtx.fill();
+        pCtx.strokeStyle = 'rgba(224, 108, 136, 0.28)';
+        pCtx.lineWidth = 1;
+        pCtx.stroke();
+        pCtx.restore();
+      }
+      return c;
+    });
+  }
+
+  // Pre-rendered Starlight sprites: 0 = 4-point celestial diamond star, 1 = warm golden firefly glow, 2 = periwinkle stardust orb
+  function createStarlightSprites(): HTMLCanvasElement[] {
+    const make = () => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      return c;
+    };
+    const star = make();
+    const sCtx = star.getContext('2d');
+    if (sCtx) {
+      const aura = sCtx.createRadialGradient(32, 32, 1, 32, 32, 28);
+      aura.addColorStop(0, 'rgba(255, 250, 232, 0.90)');
+      aura.addColorStop(0.35, 'rgba(186, 202, 255, 0.34)');
+      aura.addColorStop(1, 'rgba(186, 202, 255, 0)');
+      sCtx.fillStyle = aura;
+      sCtx.beginPath();
+      sCtx.arc(32, 32, 28, 0, Math.PI * 2);
+      sCtx.fill();
+      sCtx.save();
+      sCtx.translate(32, 32);
+      sCtx.fillStyle = '#FFFDF5';
+      sCtx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        const next = a + Math.PI / 4;
+        if (k === 0) sCtx.moveTo(Math.cos(a) * 20, Math.sin(a) * 20);
+        else sCtx.lineTo(Math.cos(a) * 20, Math.sin(a) * 20);
+        sCtx.lineTo(Math.cos(next) * 3.8, Math.sin(next) * 3.8);
+      }
+      sCtx.closePath();
+      sCtx.fill();
+      sCtx.restore();
+    }
+
+    const firefly = make();
+    const fCtx = firefly.getContext('2d');
+    if (fCtx) {
+      const fg = fCtx.createRadialGradient(32, 32, 1, 32, 32, 28);
+      fg.addColorStop(0, 'rgba(255, 248, 206, 0.98)');
+      fg.addColorStop(0.28, 'rgba(244, 208, 118, 0.62)');
+      fg.addColorStop(0.65, 'rgba(232, 186, 92, 0.16)');
+      fg.addColorStop(1, 'rgba(232, 186, 92, 0)');
+      fCtx.fillStyle = fg;
+      fCtx.beginPath();
+      fCtx.arc(32, 32, 28, 0, Math.PI * 2);
+      fCtx.fill();
+    }
+
+    const orb = make();
+    const oCtx = orb.getContext('2d');
+    if (oCtx) {
+      const og = oCtx.createRadialGradient(32, 32, 1, 32, 32, 24);
+      og.addColorStop(0, 'rgba(236, 242, 255, 0.95)');
+      og.addColorStop(0.4, 'rgba(138, 158, 255, 0.42)');
+      og.addColorStop(1, 'rgba(138, 158, 255, 0)');
+      oCtx.fillStyle = og;
+      oCtx.beginPath();
+      oCtx.arc(32, 32, 24, 0, Math.PI * 2);
+      oCtx.fill();
+    }
+    return [star, firefly, orb];
+  }
 
   // Pre-rendered Retina offscreen snowflake sprites (eliminates ugly stick lines & keeps 60-120fps silky)
   function createSnowSprites(): HTMLCanvasElement[] {
@@ -373,10 +502,21 @@ function startParticles() {
   }
 
   const snowSprites = mode === 'christmas' ? createSnowSprites() : [];
+  const sakuraSprites = mode === 'sakura' ? createSakuraSprites() : [];
+  const starlightSprites = mode === 'starlight' ? createStarlightSprites() : [];
+
+  const shootingStars: ShootingStar[] =
+    mode === 'starlight'
+      ? [
+          { x: W * 0.22, y: H * 0.08, vx: 3.4, vy: 1.45, len: 74, life: 0, maxLife: 44, cooldown: 16 },
+          { x: W * 0.56, y: H * 0.05, vx: 3.0, vy: 1.35, len: 62, life: 0, maxLife: 40, cooldown: 130 },
+        ]
+      : [];
 
   const items: Particle[] = Array.from({ length: count }, (_, i) => {
     const isXmas = mode === 'christmas';
-    // Layer snow into crisp foreground/midground crystals (kinds 0,1,2) & soft bokeh puffs (kind 3)
+    const isSakura = mode === 'sakura';
+    const isStarlight = mode === 'starlight';
     const xmasKind = i < 10 ? 0 : i < 18 ? 1 : i < 23 ? 2 : 3;
     const isHeroCrystal = isXmas && xmasKind <= 2;
     return {
@@ -384,25 +524,43 @@ function startParticles() {
       y: Math.random() * H,
       r: isXmas
         ? isHeroCrystal
-          ? 6.2 + Math.random() * 6.4 // 12.4px - 25.2px full crystal diameter
-          : 3.0 + Math.random() * 4.4 // 6px - 14.8px soft bokeh puffs
-        : 1.8 + Math.random() * 3.2,
+          ? 6.2 + Math.random() * 6.4
+          : 3.0 + Math.random() * 4.4
+        : isSakura
+          ? i < 18
+            ? 5.2 + Math.random() * 5.2
+            : 2.2 + Math.random() * 2.8
+          : isStarlight
+            ? i % 3 === 1
+              ? 4.6 + Math.random() * 5.2
+              : 3.4 + Math.random() * 4.4
+            : 1.8 + Math.random() * 3.2,
       vy: isXmas
         ? isHeroCrystal
           ? 0.42 + Math.random() * 0.56
           : 0.24 + Math.random() * 0.36
-        : 0.34 + Math.random() * 0.58,
-      vx: (Math.random() - 0.5) * 0.24,
+        : isSakura
+          ? 0.44 + Math.random() * 0.58
+          : isStarlight
+            ? i % 3 === 1
+              ? -(0.14 + Math.random() * 0.24) // fireflies gently float upward!
+              : 0.06 + Math.random() * 0.14
+            : 0.34 + Math.random() * 0.58,
+      vx: isSakura ? 0.18 + Math.random() * 0.32 : (Math.random() - 0.5) * 0.24,
       phase: Math.random() * Math.PI * 2,
-      sway: isXmas ? 0.26 + Math.random() * 0.48 : 0.25 + Math.random() * 0.52,
+      sway: isSakura ? 0.42 + Math.random() * 0.54 : isXmas ? 0.26 + Math.random() * 0.48 : 0.24 + Math.random() * 0.44,
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() < 0.5 ? -1 : 1) * (0.006 + Math.random() * 0.016),
+      vrot: (Math.random() < 0.5 ? -1 : 1) * (isSakura ? 0.012 + Math.random() * 0.022 : 0.006 + Math.random() * 0.016),
       alpha: isXmas
         ? isHeroCrystal
           ? 0.56 + Math.random() * 0.36
           : 0.32 + Math.random() * 0.38
-        : 0.38 + Math.random() * 0.46,
-      kind: isXmas ? xmasKind : i % 6,
+        : isSakura
+          ? 0.54 + Math.random() * 0.36
+          : isStarlight
+            ? 0.46 + Math.random() * 0.48
+            : 0.38 + Math.random() * 0.46,
+      kind: isXmas ? xmasKind : isSakura ? (i < 18 ? i % 3 : 3) : isStarlight ? i % 3 : i % 6,
     };
   });
 
@@ -577,7 +735,15 @@ function startParticles() {
   let lastTs = performance.now();
 
   function tick(now: number) {
-    const activeMode = ui.isChristmas ? 'christmas' : ui.isCny ? 'cny' : ui.isPersimmon ? 'persimmon' : null;
+    const activeMode = ui.isChristmas
+      ? 'christmas'
+      : ui.isCny
+        ? 'cny'
+        : ui.isSakura
+          ? 'sakura'
+          : ui.isStarlight
+            ? 'starlight'
+            : null;
     if (!ctx || !canvas || paused.value || !activeMode || !ui.snowEnabled) {
       rafId = null;
       return;
@@ -609,6 +775,52 @@ function startParticles() {
       }
     }
 
+    // Draw periodic delicate shooting stars across the midsummer sky
+    if (activeMode === 'starlight') {
+      for (const s of shootingStars) {
+        if (s.cooldown > 0) {
+          s.cooldown -= dt;
+          continue;
+        }
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          s.x = W * (0.08 + Math.random() * 0.56);
+          s.y = H * (0.03 + Math.random() * 0.16);
+          s.vx = 2.8 + Math.random() * 1.4;
+          s.vy = 1.1 + Math.random() * 0.7;
+          s.len = 54 + Math.random() * 34;
+          s.life = 0;
+          s.maxLife = 36 + Math.random() * 18;
+          s.cooldown = 120 + Math.random() * 140;
+          continue;
+        }
+        const p = s.life / s.maxLife;
+        const fade = p < 0.22 ? p / 0.22 : 1 - (p - 0.22) / 0.78;
+        const hx = s.x + s.vx * s.life;
+        const hy = s.y + s.vy * s.life;
+        const norm = Math.hypot(s.vx, s.vy) || 1;
+        const tx = hx - (s.vx / norm) * s.len * (0.45 + 0.55 * fade);
+        const ty = hy - (s.vy / norm) * s.len * (0.45 + 0.55 * fade);
+        ctx.save();
+        const sg = ctx.createLinearGradient(tx, ty, hx, hy);
+        sg.addColorStop(0, 'rgba(220, 230, 255, 0)');
+        sg.addColorStop(0.65, `rgba(216, 228, 255, ${(fade * 0.52).toFixed(2)})`);
+        sg.addColorStop(1, `rgba(255, 250, 232, ${(fade * 0.96).toFixed(2)})`);
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(255, 252, 238, ${(fade * 0.96).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     for (const f of items) {
       f.phase += 0.018 * dt;
       f.rot += f.vrot * dt;
@@ -617,25 +829,42 @@ function startParticles() {
       if (f.y > H + 24) {
         f.y = -20;
         f.x = Math.random() * W;
+      } else if (f.y < -24) {
+        f.y = H + 20;
+        f.x = Math.random() * W;
       }
       if (f.x < -24) f.x = W + 20;
       if (f.x > W + 24) f.x = -20;
 
-      if (activeMode === 'persimmon') {
-        if (f.kind % 2 === 0) {
+      if (activeMode === 'sakura') {
+        if (f.kind <= 2 && sakuraSprites[f.kind]) {
+          const drawSize = f.r * 2.25;
+          // Organic 3D fluttering petal tumble
+          const tumble = 0.45 + 0.55 * Math.abs(Math.cos(f.phase * 1.4));
           ctx.save();
+          ctx.globalAlpha = Math.max(0.08, Math.min(0.95, f.alpha));
           ctx.translate(f.x, f.y);
           ctx.rotate(f.rot);
-          ctx.fillStyle = `rgba(242, 134, 114, ${f.alpha * 0.52})`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, f.r * 1.45, f.r * 0.72, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.scale(tumble, 1);
+          ctx.drawImage(sakuraSprites[f.kind], -drawSize / 2, -drawSize / 2, drawSize, drawSize);
           ctx.restore();
         } else {
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r * 0.65, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 248, 240, ${f.alpha * 0.72})`;
+          ctx.arc(f.x, f.y, f.r * 0.85, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 224, 178, ${(f.alpha * 0.58).toFixed(2)})`;
           ctx.fill();
+        }
+      } else if (activeMode === 'starlight') {
+        const sprite = starlightSprites[f.kind] || starlightSprites[0];
+        if (sprite) {
+          const pulse = 0.48 + 0.52 * Math.sin(f.phase * (f.kind === 1 ? 1.5 : 2.3));
+          const drawSize = f.r * (f.kind === 1 ? 2.6 : 2.1);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.08, Math.min(0.98, f.alpha * pulse));
+          ctx.translate(f.x, f.y);
+          if (f.kind === 0) ctx.rotate(f.rot * 0.4);
+          ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+          ctx.restore();
         }
       } else if (activeMode === 'cny') {
         if (f.kind === 0 || f.kind === 1) {
@@ -675,7 +904,7 @@ function onVisibilityChange() {
 watch(
   () => [ui.activeTheme, ui.snowEnabled] as const,
   ([theme, snow]) => {
-    if ((theme === 'christmas' || theme === 'cny' || theme === 'persimmon') && snow && !paused.value) {
+    if ((theme === 'christmas' || theme === 'cny' || theme === 'sakura' || theme === 'starlight') && snow && !paused.value) {
       nextTick(startParticles);
     } else {
       stopParticles();
@@ -712,8 +941,8 @@ onBeforeUnmount(() => {
   animation-play-state: paused !important;
 }
 
-.persimmon-stage-top-art,
-.persimmon-stage-bottom-art,
+.sakura-stage-top-art,
+.starlight-stage-top-art,
 .xmas-night-horizon,
 .cny-stage-top-art,
 .cny-stage-bottom-art {
@@ -790,20 +1019,20 @@ onBeforeUnmount(() => {
     linear-gradient(180deg, #0E1613 0%, #121D18 52%, #0B120F 100%);
 }
 
-/* 9. 🍊 Persimmon Golden-Apricot Sunrise Silk (柿柿如意) */
-.theme-persimmon .silk-static-base {
+/* 9. 🌸 Spring Sakura Snowfall (春日樱吹雪) */
+.theme-sakura .silk-static-base {
   background:
-    radial-gradient(ellipse 92% 40% at 14% 8%, rgba(255, 240, 198, 0.72) 0%, rgba(255, 240, 198, 0) 68%),
-    radial-gradient(ellipse 88% 42% at 86% 12%, rgba(248, 178, 154, 0.42) 0%, rgba(248, 178, 154, 0) 68%),
-    radial-gradient(ellipse 90% 38% at 50% 94%, rgba(248, 196, 158, 0.50) 0%, rgba(248, 196, 158, 0) 70%),
-    linear-gradient(180deg, #FCE5BE 0%, #FCD4BE 26%, #FBC8B8 58%, #FBE0C2 100%);
+    radial-gradient(ellipse 90% 42% at 86% 10%, rgba(246, 186, 206, 0.38) 0%, rgba(246, 186, 206, 0) 68%),
+    radial-gradient(ellipse 84% 40% at 14% 20%, rgba(255, 232, 240, 0.56) 0%, rgba(255, 232, 240, 0) 70%),
+    radial-gradient(ellipse 88% 36% at 50% 94%, rgba(248, 210, 224, 0.42) 0%, rgba(248, 210, 224, 0) 70%),
+    linear-gradient(180deg, #FCEEF3 0%, #FDF4F7 36%, #FDF6F8 68%, #FAECF2 100%);
 }
 
-.theme-persimmon .silk-top-veil {
+.theme-sakura .silk-top-veil {
   opacity: 0;
 }
 
-.persimmon-stage-top-art {
+.sakura-stage-top-art {
   position: absolute;
   top: max(0px, var(--safe-top, 0px));
   left: 0;
@@ -811,16 +1040,36 @@ onBeforeUnmount(() => {
   height: auto;
   pointer-events: none;
   z-index: 1;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
 }
 
-.persimmon-stage-bottom-art {
+/* 10. 🌌 Midsummer Starlight (仲夏星河) */
+.theme-starlight .silk-static-base {
+  background:
+    radial-gradient(ellipse 88% 46% at 80% 14%, rgba(124, 140, 255, 0.22) 0%, rgba(124, 140, 255, 0) 70%),
+    radial-gradient(ellipse 76% 42% at 16% 24%, rgba(164, 126, 240, 0.16) 0%, rgba(164, 126, 240, 0) 70%),
+    radial-gradient(ellipse 80% 44% at 50% 88%, rgba(232, 202, 140, 0.10) 0%, rgba(232, 202, 140, 0) 70%),
+    linear-gradient(180deg, #0D1224 0%, #101730 50%, #0A0F1E 100%);
+}
+
+.theme-starlight .silk-top-veil {
+  opacity: 0;
+}
+
+.starlight-stage-top-art {
   position: absolute;
-  bottom: 50px;
+  top: 0;
   left: 0;
   width: 100%;
-  height: auto;
+  height: 270px;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.78;
   pointer-events: none;
   z-index: 1;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.64) 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.64) 62%, transparent 100%);
 }
 
 /* 10. 🎄 Midnight Christmas */

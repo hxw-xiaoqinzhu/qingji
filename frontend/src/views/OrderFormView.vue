@@ -48,11 +48,18 @@
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
-          <template v-else-if="ui.isPersimmon">
+          <template v-else-if="ui.isSakura">
             <img
-              src="/themes/persimmon/card-soft-scene.jpg"
+              src="/themes/sakura/card-soft-scene.jpg"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+            />
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <img
+              src="/themes/starlight/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
           <div class="relative z-10 space-y-4">
@@ -282,11 +289,18 @@
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
-        <template v-else-if="ui.isPersimmon">
+        <template v-else-if="ui.isSakura">
           <img
-            src="/themes/persimmon/card-soft-scene.jpg"
+            src="/themes/sakura/card-soft-scene.jpg"
             alt=""
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+          />
+        </template>
+        <template v-else-if="ui.isStarlight">
+          <img
+            src="/themes/starlight/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -355,11 +369,18 @@
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
-        <template v-else-if="ui.isPersimmon">
+        <template v-else-if="ui.isSakura">
           <img
-            src="/themes/persimmon/card-soft-scene.jpg"
+            src="/themes/sakura/card-soft-scene.jpg"
             alt=""
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+          />
+        </template>
+        <template v-else-if="ui.isStarlight">
+          <img
+            src="/themes/starlight/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -558,6 +579,33 @@
             type="text"
             placeholder="如：柏悦酒店 28层 湖景套房"
             class="w-full input-silk px-3.5 h-[42px]"
+          />
+        </div>
+
+        <!-- Client Acquisition Source Quick Chips (Feeds Channel ROI Analytics) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[12px] text-ink-secondary font-medium">客源渠道（用于账本 ROI 统计）</label>
+            <span v-if="form.clientSource" class="text-[11px] text-brand-deep font-medium">{{ form.clientSource }}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button
+              v-for="src in clientSourcePresets"
+              :key="src"
+              type="button"
+              class="px-2.5 h-7 rounded-full text-[11.5px] font-medium pressable transition-colors"
+              :class="form.clientSource === src ? 'bg-brand text-white' : 'bg-brand-soft/80 text-ink-secondary'"
+              @click="form.clientSource = form.clientSource === src ? '' : src"
+            >
+              {{ src }}
+            </button>
+          </div>
+          <input
+            v-model.trim="form.clientSource"
+            type="text"
+            maxlength="40"
+            placeholder="或手动输入渠道，如：XX婚庆、闺蜜推荐"
+            class="w-full input-silk px-3.5 h-[38px] text-[13px]"
           />
         </div>
 
@@ -1015,6 +1063,8 @@ const saving = ref(false);
 const uploading = ref(false);
 const packages = ref<PackageTemplate[]>([]);
 
+const clientSourcePresets = ['小红书', '婚庆合作', '朋友转介绍', '抖音', '婚礼纪', '自然到店'];
+
 const form = reactive({
   serviceDate: (route.query.date as string) || dayjs().format('YYYY-MM-DD'),
   endDate: '',
@@ -1022,6 +1072,7 @@ const form = reactive({
   endTime: '13:30',
   clientName: '',
   clientPhone: '',
+  clientSource: '',
   serviceType: '新娘全天跟妆',
   location: '',
   basePrice: 3280,
@@ -1137,6 +1188,7 @@ onMounted(async () => {
       form.endTime = o.endTime;
       form.clientName = o.clientName;
       form.clientPhone = o.clientPhone || '';
+      form.clientSource = o.clientSource || o.client?.source || '';
       form.serviceType = o.serviceType;
       form.location = o.location || '';
       form.basePrice = o.basePrice;

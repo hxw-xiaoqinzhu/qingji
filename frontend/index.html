@@ -22,16 +22,17 @@
             lavender: '#F6F4FB',
             butter: '#FBF9F0',
             forest: '#0E1613',
-            persimmon: '#FCE2BD',
+            sakura: '#FDF4F7',
+            starlight: '#0D1224',
             christmas: '#151923',
             cny: '#B51216'
           };
-          var darks = { dark: 1, forest: 1, christmas: 1 };
+          var darks = { dark: 1, forest: 1, starlight: 1, christmas: 1 };
           var hasToken = Boolean(localStorage.getItem('ms_access_token'));
           var path = location.pathname || '/';
           var hash = location.hash || '';
           var isLoginPath = path === '/login' || hash.indexOf('#/login') === 0;
-          var isPublicPath = path.indexOf('/s/') === 0 || hash.indexOf('#/s/') === 0;
+          var isPublicPath = path.indexOf('/s/') === 0 || hash.indexOf('#/s/') === 0 || path.indexOf('/b/') === 0 || hash.indexOf('#/b/') === 0;
           var t = (isLoginPath || (!hasToken && !isPublicPath))
             ? 'light'
             : (localStorage.getItem('ms_active_theme') || localStorage.getItem('ms_user_theme') || 'light');

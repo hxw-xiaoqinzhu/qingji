@@ -720,85 +720,185 @@ html.theme-forest {
 }
 
 /* ============================================================
- * Theme 9: 🍊 柿柿如意 (Warm Peach-Blush & Persimmon Coral)
+ * Theme 9: 🌸 春日樱吹雪 (Japanese Spring Sakura Snowfall)
  * ============================================================ */
-html.theme-persimmon {
-  --c-canvas: 252 226 194;
-  --c-surface: 255 251 248;
-  --c-ink: 61 36 30;
-  --c-ink-secondary: 120 86 78;
-  --c-ink-muted: 132 100 92;
-  --c-brand: 235 118 96;
-  --c-brand-deep: 200 84 64;
-  --c-brand-light: 248 201 190;
-  --c-brand-soft: 252 234 228;
-  --c-champagne: 217 155 88;
-  --c-champagne-soft: 253 242 228;
+html.theme-sakura {
+  --c-canvas: 253 244 247;
+  --c-surface: 255 251 253;
+  --c-ink: 66 36 48;
+  --c-ink-secondary: 126 84 100;
+  --c-ink-muted: 152 114 129;
+  --c-brand: 224 108 136;
+  --c-brand-deep: 168 62 90;
+  --c-brand-light: 248 206 218;
+  --c-brand-soft: 253 235 241;
+  --c-champagne: 204 154 104;
+  --c-champagne-soft: 253 244 234;
   --c-pine: 78 148 112;
-  --c-status-locked-text: 56 138 98;
-  --c-status-locked-bg: 234 247 240;
-  --c-status-reserved-text: 184 114 38;
-  --c-status-reserved-bg: 254 243 228;
-  --c-status-danger-text: 208 66 72;
-  --c-status-danger-bg: 254 236 236;
-  --c-status-rest-text: 130 104 96;
-  --c-status-rest-bg: 246 236 232;
-  --c-page-bg: #FCE2BD;
+  --c-status-locked-text: 48 134 94;
+  --c-status-locked-bg: 233 247 240;
+  --c-status-reserved-text: 176 108 36;
+  --c-status-reserved-bg: 254 244 230;
+  --c-status-danger-text: 204 58 84;
+  --c-status-danger-bg: 254 235 239;
+  --c-status-rest-text: 138 110 122;
+  --c-status-rest-bg: 246 237 241;
+  --c-page-bg: #FDF4F7;
 
-  --t-app-shadow: 0 0 60px rgba(212, 114, 96, 0.14);
-  --t-btn-bg: linear-gradient(145deg, #E66E56 0%, #CE4B38 100%);
-  --t-btn-shadow: 0 8px 20px -6px rgba(206, 75, 56, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  --t-card-bg: rgba(255, 250, 247, 0.90);
-  --t-card-border: rgba(248, 218, 208, 0.92);
-  --t-card-shadow: 0 12px 30px -12px rgba(206, 110, 92, 0.16), 0 2px 6px -1px rgba(206, 110, 92, 0.05);
-  --t-velvet-bg: linear-gradient(145deg, #FFF9F5 0%, #FFFFFF 56%, #FCEAE3 100%);
-  --t-velvet-border: #F5CFC3;
-  --t-velvet-orb: radial-gradient(circle, rgba(244, 155, 134, 0.28) 0%, transparent 70%);
-  --t-icon-bg: rgba(255, 250, 247, 0.86);
-  --t-icon-color: #3D241E;
-  --t-icon-border: rgba(255, 255, 255, 0.92);
-  --t-icon-shadow: 0 4px 12px -4px rgba(206, 110, 92, 0.16);
-  --t-icon-active-bg: #FCEAE4;
-  --t-icon-active-color: #C85440;
-  --t-icon-active-border: rgba(235, 118, 96, 0.40);
-  --t-input-bg: #FFF9F6;
-  --t-input-border: #F4D3C8;
-  --t-input-hover-border: #EBB8A8;
-  --t-input-focus-border: #EB7660;
-  --t-input-focus-ring: rgba(235, 118, 96, 0.16);
-  --t-dock-bg: rgba(255, 249, 246, 0.95);
-  --t-dock-border: rgba(240, 198, 186, 0.78);
-  --t-skeleton-bg: #F8E2DA;
-  --t-popup-bg: #FFF8F4;
-  --t-dialog-confirm: #D85E49;
-  --t-legacy-soft-bg: #FCEAE4;
-  --t-legacy-bar-bg: #EB7660;
-  --t-legacy-grad-from: #FDECE6;
-  --t-legacy-grad-to: #F8D5CA;
-  --t-legacy-border: #F5D2C7;
-  --t-legacy-muted: #7C5A52;
-  --t-legacy-accent: #C85440;
-  --t-warn-bg: #FFF3E8;
-  --t-warn-border: rgba(218, 112, 72, 0.44);
-  --t-warn-rail: #D65B38;
-  --t-warn-icon-bg: #FDE0CE;
-  --t-warn-icon-color: #A83B1D;
-  --t-warn-title: #5D2111;
-  --t-warn-text: #833B24;
-  --t-warn-chip-bg: #FBD9C5;
-  --t-warn-chip-text: #943217;
-  --t-warn-chip-border: rgba(214, 91, 56, 0.36);
+  --t-app-shadow: 0 0 60px rgba(196, 94, 126, 0.14);
+  --t-btn-bg: linear-gradient(145deg, #E87696 0%, #C84E72 100%);
+  --t-btn-shadow: 0 8px 20px -6px rgba(200, 78, 114, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --t-card-bg: rgba(255, 251, 253, 0.90);
+  --t-card-border: rgba(244, 212, 224, 0.92);
+  --t-card-shadow: 0 12px 28px -12px rgba(196, 94, 126, 0.15), 0 2px 6px -1px rgba(196, 94, 126, 0.05);
+  --t-velvet-bg: linear-gradient(145deg, #FFF9FB 0%, #FFFFFF 56%, #FCEBF1 100%);
+  --t-velvet-border: #F5CEDB;
+  --t-velvet-orb: radial-gradient(circle, rgba(244, 166, 190, 0.30) 0%, transparent 70%);
+  --t-icon-bg: rgba(255, 251, 253, 0.90);
+  --t-icon-color: #422430;
+  --t-icon-border: rgba(244, 210, 222, 0.90);
+  --t-icon-shadow: 0 4px 12px -4px rgba(196, 94, 126, 0.16);
+  --t-icon-active-bg: #FDEBF1;
+  --t-icon-active-color: #A83E5A;
+  --t-icon-active-border: rgba(224, 108, 136, 0.42);
+  --t-input-bg: #FFF9FB;
+  --t-input-border: #F2D2DE;
+  --t-input-hover-border: #E8B6C8;
+  --t-input-focus-border: #E06C88;
+  --t-input-focus-ring: rgba(224, 108, 136, 0.16);
+  --t-dock-bg: rgba(255, 249, 251, 0.96);
+  --t-dock-border: rgba(240, 204, 218, 0.82);
+  --t-skeleton-bg: #F7E1EA;
+  --t-popup-bg: #FFF9FB;
+  --t-dialog-confirm: #C84E72;
+  --t-legacy-soft-bg: #FDEBF1;
+  --t-legacy-bar-bg: #E06C88;
+  --t-legacy-grad-from: #FDEEF3;
+  --t-legacy-grad-to: #F8D5E2;
+  --t-legacy-border: #F3D2DE;
+  --t-legacy-muted: #7E5464;
+  --t-legacy-accent: #A83E5A;
+  --t-warn-bg: #FFF6ED;
+  --t-warn-border: rgba(214, 126, 76, 0.44);
+  --t-warn-rail: #C9642E;
+  --t-warn-icon-bg: #FDE5CE;
+  --t-warn-icon-color: #9A4114;
+  --t-warn-title: #5C240B;
+  --t-warn-text: #7D3E1E;
+  --t-warn-chip-bg: #FBDDC0;
+  --t-warn-chip-text: #8A3810;
+  --t-warn-chip-border: rgba(201, 100, 46, 0.38);
 
-  --van-primary-color: #E86E59;
-  --van-success-color: #388A62;
-  --van-warning-color: #B87226;
-  --van-danger-color: #D04248;
-  --van-text-color: #3D241E;
-  --van-text-color-2: #7C5A52;
-  --van-text-color-3: #92746C;
-  --van-background: #FBD7CE;
-  --van-border-color: rgba(235, 118, 96, 0.18);
-  --van-toast-background: rgba(61, 36, 30, 0.90);
+  --van-primary-color: #E06C88;
+  --van-success-color: #30865E;
+  --van-warning-color: #B06C24;
+  --van-danger-color: #CC3A54;
+  --van-text-color: #422430;
+  --van-text-color-2: #7E5464;
+  --van-text-color-3: #987281;
+  --van-background: #FDF4F7;
+  --van-border-color: rgba(224, 108, 136, 0.18);
+  --van-toast-background: rgba(66, 36, 48, 0.92);
+}
+
+/* ============================================================
+ * Theme 10: 🌌 仲夏星河 (Midsummer Celestial Starlight Edition)
+ * ============================================================ */
+html.theme-starlight {
+  color-scheme: dark;
+  --c-canvas: 13 18 36;
+  --c-surface: 22 30 56;
+  --c-ink: 242 244 252;
+  --c-ink-secondary: 178 188 218;
+  --c-ink-muted: 138 152 188;
+  --c-brand: 124 140 255;
+  --c-brand-deep: 232 202 140;
+  --c-brand-light: 56 68 122;
+  --c-brand-soft: 32 42 78;
+  --c-champagne: 232 202 140;
+  --c-champagne-soft: 42 40 58;
+  --c-pine: 102 198 164;
+  --c-status-locked-text: 118 216 178;
+  --c-status-locked-bg: 24 52 54;
+  --c-status-reserved-text: 242 208 134;
+  --c-status-reserved-bg: 50 44 36;
+  --c-status-danger-text: 250 132 152;
+  --c-status-danger-bg: 58 30 46;
+  --c-status-rest-text: 162 174 206;
+  --c-status-rest-bg: 32 40 68;
+  --c-page-bg: #0D1224;
+
+  --t-app-shadow: 0 0 70px rgba(0, 0, 0, 0.62);
+  --t-btn-bg: linear-gradient(135deg, #7E8FFF 0%, #596BE0 58%, #4351B8 100%);
+  --t-btn-border: 1px solid rgba(232, 202, 140, 0.28);
+  --t-btn-shadow: 0 8px 22px -6px rgba(90, 108, 224, 0.52), inset 0 1px 0 rgba(255, 246, 224, 0.28);
+  --t-card-bg: rgba(22, 30, 56, 0.86);
+  --t-card-border: rgba(164, 180, 248, 0.18);
+  --t-card-shadow: 0 14px 32px -12px rgba(4, 7, 18, 0.56), inset 0 1px 0 rgba(210, 222, 255, 0.08);
+  --t-velvet-bg: linear-gradient(148deg, #17203C 0%, #10172D 58%, #1B2142 100%);
+  --t-velvet-border: rgba(232, 202, 140, 0.26);
+  --t-velvet-orb: radial-gradient(circle, rgba(124, 140, 255, 0.24) 0%, transparent 70%);
+  --t-icon-bg: rgba(28, 38, 70, 0.92);
+  --t-icon-color: #F2F4FC;
+  --t-icon-border: rgba(164, 180, 248, 0.22);
+  --t-icon-shadow: 0 4px 12px rgba(4, 8, 20, 0.36);
+  --t-icon-active-bg: rgba(46, 58, 104, 0.96);
+  --t-icon-active-color: #F2D79B;
+  --t-icon-active-border: rgba(232, 202, 140, 0.44);
+  --t-input-bg: #111830;
+  --t-input-border: rgba(164, 180, 248, 0.20);
+  --t-input-hover-border: rgba(164, 180, 248, 0.36);
+  --t-input-focus-bg: #17203D;
+  --t-input-focus-border: rgba(232, 202, 140, 0.55);
+  --t-input-focus-ring: rgba(124, 140, 255, 0.18);
+  --t-search-bg: rgba(22, 30, 56, 0.92);
+  --t-dock-bg: rgba(13, 18, 36, 0.95);
+  --t-dock-border: rgba(164, 180, 248, 0.18);
+  --t-grabber: rgba(178, 192, 244, 0.34);
+  --t-skeleton-bg: #1D2748;
+  --t-skeleton-sheen: rgba(186, 200, 255, 0.14);
+  --t-dialog-confirm: #F2D79B;
+  --t-popup-bg: #141C34;
+  --t-dialog-bg: #17203C;
+  --t-autofill-bg: #121A32;
+  --t-dark-card-fill: rgba(26, 36, 66, 0.88);
+  --t-dark-soft-fill: rgba(36, 48, 86, 0.86);
+  --t-dark-nested-fill: rgba(18, 25, 48, 0.92);
+  --t-legacy-bar-bg: #7C8CFF;
+  --t-legacy-grad-from: #222C56;
+  --t-legacy-grad-to: #161F3E;
+  --t-legacy-accent: #F2D79B;
+  --t-warn-bg: #232034;
+  --t-warn-border: rgba(238, 202, 128, 0.44);
+  --t-warn-rail: #EFC678;
+  --t-warn-icon-bg: rgba(239, 198, 120, 0.22);
+  --t-warn-icon-color: #FBE0A4;
+  --t-warn-title: #FFF5E2;
+  --t-warn-text: #E6DCBF;
+  --t-warn-chip-bg: rgba(239, 198, 120, 0.18);
+  --t-warn-chip-text: #FDE5B6;
+  --t-warn-chip-border: rgba(239, 198, 120, 0.40);
+
+  --van-primary-color: #7C8CFF;
+  --van-success-color: #66C6A4;
+  --van-warning-color: #E8CA8C;
+  --van-danger-color: #FA8498;
+  --van-text-color: #F2F4FC;
+  --van-text-color-2: #B2BCDA;
+  --van-text-color-3: #8A98BC;
+  --van-background: #0D1224;
+  --van-background-2: #161E38;
+  --van-border-color: rgba(164, 180, 248, 0.18);
+  --van-toast-background: rgba(14, 20, 42, 0.95);
+  --van-dialog-background: #17203C;
+  --van-dialog-header-color: #F2F4FC;
+  --van-dialog-message-color: #B2BCDA;
+  --van-picker-background: #141C34;
+  --van-picker-mask-color: linear-gradient(180deg, rgba(20, 28, 52, 0.92), rgba(20, 28, 52, 0.4)), linear-gradient(0deg, rgba(20, 28, 52, 0.92), rgba(20, 28, 52, 0.4));
+  --van-picker-option-text-color: #F2F4FC;
+  --van-action-sheet-item-background: #17203C;
+  --van-action-sheet-cancel-text-color: #B2BCDA;
+  --van-action-sheet-cancel-padding-color: #0D1224;
 }
 
 /* ============================================================
@@ -2098,6 +2198,9 @@ html.theme-cny {
 .van-popup.van-toast .van-toast__text,
 .van-popup.van-toast .van-toast__icon {
   color: #FFFFFF !important;
+}
+html.theme-starlight .van-popup.van-toast {
+  border-color: rgba(232, 202, 140, 0.36);
 }
 html.theme-christmas .van-popup.van-toast {
   border-color: rgba(235, 191, 124, 0.36);

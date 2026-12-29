@@ -21,6 +21,12 @@ if [ "${SKIP_DB_PUSH:-false}" != "true" ]; then
     await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "User_shortcutToken_key" ON "User"("shortcutToken")`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "disabled" BOOLEAN NOT NULL DEFAULT false`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "allowBookingInquiry" BOOLEAN NOT NULL DEFAULT true`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "scriptTemplatesJson" TEXT NOT NULL DEFAULT '[]'`);
+    await prisma.$executeRawUnsafe(`UPDATE "User" SET "theme" = 'sakura' WHERE "theme" = 'persimmon'`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "portalToken" TEXT`);
+    await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "Order_portalToken_key" ON "Order"("portalToken")`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "bridePrepJson" TEXT NOT NULL DEFAULT '[]'`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "statusManuallySet" BOOLEAN NOT NULL DEFAULT false`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "UserSession" ADD COLUMN IF NOT EXISTS "deviceId" TEXT`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "UserSession" ADD COLUMN IF NOT EXISTS "deviceLabel" TEXT NOT NULL DEFAULT ''`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "UserSession" ADD COLUMN IF NOT EXISTS "ipLocation" TEXT NOT NULL DEFAULT ''`);

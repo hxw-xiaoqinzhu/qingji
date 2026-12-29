@@ -1,7 +1,8 @@
 import { Router, Response } from 'express';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
-import { AuthRequest, requireAuth } from '../lib/auth';
+import { AuthRequest, generateStrongToken, requireAuth } from '../lib/auth';
+import { autoSettleExpiredOrders, invalidateAutoSettleCache } from '../lib/autoSettleOrders';
 import { cleanupOrphanUploadedFiles } from '../lib/uploadCleanup';
 import {
   ALLOWED_ORDER_STATUSES,
@@ -28,6 +29,7 @@ function timeToMinutes(t: string): number {
 function formatOrder(o: any) {
   return {
     ...o,
+    clientSource: o.client?.source || '',
     referenceImages: (() => {
       try {
         return JSON.parse(o.referenceImages || '[]');
@@ -128,6 +130,7 @@ async function checkScheduleConflict(
 
 router.get('/', async (req: AuthRequest, res: Response) => {
   try {
+    await autoSettleExpiredOrders(req.user!.userId);
     const { status, search, deleted, date } = req.query as Record<string, string>;
     const where: any = {
       userId: req.user!.userId,
@@ -237,6 +240,7 @@ router.get('/conflicts', async (req: AuthRequest, res: Response) => {
 router.get('/smart-alerts', async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
+    await autoSettleExpiredOrders(userId);
     const today = nowChina().format('YYYY-MM-DD');
     const tomorrow = nowChina().add(1, 'day').format('YYYY-MM-DD');
 
@@ -377,7 +381,8 @@ router.post('/:id/settle-assistant', async (req: AuthRequest, res: Response) => 
 
 router.get('/:id', async (req: AuthRequest, res: Response) => {
   try {
-    const order = await prisma.order.findFirst({
+    await autoSettleExpiredOrders(req.user!.userId);
+    let order = await prisma.order.findFirst({
       where: { id: String(req.params.id), userId: req.user!.userId },
       include: {
         client: true,
@@ -390,6 +395,25 @@ router.get('/:id', async (req: AuthRequest, res: Response) => {
     if (!order) {
       res.status(404).json({ error: '订单不存在' });
       return;
+    }
+
+    // Lazily mint a unique bridal live portal token for legacy orders on first open
+    if (!order.portalToken && !order.deletedAt) {
+      const token = generateStrongToken(12);
+      try {
+        order = await prisma.order.update({
+          where: { id: order.id },
+          data: { portalToken: token },
+          include: {
+            client: true,
+            extraItems: true,
+            payments: { orderBy: { paidAt: 'desc' } },
+            expenses: { orderBy: { incurredAt: 'desc' } },
+          },
+        });
+      } catch {
+        // non-fatal race
+      }
     }
 
     res.json({ order: formatOrder(order) });
@@ -504,12 +528,19 @@ router.post('/', async (req: AuthRequest, res: Response) => {
           allergyNote: cleanAllergyNote,
         },
       });
-    } else if (cleanSkinType || cleanAllergyNote || (cleanClientPhone && !client.phone) || (cleanClientWechat && !client.wechat)) {
+    } else if (
+      cleanSkinType ||
+      cleanAllergyNote ||
+      cleanClientSource ||
+      (cleanClientPhone && !client.phone) ||
+      (cleanClientWechat && !client.wechat)
+    ) {
       client = await prisma.client.update({
         where: { id: client.id },
         data: {
           phone: client.phone || cleanClientPhone,
           wechat: client.wechat || cleanClientWechat,
+          source: cleanClientSource || client.source,
           skinType: cleanSkinType || client.skinType,
           allergyNote: cleanAllergyNote || client.allergyNote,
         },
@@ -586,6 +617,7 @@ router.post('/', async (req: AuthRequest, res: Response) => {
         allergyNote: cleanAllergyNote,
         referenceImages: JSON.stringify(safeRefImages),
         checklistJson: JSON.stringify(finalChecklist),
+        portalToken: generateStrongToken(12),
         extraItems: {
           create: parsedExtras,
         },
@@ -604,11 +636,13 @@ router.post('/', async (req: AuthRequest, res: Response) => {
           : {}),
       },
       include: {
+        client: true,
         extraItems: true,
         payments: true,
       },
     });
 
+    invalidateAutoSettleCache(req.user!.userId);
     res.status(201).json({ order: formatOrder(order) });
   } catch (err) {
     console.error('Create order error:', err);
@@ -714,7 +748,20 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
     if (body.startTime !== undefined) updateData.startTime = startTime;
     if (body.endTime !== undefined) updateData.endTime = endTime;
     if (body.location !== undefined) updateData.location = safeShortStr(body.location, 200);
-    if (requestedStatus !== undefined) updateData.status = requestedStatus;
+    if (requestedStatus !== undefined) {
+      updateData.status = requestedStatus;
+      if (requestedStatus !== existing.status) {
+        updateData.statusManuallySet = true;
+      }
+    } else if (hasTimeChange) {
+      const now = nowChina();
+      const todayStr = now.format('YYYY-MM-DD');
+      const nowHm = now.format('HH:mm');
+      const effEndDate = safeEndDate && safeEndDate >= safeServiceDate ? safeEndDate : safeServiceDate;
+      if (effEndDate > todayStr || (effEndDate === todayStr && endTime > nowHm)) {
+        updateData.statusManuallySet = false;
+      }
+    }
     if (body.assistantName !== undefined) updateData.assistantName = safeShortStr(body.assistantName, 60) || null;
     if (body.assistantPaid !== undefined) updateData.assistantPaid = Boolean(body.assistantPaid);
     if (body.notes !== undefined) updateData.notes = safeShortStr(body.notes, 2000);
@@ -840,13 +887,21 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
         }
       }
 
-      // Gently sync skinType / allergyNote back to linked Client profile when edited
-      if (fresh.clientId && (updateData.skinType !== undefined || updateData.allergyNote !== undefined)) {
+      // Gently sync skinType / allergyNote / source back to linked Client profile when edited
+      const cleanClientSource =
+        body.clientSource !== undefined ? safeShortStr(body.clientSource, 60) || null : undefined;
+      if (
+        fresh.clientId &&
+        (updateData.skinType !== undefined ||
+          updateData.allergyNote !== undefined ||
+          cleanClientSource !== undefined)
+      ) {
         await tx.client.updateMany({
           where: { id: fresh.clientId, userId },
           data: {
             ...(updateData.skinType ? { skinType: updateData.skinType } : {}),
             ...(updateData.allergyNote ? { allergyNote: updateData.allergyNote } : {}),
+            ...(cleanClientSource !== undefined ? { source: cleanClientSource } : {}),
           },
         });
       }
@@ -855,11 +910,14 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
         where: { id: fresh.id },
         data: updateData,
         include: {
+          client: true,
           extraItems: true,
           payments: { orderBy: { paidAt: 'desc' } },
         },
       });
     });
+
+    invalidateAutoSettleCache(userId);
 
     if (!updated) {
       res.status(404).json({ error: '订单不存在或已在回收站' });
@@ -1151,8 +1209,14 @@ router.delete('/:id/payments/:paymentId', async (req: AuthRequest, res: Response
 
       return tx.order.update({
         where: { id: fresh.id },
-        data: { depositPaid: newPaid, balanceDue: newBalance, status: newStatus },
+        data: {
+          depositPaid: newPaid,
+          balanceDue: newBalance,
+          status: newStatus,
+          statusManuallySet: true,
+        },
         include: {
+          client: true,
           extraItems: true,
           payments: { orderBy: { paidAt: 'desc' } },
         },

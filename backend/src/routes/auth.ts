@@ -134,6 +134,14 @@ function sanitizeUser(user: any) {
         return [];
       }
     })(),
+    scriptTemplates: (() => {
+      try {
+        const parsed = JSON.parse(user.scriptTemplatesJson || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    })(),
     shareToken: user.shareToken,
     calendarToken: user.calendarToken || null,
     shortcutToken: user.shortcutToken || null,
@@ -475,6 +483,7 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
       monthlyTarget,
       noticeTemplate,
       checklistTemplate,
+      scriptTemplates,
       avatarUrl,
       bio,
       allowBookingInquiry,
@@ -501,6 +510,19 @@ router.put('/me', requireAuth, async (req: AuthRequest, res: Response) => {
         .filter(Boolean)
         .slice(0, 50);
       data.checklistTemplate = JSON.stringify(cleanList);
+    }
+    if (Array.isArray(scriptTemplates)) {
+      const cleanScripts = scriptTemplates
+        .filter((x) => x && typeof x === 'object')
+        .map((x: any, idx: number) => ({
+          id: String(x.id || `tpl-${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || `tpl-${idx + 1}`,
+          title: String(x.title || '').trim().slice(0, 40),
+          category: String(x.category || '常用').trim().slice(0, 20) || '常用',
+          content: String(x.content || '').trim().slice(0, 1000),
+        }))
+        .filter((x) => x.title && x.content)
+        .slice(0, 30);
+      data.scriptTemplatesJson = JSON.stringify(cleanScripts);
     }
     let prevAvatarToClean: string | null = null;
     if (avatarUrl !== undefined) {

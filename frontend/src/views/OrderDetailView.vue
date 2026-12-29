@@ -82,15 +82,26 @@
               style="background: linear-gradient(96deg, rgba(23,28,40,0.96) 0%, rgba(23,28,40,0.82) 56%, rgba(23,28,40,0.28) 100%);"
             />
           </template>
-          <template v-else-if="ui.isPersimmon">
+          <template v-else-if="ui.isSakura">
             <img
-              src="/themes/persimmon/card-knot-scene.jpg"
+              src="/themes/sakura/card-profile.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+            />
+            <div
+              class="pointer-events-none absolute inset-0"
+              style="background: linear-gradient(100deg, rgba(255,250,252,0.92) 0%, rgba(255,250,252,0.78) 54%, rgba(255,250,252,0.12) 100%);"
+            />
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <img
+              src="/themes/starlight/card-profile.jpg"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
             <div
               class="pointer-events-none absolute inset-0"
-              style="background: linear-gradient(100deg, rgba(255,250,247,0.94) 0%, rgba(255,250,247,0.84) 54%, rgba(255,250,247,0.16) 100%);"
+              style="background: linear-gradient(100deg, rgba(20,27,52,0.94) 0%, rgba(20,27,52,0.78) 54%, rgba(20,27,52,0.18) 100%);"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -238,14 +249,52 @@
             </a>
           </div>
 
-          <button
-            type="button"
-            class="relative z-10 mt-2.5 w-full btn-unified bg-brand-soft/90 text-brand-deep border border-brand/20 text-[13px] !h-[38px]"
-            @click="copyWechatReminder"
+          <!-- Quick Actions: WeChat Scripts Library + Bride's Live Exclusive Portal Link -->
+          <div class="relative z-10 mt-2.5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              class="btn-unified bg-brand-soft/90 text-brand-deep border border-brand/20 text-[12.5px] !h-[38px] !px-2.5 whitespace-nowrap"
+              @click="showScriptsModal = true"
+            >
+              <MessageCircleHeart class="w-4 h-4 shrink-0" />
+              <span>微信话术库</span>
+            </button>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button
+                type="button"
+                class="btn-unified bg-brand-soft/90 text-brand-deep border border-brand/20 text-[12.5px] !h-[38px] !px-2.5 flex-1 min-w-0 whitespace-nowrap"
+                :disabled="!bridalPortalUrl"
+                @click="copyBridalPortalLink"
+              >
+                <Link2 class="w-3.5 h-3.5 shrink-0" />
+                <span class="truncate">新娘追踪页</span>
+              </button>
+              <a
+                v-if="bridalPortalUrl"
+                :href="bridalPortalUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ios27-icon-btn !w-[36px] !h-[38px] shrink-0"
+                aria-label="预览新娘追踪页"
+              >
+                <ExternalLink class="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <div
+            v-if="isAutoSettled"
+            class="relative z-10 mt-2.5 px-3 py-1.5 rounded-xl text-[11px] text-status-locked-text bg-status-locked-bg/85 flex items-center justify-between gap-2"
           >
-            <MessageCircleHeart class="w-4 h-4 shrink-0" />
-            <span>一键复制微信「出妆前温馨提醒」</span>
-          </button>
+            <span>✓ 行程结束后已自动按结算完成入账</span>
+            <button
+              type="button"
+              class="shrink-0 whitespace-nowrap font-semibold underline underline-offset-2"
+              @click="showStatusSheet = true"
+            >
+              手动修改
+            </button>
+          </div>
         </section>
 
         <!-- Fee Breakdown with Soft Pale-Blush Ratio Bar -->
@@ -649,6 +698,11 @@
       :studio-name="auth.user?.studioName || '嘻嘻化妆室'"
       :notice-template="auth.user?.noticeTemplate || ''"
     />
+    <WechatScriptsModal
+      v-model:show="showScriptsModal"
+      :order="order"
+      :portal-url="bridalPortalUrl"
+    />
   </div>
 </template>
 
@@ -658,7 +712,7 @@ import dayjs from 'dayjs';
 import { triggerMicroCelebration } from '@/utils/celebration';
 import { useRoute, useRouter } from 'vue-router';
 import { showConfirmDialog, showImagePreview, showToast } from 'vant';
-import { ChevronDown, ChevronLeft, Copy, FileImage, Loader2, MessageCircleHeart, Pencil, Phone, Check, Trash2, X } from 'lucide-vue-next';
+import { ChevronDown, ChevronLeft, Copy, ExternalLink, FileImage, Link2, Loader2, MessageCircleHeart, Pencil, Phone, Check, Trash2, X } from 'lucide-vue-next';
 import http from '@/api/http';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -686,6 +740,7 @@ import {
 } from '@/components/icons/BeautyIcons';
 import OrderConfirmPosterModal from '@/components/OrderConfirmPosterModal.vue';
 import OrderReceiptModal from '@/components/OrderReceiptModal.vue';
+import WechatScriptsModal from '@/components/WechatScriptsModal.vue';
 import type { ChecklistItem, Order } from '@/types';
 
 const route = useRoute();
@@ -699,6 +754,7 @@ const order = ref<Order | null>(null);
 const loading = ref(true);
 const showConfirmPoster = ref(false);
 const showReceiptModal = ref(false);
+const showScriptsModal = ref(false);
 const showPaymentSheet = ref(false);
 const showStatusSheet = ref(false);
 const settlingBalance = ref(false);
@@ -796,6 +852,28 @@ const paidRatio = computed(() => {
   if (!order.value || order.value.totalAmount <= 0) return 100;
   return Math.min(100, Math.round((order.value.depositPaid / order.value.totalAmount) * 100));
 });
+
+const bridalPortalUrl = computed(() => {
+  const token = order.value?.portalToken;
+  if (!token) return '';
+  const prefix = import.meta.env.VITE_HASH_ROUTER === 'true' ? '/#/b/' : '/b/';
+  return `${window.location.origin}${prefix}${token}`;
+});
+
+const isAutoSettled = computed(() =>
+  Boolean(
+    order.value?.status === 'SETTLED' &&
+      order.value?.payments?.some((p) => p.note === '行程结束自动结算')
+  )
+);
+
+async function copyBridalPortalLink() {
+  if (!bridalPortalUrl.value) return showToast('正在生成专属追踪链接，请稍后再试');
+  await copyToClipboard(
+    bridalPortalUrl.value,
+    '已复制新娘专属追踪页链接，直接发微信即可实时查看 ✨'
+  );
+}
 
 function previewImages(startPosition: number) {
   if (!order.value?.referenceImages.length) return;

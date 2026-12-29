@@ -80,26 +80,30 @@
         />
       </template>
 
-      <!-- Warm Peach-Blush Persimmon Layered Backdrop (柿柿如意) -->
-      <template v-else-if="ui.isPersimmon">
+      <!-- Spring Sakura Layered Backdrop (春日樱吹雪) -->
+      <template v-else-if="ui.isSakura">
         <div
           class="absolute inset-0"
-          style="background: radial-gradient(ellipse 90% 42% at 84% 8%, rgba(246, 174, 156, 0.42) 0%, transparent 68%), linear-gradient(180deg, #FBD7CE 0%, #FCE6DF 38%, #FDEEE8 68%, #FCD8CE 100%);"
+          style="background: linear-gradient(180deg, #FCEEF3 0%, #FDF4F7 52%, #FAECF2 100%);"
         />
         <img
-          src="/themes/persimmon/persimmon-top.png"
+          src="/themes/sakura/stage-top.jpg"
           alt=""
-          class="absolute top-0 right-0 w-[236px] opacity-95 pointer-events-none"
+          class="absolute top-0 left-0 right-0 w-full h-auto opacity-95 pointer-events-none"
+        />
+      </template>
+
+      <!-- Midsummer Starlight Backdrop (仲夏星河) -->
+      <template v-else-if="ui.isStarlight">
+        <div
+          class="absolute inset-0"
+          style="background: linear-gradient(180deg, #0D1224 0%, #101730 56%, #0A0F1E 100%);"
         />
         <img
-          src="/themes/persimmon/blossom-left.png"
+          src="/themes/starlight/stage-top.jpg"
           alt=""
-          class="absolute bottom-0 left-0 w-[96px] opacity-95 pointer-events-none"
-        />
-        <img
-          src="/themes/persimmon/blossom-right.png"
-          alt=""
-          class="absolute bottom-0 right-0 w-[148px] opacity-95 pointer-events-none"
+          class="absolute top-0 left-0 right-0 w-full h-[260px] object-cover object-top opacity-88 pointer-events-none"
+          style="-webkit-mask-image: linear-gradient(180deg, black 0%, black 56%, transparent 100%); mask-image: linear-gradient(180deg, black 0%, black 56%, transparent 100%);"
         />
       </template>
 
@@ -123,13 +127,15 @@
           <span class="w-1.5 h-1.5 rounded-full login-eyebrow-dot" />
           <span class="text-[11px] font-semibold tracking-[0.14em] uppercase">
             {{
-              ui.isPersimmon
-                ? '柿柿如意 · 暖桃绯金'
-                : ui.isCny
-                  ? '春节限定 · 喜庆红金'
-                  : ui.isChristmas
-                    ? '圣诞星夜 · 冬日限定'
-                    : 'QINGJI · ATELIER'
+              ui.isSakura
+                ? '春日樱吹雪 · 限定皮肤'
+                : ui.isStarlight
+                  ? '仲夏星河 · 限定皮肤'
+                  : ui.isCny
+                    ? '春节限定 · 喜庆红金'
+                    : ui.isChristmas
+                      ? '圣诞星夜 · 冬日限定'
+                      : 'QINGJI · ATELIER'
             }}
           </span>
         </div>
@@ -138,19 +144,21 @@
           <h1
             class="login-display-title"
             :class="{
-              'is-festive-gold': ui.isCny || ui.isChristmas,
+              'is-festive-gold': ui.isCny || ui.isChristmas || ui.isStarlight,
             }"
           >
             {{
-              ui.isPersimmon
-                ? '柿柿如意 · 晴记'
-                : ui.isCny
-                  ? '新春好 · 晴记'
-                  : ui.isChristmas
-                    ? '冬日星夜 · 晴记'
-                    : mode === 'login'
-                      ? '欢迎回到晴记'
-                      : '开启晴记手账'
+              ui.isSakura
+                ? '春日樱吹雪 · 晴记'
+                : ui.isStarlight
+                  ? '仲夏星河 · 晴记'
+                  : ui.isCny
+                    ? '新春好 · 晴记'
+                    : ui.isChristmas
+                      ? '冬日星夜 · 晴记'
+                      : mode === 'login'
+                        ? '欢迎回到晴记'
+                        : '开启晴记手账'
             }}
           </h1>
         </div>
@@ -160,15 +168,17 @@
           :style="{ color: ui.themeConfig.login.subtitleColor }"
         >
           {{
-            ui.isPersimmon
-              ? '暖桃清露伴繁花，愿每场妆造事事如意'
-              : ui.isCny
-                ? '漫天烟花伴岁朝，愿新岁每场妆造红火顺遂'
-                : ui.isChristmas
-                  ? '星夜灯火温柔落雪，轻点开启你的私人美妆手账'
-                  : mode === 'login'
-                    ? '私人美妆工作室档期、客户与营收手账'
-                    : '一分钟创建你的专属美妆工作室日程空间'
+            ui.isSakura
+              ? '樱雪微风拂春晨，愿每场妆造轻盈浪漫'
+              : ui.isStarlight
+                ? '仲夏银河伴流萤，记录每一次闪耀高光'
+                : ui.isCny
+                  ? '漫天烟花伴岁朝，愿新岁每场妆造红火顺遂'
+                  : ui.isChristmas
+                    ? '星夜灯火温柔落雪，轻点开启你的私人美妆手账'
+                    : mode === 'login'
+                      ? '私人美妆工作室档期、客户与营收手账'
+                      : '一分钟创建你的专属美妆工作室日程空间'
           }}
         </p>
       </header>
@@ -390,7 +400,8 @@ async function handleSubmit() {
   pointer-events: none;
 }
 .login-theme-cny .login-top-veil,
-.login-theme-persimmon .login-top-veil {
+.login-theme-sakura .login-top-veil,
+.login-theme-starlight .login-top-veil {
   opacity: 0;
 }
 

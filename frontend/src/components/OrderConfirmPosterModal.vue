@@ -42,13 +42,23 @@
               />
             </div>
           </template>
-          <template v-else-if="ui.isPersimmon">
+          <template v-else-if="ui.isSakura">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[112px] overflow-hidden">
               <img
-                src="/themes/persimmon/persimmon-banner.jpg"
+                src="/themes/sakura/theme-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-right opacity-90"
+                class="w-full h-full object-cover object-right opacity-92"
                 style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.55) 56%, transparent 100%);"
+              />
+            </div>
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[114px] overflow-hidden">
+              <img
+                src="/themes/starlight/theme-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-right opacity-95"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 56%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 56%, transparent 100%);"
               />
             </div>
           </template>
@@ -77,7 +87,11 @@
                   ? '🧧 NEW YEAR BRIDAL RESERVATION'
                   : ui.isChristmas
                     ? '🎄 CHRISTMAS BRIDAL RESERVATION'
-                    : 'BRIDAL RESERVATION'
+                    : ui.isSakura
+                      ? '🌸 SAKURA BRIDAL RESERVATION'
+                      : ui.isStarlight
+                        ? '🌌 STARLIGHT BRIDAL RESERVATION'
+                        : 'BRIDAL RESERVATION'
               }}
             </p>
             <h2 class="text-[20px] font-semibold text-ink mt-1.5">{{ studioName }}</h2>

@@ -165,11 +165,18 @@
               style="background: linear-gradient(96deg, rgba(20, 24, 36, 0.96) 0%, rgba(20, 24, 36, 0.86) 54%, rgba(20, 24, 36, 0.25) 100%);"
             />
           </template>
-          <template v-else-if="ui.isPersimmon">
+          <template v-else-if="ui.isSakura">
             <img
-              src="/themes/persimmon/card-knot-scene.jpg"
+              src="/themes/sakura/card-profile.jpg"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95 z-0"
+            />
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <img
+              src="/themes/starlight/card-profile.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92 z-0"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -292,11 +299,18 @@
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
-          <template v-else-if="ui.isPersimmon">
+          <template v-else-if="ui.isSakura">
             <img
-              src="/themes/persimmon/card-soft-scene.jpg"
+              src="/themes/sakura/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-55"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-75"
+            />
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <img
+              src="/themes/starlight/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -350,11 +364,18 @@
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
-          <template v-else-if="ui.isPersimmon">
+          <template v-else-if="ui.isSakura">
             <img
-              src="/themes/persimmon/card-soft-scene.jpg"
+              src="/themes/sakura/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-55"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-75"
+            />
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <img
+              src="/themes/starlight/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -404,8 +425,12 @@
           </div>
         </section>
 
-        <!-- Ledger List (Synced to Year or Month) -->
-        <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 3">
+        <!-- Client Acquisition Channel ROI Leaderboard -->
+        <section
+          v-if="stats.channelRoi && stats.channelRoi.length > 0"
+          class="card-soft p-5 stagger-item relative overflow-hidden"
+          style="--stagger: 3"
+        >
           <template v-if="ui.isChristmas">
             <img
               src="/themes/christmas/card-soft-scene.jpg"
@@ -413,11 +438,108 @@
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
             />
           </template>
-          <template v-else-if="ui.isPersimmon">
+          <template v-else-if="ui.isSakura">
             <img
-              src="/themes/persimmon/card-knot-scene.jpg"
+              src="/themes/sakura/card-soft-scene.jpg"
               alt=""
-              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-75"
+            />
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <img
+              src="/themes/starlight/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+            />
+          </template>
+          <template v-else-if="ui.isCny">
+            <img
+              src="/themes/cny/plum-blossom-corner.png"
+              alt=""
+              class="pointer-events-none absolute -top-1 -right-1 w-[68px] opacity-40"
+            />
+            <img
+              src="/themes/cny/cloud-corner.png"
+              alt=""
+              class="pointer-events-none absolute -bottom-2 -left-2 w-[80px] opacity-35"
+            />
+          </template>
+
+          <div class="relative z-10 flex items-start justify-between gap-2 mb-3.5">
+            <div class="min-w-0">
+              <h2 class="text-[15px] font-semibold text-ink">客源渠道 ROI 排行</h2>
+              <p class="text-[11px] text-ink-muted mt-0.5">扣除渠道返点后的真实净营收与客单价</p>
+            </div>
+            <span class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-deep text-[10.5px] font-semibold">
+              🏆 {{ stats.channelRoi[0].source }}
+            </span>
+          </div>
+
+          <div class="relative z-10 space-y-2.5 tabular-nums">
+            <div
+              v-for="(ch, idx) in stats.channelRoi"
+              :key="ch.source"
+              class="rounded-2xl bg-canvas/80 px-3.5 py-2.5 space-y-1.5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span
+                    class="w-5 h-5 rounded-full text-[10.5px] font-bold flex items-center justify-center shrink-0"
+                    :class="idx === 0 ? 'btn-rose text-white' : 'bg-brand-soft text-brand-deep'"
+                  >
+                    {{ idx + 1 }}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-[13px] font-semibold text-ink truncate">{{ ch.source }}</div>
+                    <div class="text-[10.5px] text-ink-muted truncate">
+                      {{ ch.orderCount }} 单 · 均价 {{ ui.formatMoney(ch.avgOrderValue) }}
+                      <span v-if="ch.commission > 0" class="ml-1 text-status-danger-text">
+                        · 返点 -{{ ui.formatMoney(ch.commission) }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[14px] font-bold text-brand-deep">
+                    {{ ui.formatMoney(ch.netRevenue) }}
+                  </div>
+                  <div class="text-[10px] text-ink-muted">占 {{ ch.sharePct }}%</div>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full bg-brand-soft overflow-hidden">
+                <div
+                  class="h-full rounded-full transition-all duration-500"
+                  :style="{
+                    width: `${Math.max(6, Math.round((ch.netRevenue / Math.max(1, stats.channelRoi[0].netRevenue)) * 100))}%`,
+                    background: ui.themeConfig.progressGrad,
+                  }"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ledger List (Synced to Year or Month) -->
+        <section class="card-soft p-5 stagger-item relative overflow-hidden" style="--stagger: 4">
+          <template v-if="ui.isChristmas">
+            <img
+              src="/themes/christmas/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+            />
+          </template>
+          <template v-else-if="ui.isSakura">
+            <img
+              src="/themes/sakura/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-78"
+            />
+          </template>
+          <template v-else-if="ui.isStarlight">
+            <img
+              src="/themes/starlight/card-soft-scene.jpg"
+              alt=""
+              class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
           </template>
           <template v-else-if="ui.isCny">
@@ -836,14 +958,14 @@ function renderCharts() {
   if (!stats.value) return;
 
   const ec = ui.themeConfig.echarts;
-  // Ensure crisp readable tooltip text even on light cream tooltips (persimmon & cny)!
+  // Ensure crisp readable tooltip text even on light cream tooltips (sakura & cny)!
   const tooltipTextColor =
-    ui.activeTheme === 'persimmon'
-      ? '#3D241E'
+    ui.activeTheme === 'sakura'
+      ? '#422430'
       : ui.activeTheme === 'cny'
         ? '#6C1412'
         : '#F5EFE8';
-  const showTooltipBorder = ui.isDarkSurface || ui.isPersimmon || ui.isCny;
+  const showTooltipBorder = ui.isDarkSurface || ui.isSakura || ui.isCny;
 
   if (barChartRef.value && hasTrendData.value) {
     if (barChart && barChart.getDom() !== barChartRef.value) {

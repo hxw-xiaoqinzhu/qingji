@@ -34,6 +34,8 @@ export const useUiStore = defineStore('ui', () => {
   // Site-wide theme override pushed from Super Admin Console
   const siteDefaultTheme = ref<AppThemeId>('light');
   const siteForceTheme = ref<boolean>(false);
+  // Temporary read-only theme override for public Bridal Portal pages (/b/:token)
+  const publicPreviewTheme = ref<AppThemeId | null>(null);
 
   // Lock Login page to clean porcelain white so unauthenticated views & login submit never flash
   // a previously stored or newly fetched user theme until AFTER leaving /login into the main app.
@@ -42,7 +44,11 @@ export const useUiStore = defineStore('ui', () => {
       const path = window.location.pathname || '/';
       const hash = window.location.hash || '';
       const isLoginPath = path === '/login' || hash.startsWith('#/login');
-      const isPublicPath = path.startsWith('/s/') || hash.startsWith('#/s/');
+      const isPublicPath =
+        path.startsWith('/s/') ||
+        hash.startsWith('#/s/') ||
+        path.startsWith('/b/') ||
+        hash.startsWith('#/b/');
       const hasToken = Boolean(localStorage.getItem('ms_access_token'));
       return isLoginPath || (!hasToken && !isPublicPath);
     } catch {
@@ -70,6 +76,7 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   const activeTheme = computed<AppThemeId>(() => {
+    if (publicPreviewTheme.value) return publicPreviewTheme.value;
     if (loginThemeLocked.value) return 'light';
     if (siteForceTheme.value) return siteDefaultTheme.value;
     return userTheme.value;
@@ -85,7 +92,8 @@ export const useUiStore = defineStore('ui', () => {
   const isLavender = computed(() => activeTheme.value === 'lavender');
   const isButter = computed(() => activeTheme.value === 'butter');
   const isForest = computed(() => activeTheme.value === 'forest');
-  const isPersimmon = computed(() => activeTheme.value === 'persimmon');
+  const isSakura = computed(() => activeTheme.value === 'sakura');
+  const isStarlight = computed(() => activeTheme.value === 'starlight');
   const isChristmas = computed(() => activeTheme.value === 'christmas');
   const isCny = computed(() => activeTheme.value === 'cny');
   const isDarkSurface = computed(() => themeConfig.value.isDarkSurface);
@@ -128,6 +136,8 @@ export const useUiStore = defineStore('ui', () => {
   function syncThemeFromUser(theme?: string | null, snow?: boolean | null) {
     if (isValidAppTheme(theme)) {
       userTheme.value = theme;
+    } else if (theme === 'persimmon') {
+      userTheme.value = 'sakura';
     } else if (theme === 'rose') {
       userTheme.value = 'light';
     }
@@ -193,6 +203,10 @@ export const useUiStore = defineStore('ui', () => {
     loginThemeLocked.value = true;
   }
 
+  function setPublicPreviewTheme(theme: string | null) {
+    publicPreviewTheme.value = theme ? normalizeAppTheme(theme) : null;
+  }
+
   function setSnowEnabled(val: boolean) {
     snowEnabled.value = val;
   }
@@ -225,13 +239,15 @@ export const useUiStore = defineStore('ui', () => {
     isLavender,
     isButter,
     isForest,
-    isPersimmon,
+    isSakura,
+    isStarlight,
     isChristmas,
     isCny,
     isDarkSurface,
     hasFestiveArt,
     selectedCalendarDate,
     setLoginThemeLocked,
+    setPublicPreviewTheme,
     syncThemeFromUser,
     syncSiteThemeConfig,
     setUserTheme,

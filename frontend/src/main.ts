@@ -30,3 +30,12 @@ app.use(Switch);
 app.use(ImagePreview);
 
 app.mount('#app');
+
+// Register offline-capable shell Service Worker in production (zero interference with /version.json auto-update)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // non-fatal
+    });
+  });
+}

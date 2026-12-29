@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
+import { autoSettleExpiredOrders } from '../lib/autoSettleOrders';
 import { nowChina, sanitizeCsvCell } from '../lib/securityUtils';
 
 const router = Router();
@@ -9,6 +10,7 @@ router.use(requireAuth);
 
 router.get('/overview', async (req: AuthRequest, res: Response) => {
   try {
+    await autoSettleExpiredOrders(req.user!.userId);
     const now = nowChina();
     const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || now.year())));
     const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || now.month() + 1)));
@@ -37,6 +39,7 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
         },
         select: {
           id: true,
+          clientId: true,
           clientName: true,
           serviceType: true,
           serviceDate: true,
@@ -46,6 +49,7 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
           assistantFee: true,
           assistantPaid: true,
           channelCommission: true,
+          client: { select: { id: true, source: true } },
         },
         orderBy: { serviceDate: 'desc' },
       }),
@@ -165,6 +169,56 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value);
 
+    // Client Acquisition Channel ROI Leaderboard (Revenue, Commission, Net Revenue, Avg Order Value, Share)
+    const channelMap = new Map<
+      string,
+      {
+        source: string;
+        orderCount: number;
+        clientIds: Set<string>;
+        revenue: number;
+        received: number;
+        commission: number;
+      }
+    >();
+    for (const o of periodOrders) {
+      const src = (o.client?.source || '').trim() || '自然/未填';
+      const bucket = channelMap.get(src) || {
+        source: src,
+        orderCount: 0,
+        clientIds: new Set<string>(),
+        revenue: 0,
+        received: 0,
+        commission: 0,
+      };
+      bucket.orderCount += 1;
+      bucket.clientIds.add(o.clientId || o.clientName);
+      bucket.revenue += mode === 'cash_date' ? o.depositPaid || 0 : o.totalAmount || 0;
+      bucket.received += o.depositPaid || 0;
+      bucket.commission += o.channelCommission || 0;
+      channelMap.set(src, bucket);
+    }
+    const totalChannelRev = Array.from(channelMap.values()).reduce((s, b) => s + b.revenue, 0);
+    const channelRoi = Array.from(channelMap.values())
+      .map((b) => {
+        const revenue = Number(b.revenue.toFixed(2));
+        const received = Number(b.received.toFixed(2));
+        const commission = Number(b.commission.toFixed(2));
+        const netRevenue = Number(Math.max(0, revenue - commission).toFixed(2));
+        return {
+          source: b.source,
+          orderCount: b.orderCount,
+          clientCount: b.clientIds.size,
+          revenue,
+          received,
+          commission,
+          netRevenue,
+          avgOrderValue: b.orderCount > 0 ? Math.round(revenue / b.orderCount) : 0,
+          sharePct: totalChannelRev > 0 ? Math.round((revenue / totalChannelRev) * 100) : 0,
+        };
+      })
+      .sort((a, b) => b.netRevenue - a.netRevenue);
+
     // Self-healing income ledger: combine PaymentRecords + any legacy unrecorded depositPaid delta
     const paidSumByOrder = new Map<string, number>();
     for (const p of periodPayments) {
@@ -232,6 +286,7 @@ router.get('/overview', async (req: AuthRequest, res: Response) => {
       },
       trend,
       breakdown,
+      channelRoi,
       ledger,
     });
   } catch (err) {

@@ -75,6 +75,18 @@
             alt=""
             class="cny-tabbar-mascot pointer-events-none absolute -top-[23px] -right-[9px] w-[40px] h-[34px] object-contain drop-shadow-[0_3px_6px_rgba(104,8,12,0.48)]"
           />
+          <img
+            v-else-if="ui.isSakura"
+            src="/themes/sakura/tabbar-mascot.png"
+            alt=""
+            class="cny-tabbar-mascot pointer-events-none absolute -top-[24px] -right-[9px] w-[38px] h-[38px] object-contain drop-shadow-[0_3px_6px_rgba(196,82,118,0.34)]"
+          />
+          <img
+            v-else-if="ui.isStarlight"
+            src="/themes/starlight/tabbar-mascot.png"
+            alt=""
+            class="cny-tabbar-mascot pointer-events-none absolute -top-[23px] -right-[9px] w-[38px] h-[38px] object-contain drop-shadow-[0_3px_8px_rgba(124,140,255,0.52)]"
+          />
           <IconCenterCreate :size="25" />
         </button>
       </div>
@@ -131,7 +143,8 @@ const SURFACE_MAP: Record<AppThemeId, string> = {
   butter: '#FFFDF8',
   dark: '#12141B',
   forest: '#121D18',
-  persimmon: '#FFF9F6',
+  sakura: '#FFF9FB',
+  starlight: '#131B34',
   christmas: '#191E2B',
   cny: '#FFF5E4',
 };
@@ -145,7 +158,8 @@ const BORDER_MAP: Record<AppThemeId, string> = {
   butter: '#EDE0BA',
   dark: 'rgba(255, 255, 255, 0.10)',
   forest: 'rgba(210, 180, 122, 0.20)',
-  persimmon: 'rgba(242, 204, 192, 0.90)',
+  sakura: 'rgba(244, 206, 220, 0.92)',
+  starlight: 'rgba(164, 180, 248, 0.24)',
   christmas: 'rgba(235, 191, 124, 0.22)',
   cny: 'rgba(235, 184, 96, 0.94)',
 };
@@ -178,9 +192,15 @@ const pillStyle = computed(() => {
       boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.10)',
     };
   }
-  if (ui.isPersimmon) {
+  if (ui.isStarlight) {
     return {
-      background: '#FCE7E0',
+      background: 'rgba(124, 140, 255, 0.18)',
+      boxShadow: 'inset 0 1px 0 rgba(232, 202, 140, 0.20)',
+    };
+  }
+  if (ui.isSakura) {
+    return {
+      background: '#FDE7EF',
       boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.95)',
     };
   }
@@ -238,8 +258,12 @@ function goCreateOrder() {
   box-shadow: 0 -8px 24px -10px rgba(24, 24, 27, 0.08);
 }
 
-.tabbar-monolith.theme-persimmon {
-  box-shadow: 0 -8px 24px -10px rgba(206, 110, 92, 0.16);
+.tabbar-monolith.theme-sakura {
+  box-shadow: 0 -8px 24px -10px rgba(208, 92, 126, 0.16);
+}
+.tabbar-monolith.theme-starlight .center-create-orb {
+  border: 1.5px solid rgba(232, 202, 140, 0.72);
+  box-shadow: 0 8px 22px -4px rgba(102, 120, 245, 0.52);
 }
 
 .tabbar-monolith.theme-cny {

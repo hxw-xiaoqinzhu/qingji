@@ -9,7 +9,8 @@ export const APP_THEME_IDS = [
   'lavender',
   'butter',
   'forest',
-  'persimmon',
+  'sakura',
+  'starlight',
   'christmas',
   'cny',
 ] as const;

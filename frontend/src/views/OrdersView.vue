@@ -129,11 +129,18 @@
                 class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
               />
             </template>
-            <template v-else-if="ui.isPersimmon">
+            <template v-else-if="ui.isSakura">
               <img
-                src="/themes/persimmon/card-soft-scene.jpg"
+                src="/themes/sakura/card-soft-scene.jpg"
                 alt=""
                 class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+              />
+            </template>
+            <template v-else-if="ui.isStarlight">
+              <img
+                src="/themes/starlight/card-soft-scene.jpg"
+                alt=""
+                class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
               />
             </template>
             <template v-else-if="ui.isCny">
@@ -247,11 +254,18 @@
                     style="background: linear-gradient(94deg, rgba(24, 29, 43, 0.72) 0%, rgba(24, 29, 43, 0.28) 54%, rgba(24, 29, 43, 0.56) 100%);"
                   />
                 </template>
-                <template v-else-if="ui.isPersimmon">
+                <template v-else-if="ui.isSakura">
                   <img
-                    src="/themes/persimmon/card-soft-scene.jpg"
+                    src="/themes/sakura/card-soft-scene.jpg"
                     alt=""
-                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-65"
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-88"
+                  />
+                </template>
+                <template v-else-if="ui.isStarlight">
+                  <img
+                    src="/themes/starlight/card-soft-scene.jpg"
+                    alt=""
+                    class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
                   />
                 </template>
                 <template v-else-if="ui.isCny">
@@ -354,10 +368,16 @@
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
           <img
-            v-else-if="ui.isPersimmon"
-            src="/themes/persimmon/card-soft-scene.jpg"
+            v-else-if="ui.isSakura"
+            src="/themes/sakura/card-soft-scene.jpg"
             alt=""
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
+          />
+          <img
+            v-else-if="ui.isStarlight"
+            src="/themes/starlight/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
           <img
             v-else-if="ui.isCny"

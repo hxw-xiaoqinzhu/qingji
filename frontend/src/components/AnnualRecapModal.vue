@@ -77,14 +77,26 @@
             </div>
           </template>
 
-          <!-- Persimmon Warm Peach-Blush Botanical Banner -->
-          <template v-else-if="posterTheme === 'persimmon'">
+          <!-- Sakura Spring Blossom Banner -->
+          <template v-else-if="posterTheme === 'sakura'">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[132px] overflow-hidden">
               <img
-                src="/themes/persimmon/persimmon-banner.jpg"
+                src="/themes/sakura/theme-banner.jpg"
                 alt=""
-                class="w-full h-full object-cover object-right opacity-90"
+                class="w-full h-full object-cover object-right opacity-92"
                 style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 55%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.58) 55%, transparent 100%);"
+              />
+            </div>
+          </template>
+
+          <!-- Starlight Midsummer Milky Way Banner -->
+          <template v-else-if="posterTheme === 'starlight'">
+            <div class="pointer-events-none absolute top-0 left-0 right-0 h-[132px] overflow-hidden">
+              <img
+                src="/themes/starlight/theme-banner.jpg"
+                alt=""
+                class="w-full h-full object-cover object-right opacity-95"
+                style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%);"
               />
             </div>
           </template>
@@ -122,7 +134,11 @@
                     ? '🧧 春节限定典藏'
                     : posterTheme === 'christmas'
                       ? '🎄 圣诞星夜典藏'
-                      : `${activePosterCfg.emoji} 年度手账`
+                      : posterTheme === 'sakura'
+                        ? '🌸 樱吹雪限定典藏'
+                        : posterTheme === 'starlight'
+                          ? '✨ 仲夏星河典藏'
+                          : `${activePosterCfg.emoji} 年度手账`
                 }}
               </span>
             </div>

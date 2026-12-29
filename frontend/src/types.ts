@@ -1,6 +1,31 @@
 import type { AppThemeId } from '@/theme/themes';
 export type { AppThemeId };
 
+export interface ScriptTemplate {
+  id: string;
+  title: string;
+  category: string;
+  content: string;
+}
+
+export interface ChannelRoiItem {
+  source: string;
+  orderCount: number;
+  clientCount: number;
+  revenue: number;
+  received: number;
+  commission: number;
+  netRevenue: number;
+  avgOrderValue: number;
+  sharePct: number;
+}
+
+export interface BridePrepItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface UserProfile {
   id: string;
   username: string;
@@ -11,6 +36,7 @@ export interface UserProfile {
   monthlyTarget: number;
   noticeTemplate: string;
   checklistTemplate: string[];
+  scriptTemplates?: ScriptTemplate[];
   shareToken: string;
   calendarToken?: string | null;
   shortcutToken?: string | null;
@@ -63,6 +89,7 @@ export interface Order {
   clientId?: string | null;
   clientName: string;
   clientPhone?: string | null;
+  clientSource?: string | null;
   title: string;
   serviceType: string;
   serviceDate: string; // YYYY-MM-DD
@@ -89,6 +116,8 @@ export interface Order {
   checklist: ChecklistItem[];
   extraItems: OrderExtraItem[];
   payments?: PaymentRecord[];
+  portalToken?: string | null;
+  statusManuallySet?: boolean;
   deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -202,6 +231,7 @@ export interface StatsOverview {
     name: string;
     value: number;
   }>;
+  channelRoi?: ChannelRoiItem[];
   ledger: Array<{
     id: string;
     rawId: string;

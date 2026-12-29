@@ -41,6 +41,26 @@
       </button>
     </div>
 
+    <!-- Offline Read-Only Mode Banner (Theme-Adaptive High-Contrast Strip) -->
+    <div
+      v-if="offlineState.isOffline && !siteStatus.maintenanceMode"
+      class="relative z-30 mx-3 mt-1.5 schedule-alert-card !py-2 !px-3.5 flex items-center justify-between gap-2 shrink-0"
+    >
+      <div class="min-w-0 text-[11.5px] leading-snug">
+        <span class="font-semibold schedule-alert-title">离线查看模式</span>
+        <span class="schedule-alert-text ml-1">
+          · 显示本地缓存（{{ formatLastSyncTime() }}）
+        </span>
+      </div>
+      <button
+        type="button"
+        class="schedule-alert-chip shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold pressable"
+        @click="retryReconnect"
+      >
+        重试连接
+      </button>
+    </div>
+
     <!-- Dismissible Global Announcement Strip -->
     <div
       v-if="siteStatus.announcement && !announcementDismissed && !siteStatus.maintenanceMode"
@@ -84,6 +104,7 @@ import { useUiStore } from '@/stores/ui';
 import { useDataSyncStore } from '@/stores/dataSync';
 import { useViewportLock } from '@/composables/useViewportLock';
 import { useAutoUpdate } from '@/composables/useAutoUpdate';
+import { formatLastSyncTime, offlineState } from '@/utils/offlineCache';
 import AmbientSilkBackground from '@/components/AmbientSilkBackground.vue';
 import FloatingTabbar from '@/components/FloatingTabbar.vue';
 
@@ -178,13 +199,45 @@ function handleForcedLogout() {
   handlingRevoke = true;
   stopSessionWatch();
   auth.clearAuth();
-  if (!route.path.startsWith('/login') && !route.path.startsWith('/s/') && !route.path.startsWith('/admin')) {
+  if (
+    !route.path.startsWith('/login') &&
+    !route.path.startsWith('/s/') &&
+    !route.path.startsWith('/b/') &&
+    !route.path.startsWith('/admin')
+  ) {
     showToast('当前设备已被移除，请重新登录');
     router.replace('/login');
   }
   setTimeout(() => {
     handlingRevoke = false;
   }, 800);
+}
+
+function onBrowserOnline() {
+  offlineState.isOffline = false;
+  offlineState.usingCachedData = false;
+  dataSync.bump('orders', 'finance', 'reminders', 'clients');
+  showToast('网络已恢复，正在同步最新档期 ✨');
+}
+
+function onBrowserOffline() {
+  offlineState.isOffline = true;
+}
+
+async function retryReconnect() {
+  if (!navigator.onLine) {
+    showToast('仍未检测到网络连接，已继续使用本地缓存');
+    return;
+  }
+  try {
+    await http.get('/auth/ping');
+    offlineState.isOffline = false;
+    offlineState.usingCachedData = false;
+    dataSync.bump('orders', 'finance', 'reminders', 'clients');
+    showToast('已恢复在线连接 ✨');
+  } catch {
+    showToast('网络暂不可用，继续离线查看');
+  }
 }
 
 async function checkSessionAlive() {
@@ -309,6 +362,8 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVisibilityOrFocus);
   window.addEventListener('focus', onVisibilityOrFocus);
   window.addEventListener('storage', onStorageSync);
+  window.addEventListener('online', onBrowserOnline);
+  window.addEventListener('offline', onBrowserOffline);
   document.addEventListener('touchstart', onEdgeSwipeGuard, { passive: false });
 });
 
@@ -325,6 +380,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityOrFocus);
   window.removeEventListener('focus', onVisibilityOrFocus);
   window.removeEventListener('storage', onStorageSync);
+  window.removeEventListener('online', onBrowserOnline);
+  window.removeEventListener('offline', onBrowserOffline);
   document.removeEventListener('touchstart', onEdgeSwipeGuard);
 });
 </script>

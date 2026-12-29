@@ -90,15 +90,18 @@
             style="background: linear-gradient(96deg, rgba(22, 26, 38, 0.96) 0%, rgba(22, 26, 38, 0.84) 56%, rgba(22, 26, 38, 0.24) 100%);"
           />
         </template>
-        <template v-else-if="ui.isPersimmon">
+        <template v-else-if="ui.isSakura">
           <img
-            src="/themes/persimmon/card-knot-scene.jpg"
+            src="/themes/sakura/card-profile.jpg"
             alt=""
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
-          <div
-            class="pointer-events-none absolute inset-0"
-            style="background: linear-gradient(96deg, rgba(255, 250, 246, 0.90) 0%, rgba(255, 245, 236, 0.62) 50%, rgba(255, 245, 236, 0.04) 100%);"
+        </template>
+        <template v-else-if="ui.isStarlight">
+          <img
+            src="/themes/starlight/card-profile.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -197,11 +200,22 @@
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
-        <template v-else-if="ui.isPersimmon">
+        <template v-else-if="ui.isSakura">
           <img
-            src="/themes/persimmon/card-soft-scene.jpg"
+            src="/themes/sakura/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-68"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(255,251,253,0.92) 0%, rgba(255,251,253,0.74) 58%, rgba(255,251,253,0.12) 100%);"
+          />
+        </template>
+        <template v-else-if="ui.isStarlight">
+          <img
+            src="/themes/starlight/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -232,7 +246,7 @@
                   {{ ui.themeConfig.badge }}
                 </span>
               </div>
-              <div class="text-[11px] text-ink-muted truncate">11 套精选高定配色与节日典藏 · 云端同步</div>
+              <div class="text-[11px] text-ink-muted truncate">12 套精选高定配色与四季典藏 · 云端同步</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
@@ -284,7 +298,20 @@
             </span>
             <div class="text-left">
               <div class="font-medium text-ink">妆前贴士</div>
-              <div class="text-[11px] text-ink-muted">自动附于预约确认函底部</div>
+              <div class="text-[11px] text-ink-muted">自动附于预约确认函与新娘追踪页</div>
+            </div>
+          </div>
+          <ChevronRight class="w-4 h-4 text-ink-muted" />
+        </button>
+
+        <button type="button" class="menu-row" @click="showScriptsModal = true">
+          <div class="flex items-center gap-3">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
+              <MessageCircleHeart class="w-[18px] h-[18px]" />
+            </span>
+            <div class="text-left">
+              <div class="font-medium text-ink">微信快捷话术库</div>
+              <div class="text-[11px] text-ink-muted">询价 / 试妆 / 锁档 / 催尾款一键套用复制</div>
             </div>
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
@@ -301,11 +328,22 @@
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
-        <template v-else-if="ui.isPersimmon">
+        <template v-else-if="ui.isSakura">
           <img
-            src="/themes/persimmon/card-knot-scene.jpg"
+            src="/themes/sakura/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-65"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-68"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(255,251,253,0.92) 0%, rgba(255,251,253,0.74) 58%, rgba(255,251,253,0.12) 100%);"
+          />
+        </template>
+        <template v-else-if="ui.isStarlight">
+          <img
+            src="/themes/starlight/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -373,6 +411,36 @@
           </div>
           <ChevronRight class="w-4 h-4 text-ink-muted" />
         </button>
+
+        <button type="button" class="menu-row" :disabled="syncingOffline" @click="syncOfflinePackNow">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="icon-squircle bg-brand-soft text-brand-deep">
+              <Loader2 v-if="syncingOffline" class="w-[18px] h-[18px] animate-spin" />
+              <WifiOff v-else class="w-[18px] h-[18px]" />
+            </span>
+            <div class="text-left min-w-0">
+              <div class="font-medium text-ink flex items-center gap-1.5">
+                <span>离线行程缓存包</span>
+                <span
+                  v-if="offlineState.cachedCount > 0"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-locked-bg text-status-locked-text shrink-0 whitespace-nowrap"
+                >
+                  已就绪
+                </span>
+              </div>
+              <div class="text-[11px] text-ink-muted truncate">
+                {{
+                  syncingOffline
+                    ? '正在缓存近两月档期、订单详情与客户档案...'
+                    : offlineState.lastSyncAt
+                      ? `上次同步 ${formatLastSyncTime()} · 酒店地库断网也能查行程`
+                      : '一键缓存近两月行程，断网也能查地址打电话'
+                }}
+              </div>
+            </div>
+          </div>
+          <ChevronRight class="w-4 h-4 text-ink-muted shrink-0" />
+        </button>
         </div>
       </section>
 
@@ -385,11 +453,22 @@
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />
         </template>
-        <template v-else-if="ui.isPersimmon">
+        <template v-else-if="ui.isSakura">
           <img
-            src="/themes/persimmon/card-soft-scene.jpg"
+            src="/themes/sakura/card-soft-scene.jpg"
             alt=""
-            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-60"
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-68"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: linear-gradient(96deg, rgba(255,251,253,0.92) 0%, rgba(255,251,253,0.74) 58%, rgba(255,251,253,0.12) 100%);"
+          />
+        </template>
+        <template v-else-if="ui.isStarlight">
+          <img
+            src="/themes/starlight/card-soft-scene.jpg"
+            alt=""
+            class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
           />
         </template>
         <template v-else-if="ui.isCny">
@@ -1429,7 +1508,7 @@
         <div class="flex items-center justify-between mb-3 shrink-0">
           <div>
             <h3 class="text-[17px] font-semibold text-ink">晴记外观主题</h3>
-            <p class="text-[11.5px] text-ink-muted mt-0.5">11 套精选配色云端同步，跨设备自动焕新</p>
+            <p class="text-[11.5px] text-ink-muted mt-0.5">12 套精选配色云端同步，跨设备自动焕新</p>
           </div>
           <button type="button" class="icon-btn-white" @click="showThemeSheet = false">
             <X class="w-4 h-4" />
@@ -1525,48 +1604,89 @@
             </div>
           </div>
 
-          <!-- Section 2: Festival Luxury Editions (Identical Full-Width Equal-Size Artwork Cards) -->
+          <!-- Section 2: Seasonal & Festival Luxury Editions (4 Identical Equal-Size Artwork Cards) -->
           <div>
-            <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">节日限定典藏（含全套定制插画）</div>
+            <div class="text-[11.5px] font-semibold text-ink-muted tracking-wider mb-2 px-0.5">四季与节日限定典藏（含全套插画与特效）</div>
             <div class="space-y-2.5">
-              <!-- Festival Card 0: 🍊 Persimmon Golden-Apricot Sunrise (柿柿如意) -->
+              <!-- Edition 1: 🌸 Spring Sakura Snowfall (春日樱吹雪) -->
               <button
                 type="button"
                 class="relative w-full h-[108px] overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all pressable border-2 flex flex-col justify-between"
                 :class="
-                  ui.userTheme === 'persimmon'
-                    ? 'border-[#E86E59] shadow-[0_14px_28px_-10px_rgba(218,102,82,0.34)]'
-                    : 'border-[#F4CFAF]'
+                  ui.userTheme === 'sakura'
+                    ? 'border-[#E06C88] shadow-[0_14px_28px_-10px_rgba(208,92,126,0.34)]'
+                    : 'border-[#F4CEDB]'
                 "
-                style="background: #FCE5BE"
-                @click="selectTheme('persimmon', $event)"
+                style="background: #FDF2F6"
+                @click="selectTheme('sakura', $event)"
               >
                 <img
-                  src="/themes/persimmon/theme-banner.jpg"
+                  src="/themes/sakura/theme-banner.jpg"
                   alt=""
                   class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-100"
                 />
                 <div
                   class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(100deg, rgba(252, 229, 190, 0.80) 0%, rgba(252, 218, 194, 0.50) 46%, rgba(252, 210, 188, 0.02) 100%);"
+                  style="background: linear-gradient(100deg, rgba(253, 242, 246, 0.88) 0%, rgba(253, 240, 245, 0.56) 46%, rgba(253, 240, 245, 0.02) 100%);"
                 />
                 <div class="relative z-10 flex items-center gap-2 pr-20">
-                  <span class="text-[15px] font-semibold leading-none text-[#3D241E]">🍊 柿柿如意</span>
+                  <span class="text-[15px] font-semibold leading-none text-[#422430]">🌸 春日樱吹雪</span>
                   <span
-                    v-if="ui.userTheme === 'persimmon'"
-                    class="shrink-0 px-2 py-0.5 rounded-full bg-[#E86E59] text-white text-[10px] font-semibold leading-none"
+                    v-if="ui.userTheme === 'sakura'"
+                    class="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#E06C88] text-white text-[10px] font-semibold leading-none"
                   >
                     使用中
                   </span>
                 </div>
-                <p class="relative z-10 text-[11px] leading-snug line-clamp-1 pr-20 text-[#6B463C]">
-                  暖杏绯金工笔柿子繁花 + 招财金币盘长结
+                <p class="relative z-10 text-[11px] leading-snug line-clamp-1 pr-20 text-[#7E5464]">
+                  日系水彩垂枝樱花 + 樱兔萌宠 + 漫天落樱花瓣
                 </p>
                 <div class="relative z-10 flex items-center gap-1.5">
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#FCE5BE] border border-[#D99B58]/45" />
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#FCD2BC] border border-[#E86E59]/30" />
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#EB7660]" />
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#D99B58]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#FDF4F7] border border-[#E06C88]/35" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#F9DCE6] border border-[#E06C88]/30" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#E06C88]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#D4A36A]" />
+                </div>
+              </button>
+
+              <!-- Edition 2: 🌌 Midsummer Starlight (仲夏星河) -->
+              <button
+                type="button"
+                class="relative w-full h-[108px] overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all pressable border-2 flex flex-col justify-between"
+                :class="
+                  ui.userTheme === 'starlight'
+                    ? 'border-[#E8CA8C] shadow-[0_14px_30px_-10px_rgba(8,12,32,0.65)]'
+                    : 'border-[#2E3A68]'
+                "
+                style="background: #0D1224"
+                @click="selectTheme('starlight', $event)"
+              >
+                <img
+                  src="/themes/starlight/theme-banner.jpg"
+                  alt=""
+                  class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
+                />
+                <div
+                  class="pointer-events-none absolute inset-0"
+                  style="background: linear-gradient(100deg, rgba(13, 18, 36, 0.88) 0%, rgba(16, 23, 46, 0.56) 46%, rgba(16, 23, 46, 0.04) 100%);"
+                />
+                <div class="relative z-10 flex items-center gap-2 pr-20">
+                  <span class="text-[15px] font-semibold leading-none text-[#F2F4FC]">✨ 仲夏星河</span>
+                  <span
+                    v-if="ui.userTheme === 'starlight'"
+                    class="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#7C8CFF] text-white text-[10px] font-semibold leading-none"
+                  >
+                    使用中
+                  </span>
+                </div>
+                <p class="relative z-10 text-[11px] leading-snug line-clamp-1 pr-20 text-[#C6D0EA]">
+                  银河弯月插画 + 星月萌猫 + 萤火微光流星划空
+                </p>
+                <div class="relative z-10 flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#0D1224] border border-white/25" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#1E284D] border border-white/20" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#7C8CFF]" />
+                  <span class="w-3.5 h-3.5 rounded-full bg-[#E8CA8C]" />
                 </div>
               </button>
 
@@ -1657,10 +1777,10 @@
           <!-- Independent Festive Particle Toggle (Persisted to Backend) -->
           <div class="rounded-[18px] bg-white px-4 py-3.5 flex items-center justify-between border border-brand/10">
             <div class="flex items-center gap-2.5">
-              <span class="text-[18px]">{{ ui.isPersimmon ? '🌸' : ui.isCny ? '🏮' : '❄️' }}</span>
+              <span class="text-[18px]">{{ ui.isSakura ? '🌸' : ui.isStarlight ? '✨' : ui.isCny ? '🏮' : '❄️' }}</span>
               <div>
-                <div class="text-[13.5px] font-medium text-ink">节日飘落氛围特效</div>
-                <div class="text-[11px] text-ink-muted">春节大小烟花 / 柿柿如意花瓣 / 圣诞飘雪，切后台自动暂停零耗电</div>
+                <div class="text-[13.5px] font-medium text-ink">限定氛围动态特效</div>
+                <div class="text-[11px] text-ink-muted">落樱花瓣 / 流星萤火 / 春节烟花 / 圣诞飘雪，切后台自动暂停零耗电</div>
               </div>
             </div>
             <van-switch
@@ -1857,6 +1977,7 @@
         </div>
       </div>
     </van-popup>
+    <WechatScriptsModal v-model:show="showScriptsModal" />
   </div>
 </template>
 
@@ -1875,6 +1996,7 @@ import {
   EyeOff,
   KeyRound,
   Loader2,
+  MessageCircleHeart,
   Palette,
   Pencil,
   Phone,
@@ -1882,6 +2004,7 @@ import {
   Smartphone,
   Sparkles,
   Trash2,
+  WifiOff,
   X,
   Zap,
 } from 'lucide-vue-next';
@@ -1893,6 +2016,7 @@ import { useDataSyncStore } from '@/stores/dataSync';
 import { statusMeta } from '@/utils/format';
 import { formatLunarMonthDay } from '@/utils/lunarFormat';
 import { copyToClipboard } from '@/utils/clipboard';
+import { formatLastSyncTime, offlineState } from '@/utils/offlineCache';
 import { safeTelHref } from '@/utils/safeUrl';
 import {
   IconCalendarSync,
@@ -1905,6 +2029,7 @@ import {
 } from '@/components/icons/BeautyIcons';
 import CuteEmptyState from '@/components/CuteEmptyState.vue';
 import StudioAvatar from '@/components/StudioAvatar.vue';
+import WechatScriptsModal from '@/components/WechatScriptsModal.vue';
 import { THEME_LIST, THEME_MAP } from '@/theme/themes';
 import type { AppThemeId, CalendarReminder, ClientItem, Order, UserSession } from '@/types';
 
@@ -1919,8 +2044,11 @@ const dailyThemes = THEME_LIST.filter((t) => t.group === 'daily');
 
 // Time-aware playful greeting for hero card
 const timeGreeting = computed(() => {
-  if (ui.isPersimmon) {
-    return '柿柿如意 · 愿每场妆造事事顺心 🍊';
+  if (ui.isSakura) {
+    return '春日樱吹雪 · 愿每场妆造如樱花般轻盈浪漫 🌸';
+  }
+  if (ui.isStarlight) {
+    return '仲夏星河 · 愿星光与萤火点亮你的每一场高光 ✨';
   }
   if (ui.isCny) {
     return '春节限定 · 愿新年妆造红火顺遂 🧧';
@@ -1938,6 +2066,36 @@ const timeGreeting = computed(() => {
 
 // Theme Switcher (Backend-persisted across devices)
 const showThemeSheet = ref(false);
+const showScriptsModal = ref(false);
+const syncingOffline = ref(false);
+
+async function syncOfflinePackNow() {
+  if (syncingOffline.value) return;
+  if (!navigator.onLine) {
+    return showToast('当前处于离线状态，恢复网络后可更新本地缓存');
+  }
+  syncingOffline.value = true;
+  try {
+    const now = dayjs();
+    const next = now.add(1, 'month');
+    const [ordersRes] = await Promise.all([
+      http.get('/orders', { params: { status: 'ALL' } }),
+      http.get('/calendar/month', { params: { year: now.year(), month: now.month() + 1 } }),
+      http.get('/calendar/month', { params: { year: next.year(), month: next.month() + 1 } }),
+      http.get('/reminders'),
+      http.get('/packages'),
+      http.get('/clients'),
+      http.get('/stats/overview', { params: { year: now.year(), month: now.month() + 1, mode: 'service_date' } }),
+    ]);
+    const list = (ordersRes.data?.orders || []).slice(0, 15);
+    await Promise.all(list.map((o: any) => http.get(`/orders/${o.id}`).catch(() => null)));
+    showToast(`离线包已同步（已缓存 ${list.length} 场行程详情）✨`);
+  } catch {
+    showToast('同步部分失败，请稍后重试');
+  } finally {
+    syncingOffline.value = false;
+  }
+}
 
 async function selectTheme(theme: AppThemeId, evt?: MouseEvent) {
   ui.setUserTheme(theme, evt);

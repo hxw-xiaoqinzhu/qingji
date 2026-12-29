@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import dayjs from 'dayjs';
 import { prisma } from '../lib/prisma';
 import { AuthRequest, requireAuth } from '../lib/auth';
+import { autoSettleExpiredOrders } from '../lib/autoSettleOrders';
 import { isValidYmd, nowChina, safeShortStr } from '../lib/securityUtils';
 
 const router = Router();
@@ -9,6 +10,7 @@ router.use(requireAuth);
 
 router.get('/month', async (req: AuthRequest, res: Response) => {
   try {
+    await autoSettleExpiredOrders(req.user!.userId);
     const now = nowChina();
     const year = Math.min(2100, Math.max(2000, Math.trunc(Number(req.query.year) || now.year())));
     const month = Math.min(12, Math.max(1, Math.trunc(Number(req.query.month) || now.month() + 1)));
