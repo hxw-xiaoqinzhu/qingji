@@ -68,7 +68,7 @@ export function useAutoUpdate() {
     }
   }
 
-  function applyUpdateNow(targetUrl?: string) {
+  async function applyUpdateNow(targetUrl?: string) {
     const ver = pendingVersion.value || String(Date.now());
     if (pendingVersion.value) {
       try {
@@ -76,6 +76,25 @@ export function useAutoUpdate() {
       } catch {
         // ignore storage restrictions
       }
+    }
+    // Proactively clear stale shell/theme SW caches so updated artwork shows on the very first reload
+    try {
+      if ('caches' in window) {
+        const keys = await Promise.race([
+          caches.keys(),
+          new Promise<string[]>((resolve) => setTimeout(() => resolve([]), 300)),
+        ]);
+        await Promise.race([
+          Promise.all(keys.map((k) => caches.delete(k))),
+          new Promise<void>((resolve) => setTimeout(resolve, 300)),
+        ]);
+      }
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        reg?.update().catch(() => {});
+      }
+    } catch {
+      // ignore
     }
     try {
       const next = resolveSafeSameOriginUrl(targetUrl);

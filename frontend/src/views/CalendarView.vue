@@ -295,7 +295,7 @@
         </template>
         <template v-else-if="ui.isStarlight">
           <img
-            src="/themes/starlight/card-soft-scene.jpg"
+            src="/themes/starlight/card-soft-scene.jpg?v=2"
             alt=""
             class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-95"
           />

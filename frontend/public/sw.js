@@ -1,5 +1,5 @@
 /* QingJi Offline-Capable Shell Service Worker (iOS PWA Safe & Auto-Update Friendly) */
-const CACHE_NAME = 'qingji-shell-v2';
+const CACHE_NAME = 'qingji-shell-v3';
 const PRECACHE_URLS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -29,11 +29,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // NEVER intercept APIs, live version checks, admin console, or Apple mobileconfig
+  // NEVER intercept APIs, live version checks, admin console, SW script, or Apple mobileconfig
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/admin') ||
     url.pathname === '/version.json' ||
+    url.pathname === '/sw.js' ||
     url.pathname === '/profile.mobileconfig'
   ) {
     return;
@@ -55,11 +56,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static hashed assets, theme illustrations, icons & uploads: Stale-While-Revalidate
+  // Unhashed theme illustrations & uploads: Network-First (always fresh art online, cached fallback offline)
+  if (url.pathname.startsWith('/themes/') || url.pathname.startsWith('/uploads/')) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Content-hashed Vite /assets/ bundles & icons: Stale-While-Revalidate
   if (
     url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/themes/') ||
-    url.pathname.startsWith('/uploads/') ||
     /\.(png|jpg|jpeg|webp|svg|ico|woff2|css|js|json)$/i.test(url.pathname)
   ) {
     event.respondWith(

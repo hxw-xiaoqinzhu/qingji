@@ -2242,3 +2242,43 @@ html.theme-forest .van-popup.van-toast {
     display: none;
   }
 }
+
+/* ============================================================
+ * Global Native-App Guard: Disable Long-Press Copy / Text Selection
+ * across ALL pages & popups while keeping form inputs 100% editable
+ * ============================================================ */
+html,
+body,
+#app,
+#app *:not(input):not(textarea):not([contenteditable='true']),
+.van-popup,
+.van-popup *:not(input):not(textarea):not([contenteditable='true']),
+.van-dialog,
+.van-dialog *:not(input):not(textarea):not([contenteditable='true']) {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  -khtml-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+html ::selection,
+body ::selection {
+  background: transparent;
+  color: inherit;
+}
+
+input,
+textarea,
+[contenteditable='true'],
+[contenteditable='true'] * {
+  -webkit-touch-callout: default !important;
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+input::selection,
+textarea::selection {
+  background: rgba(124, 140, 255, 0.28);
+}

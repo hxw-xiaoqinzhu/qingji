@@ -28,7 +28,7 @@
     <!-- Midsummer Starlight Theme: Celestial Milky Way & Crescent Moon Canopy + Twinkling Stars, Fireflies & Shooting Stars -->
     <template v-else-if="ui.isStarlight">
       <img
-        src="/themes/starlight/stage-top.jpg"
+        src="/themes/starlight/stage-top.jpg?v=2"
         alt=""
         class="starlight-stage-top-art"
       />

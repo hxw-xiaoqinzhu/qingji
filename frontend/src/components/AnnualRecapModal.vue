@@ -93,7 +93,7 @@
           <template v-else-if="posterTheme === 'starlight'">
             <div class="pointer-events-none absolute top-0 left-0 right-0 h-[132px] overflow-hidden">
               <img
-                src="/themes/starlight/theme-banner.jpg"
+                src="/themes/starlight/theme-banner.jpg?v=2"
                 alt=""
                 class="w-full h-full object-cover object-right opacity-95"
                 style="mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.62) 55%, transparent 100%);"

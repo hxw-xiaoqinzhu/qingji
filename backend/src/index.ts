@@ -381,13 +381,44 @@ if (fs.existsSync(indexHtml)) {
       res.status(404).json({ error: 'version not found' });
     }
   });
+  app.get('/sw.js', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const swFile = path.join(staticDir, 'sw.js');
+    if (fs.existsSync(swFile)) {
+      res.sendFile(swFile, { etag: false, lastModified: false });
+    } else {
+      res.status(404).end();
+    }
+  });
   app.get(['/', '/index.html'], (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
     res.sendFile(indexHtml, { etag: false, lastModified: false });
   });
-  app.use(express.static(staticDir, { maxAge: '7d', index: false }));
+  // Unhashed theme illustrations must revalidate immediately so art updates appear on first refresh
+  app.use(
+    '/themes',
+    express.static(path.join(staticDir, 'themes'), {
+      maxAge: 0,
+      etag: true,
+      lastModified: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      },
+    })
+  );
+  // Content-hashed Vite JS/CSS chunks can be cached aggressively
+  app.use(
+    '/assets',
+    express.static(path.join(staticDir, 'assets'), {
+      maxAge: '30d',
+      immutable: true,
+    })
+  );
+  app.use(express.static(staticDir, { maxAge: '1h', index: false }));
   app.get('*', (req: Request, res: Response, next: NextFunction) => {
     if (
       req.path.startsWith('/api/') ||

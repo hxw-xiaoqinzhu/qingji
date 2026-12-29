@@ -307,7 +307,7 @@ const shortReceiptNo = computed(() => {
 const festiveBannerSrc = computed(() => {
   if (ui.isChristmas) return '/themes/christmas/theme-banner.jpg';
   if (ui.isSakura) return '/themes/sakura/theme-banner.jpg';
-  if (ui.isStarlight) return '/themes/starlight/theme-banner.jpg';
+  if (ui.isStarlight) return '/themes/starlight/theme-banner.jpg?v=2';
   if (ui.isCny) return '/themes/cny/theme-banner.jpg';
   return '';
 });

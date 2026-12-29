@@ -422,7 +422,7 @@ const mapUrl = computed(() =>
 
 const bannerImgSrc = computed(() => {
   if (ui.isSakura) return '/themes/sakura/theme-banner.jpg';
-  if (ui.isStarlight) return '/themes/starlight/theme-banner.jpg';
+  if (ui.isStarlight) return '/themes/starlight/theme-banner.jpg?v=2';
   if (ui.isChristmas) return '/themes/christmas/theme-banner.jpg';
   if (ui.isCny) return '/themes/cny/theme-banner.jpg';
   return '';

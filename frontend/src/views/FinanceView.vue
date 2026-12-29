@@ -174,7 +174,7 @@
           </template>
           <template v-else-if="ui.isStarlight">
             <img
-              src="/themes/starlight/card-profile.jpg"
+              src="/themes/starlight/card-profile.jpg?v=2"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92 z-0"
             />
@@ -308,7 +308,7 @@
           </template>
           <template v-else-if="ui.isStarlight">
             <img
-              src="/themes/starlight/card-soft-scene.jpg"
+              src="/themes/starlight/card-soft-scene.jpg?v=2"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
@@ -373,7 +373,7 @@
           </template>
           <template v-else-if="ui.isStarlight">
             <img
-              src="/themes/starlight/card-soft-scene.jpg"
+              src="/themes/starlight/card-soft-scene.jpg?v=2"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
@@ -447,7 +447,7 @@
           </template>
           <template v-else-if="ui.isStarlight">
             <img
-              src="/themes/starlight/card-soft-scene.jpg"
+              src="/themes/starlight/card-soft-scene.jpg?v=2"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />
@@ -537,7 +537,7 @@
           </template>
           <template v-else-if="ui.isStarlight">
             <img
-              src="/themes/starlight/card-soft-scene.jpg"
+              src="/themes/starlight/card-soft-scene.jpg?v=2"
               alt=""
               class="pointer-events-none absolute inset-0 w-full h-full object-cover object-right opacity-92"
             />

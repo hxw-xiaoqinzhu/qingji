@@ -100,7 +100,7 @@
           style="background: linear-gradient(180deg, #0D1224 0%, #101730 56%, #0A0F1E 100%);"
         />
         <img
-          src="/themes/starlight/stage-top.jpg"
+          src="/themes/starlight/stage-top.jpg?v=2"
           alt=""
           class="absolute top-0 left-0 right-0 w-full h-[260px] object-cover object-top opacity-88 pointer-events-none"
           style="-webkit-mask-image: linear-gradient(180deg, black 0%, black 56%, transparent 100%); mask-image: linear-gradient(180deg, black 0%, black 56%, transparent 100%);"
