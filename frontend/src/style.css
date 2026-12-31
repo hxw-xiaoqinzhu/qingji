@@ -1142,7 +1142,7 @@ html.theme-cny .cny-cream-pill {
     height: var(--safe-top);
     z-index: 40;
     pointer-events: none;
-    background-color: var(--c-page-bg, #F7F7F9);
+    background: linear-gradient(180deg, var(--c-page-bg, #F7F7F9) 0%, transparent 100%);
     color: transparent;
     user-select: none;
     -webkit-user-select: none;
@@ -1150,6 +1150,10 @@ html.theme-cny .cny-cream-pill {
 
   .nav-adaptive {
     padding-top: calc(var(--safe-top) + var(--nav-top-gap));
+  }
+
+  .has-top-banner .nav-adaptive {
+    padding-top: 8px;
   }
 }
 
@@ -1258,11 +1262,19 @@ html.theme-cny .cny-cream-pill {
   background: transparent;
 }
 
+.app-top-banner-stack {
+  padding-top: calc(var(--safe-top) + 6px);
+}
+
 .nav-adaptive {
+  position: relative;
   flex-shrink: 0;
   padding-top: calc(var(--safe-top) + var(--nav-top-gap, 10px));
   z-index: 20;
-  transition: box-shadow 180ms var(--ios-ease);
+}
+
+.has-top-banner .nav-adaptive {
+  padding-top: 8px;
 }
 
 /* ============================================================
@@ -1746,6 +1758,22 @@ html.theme-is-dark .text-white {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+}
+
+/* Silky top-edge dissolve when scrolled: cards melt naturally into the unbroken theme backdrop */
+.scroll-pane.is-scrolled-top {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0px,
+    rgba(0, 0, 0, 0.36) calc(var(--pane-fade-h, 24px) * 0.36),
+    #000000 var(--pane-fade-h, 24px)
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0px,
+    rgba(0, 0, 0, 0.36) calc(var(--pane-fade-h, 24px) * 0.36),
+    #000000 var(--pane-fade-h, 24px)
+  );
 }
 
 html.kb-open .scroll-pane {

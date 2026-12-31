@@ -1,5 +1,8 @@
 <template>
-  <div class="h-full w-full flex flex-col text-ink overflow-hidden relative">
+  <div
+    class="h-full w-full flex flex-col text-ink overflow-hidden relative"
+    :class="{ 'has-top-banner': hasTopBanner }"
+  >
     <!-- Global Living Pale-Pastel Aurora Mesh Background across ALL routes -->
     <AmbientSilkBackground />
 
@@ -26,54 +29,57 @@
       </p>
     </div>
 
-    <!-- Subtle Update Pill (Only shown if a new build arrived while user was actively editing a form) -->
-    <div
-      v-if="hasPendingUpdate && !siteStatus.maintenanceMode"
-      class="relative z-30 mx-3 mt-1.5 px-3.5 py-2 rounded-2xl bg-brand text-white text-[12px] font-medium flex items-center justify-between gap-2 shadow-sm shrink-0"
-    >
-      <span>✨ 晴记已有新版本，保存后点击立即升级</span>
-      <button
-        type="button"
-        class="px-2.5 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-semibold shrink-0"
-        @click="applyUpdateNow()"
+    <!-- Unified Top Banner Stack (Respects safe-top cleanly so header below has zero gap/sandwich cut) -->
+    <div v-if="hasTopBanner" class="app-top-banner-stack relative z-30 shrink-0 px-3 pb-1 space-y-1.5">
+      <!-- Subtle Update Pill (Only shown if a new build arrived while user was actively editing a form) -->
+      <div
+        v-if="hasPendingUpdate"
+        class="px-3.5 py-2 rounded-2xl bg-brand text-white text-[12px] font-medium flex items-center justify-between gap-2"
       >
-        立即更新
-      </button>
-    </div>
-
-    <!-- Offline Read-Only Mode Banner (Theme-Adaptive High-Contrast Strip) -->
-    <div
-      v-if="offlineState.isOffline && !siteStatus.maintenanceMode"
-      class="relative z-30 mx-3 mt-1.5 schedule-alert-card !py-2 !px-3.5 flex items-center justify-between gap-2 shrink-0"
-    >
-      <div class="min-w-0 text-[11.5px] leading-snug">
-        <span class="font-semibold schedule-alert-title">离线查看模式</span>
-        <span class="schedule-alert-text ml-1">
-          · 显示本地缓存（{{ formatLastSyncTime() }}）
-        </span>
+        <span>✨ 晴记已有新版本，保存后点击立即升级</span>
+        <button
+          type="button"
+          class="px-2.5 py-0.5 rounded-full bg-white text-brand-deep text-[11px] font-semibold shrink-0"
+          @click="applyUpdateNow()"
+        >
+          立即更新
+        </button>
       </div>
-      <button
-        type="button"
-        class="schedule-alert-chip shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold pressable"
-        @click="retryReconnect"
-      >
-        重试连接
-      </button>
-    </div>
 
-    <!-- Dismissible Global Announcement Strip -->
-    <div
-      v-if="siteStatus.announcement && !announcementDismissed && !siteStatus.maintenanceMode"
-      class="relative z-30 mx-3 mt-1.5 px-3.5 py-2 rounded-2xl bg-white/90 border border-brand/20 text-[12px] text-brand-deep flex items-center justify-between gap-2 shadow-sm shrink-0"
-    >
-      <span class="truncate">📣 {{ siteStatus.announcement }}</span>
-      <button
-        type="button"
-        class="text-[11px] text-ink-muted shrink-0 px-1"
-        @click="announcementDismissed = true"
+      <!-- Offline Read-Only Mode Banner (Theme-Adaptive High-Contrast Strip) -->
+      <div
+        v-if="offlineState.isOffline"
+        class="schedule-alert-card !py-2 !px-3.5 flex items-center justify-between gap-2"
       >
-        关闭
-      </button>
+        <div class="min-w-0 text-[11.5px] leading-snug">
+          <span class="font-semibold schedule-alert-title">离线查看模式</span>
+          <span class="schedule-alert-text ml-1">
+            · 显示本地缓存（{{ formatLastSyncTime() }}）
+          </span>
+        </div>
+        <button
+          type="button"
+          class="schedule-alert-chip shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold pressable"
+          @click="retryReconnect"
+        >
+          重试连接
+        </button>
+      </div>
+
+      <!-- Dismissible Global Announcement Strip -->
+      <div
+        v-if="siteStatus.announcement && !announcementDismissed"
+        class="px-3.5 py-2 rounded-2xl bg-white/90 border border-brand/20 text-[12px] text-brand-deep flex items-center justify-between gap-2"
+      >
+        <span class="truncate">📣 {{ siteStatus.announcement }}</span>
+        <button
+          type="button"
+          class="text-[11px] text-ink-muted shrink-0 px-1"
+          @click="announcementDismissed = true"
+        >
+          关闭
+        </button>
+      </div>
     </div>
 
     <!-- Each page manages its own fixed header + scrollable body -->
@@ -121,6 +127,13 @@ const { hasPendingUpdate, applyUpdateNow } = useAutoUpdate();
 
 const showTabbar = computed(() => Boolean(route.meta.showTabbar) && !ui.loginThemeLocked);
 const keepAliveKey = computed(() => auth.user?.id || (auth.accessToken ? 'authed' : 'anon'));
+const hasTopBanner = computed(
+  () =>
+    !siteStatus.maintenanceMode &&
+    (hasPendingUpdate.value ||
+      offlineState.isOffline ||
+      Boolean(siteStatus.announcement && !announcementDismissed.value))
+);
 
 const routeTransitionName = ref<'tab-crossfade' | 'page-push' | 'page-pop' | 'fade-up'>('tab-crossfade');
 const removeAfterEach = router.afterEach((to, from) => {
